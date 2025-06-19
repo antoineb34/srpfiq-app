@@ -16,7 +16,7 @@ namespace SRPFIQ_ApplicationCore.Entites
         public bool Active = true;
         public string DisplayText { get; set; }
 
-        [ForeignKey("IdQuestionnaireDataSource")]
+        [ForeignKey(nameof(IdQuestionnaireDataSource))]
         public QuestionnaireDataSources QuestionnaireDataSources { get; set; }
     }
 }

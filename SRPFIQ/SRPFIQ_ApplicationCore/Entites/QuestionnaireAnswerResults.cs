@@ -15,9 +15,9 @@ namespace SRPFIQ_ApplicationCore.Entites
         public int IdQuestionnaireAnswer { get; set; }
         public int IdQuestion { get; set; } 
         public string? Value { get; set; }
-        [ForeignKey("IdQuestionnaireAnswer")]
+        [ForeignKey(nameof(IdQuestionnaireAnswer))]
         public QuestionnaireAnswers QuestionnaireAnswers { get; set; }
-        [ForeignKey("IdQuestion")]
+        [ForeignKey(nameof(IdQuestion))]
         public QuestionnaireQuestions QuestionnairesQuestions { get; set; }
     }
 }

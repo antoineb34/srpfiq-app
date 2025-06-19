@@ -18,7 +18,7 @@ namespace SRPFIQ_ApplicationCore.Entites
         public int IdStatus  { get; set; }
         public DateTime CreatedDate { get; set; }
         public DateTime LastModifiedDate { get; set; }   
-        [ForeignKey("IdQuestionnaire")]
+        [ForeignKey(nameof(IdQuestionnaire))]
         public Questionnaires Questionnaires { get; set; }
     }
 }

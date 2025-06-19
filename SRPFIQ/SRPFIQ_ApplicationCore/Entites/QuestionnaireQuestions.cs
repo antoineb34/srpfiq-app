@@ -24,7 +24,7 @@ namespace SRPFIQ_ApplicationCore.Entites
         public int? IdSubDataType { get; set; }
         public int? IdSubDataSource { get; set; } //Foreign key à venir
 
-        [ForeignKey("IdQuestionnaire")]
+        [ForeignKey(nameof(IdQuestionnaire))]
         public Questionnaires Questionnaires { get; set; }
     }
 }
