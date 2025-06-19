@@ -1,4 +1,4 @@
-namespace SPRFIQ_MVC.Models
+namespace SRPFIQ_MVC.Models
 {
     public class ErrorViewModel
     {

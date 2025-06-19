@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
-using SPRFIQ_MVC.Models;
+using SRPFIQ_MVC.Models;
 using System.Diagnostics;
 
-namespace SPRFIQ_MVC.Controllers
+namespace SRPFIQ_MVC.Controllers
 {
     public class HomeController : Controller
     {
