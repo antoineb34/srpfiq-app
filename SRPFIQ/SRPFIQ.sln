@@ -9,6 +9,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SRPFIQ_Infrastructure", "SR
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SRPFIQ_ApplicationCore", "SRPFIQ_ApplicationCore\SRPFIQ_ApplicationCore.csproj", "{ED7682A4-1D43-41D1-A049-9E60611CCE02}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SRPFIQ_MVC", "SRPFIQ_MVC\SRPFIQ_MVC.csproj", "{ED7682A4-1D43-41D1-A049-9E60611CCE02}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
