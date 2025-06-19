@@ -12,7 +12,6 @@ namespace SRPFIQ_ApplicationCore.Entites
         [Key]
         public int ID { get; set; }
         public string Name { get; set; }
-        public string? Description { get; set; }
         public bool Active = true;
         public DateTime CreatedDate { get; set; }
     }
