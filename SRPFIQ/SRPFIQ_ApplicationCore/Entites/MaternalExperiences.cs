@@ -14,9 +14,11 @@ namespace SRPFIQ_ApplicationCore.Entites
         [Key]
         public int ID {  get; set; }
 
-        // [ForeignKey(nameof(Request))]
         [Description("Identifiant de la demande.")]
         public int IdRequest { get; set; }
+
+        [ForeignKey(nameof(IdRequest))]
+        public int Request Request { get; set; }
 
         [Description("Date réelle d’accouchement.")]
         public DateTime? BirthDate { get; set; }
@@ -37,7 +39,10 @@ namespace SRPFIQ_ApplicationCore.Entites
 
         [Description("Identifiant du lieu d’accouchement.")]
         public int? IdBirthPlace { get; set; }
-
+        
+        [ForeignKey(nameof(IdBirthPlace))]
+        public BirthPlaces BirthPlaces { get; set; }
+        
         [MaxLength(100)]
         [Description("Si Autre comme option pour le lieu d’accouchement.")]
         public string? BirthPlaceOther { get; set; }
@@ -83,6 +88,9 @@ namespace SRPFIQ_ApplicationCore.Entites
 
         [Description("Identifiant de la raison du transfert.")]
         public int? IdMedicalTransferReason { get; set; }
+
+        [ForeignKey(nameof(IdMedicalTransferReason))]
+        public MedicalTransferReasons MedicalTransferReasons { get; set; }
 
         [Description("Allaitement à la naissance?")]
         public bool IsBreastFeedingAtBirth { get; set; } = false;

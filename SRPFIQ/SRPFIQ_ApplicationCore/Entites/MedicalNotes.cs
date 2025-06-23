@@ -13,13 +13,16 @@ namespace SRPFIQ_ApplicationCore.Entites
     {
         [Key]
         public int ID {  get; set; }
-        //[ForeignKey(nameof(Request))]
+
         [Description("Identifiant de la demande")]
         public int IdRequest { get; set; }
+        [ForeignKey(nameof(IdRequest))]
+        public Request Request { get; set; }
 
-        //[ForeignKey(nameof(User))]
         [Description("Identifiant de l’utilisateur ayant créé la note médicale.")]
         public int IdUser { get; set; }
+        [ForeignKey(nameof(IdUser))]
+        public User User { get; set; }
 
         [Description("Date et heure de l’événement ")]
         public DateTime EventDate { get; set; }
