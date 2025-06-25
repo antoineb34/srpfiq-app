@@ -17,9 +17,9 @@ namespace SRPFIQ_ApplicationCore.Entites
         [Description("Identifiant du questionnaire ayant été utilisé. .")]
         public int IdQuestionnaire { get; set; }
         [Description("Identifiant de la demande pour laquelle le questionnaire est rempli.")]
-        public int IdRequest { get; set; } //Foreign key à venir
+        public int IdRequest { get; set; } 
         [Description("Identifiant du bénévole qui a rempli le questionnaire.")]
-        public int IdUser { get; set; } //Foreign key à venir
+        public int IdUser { get; set; } 
         [Description("Statut de la réponse.")]
         public int IdStatus  { get; set; }
         [Description("Date de création système.")]
@@ -29,5 +29,11 @@ namespace SRPFIQ_ApplicationCore.Entites
 
         [ForeignKey(nameof(IdQuestionnaire))]
         public Questionnaires Questionnaires { get; set; }
+
+        [ForeignKey(nameof(IdRequest))]
+        public Request Requests { get; set; }
+
+        [ForeignKey(nameof(IdUser))]
+        public User Users { get; set; }
     }
 }
