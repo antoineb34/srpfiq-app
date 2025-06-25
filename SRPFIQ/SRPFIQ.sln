@@ -9,7 +9,11 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SRPFIQ_Infrastructure", "SR
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SRPFIQ_ApplicationCore", "SRPFIQ_ApplicationCore\SRPFIQ_ApplicationCore.csproj", "{ED7682A4-1D43-41D1-A049-9E60611CCE02}"
 EndProject
+<<<<<<< HEAD
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SRPFIQ_MVC", "SRPFIQ_MVC\SRPFIQ_MVC.csproj", "{FBE85694-45DE-429C-BB80-7D808DD898C2}"
+=======
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SRPFIQ_MVC", "SRPFIQ_MVC\SRPFIQ_MVC.csproj", "{19901B92-0F17-4474-8834-9EBA40332DD0}"
+>>>>>>> Hawa/models
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -29,10 +33,17 @@ Global
 		{ED7682A4-1D43-41D1-A049-9E60611CCE02}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{ED7682A4-1D43-41D1-A049-9E60611CCE02}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{ED7682A4-1D43-41D1-A049-9E60611CCE02}.Release|Any CPU.Build.0 = Release|Any CPU
+<<<<<<< HEAD
 		{FBE85694-45DE-429C-BB80-7D808DD898C2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{FBE85694-45DE-429C-BB80-7D808DD898C2}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{FBE85694-45DE-429C-BB80-7D808DD898C2}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{FBE85694-45DE-429C-BB80-7D808DD898C2}.Release|Any CPU.Build.0 = Release|Any CPU
+=======
+		{19901B92-0F17-4474-8834-9EBA40332DD0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{19901B92-0F17-4474-8834-9EBA40332DD0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{19901B92-0F17-4474-8834-9EBA40332DD0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{19901B92-0F17-4474-8834-9EBA40332DD0}.Release|Any CPU.Build.0 = Release|Any CPU
+>>>>>>> Hawa/models
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
