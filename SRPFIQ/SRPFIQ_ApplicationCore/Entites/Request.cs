@@ -71,5 +71,7 @@ namespace SRPFIQ_ApplicationCore.Entites
 
         [Required]
         public DateTime LastModifiedDate { get; set; }
+        public ICollection<User> Users { get; set; } = new List<User>();
+
     }
 }

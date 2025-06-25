@@ -19,7 +19,7 @@ namespace SRPFIQ_ApplicationCore.Entites
         [Description("Ordre de présentation dans le questionnaire.")]
         public int Order { get; set; }
         [Description("Détermine si une question est active.")]
-        public bool Active = true;
+        public bool Active { get; set; } = true;
         [MaxLength(100)]
         [Description("Terme non unique permettant à l’utilisateur de distinguer une question d’une autre.")]
         public string Name { get; set; }

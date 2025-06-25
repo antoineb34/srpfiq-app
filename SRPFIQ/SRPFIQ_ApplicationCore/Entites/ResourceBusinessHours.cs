@@ -6,7 +6,7 @@ namespace SRPFIQ_ApplicationCore.Entites
 {
     [Description("Table qui permet de définir les heures d’ouverture et de fermeture d’une ressource." +
         " L’absence d’une entrée pour un jour de la semaine implique que celle-ci est fermée pour ce jour.")]
-    public class ResourceBuinessHours
+    public class ResourceBusinessHours
     {
         [Key]
         public int ID { get; set; }
@@ -22,9 +22,9 @@ namespace SRPFIQ_ApplicationCore.Entites
         public int DayOfWeek { get; set; }
 
         [Description("Heure d’ouverture.")]
-        public DateTime OpeningTime { get; set; }
+        public TimeOnly OpeningTime { get; set; }
 
         [Description("Heure de fermeture.")]
-        public DateTime ClosingTime { get; set; }
+        public TimeOnly ClosingTime { get; set; }
     }
 }

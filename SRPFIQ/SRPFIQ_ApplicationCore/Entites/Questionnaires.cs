@@ -21,8 +21,8 @@ namespace SRPFIQ_ApplicationCore.Entites
         [Description("Description du questionnaire.")]
         public string? Description { get; set; }
         [Description("Détermine si une question est active.")]
-        public bool Active = false;
+        public bool Active { get; set; } = false;
         [Description("Date de création système.")]
-        public DateTime CreatedDate { get; set; }
+        public DateTime CreatedDate { get; set; } = DateTime.Now;
     }
 }

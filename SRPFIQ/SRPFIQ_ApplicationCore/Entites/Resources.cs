@@ -19,13 +19,13 @@ namespace SRPFIQ_ApplicationCore.Entites
 
         [MaxLength(100)]
         [Description("Numéro de téléphone.")]
-        public int PhoneNumber { get; set; }
+        public string PhoneNumber { get; set; }
 
         [Description("Quartier où est situé l'organisation.")]
-        public int IdResourcesCity { get; set; }
+        public int IdResourceCity { get; set; }
 
         [Description("Ville de la resource.")]
-        [ForeignKey(nameof(IdResourcesCity))]
+        [ForeignKey(nameof(IdResourceCity))]
         public ResourceCities City { get; set; }
 
         [Description("Addresse de la resource.")]

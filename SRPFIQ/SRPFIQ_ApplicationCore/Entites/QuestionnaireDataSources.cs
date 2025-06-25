@@ -17,7 +17,7 @@ namespace SRPFIQ_ApplicationCore.Entites
         [Description("Terme non unique permettant à l’utilisateur de distinguer une source de données d’une autre.")]
         public string Name { get; set; }
         [Description("Détermine si une question est active.")]
-        public bool Active = true;
+        public bool Active { get; set; } = true;
         [Description("Date de création système.")]
         public DateTime CreatedDate { get; set; }
     }

@@ -30,6 +30,8 @@ namespace SRPFIQ_ApplicationCore.Entites
         public bool MustChangePassword { get; set; } = true;
 
         public bool Active { get; set; } = true;
+        public ICollection<UserRoles> UserRoles { get; set; }
+        public ICollection<Request> Request { get; set; }
 
     }
 }

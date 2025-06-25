@@ -16,8 +16,7 @@ namespace SRPFIQ_ApplicationCore.Entites
         public string Name { get; set; }
 
         [Description("Si le quartier est disponible ou non.")]
-        [DefaultValue(true)]
-        public bool Active { get; set; }
+        public bool Active { get; set; } = true;
 
         [Description("Date de la création système du quartier.")]
         public DateTime CreatedDate { get; set; }
