@@ -1,9 +1,14 @@
 using SRPFIQ_Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
+using SRPFIQ_ApplicationCore.Interfaces;
+using SRPFIQ_Infrastructure.Repositories;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+builder.Configuration
+    .AddJsonFile("appsettings.Development.Local.json", optional: true, reloadOnChange: true);
 
+// Add services to the container.
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
@@ -12,6 +17,9 @@ builder.Services.AddDbContext<SRPFIQContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("ConnexionDB"),
     x => x.MigrationsAssembly("SRPFIQ_Infrastructure")
 ));
+
+builder.Services.AddScoped(typeof(IRepositoryCRUD<>), typeof(RepositoryCRUD<>));
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
