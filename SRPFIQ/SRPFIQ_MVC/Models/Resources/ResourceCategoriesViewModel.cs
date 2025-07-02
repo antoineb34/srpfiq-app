@@ -16,6 +16,6 @@ namespace SRPFIQ_MVC.Models.Resources
         [Description("Date de création système de la catégorie.")]
         public DateTime CreatedDate { get; set; }
 
-        public List<ResourcesViewModel> Resources { get; set; }
+        public List<ResourceViewModel> Resources { get; set; }
     }
 }

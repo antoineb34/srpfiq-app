@@ -1,13 +1,13 @@
-﻿using SRPFIQ_MVC.Models;
+﻿using SRPFIQ_MVC.Models.Resources;
 
 namespace SRPFIQ_MVC.Interfaces
 {
     public interface IResourcesService
     {
-        Task<List<ResourceDto>> GetAllResourcesAsync();
-        Task<ResourceDto> GetResourceByIdAsync(int id);
-        Task<ResourceDto> CreateResourceAsync(ResourceDto resource);
-        Task<ResourceDto> UpdateResourceAsync(int id, ResourceDto resource);
+        Task<List<ResourceViewModel>> GetAllResourcesAsync();
+        Task<ResourceViewModel?> GetResourceByIdAsync(int id);
+        Task<ResourceViewModel> CreateResourceAsync(ResourceViewModel resource);
+        Task<ResourceViewModel> UpdateResourceAsync(int id, ResourceViewModel resource);
         Task DeleteResourceAsync(int id);
     }
 }

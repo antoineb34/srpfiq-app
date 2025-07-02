@@ -1,5 +1,4 @@
 ﻿using System.ComponentModel;
-using SRPFIQ_ApplicationCore.DTO;
 
 namespace SRPFIQ_MVC.Models.Resources
 {
@@ -18,6 +17,6 @@ namespace SRPFIQ_MVC.Models.Resources
         public DateTime CreatedDate { get; set; }
 
         [Description("Liste de resources de la ville.")]
-        public ICollection<ResourceDTO> Resources { get; set; }
+        public ICollection<ResourceViewModel> Resources { get; set; }
     }
 }

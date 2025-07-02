@@ -2,7 +2,7 @@
 
 namespace SRPFIQ_MVC.Models.Resources
 {
-    public class ResourcesViewModel
+    public class ResourceViewModel
     {
         [Description("ID de la resources.")]
         public int ID { get; set; }
@@ -17,7 +17,7 @@ namespace SRPFIQ_MVC.Models.Resources
         public int IdResourceCity { get; set; }
 
         [Description("Ville de la resource.")]
-        public ResourceCitiesDTO City { get; set; }
+        public ResourceCitiesViewModel City { get; set; }
 
         [Description("Addresse de la resource.")]
         public string Address { get; set; }

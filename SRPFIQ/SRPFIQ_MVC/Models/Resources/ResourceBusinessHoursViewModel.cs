@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel;
 
-namespace SRPFIQ_ApplicationCore.DTO.Resources
+namespace SRPFIQ_MVC.Models.Resources
 {
     public class ResourceBusinessHoursViewModel
     {
@@ -10,7 +10,7 @@ namespace SRPFIQ_ApplicationCore.DTO.Resources
         public int IdResource { get; set; }
 
         [Description("La ressource associée.")]
-        public ResourcesViewModel Resource { get; set; }
+        public ResourceViewModel Resource { get; set; }
 
         [Description("Jour de la semaine (0 = dimanche, 6 = samedi).")]
         public int DayOfWeek { get; set; }

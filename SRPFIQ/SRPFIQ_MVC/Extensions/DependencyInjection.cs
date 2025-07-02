@@ -1,13 +1,16 @@
-﻿namespace SRPFIQ_MVC.Extensions
+﻿using SRPFIQ_MVC.Interfaces;
+using SRPFIQ_MVC.Services;
+
+namespace SRPFIQ_MVC.Extensions
 {
     public static class ServiceCollectionExtensions
     {
-        public static IServiceCollection AddServices(this IServiceCollection services)
+        public static IServiceCollection AddExternalApiServices(this IServiceCollection services, string apiBaseUrl)
         {
-            services.AddHttpClient(); // registers IHttpClientFactory
-            services.AddScoped<ApiClient>(); // register your ApiClient service
+            services.AddHttpClient();
+            services.AddScoped<IApiClientService, ApiClientService>();
+            services.AddScoped<IResourcesService, ResourcesService>();
 
-            // Add other services here too
             return services;
         }
     }
