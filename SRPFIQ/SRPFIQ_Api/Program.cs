@@ -1,13 +1,13 @@
 using SRPFIQ_Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
-using SRPFIQ_ApplicationCore.Interfaces;
-using SRPFIQ_Infrastructure.Repositories;
 using SRPFIQ_Infrastructure.Extensions;
+using SRPFIQ_ApplicationCore.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllers();
+builder.Services.AddControllersWithViews();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -17,6 +17,7 @@ builder.Services.AddDbContext<SRPFIQContext>(options =>
 ));
 
 builder.Services.AddInfrastructure(builder.Configuration.GetConnectionString("ConnexionDB") ?? throw new Exception("Bad boy."));
+builder.Services.AddAppCore();
 
 var app = builder.Build();
 
@@ -32,5 +33,9 @@ app.UseHttpsRedirection();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Home}/{action=Index}/{id?}");
+
 
 app.Run();
