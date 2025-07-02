@@ -1,8 +1,7 @@
 using SRPFIQ_Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
-using SRPFIQ_ApplicationCore.Interfaces;
-using SRPFIQ_Infrastructure.Repositories;
 using SRPFIQ_Infrastructure.Extensions;
+using SRPFIQ_ApplicationCore.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,6 +16,7 @@ builder.Services.AddDbContext<SRPFIQContext>(options =>
 ));
 
 builder.Services.AddInfrastructure(builder.Configuration.GetConnectionString("ConnexionDB") ?? throw new Exception("Bad boy."));
+builder.Services.AddAppCore();
 
 var app = builder.Build();
 
