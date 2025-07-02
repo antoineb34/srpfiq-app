@@ -1,22 +1,16 @@
 ﻿using System.ComponentModel;
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
 
-namespace SRPFIQ_ApplicationCore.Entites
+namespace SRPFIQ_ApplicationCore.DTO.Resources
 {
-    [Description("Table qui permet de définir les heures d’ouverture et de fermeture d’une ressource." +
-        " L’absence d’une entrée pour un jour de la semaine implique que celle-ci est fermée pour ce jour.")]
-    public class ResourceBusinessHours
+    public class ResourceBusinessHoursDTO
     {
-        [Key]
         public int ID { get; set; }
 
         [Description("Identifiant de la ressources.")]
         public int IdResource { get; set; }
 
         [Description("La ressource associée.")]
-        [ForeignKey(nameof(IdResource))]
-        public Resources Resource { get; set; }
+        public ResourcesDTO Resource { get; set; }
 
         [Description("Jour de la semaine (0 = dimanche, 6 = samedi).")]
         public int DayOfWeek { get; set; }
