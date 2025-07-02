@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Models;
 using System.Diagnostics;
 
@@ -7,10 +8,12 @@ namespace SRPFIQ_MVC.Controllers
     public class HomeController : Controller
     {
         private readonly ILogger<HomeController> _logger;
+        private readonly IApiClientService _apiClient;
 
-        public HomeController(ILogger<HomeController> logger)
+        public HomeController(ILogger<HomeController> logger, IApiClientService apiClient)
         {
             _logger = logger;
+            _apiClient = apiClient;
         }
 
         public IActionResult Index()
