@@ -5,4 +5,4 @@ obj/
 *.suo
 *.vcxproj.user
 
-appsettings.Development.Local.json
+SRPFIQ/SRPFIQ_Api/appsettings.Development.json
