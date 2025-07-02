@@ -2,11 +2,9 @@ using SRPFIQ_Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using SRPFIQ_ApplicationCore.Interfaces;
 using SRPFIQ_Infrastructure.Repositories;
+using SRPFIQ_Infrastructure.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
-
-builder.Configuration
-    .AddJsonFile("appsettings.Development.Local.json", optional: true, reloadOnChange: true);
 
 // Add services to the container.
 builder.Services.AddControllers();
@@ -18,7 +16,7 @@ builder.Services.AddDbContext<SRPFIQContext>(options =>
     x => x.MigrationsAssembly("SRPFIQ_Infrastructure")
 ));
 
-builder.Services.AddScoped(typeof(IRepositoryCRUD<>), typeof(RepositoryCRUD<>));
+builder.Services.AddInfrastructure(builder.Configuration.GetConnectionString("ConnexionDB") ?? throw new Exception("Bad boy."));
 
 var app = builder.Build();
 
