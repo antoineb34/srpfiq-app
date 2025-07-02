@@ -1,12 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using SRPFIQ_ApplicationCore.DTO;
 
 namespace SRPFIQ_ApplicationCore.Interfaces
 {
-    internal interface IResourcesService
+    public interface IResourcesService
     {
+        Task<ResourceDTO?> GetByIdAsync(int id);
+        Task<IEnumerable<ResourceDTO>> GetAllAsync();
+        Task<ResourceDTO> CreateAsync(ResourceDTO dto);
+        Task<bool> UpdateAsync(int id, ResourceDTO dto);
+        Task<bool> DeleteAsync(int id);
     }
 }
