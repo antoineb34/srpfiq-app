@@ -1,8 +1,9 @@
-﻿using System.ComponentModel;
+﻿using SRPFIQ_ApplicationCore.DTO.Resources;
+using System.ComponentModel;
 
-namespace SRPFIQ_ApplicationCore.DTO.Resources
+namespace SRPFIQ_ApplicationCore.Entites
 {
-    public class ResourceBusinessHoursDTO
+    public class ResourceBusinessHours
     {
         public int ID { get; set; }
 
