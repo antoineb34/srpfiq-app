@@ -1,5 +1,5 @@
-﻿using SRPFIQ_ApplicationCore.DTO.Resources;
-using System.ComponentModel;
+﻿using System.ComponentModel;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SRPFIQ_ApplicationCore.Entites
 {
@@ -11,7 +11,8 @@ namespace SRPFIQ_ApplicationCore.Entites
         public int IdResource { get; set; }
 
         [Description("La ressource associée.")]
-        public ResourcesDTO Resource { get; set; }
+        [ForeignKey(nameof(IdResource))]
+        public Resources Resource { get; set; }
 
         [Description("Jour de la semaine (0 = dimanche, 6 = samedi).")]
         public int DayOfWeek { get; set; }
