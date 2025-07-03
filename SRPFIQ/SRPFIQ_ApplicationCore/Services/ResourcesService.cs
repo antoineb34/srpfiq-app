@@ -2,6 +2,7 @@
 using SRPFIQ_ApplicationCore.Interfaces;
 using SRPFIQ_ApplicationCore.Entites;
 using AutoMapper;
+using SRPFIQ_ApplicationCore.DTO.Resources;
 
 namespace SRPFIQ_ApplicationCore.Services
 {
@@ -16,13 +17,13 @@ namespace SRPFIQ_ApplicationCore.Services
             _mapper = mapper;
         }
 
-        public async Task<ResourceDTO> CreateAsync(ResourceDTO dto)
+        public async Task<ResourcesDTO> CreateAsync(ResourcesDTO dto)
         {
             var resource = _mapper.Map<Resources>(dto);
             await _repositoryCRUD.AddAsync(resource);
             await _repositoryCRUD.SaveChangesAsync();
 
-            return _mapper.Map<ResourceDTO>(resource);
+            return _mapper.Map<ResourcesDTO>(resource);
         }
 
         public async Task<bool> DeleteAsync(int id)
@@ -37,22 +38,22 @@ namespace SRPFIQ_ApplicationCore.Services
             return true;
         }
 
-        public async Task<IEnumerable<ResourceDTO>> GetAllAsync()
+        public async Task<IEnumerable<ResourcesDTO>> GetAllAsync()
         {
             var resources = await _repositoryCRUD.GetAllAsync();
-            return _mapper.Map<IEnumerable<ResourceDTO>>(resources);
+            return _mapper.Map<IEnumerable<ResourcesDTO>>(resources);
         }
 
-        public async Task<ResourceDTO?> GetByIdAsync(int id)
+        public async Task<ResourcesDTO?> GetByIdAsync(int id)
         {
             var resource = await _repositoryCRUD.GetByIdAsync(id);
             if (resource == null)
                 return null;
 
-            return _mapper.Map<ResourceDTO>(resource);
+            return _mapper.Map<ResourcesDTO>(resource);
         }
 
-        public async Task<bool> UpdateAsync(int id, ResourceDTO dto)
+        public async Task<bool> UpdateAsync(int id, ResourcesDTO dto)
         {
             var resource = await _repositoryCRUD.GetByIdAsync(id);
             if (resource == null)
