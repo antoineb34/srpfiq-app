@@ -1,6 +1,4 @@
-﻿@using SRPFIQ_MVC.Models.Pagination
-
-@model PaginatedViewModel<SRPFIQ_MVC.Models.Resources.ResourceViewModel>
+﻿@model SRPFIQ_MVC.Models.Pagination.PaginatedViewModel<SRPFIQ_MVC.Models.Resources.ResourceViewModel>
 
 @{
     ViewData["Title"] = "View";
@@ -62,11 +60,14 @@
 <div>
     @if (Model.HasPreviousPage)
     {
-        <a asp-action="Index" asp-route-start="@( (Model.CurrentPage - 2) * Model.PageSize )" asp-route-limit="@Model.PageSize">Previous</a>
+        <a href="?start=@((Model.CurrentPage - 2) * Model.Limit)&limit=@Model.Limit">Previous</a>
     }
+
     @if (Model.HasNextPage)
     {
-        <a asp-action="Index" asp-route-start="@( Model.CurrentPage * Model.PageSize )" asp-route-limit="@Model.PageSize">Next</a>
+        <a href="?start=@(Model.CurrentPage * Model.Limit)&limit=@Model.Limit">Next</a>
     }
 </div>
+
+
 

@@ -25,9 +25,9 @@ namespace SRPFIQ_MVC.Services
                 return new PaginatedViewModel<ResourceViewModel>
                 {
                     Items = [],
-                    CurrentPage = 1,
-                    PageSize = limit,
-                    TotalItems = 0
+                    Start = start,
+                    Limit = limit,
+                    TotalCount = 0
                 };
             }
 

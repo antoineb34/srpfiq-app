@@ -3,10 +3,13 @@
     public class PaginatedViewModel<T>
     {
         public IEnumerable<T> Items { get; set; } = [];
-        public int CurrentPage { get; set; }
-        public int PageSize { get; set; }
-        public int TotalItems { get; set; }
-        public int TotalPages => (int)Math.Ceiling((double)TotalItems / PageSize);
+
+        public int TotalCount { get; set; }
+        public int Start { get; set; }
+        public int Limit { get; set; }
+
+        public int CurrentPage => (Limit == 0) ? 0 : (Start / Limit) + 1;
+        public int TotalPages => (Limit == 0) ? 0 : (int)Math.Ceiling((double)TotalCount / Limit);
 
         public bool HasPreviousPage => CurrentPage > 1;
         public bool HasNextPage => CurrentPage < TotalPages;
