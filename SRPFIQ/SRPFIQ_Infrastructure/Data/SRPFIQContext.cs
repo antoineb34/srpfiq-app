@@ -14,7 +14,7 @@ namespace SRPFIQ_Infrastructure.Data
         public DbSet<UserRoles> UserRoles { get; set; }
         public DbSet<Resources> Resources { get; set; }
         public DbSet<ResourceCategories> ResourceCategories { get; set; }
-        public DbSet<SRPFIQ_ApplicationCore.DTO.Resources.ResourceBusinessHours> ResourceBuinessHours { get; set; }
+        public DbSet<ResourceBusinessHours> ResourceBuinessHours { get; set; }
         public DbSet<ResourceCities> ResourceCities { get; set; }
         public DbSet<Request> Request { get; set; }
         public DbSet<RequestNote> RequestNote { get; set; }
