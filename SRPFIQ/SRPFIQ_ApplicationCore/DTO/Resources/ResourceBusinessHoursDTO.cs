@@ -7,7 +7,7 @@ namespace SRPFIQ_ApplicationCore.DTO.Resources
         public int ID { get; set; }
 
         [Description("Identifiant de la ressources.")]
-        public int IdResource { get; set; }
+        public int IdResources { get; set; }
 
         [Description("La ressource associée.")]
         public ResourcesDTO Resource { get; set; }
