@@ -1,10 +1,12 @@
 ﻿using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SRPFIQ_ApplicationCore.Entites
 {
     public class ResourceBusinessHours
     {
+        [Key]
         public int ID { get; set; }
 
         [Description("Identifiant de la ressources.")]

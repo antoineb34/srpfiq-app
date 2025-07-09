@@ -14,6 +14,8 @@ namespace SRPFIQ_ApplicationCore.Interfaces
         Task UpdateAsync(T entity);
         Task DeleteAsync(T entity);
         Task SaveChangesAsync();
+
+        IQueryable<T> Query();
     }
 
 }

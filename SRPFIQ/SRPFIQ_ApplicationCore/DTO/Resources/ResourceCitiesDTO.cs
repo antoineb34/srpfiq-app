@@ -17,6 +17,6 @@ namespace SRPFIQ_ApplicationCore.DTO.Resources
         public DateTime CreatedDate { get; set; }
 
         [Description("Liste de resources de la ville.")]
-        public ICollection<ResourcesDTO> Resources { get; set; }
+        public List<ResourcesDTO> Resources { get; set; }
     }
 }

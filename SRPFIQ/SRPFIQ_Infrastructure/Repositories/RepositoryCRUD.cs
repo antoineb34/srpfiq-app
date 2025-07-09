@@ -44,6 +44,8 @@ namespace SRPFIQ_Infrastructure.Repositories
         {
             await _context.SaveChangesAsync();
         }
+
+        public IQueryable<T> Query() => _dbSet.AsQueryable();
     }
 
 }

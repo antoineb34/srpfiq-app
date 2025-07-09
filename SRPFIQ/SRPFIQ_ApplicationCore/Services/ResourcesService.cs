@@ -1,8 +1,9 @@
-﻿using SRPFIQ_ApplicationCore.DTO;
-using SRPFIQ_ApplicationCore.Interfaces;
+﻿using SRPFIQ_ApplicationCore.Interfaces;
 using SRPFIQ_ApplicationCore.Entites;
 using AutoMapper;
 using SRPFIQ_ApplicationCore.DTO.Resources;
+using SRPFIQ_ApplicationCore.DTO.Pagination;
+using Microsoft.EntityFrameworkCore;
 
 namespace SRPFIQ_ApplicationCore.Services
 {
@@ -38,10 +39,26 @@ namespace SRPFIQ_ApplicationCore.Services
             return true;
         }
 
-        public async Task<IEnumerable<ResourcesDTO>> GetAllAsync()
+        public async Task<PaginatedResponse<ResourcesDTO>> GetAllAsync(int start, int limit)
         {
-            var resources = await _repositoryCRUD.GetAllAsync();
-            return _mapper.Map<IEnumerable<ResourcesDTO>>(resources);
+            var query = _repositoryCRUD.Query().AsNoTracking();
+
+            var totalCount = await query.CountAsync();
+
+            var pageData = await query
+                .Skip(start)
+                .Take(limit)
+                .ToListAsync();
+
+            var dtos = _mapper.Map<List<ResourcesDTO>>(pageData);
+
+            return new PaginatedResponse<ResourcesDTO>
+            {
+                Items = dtos,
+                TotalCount = totalCount,
+                Start = start,
+                Limit = limit
+            };
         }
 
         public async Task<ResourcesDTO?> GetByIdAsync(int id)
