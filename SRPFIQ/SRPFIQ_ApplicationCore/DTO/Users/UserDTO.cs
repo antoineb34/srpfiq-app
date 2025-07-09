@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace SRPFIQ_ApplicationCore.DTO.Resources
+namespace SRPFIQ_ApplicationCore.DTO.Users
 {
     public class UserDTO
     {
@@ -25,6 +25,9 @@ namespace SRPFIQ_ApplicationCore.DTO.Resources
         public bool MustChangePassword { get; set; } = true;
 
         public bool Active { get; set; } = true;
+
+        public DateTime CreatedDate { get; set; }
+        public DateTime LastModifiedDate { get; set; }
         public ICollection<UserRoles> UserRoles { get; set; }
         public ICollection<Request> Request { get; set; }
 
