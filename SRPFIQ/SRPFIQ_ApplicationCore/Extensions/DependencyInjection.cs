@@ -18,7 +18,8 @@ namespace SRPFIQ_ApplicationCore.Extensions
 
             services.AddScoped<IResourcesService, ResourcesService>();
             services.AddScoped<IQuestionnaireService, QuestionnaireService>();
-            services.AddScoped<IQuestionnaireAnswerService, QuestionnaireAnswerService>();  
+            services.AddScoped<IQuestionnaireAnswerService, QuestionnaireAnswerService>();
+            services.AddScoped<IQuestionnaireQuestionService, QuestionnaireQuestionService>();
             return services;
         }
     }
