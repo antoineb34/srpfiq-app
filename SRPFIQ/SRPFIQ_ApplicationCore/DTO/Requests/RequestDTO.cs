@@ -7,7 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace SRPFIQ_ApplicationCore.DTO.Users
+namespace SRPFIQ_ApplicationCore.DTO.Requests
 {
     public class RequestDTO
     {
