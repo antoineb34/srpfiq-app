@@ -6,9 +6,14 @@ namespace SRPFIQ_Api.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class UsersController(IUserService userService) : ControllerBase
+    public class UsersController : ControllerBase
     {
-        private readonly IUserService _userService = userService;
+        private readonly IUserService _userService;
+
+        public UsersController(IUserService userService)
+        {
+            _userService = userService;
+        }
 
         // GET: api/Users
         [HttpGet]
@@ -18,56 +23,16 @@ namespace SRPFIQ_Api.Controllers
             return Ok(users);
         }
 
-        // GET: api/Users/5
-        [HttpGet("{id}")]
-        public async Task<ActionResult<UserDTO>> GetById(int id)
-        {
-            var user = await _userService.GetByIdAsync(id);
-            if (user == null)
-                return NotFound();
-
-            return Ok(user);
-        }
-
         // POST: api/Users
         [HttpPost]
-        public async Task<ActionResult<UserDTO>> Create([FromBody] UserDTO userDto)
+        public async Task<ActionResult<UserDTO>> Create([FromBody] UserCreateDTO userDto)
         {
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
 
             var createdUser = await _userService.CreateAsync(userDto);
 
-            return CreatedAtAction(nameof(GetById), new { id = createdUser.Id }, createdUser);
-        }
-
-        // PUT: api/Users/5
-        [HttpPut("{id}")]
-        public async Task<IActionResult> Update(int id, [FromBody] UserDTO userDto)
-        {
-            if (id != userDto.Id)
-                return BadRequest("ID mismatch");
-
-            var existingUser = await _userService.GetByIdAsync(id);
-            if (existingUser == null)
-                return NotFound();
-
-            await _userService.UpdateAsync(id, userDto);
-
-            return NoContent();
-        }
-
-        // DELETE: api/Users/5
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> Delete(int id)
-        {
-            var existingUser = await _userService.GetByIdAsync(id);
-            if (existingUser == null)
-                return NotFound();
-
-            await _userService.DeleteAsync(id);
-
-            return NoContent();
+            return CreatedAtAction(nameof(GetAll), new { id = createdUser.Id }, createdUser);
         }
     }
 }
