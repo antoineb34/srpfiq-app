@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using SRPFIQ_ApplicationCore.Interfaces;
 using SRPFIQ_ApplicationCore.DTO.Users;

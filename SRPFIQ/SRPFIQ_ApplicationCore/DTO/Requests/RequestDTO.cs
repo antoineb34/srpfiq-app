@@ -1,5 +1,6 @@
 ﻿using SRPFIQ_ApplicationCore.Entites;
 
+
 namespace SRPFIQ_ApplicationCore.DTO.Requests
 {
     public class RequestDTO
