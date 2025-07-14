@@ -13,16 +13,16 @@ namespace SRPFIQ_MVC.Controllers
             _resourcesService = resourcesService ?? throw new ArgumentNullException(nameof(resourcesService));
         }
         // GET: ResourcesController
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(int start = 0, int limit = 10)
         {
-            var resources = await _resourcesService.GetAllResourcesAsync();
-            return View(resources);
+            var paginatedResources = await _resourcesService.GetAllAsync(start, limit);
+            return View(paginatedResources);
         }
 
         // GET: ResourcesController/Details/5
         public async Task<IActionResult> Details(int id)
         {
-            var resource = await _resourcesService.GetResourceByIdAsync(id);
+            var resource = await _resourcesService.GetByIdAsync(id);
             if (resource == null) return NotFound();
             return View(resource);
         }

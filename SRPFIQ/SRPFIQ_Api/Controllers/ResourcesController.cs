@@ -1,169 +1,81 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
+﻿using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
-using SRPFIQ_ApplicationCore.Entites;
-using SRPFIQ_Infrastructure.Data;
+using SRPFIQ_ApplicationCore.Interfaces;
+using SRPFIQ_ApplicationCore.DTO.Resources;
+using SRPFIQ_ApplicationCore.DTO.Pagination;
 
 namespace SRPFIQ_Api.Controllers
 {
+    [ApiController]
     [Route("api/[controller]")]
-    public class ResourcesController : Controller
+    public class ResourcesController : ControllerBase
     {
-        private readonly SRPFIQContext _context;
+        private readonly IResourcesService _resourceService;
 
-        public ResourcesController(SRPFIQContext context)
+        public ResourcesController(IResourcesService resourceService)
         {
-            _context = context;
+            _resourceService = resourceService;
         }
 
-        // GET: Resources
+        // GET: api/Resources
         [HttpGet]
-        public async Task<IActionResult> Index()
+        public async Task<ActionResult<PaginatedResponse<ResourcesDTO>>> GetAll([FromQuery] int start = 0, [FromQuery] int limit = 10)
         {
-            var sRPFIQContext = _context.Resources.Include(r => r.City);
-            return View(await sRPFIQContext.ToListAsync());
+            var resources = await _resourceService.GetAllAsync(start, limit);
+            return Ok(resources);
         }
 
-        // GET: Resources/Details/5
+        // GET: api/Resources/5
         [HttpGet("{id}")]
-        public async Task<IActionResult> Details(int? id)
+        public async Task<ActionResult<ResourcesDTO>> GetById(int id)
         {
-            if (id == null)
-            {
+            var resource = await _resourceService.GetByIdAsync(id);
+            if (resource == null)
                 return NotFound();
-            }
 
-            var resources = await _context.Resources
-                .Include(r => r.City)
-                .FirstOrDefaultAsync(m => m.ID == id);
-            if (resources == null)
-            {
-                return NotFound();
-            }
-
-            return View(resources);
+            return Ok(resource);
         }
 
-        // GET: Resources/Create
-        public IActionResult Create()
-        {
-            ViewData["IdResourceCity"] = new SelectList(_context.ResourceCities, "ID", "Name");
-            return View();
-        }
-
-        // POST: Resources/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+        // POST: api/Resources
         [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("ID,Name,PhoneNumber,IdResourceCity,Address,BusNearby")] Resources resources)
+        public async Task<ActionResult<ResourcesDTO>> Create([FromBody] ResourcesDTO resourceDto)
         {
-            if (ModelState.IsValid)
-            {
-                _context.Add(resources);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
-            }
-            ViewData["IdResourceCity"] = new SelectList(_context.ResourceCities, "ID", "Name", resources.IdResourceCity);
-            return View(resources);
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
+            var createdResource = await _resourceService.CreateAsync(resourceDto);
+
+            return CreatedAtAction(nameof(GetById), new { id = createdResource.ID }, createdResource);
         }
 
-        // GET: Resources/Edit/5
+        // PUT: api/Resources/5
         [HttpPut("{id}")]
-        public async Task<IActionResult> Edit(int? id)
+        public async Task<IActionResult> Update(int id, [FromBody] ResourcesDTO resourceDto)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
+            if (id != resourceDto.ID)
+                return BadRequest("ID mismatch");
 
-            var resources = await _context.Resources.FindAsync(id);
-            if (resources == null)
-            {
+            var existingResource = await _resourceService.GetByIdAsync(id);
+            if (existingResource == null)
                 return NotFound();
-            }
-            ViewData["IdResourceCity"] = new SelectList(_context.ResourceCities, "ID", "Name", resources.IdResourceCity);
-            return View(resources);
+
+            await _resourceService.UpdateAsync(id, resourceDto);
+
+            return NoContent();
         }
 
-        // POST: Resources/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("ID,Name,PhoneNumber,IdResourceCity,Address,BusNearby")] Resources resources)
-        {
-            if (id != resources.ID)
-            {
-                return NotFound();
-            }
-
-            if (ModelState.IsValid)
-            {
-                try
-                {
-                    _context.Update(resources);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!ResourcesExists(resources.ID))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
-                return RedirectToAction(nameof(Index));
-            }
-            ViewData["IdResourceCity"] = new SelectList(_context.ResourceCities, "ID", "Name", resources.IdResourceCity);
-            return View(resources);
-        }
-
-        // GET: Resources/Delete/5
+        // DELETE: api/Resources/5
         [HttpDelete("{id}")]
-        public async Task<IActionResult> Delete(int? id)
+        public async Task<IActionResult> Delete(int id)
         {
-            if (id == null)
-            {
+            var existingResource = await _resourceService.GetByIdAsync(id);
+            if (existingResource == null)
                 return NotFound();
-            }
 
-            var resources = await _context.Resources
-                .Include(r => r.City)
-                .FirstOrDefaultAsync(m => m.ID == id);
-            if (resources == null)
-            {
-                return NotFound();
-            }
+            await _resourceService.DeleteAsync(id);
 
-            return View(resources);
-        }
-
-        // POST: Resources/Delete/5
-        [HttpPost, ActionName("Delete")]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int id)
-        {
-            var resources = await _context.Resources.FindAsync(id);
-            if (resources != null)
-            {
-                _context.Resources.Remove(resources);
-            }
-
-            await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
-        }
-
-        private bool ResourcesExists(int id)
-        {
-            return _context.Resources.Any(e => e.ID == id);
+            return NoContent();
         }
     }
 }

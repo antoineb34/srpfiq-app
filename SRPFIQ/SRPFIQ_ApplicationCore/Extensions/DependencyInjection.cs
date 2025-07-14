@@ -1,6 +1,8 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using AutoMapper;
 using System.Reflection;
+using SRPFIQ_ApplicationCore.Interfaces;
+using SRPFIQ_ApplicationCore.Services;
 
 namespace SRPFIQ_ApplicationCore.Extensions
 {
@@ -11,6 +13,8 @@ namespace SRPFIQ_ApplicationCore.Extensions
         {
             // Register all AutoMapper profiles in this assembly (AppCore)
             services.AddAutoMapper(Assembly.GetExecutingAssembly());
+
+            services.AddScoped<IResourcesService, ResourcesService>();
 
             return services;
         }
