@@ -9,14 +9,9 @@ namespace SRPFIQ_Api.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class ResourcesController : ControllerBase
+    public class ResourcesController(IResourcesService resourceService) : ControllerBase
     {
-        private readonly IResourcesService _resourceService;
-
-        public ResourcesController(IResourcesService resourceService)
-        {
-            _resourceService = resourceService;
-        }
+        private readonly IResourcesService _resourceService = resourceService;
 
         // GET: api/Resources
         [HttpGet]

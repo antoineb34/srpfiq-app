@@ -5,16 +5,10 @@ using System.Diagnostics;
 
 namespace SRPFIQ_MVC.Controllers
 {
-    public class HomeController : Controller
+    public class HomeController(ILogger<HomeController> logger, IApiClientService apiClient) : Controller
     {
-        private readonly ILogger<HomeController> _logger;
-        private readonly IApiClientService _apiClient;
-
-        public HomeController(ILogger<HomeController> logger, IApiClientService apiClient)
-        {
-            _logger = logger;
-            _apiClient = apiClient;
-        }
+        private readonly ILogger<HomeController> _logger = logger;
+        private readonly IApiClientService _apiClient = apiClient;
 
         public IActionResult Index()
         {

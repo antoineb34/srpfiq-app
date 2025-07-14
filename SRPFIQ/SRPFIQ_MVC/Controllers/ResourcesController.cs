@@ -4,14 +4,10 @@ using SRPFIQ_MVC.Interfaces;
 
 namespace SRPFIQ_MVC.Controllers
 {
-    public class ResourcesController : Controller
+    public class ResourcesController(IResourcesService resourcesService) : Controller
     {
-        private readonly IResourcesService _resourcesService;
+        private readonly IResourcesService _resourcesService = resourcesService ?? throw new ArgumentNullException(nameof(resourcesService));
 
-        public ResourcesController(IResourcesService resourcesService)
-        {
-            _resourcesService = resourcesService ?? throw new ArgumentNullException(nameof(resourcesService));
-        }
         // GET: ResourcesController
         public async Task<IActionResult> Index(int start = 0, int limit = 10)
         {
