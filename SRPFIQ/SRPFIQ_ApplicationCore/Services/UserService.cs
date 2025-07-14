@@ -3,10 +3,8 @@ using SRPFIQ_ApplicationCore.DTO.Resources;
 using SRPFIQ_ApplicationCore.DTO.Users;
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_ApplicationCore.Interfaces;
-using SRPFIQ_ApplicationCore.Interfaces.Users;
-using System.Text;
 
-namespace SRPFIQ_ApplicationCore.Services.Users
+namespace SRPFIQ_ApplicationCore.Services
 {
     public class UserService : IUserService
     {

@@ -52,6 +52,6 @@ namespace SRPFIQ_ApplicationCore.DTO.Users
         public DateTime CreatedDate { get; set; }
 
         public DateTime LastModifiedDate { get; set; }
-        public ICollection<User> Users { get; set; } = new List<User>();
+        public List<User> Users { get; set; } = new List<User>();
     }
 }

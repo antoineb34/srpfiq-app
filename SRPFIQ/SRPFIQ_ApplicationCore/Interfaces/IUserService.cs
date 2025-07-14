@@ -1,7 +1,6 @@
-﻿using SRPFIQ_ApplicationCore.DTO.Resources;
-using SRPFIQ_ApplicationCore.DTO.Users;
+﻿using SRPFIQ_ApplicationCore.DTO.Users;
 
-namespace SRPFIQ_ApplicationCore.Interfaces.Users
+namespace SRPFIQ_ApplicationCore.Interfaces
 {
     public interface IUserService
     {

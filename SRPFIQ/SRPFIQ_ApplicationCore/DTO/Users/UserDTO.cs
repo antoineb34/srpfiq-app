@@ -28,8 +28,8 @@ namespace SRPFIQ_ApplicationCore.DTO.Users
 
         public DateTime CreatedDate { get; set; }
         public DateTime LastModifiedDate { get; set; }
-        public ICollection<UserRoles> UserRoles { get; set; }
-        public ICollection<Request> Request { get; set; }
+        public List<UserRoles> UserRoles { get; set; }
+        public List<Request> Request { get; set; }
 
     }
 }

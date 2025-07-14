@@ -15,6 +15,6 @@ namespace SRPFIQ_ApplicationCore.DTO.Users
         public string Name { get; set; }
 
         public bool Active { get; set; } = true;
-        public ICollection<User> User { get; set; }
+        public List<User> User { get; set; }
     }
 }
