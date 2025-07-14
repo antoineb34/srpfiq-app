@@ -45,7 +45,7 @@ namespace SRPFIQ_ApplicationCore.Services
             throw new NotImplementedException();
         }
 
-        public Task<UserDTO> UpdateAsync(int id, UserUpdateDTO dto)
+        public Task<UserDTO> UpdateAsync(int id)
         {
             throw new NotImplementedException();
         }
