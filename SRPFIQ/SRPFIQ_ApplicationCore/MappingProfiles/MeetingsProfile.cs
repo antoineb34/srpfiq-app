@@ -3,15 +3,14 @@ using SRPFIQ_ApplicationCore.DTO;
 using SRPFIQ_ApplicationCore.DTO.Users;
 using SRPFIQ_ApplicationCore.Entites;
 
-
 namespace SRPFIQ_ApplicationCore.MappingProfiles
 {
-    public class UserRolesProfile : Profile
+    public class MeetingsProfile : Profile
     {
-        public UserRolesProfile() 
+        public MeetingsProfile()
         {
-            CreateMap<UserRoles, UserRolesDTO>();
-            CreateMap<UserRolesDTO, UserRoles>();
+            CreateMap<Meetings, MeetingsDTO>();
+            CreateMap<MeetingsDTO, Meetings>();
         }
     }
 }
