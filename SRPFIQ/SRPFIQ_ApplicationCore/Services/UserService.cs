@@ -5,18 +5,12 @@ using SRPFIQ_ApplicationCore.Interfaces;
 
 namespace SRPFIQ_ApplicationCore.Services
 {
-    public class UserService : IUserService
+    public class UserService(
+        IRepositoryCRUD<User> repositoryCRUD,
+        IMapper mapper) : IUserService
     {
-        private readonly IRepositoryCRUD<User> _repositoryCRUD;
-        private readonly IMapper _mapper;
-
-        public UserService(
-            IRepositoryCRUD<User> repositoryCRUD,
-            IMapper mapper)
-        {
-            _repositoryCRUD = repositoryCRUD;
-            _mapper = mapper;
-        }
+        private readonly IRepositoryCRUD<User> _repositoryCRUD = repositoryCRUD;
+        private readonly IMapper _mapper = mapper;
 
         public async Task<UserDTO> CreateAsync(UserCreateDTO dto)
         {

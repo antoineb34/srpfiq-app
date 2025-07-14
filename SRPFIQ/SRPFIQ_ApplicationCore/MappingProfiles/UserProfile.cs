@@ -14,7 +14,6 @@ namespace SRPFIQ_ApplicationCore.MappingProfiles
 
             // Map CreateDTO → Entity
             CreateMap<UserCreateDTO, User>()
-                .ForMember(dest => dest.PasswordHash, opt => opt.MapFrom(src => src.Password))
                 .ForMember(dest => dest.UserRoles, opt => opt.Ignore());
         }
     }
