@@ -1,32 +1,54 @@
 @model SRPFIQ_MVC.Models.Users.UserLoginViewModel
 
-<h1>Login</h1>
+@{
+    ViewData["Title"] = "Connexion";
+}
 
-<form asp-action="Login" method="post">
-    <div class="mb-3">
-        <label asp-for="UserName" class="form-label"></label>
-        <input asp-for="UserName" class="form-control" />
-        <span asp-validation-for="UserName" class="text-danger"></span>
+<div class="login-page">
+    <img src="~/images/bg-login-screen.png" class="background-image" alt="" />
+
+    <div class="login-card-container">
+        <div class="card login-card shadow-sm">
+            <div class="card-body text-center p-3">
+                <img src="~/images/logo.png" alt="Logo" class="login-logo mb-3" />
+                <h4 class="mb-3 text-brand-green">Bienvenue</h4>
+
+                <form asp-action="Login" method="post" novalidate>
+                    <div class="input-group mb-2">
+                        <span class="input-group-text"><i class="fa fa-user"></i></span>
+                        <input asp-for="UserName" class="form-control" placeholder="Nom d’utilisateur" />
+                    </div>
+                    <span asp-validation-for="UserName" class="text-danger small mb-2 d-block"></span>
+
+                    <div class="input-group mb-3">
+                        <span class="input-group-text"><i class="fa fa-lock"></i></span>
+                        <input asp-for="Password" type="password" class="form-control" placeholder="Mot de passe" />
+                    </div>
+                    <span asp-validation-for="Password" class="text-danger small mb-2 d-block"></span>
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fa fa-sign-in-alt me-2"></i>Se connecter
+                    </button>
+                </form>
+
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="alert alert-danger mt-3">
+                        Nom d’utilisateur ou mot de passe invalide.
+                    </div>
+                }
+            </div>
+        </div>
     </div>
+</div>
 
-    <div class="mb-3">
-        <label asp-for="Password" class="form-label"></label>
-        <input asp-for="Password" type="password" class="form-control" />
-        <span asp-validation-for="Password" class="text-danger"></span>
-    </div>
 
-    <button type="submit" class="btn btn-primary">Login</button>
-</form>
 
-@if (!ViewData.ModelState.IsValid)
-{
-    <div class="alert alert-danger">
-        Invalid login attempt.
-    </div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
 }
 
 @section Scripts {
-    @{
-        await Html.RenderPartialAsync("_ValidationScriptsPartial");
-    }
+    @await Html.PartialAsync("_ValidationScriptsPartial")
 }
