@@ -5,14 +5,9 @@ using SRPFIQ_MVC.Models.Pagination;
 
 namespace SRPFIQ_MVC.Services
 {
-    public class ResourcesService : IResourcesService
+    public class ResourcesService(IApiClientService apiClient) : IResourcesService
     {
-        private readonly IApiClientService _apiClient;
-
-        public ResourcesService(IApiClientService apiClient)
-        {
-            _apiClient = apiClient;
-        }
+        private readonly IApiClientService _apiClient = apiClient;
 
         public async Task<PaginatedViewModel<ResourceViewModel>> GetAllAsync(int start = 0, int limit = 10)
         {

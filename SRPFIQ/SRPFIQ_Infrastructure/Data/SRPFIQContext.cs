@@ -3,13 +3,8 @@ using SRPFIQ_ApplicationCore.Entites;
 
 namespace SRPFIQ_Infrastructure.Data
 {
-    public class SRPFIQContext : DbContext
+    public class SRPFIQContext(DbContextOptions<SRPFIQContext> options) : DbContext(options)
     {
-        public SRPFIQContext(DbContextOptions<SRPFIQContext> options)
-        : base(options)
-        {
-        }
-
         public DbSet<User> User { get; set; }
         public DbSet<UserRoles> UserRoles { get; set; }
         public DbSet<Resources> Resources { get; set; }
@@ -67,7 +62,7 @@ namespace SRPFIQ_Infrastructure.Data
         );
 
             modelBuilder.Entity<BirthPlaces>().HasData(
-                  new BirthPlaces { ID = 1, Name = "CHUL", Active=true },
+                  new BirthPlaces { ID = 1, Name = "CHUL", Active = true },
                   new BirthPlaces { ID = 2, Name = "Hôpital St-François ", Active = true },
                   new BirthPlaces { ID = 3, Name = "CHAU de Lévis ", Active = true },
                   new BirthPlaces { ID = 4, Name = "M.d.N de la Capitale", Active = true },
@@ -85,7 +80,7 @@ namespace SRPFIQ_Infrastructure.Data
                 new MedicalTransferReasons { ID = 6, Code = "F6", Name = "Hémorragie" }
             );
             modelBuilder.Entity<ResourceCities>().HasData(
-                new ResourceCities { ID = 1, Name = "Sainte-Foy", Active = true, CreatedDate= DateTime.Now.Date },
+                new ResourceCities { ID = 1, Name = "Sainte-Foy", Active = true, CreatedDate = DateTime.Now.Date },
                 new ResourceCities { ID = 2, Name = "D’Youville", Active = true, CreatedDate = DateTime.Now.Date },
                 new ResourceCities { ID = 3, Name = "Limoilou", Active = true, CreatedDate = DateTime.Now.Date },
                 new ResourceCities { ID = 4, Name = "Beauport", Active = true, CreatedDate = DateTime.Now.Date },
@@ -386,5 +381,5 @@ namespace SRPFIQ_Infrastructure.Data
             .WithMany() // ou .WithMany("RequestsClosed") si l’inverse est défini
             .HasForeignKey(r => r.IdUserClosedBy);
         }
-    } 
+    }
 }

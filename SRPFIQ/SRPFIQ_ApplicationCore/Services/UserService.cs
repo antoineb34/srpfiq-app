@@ -10,31 +10,34 @@ namespace SRPFIQ_ApplicationCore.Services
         private readonly IRepositoryCRUD<User> _repositoryCRUD;
         private readonly IMapper _mapper;
 
-        public UserService(IRepositoryCRUD<User> repositoryCRUD, IMapper mapper)
+        public UserService(
+            IRepositoryCRUD<User> repositoryCRUD,
+            IMapper mapper)
         {
             _repositoryCRUD = repositoryCRUD;
             _mapper = mapper;
         }
 
-        public async Task<UserDTO> CreateAsync(UserDTO dto)
+        public async Task<UserDTO> CreateAsync(UserCreateDTO dto)
         {
+            // Map DTO → Entity
             var user = _mapper.Map<User>(dto);
+
+            // For now, save plain password as PasswordHash
+            user.PasswordHash = dto.Password;
+
+            // Skip roles entirely for now
+            user.UserRoles = [];
+
             await _repositoryCRUD.AddAsync(user);
             await _repositoryCRUD.SaveChangesAsync();
 
             return _mapper.Map<UserDTO>(user);
         }
 
-        public async Task<bool> DeleteAsync(int id)
+        public Task<bool> DeleteAsync(int id)
         {
-            var user = await _repositoryCRUD.GetByIdAsync(id);
-            if (user == null)
-                return false;
-
-            await _repositoryCRUD.DeleteAsync(user);
-            await _repositoryCRUD.SaveChangesAsync();
-
-            return true;
+            throw new NotImplementedException();
         }
 
         public async Task<IEnumerable<UserDTO>> GetAllAsync()
@@ -43,26 +46,14 @@ namespace SRPFIQ_ApplicationCore.Services
             return _mapper.Map<IEnumerable<UserDTO>>(users);
         }
 
-        public async Task<UserDTO?> GetByIdAsync(int id)
+        public Task<UserDTO?> GetByIdAsync(int id)
         {
-            var user = await _repositoryCRUD.GetByIdAsync(id);
-            if (user == null)
-                return null;
-
-            return _mapper.Map<UserDTO>(user);
+            throw new NotImplementedException();
         }
 
-        public async Task<bool> UpdateAsync(int id, UserDTO dto)
+        public Task<UserDTO> UpdateAsync(int id, UserUpdateDTO dto)
         {
-            var user = await _repositoryCRUD.GetByIdAsync(id);
-            if (user == null)
-                return false;
-
-            _mapper.Map(dto, user);
-            await _repositoryCRUD.UpdateAsync(user);
-            await _repositoryCRUD.SaveChangesAsync();
-
-            return true;
+            throw new NotImplementedException();
         }
     }
 }

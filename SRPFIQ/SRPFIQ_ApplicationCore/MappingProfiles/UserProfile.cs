@@ -9,11 +9,13 @@ namespace SRPFIQ_ApplicationCore.MappingProfiles
     {
         public UserProfile()
         {
+            // Map Entity → DTO for display
             CreateMap<User, UserDTO>();
-            CreateMap<UserDTO, User>();
 
-            CreateMap<UserRoles, UserRolesDTO>();
-            CreateMap<UserRolesDTO, UserRoles>();
+            // Map CreateDTO → Entity
+            CreateMap<UserCreateDTO, User>()
+                .ForMember(dest => dest.PasswordHash, opt => opt.MapFrom(src => src.Password))
+                .ForMember(dest => dest.UserRoles, opt => opt.Ignore());
         }
     }
 }

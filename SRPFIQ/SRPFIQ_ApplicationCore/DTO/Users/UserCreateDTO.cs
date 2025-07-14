@@ -14,6 +14,6 @@ namespace SRPFIQ_ApplicationCore.DTO.Users
 
         public bool MustChangePassword { get; set; }
 
-        public List<int> UserRoleIds { get; set; } = new();
+        public List<int> UserRoleIds { get; set; } = [];
     }
 }
