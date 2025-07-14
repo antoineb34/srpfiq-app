@@ -11,6 +11,8 @@ namespace SRPFIQ_MVC.Extensions
             services.AddScoped<IApiClientService, ApiClientService>();
             services.AddScoped<IResourcesService, ResourcesService>();
             services.AddScoped<IUserService, UserService>();
+            services.AddScoped<IAuthService, AuthService>();
+
 
             return services;
         }

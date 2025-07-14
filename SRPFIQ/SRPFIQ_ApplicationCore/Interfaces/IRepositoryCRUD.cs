@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace SRPFIQ_ApplicationCore.Interfaces
+﻿namespace SRPFIQ_ApplicationCore.Interfaces
 {
     public interface IRepositoryCRUD<T> where T : class
     {
