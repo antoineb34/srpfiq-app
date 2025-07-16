@@ -21,7 +21,13 @@ namespace SRPFIQ_ApplicationCore.Services
             user.PasswordHash = dto.Password;
 
             // Skip roles entirely for now
-            user.UserRoles = [];
+            user.UserRoles =
+            [
+                new() {
+                    ID = 1
+                }
+            ];
+
 
             await _repositoryCRUD.AddAsync(user);
             await _repositoryCRUD.SaveChangesAsync();
