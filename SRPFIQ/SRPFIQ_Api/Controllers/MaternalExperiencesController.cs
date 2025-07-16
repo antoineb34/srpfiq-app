@@ -1,16 +1,17 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using SRPFIQ_ApplicationCore.DTO.MaternalExperiences;
-using SRPFIQ_ApplicationCore.Interfaces.maternalExperiences;
+using SRPFIQ_ApplicationCore.Interfaces;
+using SRPFIQ_MVC.Models.MaternalExperiences;
 
 namespace SRPFIQ_Api.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class MaternalExperiencesController : Controller
+    public class MaternalExperiencesController : ControllerBase
     {
         private readonly IMaternalExperiencesService _maternalExperiencesService;
+
         public MaternalExperiencesController(IMaternalExperiencesService maternalExperiencesService)
         {
             _maternalExperiencesService = maternalExperiencesService ?? throw new ArgumentNullException(nameof(maternalExperiencesService));
@@ -18,26 +19,20 @@ namespace SRPFIQ_Api.Controllers
 
         // GET: MaternalExperiencesController
         [HttpGet]
-        public async Task<ActionResult>Index()
+        public async Task<ActionResult>GetAll()
         {
             var maternalExperiencesService = await _maternalExperiencesService.GetAllAsync();
-            return View(maternalExperiencesService);
+            
+            return Ok(maternalExperiencesService);
         }
 
         // GET: MaternalExperiencesController/Details/5
-        [HttpGet("MaternalExperiences/detail")]
-        public async Task<ActionResult> Details(int id)
+        [HttpGet("MaternalExperiences/details/{id}")]
+        public async Task<ActionResult> GetById(int id)
         {
             var maternalExperiencesService = await _maternalExperiencesService.GetByIdAsync(id);
             if (maternalExperiencesService == null) return NotFound();
-            return View(maternalExperiencesService);
-        }
-
-        // GET: MaternalExperiencesController/Create
-        [HttpGet("MaternalExperiences/create")]
-        public ActionResult Create()
-        {
-            return View();
+            return Ok(maternalExperiencesService);
         }
 
         // POST: MaternalExperiencesController/Create
@@ -45,28 +40,13 @@ namespace SRPFIQ_Api.Controllers
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> Create(MaternalExperiencesDTO maternalExperience)
         {
-            if (ModelState.IsValid)
+            if (!ModelState.IsValid)
             {
-                await _maternalExperiencesService.CreateAsync(maternalExperience);
-                return RedirectToAction(nameof(Index));
+                return BadRequest(ModelState);
             }
-           
-            return View();
-        }
+            var createdMaternalExperiences = await _maternalExperiencesService.CreateAsync(maternalExperience);
 
-        // GET: MaternalExperiencesController/Edit/5
-        [HttpGet("MaternalExperiences/edit/{id}")]
-
-        public async Task<ActionResult> Edit(int id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var maternalExperience = await _maternalExperiencesService.GetByIdAsync(id);
-            if (maternalExperience == null) return NotFound();
-            return View(maternalExperience);
+            return CreatedAtAction(nameof(GetById), new { id = createdMaternalExperiences.ID }, createdMaternalExperiences);
         }
 
         // POST: MaternalExperiencesController/Edit/5
@@ -74,32 +54,27 @@ namespace SRPFIQ_Api.Controllers
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> Edit(int id, MaternalExperiencesDTO maternalExperience)
         {
-            if (ModelState.IsValid)
-            {
-                await _maternalExperiencesService.UpdateAsync(id, maternalExperience);
 
-                return RedirectToAction(nameof(Edit));
-            }
-            return View(maternalExperience);
-        }
+           var existingMaternalExperience= await _maternalExperiencesService.GetByIdAsync(id);
 
-        // GET: MaternalExperiencesController/Delete/5
-        [HttpGet("MaternalExperiences/delete")]
-        public async Task<ActionResult>Delete(int id)
-        {
-            if (id == null) return NotFound();
-            var maternalExperience = await _maternalExperiencesService.GetByIdAsync(id);
-            if (maternalExperience == null) return NotFound();
-            return View(maternalExperience);
+            if (existingMaternalExperience == null)
+                return NotFound();
+
+            await _maternalExperiencesService.UpdateAsync(id, maternalExperience);
+            return NoContent();
         }
 
         // POST: MaternalExperiencesController/Delete/5
         [HttpDelete("{id}")]
         [ValidateAntiForgeryToken]
-        public async Task<ActionResult> ConfirmDelete(int id)
+        public async Task<ActionResult> Delete(int id)
         {
             var maternalExperience = await _maternalExperiencesService.GetByIdAsync(id);
-            return RedirectToAction(nameof(Index), "api/MaternalExperiences");
+            if (maternalExperience == null)
+                return NotFound();
+
+            await _maternalExperiencesService.DeleteAsync(id);
+            return NoContent();
         }
     }
 }

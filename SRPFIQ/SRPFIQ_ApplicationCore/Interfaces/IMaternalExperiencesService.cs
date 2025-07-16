@@ -1,7 +1,7 @@
 ﻿using SRPFIQ_ApplicationCore.DTO.MaternalExperiences;
 using SRPFIQ_ApplicationCore.Entites;
 
-namespace SRPFIQ_ApplicationCore.Interfaces.maternalExperiences
+namespace SRPFIQ_ApplicationCore.Interfaces
 {
     public interface IMaternalExperiencesService
     {

@@ -24,6 +24,7 @@
   <ItemGroup>
     <ProjectReference Include="..\SRPFIQ_ApplicationCore\SRPFIQ_ApplicationCore.csproj" />
     <ProjectReference Include="..\SRPFIQ_Infrastructure\SRPFIQ_Infrastructure.csproj" />
+    <ProjectReference Include="..\SRPFIQ_MVC\SRPFIQ_MVC.csproj" />
   </ItemGroup>
 
 </Project>

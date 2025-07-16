@@ -14,6 +14,8 @@ namespace SRPFIQ_ApplicationCore.Extensions
             // Register all AutoMapper profiles in this assembly (AppCore)
             services.AddAutoMapper(Assembly.GetExecutingAssembly());
 
+            services.AddScoped<IMedicalNotesService, MedicalNotesService>();
+            services.AddScoped<IMaternalExperiencesService, MaternalExperiencesService>();
             services.AddScoped<IResourcesService, ResourcesService>();
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<IAuthService, AuthService>();

@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using SRPFIQ_ApplicationCore.DTO;
-using SRPFIQ_ApplicationCore.Interfaces.MedicalNotes;
+using SRPFIQ_ApplicationCore.Interfaces;
 
 namespace SRPFIQ_Api.Controllers
 {

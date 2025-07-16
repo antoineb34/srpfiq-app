@@ -2,7 +2,6 @@
 using SRPFIQ_ApplicationCore.DTO.MaternalExperiences;
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_ApplicationCore.Interfaces;
-using SRPFIQ_ApplicationCore.Interfaces.maternalExperiences;
 
 namespace SRPFIQ_ApplicationCore.Services
 {

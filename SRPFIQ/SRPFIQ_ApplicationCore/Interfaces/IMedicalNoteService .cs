@@ -2,7 +2,7 @@
 using SRPFIQ_ApplicationCore.DTO.MaternalExperiences;
 using SRPFIQ_ApplicationCore.Entites;
 
-namespace SRPFIQ_ApplicationCore.Interfaces.MedicalNotes
+namespace SRPFIQ_ApplicationCore.Interfaces
 {
     public interface IMedicalNotesService
     {
