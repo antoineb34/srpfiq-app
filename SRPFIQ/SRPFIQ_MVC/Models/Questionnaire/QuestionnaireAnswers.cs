@@ -30,10 +30,10 @@ namespace SRPFIQ_MVC.Models.Questionnaire
         [ForeignKey(nameof(IdQuestionnaire))]
         public Questionnaires Questionnaires { get; set; }
 
-        [ForeignKey(nameof(IdRequest))]
-        public Request Requests { get; set; }
+        //[ForeignKey(nameof(IdRequest))]
+        //public Request Requests { get; set; }
 
-        [ForeignKey(nameof(IdUser))]
-        public User Users { get; set; }
+        //[ForeignKey(nameof(IdUser))]
+        //public User Users { get; set; }
     }
 }
