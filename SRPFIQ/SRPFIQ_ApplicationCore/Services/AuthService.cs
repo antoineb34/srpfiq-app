@@ -11,7 +11,7 @@ namespace SRPFIQ_ApplicationCore.Services
 
         public async Task<UserLoginResponseDTO?> LoginAsync(UserLoginRequestDTO loginDto)
         {
-            var users = await _userRepo.GetAllAsync();
+            var users = await _userRepo.GetAllAsync(u => u.UserRoles);
 
             var user = users.FirstOrDefault(u =>
                 u.UserName == loginDto.UserName &&

@@ -22,9 +22,12 @@ namespace SRPFIQ_ApplicationCore.Services
                 new(JwtRegisteredClaimNames.FamilyName, user.LastName ?? "")
             };
 
-            foreach (var role in user.UserRoles)
+            foreach (var role in user.UserRoles ?? Enumerable.Empty<UserRoles>())
             {
-                claims.Add(new Claim(ClaimTypes.Role, role.Name));
+                if (!string.IsNullOrEmpty(role?.Name))
+                {
+                    claims.Add(new Claim(ClaimTypes.Role, role.Name));
+                }
             }
 
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Jwt:Key"]!));
