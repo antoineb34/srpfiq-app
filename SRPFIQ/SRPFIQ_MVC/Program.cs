@@ -14,7 +14,7 @@ builder.Services.AddCors(options =>
     options.AddPolicy(name: MyAllowSpecificOrigins,
                       policy =>
                       {
-                          policy.WithOrigins("http://localhost:5146")
+                          policy.WithOrigins(apiBaseUrl)
                                 .AllowAnyHeader()
                                 .AllowAnyMethod();
                       });
@@ -41,6 +41,6 @@ app.UseCors(MyAllowSpecificOrigins);
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
+    pattern: "{controller=Auth}/{action=Login}/{id?}");
 
 app.Run();

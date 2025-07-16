@@ -2,17 +2,10 @@
 
 namespace SRPFIQ_MVC.Services
 {
-    public class ApiClientService : IApiClientService
+    public class ApiClientService(IHttpClientFactory httpClientFactory, IConfiguration configuration) : IApiClientService
     {
-        private readonly IHttpClientFactory _httpClientFactory;
-        private readonly string _baseUrl;
-
-        public ApiClientService(IHttpClientFactory httpClientFactory, IConfiguration configuration)
-        {
-            _httpClientFactory = httpClientFactory;
-            _baseUrl = configuration.GetValue<string>("ApiSettings:BaseUrl") ?? throw new Exception("Base URL missing");
-
-        }
+        private readonly IHttpClientFactory _httpClientFactory = httpClientFactory;
+        private readonly string _baseUrl = configuration.GetValue<string>("ApiSettings:BaseUrl") ?? throw new Exception("Base URL missing");
 
         private HttpClient CreateClient()
         {

@@ -1,13 +1,14 @@
-﻿using SRPFIQ_MVC.Models.Resources;
+﻿using SRPFIQ_MVC.Models.Pagination;
+using SRPFIQ_MVC.Models.Resources;
 
 namespace SRPFIQ_MVC.Interfaces
 {
     public interface IResourcesService
     {
-        Task<List<ResourceViewModel>> GetAllResourcesAsync();
-        Task<ResourceViewModel?> GetResourceByIdAsync(int id);
-        Task<ResourceViewModel> CreateResourceAsync(ResourceViewModel resource);
-        Task<ResourceViewModel> UpdateResourceAsync(int id, ResourceViewModel resource);
-        Task DeleteResourceAsync(int id);
+        Task<PaginatedViewModel<ResourceViewModel>> GetAllAsync(int start = 0, int limit = 10);
+        Task<ResourceViewModel?> GetByIdAsync(int id);
+        Task<ResourceViewModel> CreateAsync(ResourceViewModel resource);
+        Task<ResourceViewModel> UpdateAsync(int id, ResourceViewModel resource);
+        Task DeleteAsync(int id);
     }
 }

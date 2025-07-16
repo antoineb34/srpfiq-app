@@ -17,6 +17,9 @@ namespace SRPFIQ_ApplicationCore.Extensions
             services.AddAutoMapper(Assembly.GetExecutingAssembly());
 
             services.AddScoped<IResourcesService, ResourcesService>();
+            services.AddScoped<IUserService, UserService>();
+            services.AddScoped<IAuthService, AuthService>();
+
             services.AddScoped<IQuestionnaireService, QuestionnaireService>();
             services.AddScoped<IQuestionnaireAnswerService, QuestionnaireAnswerService>();
             services.AddScoped<IQuestionnaireQuestionService, QuestionnaireQuestionService>();

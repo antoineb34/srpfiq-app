@@ -1,33 +1,31 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using SRPFIQ_ApplicationCore.DTO.Resources;
+﻿using System.Collections.Generic;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
 using SRPFIQ_ApplicationCore.Interfaces;
+using SRPFIQ_ApplicationCore.DTO.Resources;
+using SRPFIQ_ApplicationCore.DTO.Pagination;
 
 namespace SRPFIQ_Api.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class ResourcesController : ControllerBase
+    public class ResourcesController(IResourcesService resourceService) : ControllerBase
     {
-        private readonly IResourcesService _resourcesService;
-
-        public ResourcesController(IResourcesService resourcesService)
-        {
-            _resourcesService = resourcesService;
-        }
+        private readonly IResourcesService _resourceService = resourceService;
 
         // GET: api/Resources
         [HttpGet]
-        public async Task<IActionResult> GetAll()
+        public async Task<ActionResult<PaginatedResponse<ResourcesDTO>>> GetAll([FromQuery] int start = 0, [FromQuery] int limit = 10)
         {
-            var resources = await _resourcesService.GetAllAsync();
+            var resources = await _resourceService.GetAllAsync(start, limit);
             return Ok(resources);
         }
 
         // GET: api/Resources/5
         [HttpGet("{id}")]
-        public async Task<IActionResult> GetById(int id)
+        public async Task<ActionResult<ResourcesDTO>> GetById(int id)
         {
-            var resource = await _resourcesService.GetByIdAsync(id);
+            var resource = await _resourceService.GetByIdAsync(id);
             if (resource == null)
                 return NotFound();
 
@@ -36,27 +34,28 @@ namespace SRPFIQ_Api.Controllers
 
         // POST: api/Resources
         [HttpPost]
-        public async Task<IActionResult> Create([FromBody] ResourcesDTO dto)
+        public async Task<ActionResult<ResourcesDTO>> Create([FromBody] ResourcesDTO resourceDto)
         {
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
 
-            var created = await _resourcesService.CreateAsync(dto);
+            var createdResource = await _resourceService.CreateAsync(resourceDto);
 
-            return CreatedAtAction(nameof(GetById), new { id = created.ID }, created);
+            return CreatedAtAction(nameof(GetById), new { id = createdResource.ID }, createdResource);
         }
 
         // PUT: api/Resources/5
         [HttpPut("{id}")]
-        public async Task<IActionResult> Update(int id, [FromBody] ResourcesDTO dto)
+        public async Task<IActionResult> Update(int id, [FromBody] ResourcesDTO resourceDto)
         {
-            if (!ModelState.IsValid)
-                return BadRequest(ModelState);
+            if (id != resourceDto.ID)
+                return BadRequest("ID mismatch");
 
-            var result = await _resourcesService.UpdateAsync(id, dto);
-
-            if (!result)
+            var existingResource = await _resourceService.GetByIdAsync(id);
+            if (existingResource == null)
                 return NotFound();
+
+            await _resourceService.UpdateAsync(id, resourceDto);
 
             return NoContent();
         }
@@ -65,9 +64,11 @@ namespace SRPFIQ_Api.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
-            var result = await _resourcesService.DeleteAsync(id);
-            if (!result)
+            var existingResource = await _resourceService.GetByIdAsync(id);
+            if (existingResource == null)
                 return NotFound();
+
+            await _resourceService.DeleteAsync(id);
 
             return NoContent();
         }

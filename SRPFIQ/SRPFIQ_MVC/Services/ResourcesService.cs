@@ -1,40 +1,50 @@
 ﻿using System.Text.Json;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Models.Resources;
+using SRPFIQ_MVC.Models.Pagination;
 
 namespace SRPFIQ_MVC.Services
 {
-    public class ResourcesService : IResourcesService
+    public class ResourcesService(IApiClientService apiClient) : IResourcesService
     {
-        private readonly IApiClientService _apiClient;
+        private readonly IApiClientService _apiClient = apiClient;
 
-        public ResourcesService(IApiClientService apiClient)
+        public async Task<PaginatedViewModel<ResourceViewModel>> GetAllAsync(int start = 0, int limit = 10)
         {
-            _apiClient = apiClient;
+            var url = $"api/Resources?start={start}&limit={limit}";
+
+            var result = await _apiClient.GetAsync<PaginatedViewModel<ResourceViewModel>>(url);
+
+            if (result == null)
+            {
+                return new PaginatedViewModel<ResourceViewModel>
+                {
+                    Items = [],
+                    Start = start,
+                    Limit = limit,
+                    TotalCount = 0
+                };
+            }
+
+            return result;
         }
 
-        public async Task<List<ResourceViewModel>> GetAllResourcesAsync()
-        {
-            var result = await _apiClient.GetAsync<List<ResourceViewModel>>("api/Resources");
-            return result ?? [];
-        }
-
-        public async Task<ResourceViewModel?> GetResourceByIdAsync(int id)
+        public async Task<ResourceViewModel?> GetByIdAsync(int id)
         {
             return await _apiClient.GetAsync<ResourceViewModel>($"api/resources/{id}");
         }
 
-        public async Task<ResourceViewModel> CreateResourceAsync(ResourceViewModel resource)
+        public async Task<ResourceViewModel> CreateAsync(ResourceViewModel resource)
         {
             return await _apiClient.PostAsync<ResourceViewModel, ResourceViewModel>("api/resources", resource);
         }
 
-        public async Task<ResourceViewModel> UpdateResourceAsync(int id, ResourceViewModel resource)
+        public async Task<ResourceViewModel> UpdateAsync(int id, ResourceViewModel resource)
         {
             return await _apiClient.PutAsync<ResourceViewModel, ResourceViewModel>($"api/resources/{id}", resource);
         }
 
-        public async Task DeleteResourceAsync(int id)
+        public async Task DeleteAsync(int id)
         {
             await _apiClient.DeleteAsync($"api/resources/{id}");
         }

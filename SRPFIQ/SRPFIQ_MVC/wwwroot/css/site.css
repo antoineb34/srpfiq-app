@@ -1,22 +1,72 @@
-html {
-  font-size: 14px;
-}
-
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
+:root {
+  --brand-green: #3a7d00;
+  --brand-light-green: #a1da73;
+  --brand-orange: #d84b1a;
+  --brand-light-orange: #e99f2e;
+  --bs-primary: var(--brand-green);
+  --bs-secondary: var(--brand-orange);
+  --brand-font: 'Open Sans', sans-serif;
 }
 
 body {
-  margin-bottom: 60px;
+  font-family: var(--brand-font);
+  background-color: #f8f9fa;
+  color: var(--brand-green);
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex-grow: 1;
+}
+
+/* Navbar Branding */
+.navbar-custom {
+  background-color: var(--brand-orange);
+}
+
+.navbar-custom .navbar-brand,
+.navbar-custom .nav-link {
+  color: #fff;
+}
+
+.navbar-custom .nav-link:hover {
+  color: var(--brand-light-green);
+}
+
+/* Footer Branding */
+.footer-custom {
+  background-color: var(--brand-green);
+  color: #fff;
+}
+
+.footer-custom a {
+  color: #fff;
+  text-decoration: underline;
+}
+
+/* General links */
+a {
+  color: var(--brand-green);
+}
+
+a:hover {
+  color: var(--brand-orange);
+}
+
+/* Optional: Customize buttons */
+.btn-primary {
+  background-color: var(--brand-green);
+  border-color: var(--brand-green);
+}
+
+.btn-primary:hover {
+  background-color: #66b328;
+  border-color: #64a82d;
+}
+
+.footer-custom {
+  padding: 1rem 0;
+  background-color: var(--brand-green);
+  color: #fff;
 }
