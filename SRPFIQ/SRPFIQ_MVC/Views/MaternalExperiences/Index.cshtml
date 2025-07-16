@@ -1,0 +1,197 @@
+﻿@model IEnumerable<SRPFIQ_MVC.Models.MaternalExperiences.MaternalExperiencesViewModel>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Index</h1>
+
+<p>
+    <a asp-action="Create">Create New</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.ID)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.IdRequest)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.BirthDate)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.SizeAtBirthDays)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.SizeAtBirthWeeks)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.BabyName)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.BabyGender)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.IdBirthPlace)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.BirthPlaceOther)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.IsNaturalDelivery)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.HadInductionLabor)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.HadNaturalReliefs)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.HadPsychologicalSupport)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.HadMembranesRupture)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.HadEpidural)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.HadOtherAnesthetic)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.HadEpisiotomy)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.HadSuctionCupsForceps)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.HadPlannedCesarean)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.HadUnplannedCesarean)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.HadDeceased)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.HasBeenTransfered)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.IdMedicalTransferReason)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.IsBreastFeedingAtBirth)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.IsBreastFeedingSixWeeks)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.BreastFeedingNotes)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.CreatedDate)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.LastModifiedDate)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.ID)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.IdRequest)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.BirthDate)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.SizeAtBirthDays)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.SizeAtBirthWeeks)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.BabyName)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.BabyGender)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.IdBirthPlace)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.BirthPlaceOther)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.IsNaturalDelivery)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.HadInductionLabor)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.HadNaturalReliefs)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.HadPsychologicalSupport)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.HadMembranesRupture)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.HadEpidural)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.HadOtherAnesthetic)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.HadEpisiotomy)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.HadSuctionCupsForceps)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.HadPlannedCesarean)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.HadUnplannedCesarean)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.HadDeceased)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.HasBeenTransfered)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.IdMedicalTransferReason)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.IsBreastFeedingAtBirth)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.IsBreastFeedingSixWeeks)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.BreastFeedingNotes)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.CreatedDate)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.LastModifiedDate)
+            </td>
+            <td>
+                @Html.ActionLink("Edit", "Edit", new { /* id=item.PrimaryKey */ }) |
+                @Html.ActionLink("Details", "Details", new { /* id=item.PrimaryKey */ }) |
+                @Html.ActionLink("Delete", "Delete", new { /* id=item.PrimaryKey */ })
+            </td>
+        </tr>
+}
+    </tbody>
+</table>
