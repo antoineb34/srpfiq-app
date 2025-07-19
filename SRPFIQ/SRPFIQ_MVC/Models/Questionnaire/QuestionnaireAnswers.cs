@@ -31,9 +31,9 @@ namespace SRPFIQ_MVC.Models.Questionnaire
         public Questionnaires Questionnaires { get; set; }
 
         [ForeignKey(nameof(IdRequest))]
-        public Request Requests { get; set; }
+        public object Requests { get; set; } = null!; // Placeholder until Request model is ready
 
         [ForeignKey(nameof(IdUser))]
-        public User Users { get; set; }
+        public object Users { get; set; } = null!; // Placeholder until User model is ready
     }
 }

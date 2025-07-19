@@ -1,16 +1,26 @@
 ﻿using SRPFIQ_MVC.Interfaces;
+using System.Net.Http.Headers;
 
 namespace SRPFIQ_MVC.Services
 {
-    public class ApiClientService(IHttpClientFactory httpClientFactory, IConfiguration configuration) : IApiClientService
+    public class ApiClientService(IHttpClientFactory httpClientFactory, IConfiguration configuration, IHttpContextAccessor httpContextAccessor) : IApiClientService
     {
         private readonly IHttpClientFactory _httpClientFactory = httpClientFactory;
         private readonly string _baseUrl = configuration.GetValue<string>("ApiSettings:BaseUrl") ?? throw new Exception("Base URL missing");
+        private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
 
         private HttpClient CreateClient()
         {
             var client = _httpClientFactory.CreateClient();
             client.BaseAddress = new Uri(_baseUrl);
+            
+            var token = _httpContextAccessor.HttpContext?.Session.GetString("JWTToken");
+            if (!string.IsNullOrEmpty(token))
+            {
+                client.DefaultRequestHeaders.Authorization = 
+                    new AuthenticationHeaderValue("Bearer", token);
+            }
+            
             return client;
         }
 
@@ -51,7 +61,6 @@ namespace SRPFIQ_MVC.Services
 
             return result;
         }
-
 
         public async Task<bool> DeleteAsync(string url)
         {

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Models.Users;

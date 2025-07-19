@@ -33,8 +33,34 @@ namespace SRPFIQ_MVC.Controllers
                 return View(model);
             }
 
-            // TEMP: just redirect to Users list for now
+            // Store authentication data in session
+            HttpContext.Session.SetString("JWTToken", user.Token);
+            HttpContext.Session.SetString("Username", user.Username);
+            HttpContext.Session.SetString("UserId", user.UserId);
+            
+            if (user.Roles != null)
+            {
+                HttpContext.Session.SetString("UserRoles", string.Join(",", user.Roles));
+            }
+
+            // Debug: Show what was stored
+            Console.WriteLine("=== LOGIN SESSION DEBUG ===");
+            Console.WriteLine($"Session ID: {HttpContext.Session.Id}");
+            Console.WriteLine($"JWT Token stored: {user.Token.Substring(0, 20)}...");
+            Console.WriteLine($"Username stored: {user.Username}");
+            Console.WriteLine($"UserId stored: {user.UserId}");
+            Console.WriteLine($"Roles stored: {string.Join(",", user.Roles ?? new List<string>())}");
+            Console.WriteLine("===========================");
+
             return RedirectToAction("Index", "Users");
+        }
+
+        [HttpPost]
+        public IActionResult Logout()
+        {
+            // Clear session data
+            HttpContext.Session.Clear();
+            return RedirectToAction("Login");
         }
     }
 }
