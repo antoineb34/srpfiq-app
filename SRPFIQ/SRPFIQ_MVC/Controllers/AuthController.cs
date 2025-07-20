@@ -4,14 +4,9 @@ using SRPFIQ_MVC.Models.Users;
 
 namespace SRPFIQ_MVC.Controllers
 {
-    public class AuthController : Controller
+    public class AuthController(IAuthService authService) : Controller
     {
-        private readonly IAuthService _authService;
-
-        public AuthController(IAuthService authService)
-        {
-            _authService = authService;
-        }
+        private readonly IAuthService _authService = authService;
 
         [HttpGet]
         public IActionResult Login()
@@ -27,30 +22,19 @@ namespace SRPFIQ_MVC.Controllers
 
             var user = await _authService.LoginAsync(model);
 
-            if (user == null)
+            if (user == null || string.IsNullOrEmpty(user.Token))
             {
                 ModelState.AddModelError(string.Empty, "Invalid username or password.");
                 return View(model);
             }
 
-            // Store authentication data in session
-            HttpContext.Session.SetString("JWTToken", user.Token);
-            HttpContext.Session.SetString("Username", user.Username);
-            HttpContext.Session.SetString("UserId", user.UserId);
-            
-            if (user.Roles != null)
+            Response.Cookies.Append("JWTToken", user.Token, new CookieOptions
             {
-                HttpContext.Session.SetString("UserRoles", string.Join(",", user.Roles));
-            }
-
-            // Debug: Show what was stored
-            Console.WriteLine("=== LOGIN SESSION DEBUG ===");
-            Console.WriteLine($"Session ID: {HttpContext.Session.Id}");
-            Console.WriteLine($"JWT Token stored: {user.Token.Substring(0, 20)}...");
-            Console.WriteLine($"Username stored: {user.Username}");
-            Console.WriteLine($"UserId stored: {user.UserId}");
-            Console.WriteLine($"Roles stored: {string.Join(",", user.Roles ?? new List<string>())}");
-            Console.WriteLine("===========================");
+                HttpOnly = true,
+                Secure = true,
+                SameSite = SameSiteMode.Strict,
+                Expires = DateTime.UtcNow.AddSeconds(user.ExpiresIn)
+            });
 
             return RedirectToAction("Index", "Users");
         }
@@ -58,8 +42,7 @@ namespace SRPFIQ_MVC.Controllers
         [HttpPost]
         public IActionResult Logout()
         {
-            // Clear session data
-            HttpContext.Session.Clear();
+            Response.Cookies.Delete("JWTToken");
             return RedirectToAction("Login");
         }
     }

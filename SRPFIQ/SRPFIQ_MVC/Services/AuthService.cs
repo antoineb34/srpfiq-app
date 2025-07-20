@@ -10,7 +10,7 @@ namespace SRPFIQ_MVC.Services
         public async Task<UserLoginResponseViewModel?> LoginAsync(UserLoginViewModel model)
         {
             Console.WriteLine($"AuthService: Calling API with username: {model.UserName}");
-            
+
             try
             {
                 var result = await _apiClient
@@ -18,15 +18,13 @@ namespace SRPFIQ_MVC.Services
                         "api/Auth/login",
                         model
                     );
-                
-                Console.WriteLine($"AuthService: API call successful, token: {result?.Token != null}");
+
                 return result;
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"AuthService: API call failed: {ex.Message}");
-                Console.WriteLine($"AuthService: Exception details: {ex}");
-                throw;
+                Console.WriteLine($"AuthService: Error during login - {ex.Message}");
+                return null;
             }
         }
     }

@@ -11,7 +11,7 @@ namespace SRPFIQ_Api.Controllers
         private readonly IAuthService _authService = authService;
 
         [HttpPost("login")]
-        public async Task<ActionResult<UserLoginResponseDTO>> Login([FromBody] UserLoginRequestDTO loginDto)
+        public async Task<IActionResult> Login([FromBody] UserLoginRequestDTO loginDto)
         {
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
@@ -23,5 +23,6 @@ namespace SRPFIQ_Api.Controllers
 
             return Ok(loginResponse);
         }
+
     }
 }

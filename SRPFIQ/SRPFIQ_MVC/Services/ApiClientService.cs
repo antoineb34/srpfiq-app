@@ -13,14 +13,14 @@ namespace SRPFIQ_MVC.Services
         {
             var client = _httpClientFactory.CreateClient();
             client.BaseAddress = new Uri(_baseUrl);
-            
-            var token = _httpContextAccessor.HttpContext?.Session.GetString("JWTToken");
+
+            var token = _httpContextAccessor.HttpContext?.Request.Cookies["JWTToken"];
             if (!string.IsNullOrEmpty(token))
             {
-                client.DefaultRequestHeaders.Authorization = 
+                client.DefaultRequestHeaders.Authorization =
                     new AuthenticationHeaderValue("Bearer", token);
             }
-            
+
             return client;
         }
 
@@ -38,12 +38,7 @@ namespace SRPFIQ_MVC.Services
             var response = await client.PostAsJsonAsync(url, data);
             response.EnsureSuccessStatusCode();
 
-            var result = await response.Content.ReadFromJsonAsync<TResponse>();
-            if (result == null)
-            {
-                throw new InvalidOperationException($"POST to '{url}' returned null content.");
-            }
-
+            var result = await response.Content.ReadFromJsonAsync<TResponse>() ?? throw new InvalidOperationException($"POST to '{url}' returned null content.");
             return result;
         }
 
@@ -53,12 +48,7 @@ namespace SRPFIQ_MVC.Services
             var response = await client.PutAsJsonAsync(url, data);
             response.EnsureSuccessStatusCode();
 
-            var result = await response.Content.ReadFromJsonAsync<TResponse>();
-            if (result == null)
-            {
-                throw new InvalidOperationException($"PUT to '{url}' returned null content.");
-            }
-
+            var result = await response.Content.ReadFromJsonAsync<TResponse>() ?? throw new InvalidOperationException($"PUT to '{url}' returned null content.");
             return result;
         }
 
