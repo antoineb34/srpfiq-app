@@ -12,21 +12,12 @@
     <div class="col-md-4">
         <form asp-action="Create">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-group">
-                <label asp-for="ID" class="control-label"></label>
-                <input asp-for="ID" class="form-control" />
-                <span asp-validation-for="ID" class="text-danger"></span>
-            </div>
-            <div class="form-group">
+            <div class="form-group hidden">
                 <label asp-for="IdRequest" class="control-label"></label>
                 <input asp-for="IdRequest" class="form-control" />
                 <span asp-validation-for="IdRequest" class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="BirthDate" class="control-label"></label>
-                <input asp-for="BirthDate" class="form-control" />
-                <span asp-validation-for="BirthDate" class="text-danger"></span>
-            </div>
+            
             <div class="form-group">
                 <label asp-for="SizeAtBirthDays" class="control-label"></label>
                 <input asp-for="SizeAtBirthDays" class="form-control" />
@@ -38,18 +29,35 @@
                 <span asp-validation-for="SizeAtBirthWeeks" class="text-danger"></span>
             </div>
             <div class="form-group">
+                <label asp-for="BirthDate" class="control-label"></label>
+                <input asp-for="BirthDate" class="form-control" />
+                <span asp-validation-for="BirthDate" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
                 <label asp-for="BabyName" class="control-label"></label>
                 <input asp-for="BabyName" class="form-control" />
                 <span asp-validation-for="BabyName" class="text-danger"></span>
             </div>
             <div class="form-group">
                 <label asp-for="BabyGender" class="control-label"></label>
-                <input asp-for="BabyGender" class="form-control" />
+                <select asp-for="BabyGender">
+                    <option disabled selected>-- Choisissez --</option>
+                    <option value="F">Fille</option>
+                    <option value="G">Garçon</option>
+                </select>
                 <span asp-validation-for="BabyGender" class="text-danger"></span>
             </div>
+
             <div class="form-group">
                 <label asp-for="IdBirthPlace" class="control-label"></label>
-                <input asp-for="IdBirthPlace" class="form-control" />
+                <select asp-for="IdBirthPlace" class="form-select">
+                    <option value="">-- Choisissez une catégorie --</option>
+                    @foreach (var place in ViewBag.BirthPlaces)
+                    {
+                        <option value="@place.ID">@place.Name</option>
+                    }
+                </select>
                 <span asp-validation-for="IdBirthPlace" class="text-danger"></span>
             </div>
             <div class="form-group">
@@ -57,6 +65,7 @@
                 <input asp-for="BirthPlaceOther" class="form-control" />
                 <span asp-validation-for="BirthPlaceOther" class="text-danger"></span>
             </div>
+
             <div class="form-group form-check">
                 <label class="form-check-label">
                     <input class="form-check-input" asp-for="IsNaturalDelivery" /> @Html.DisplayNameFor(model => model.IsNaturalDelivery)
@@ -119,16 +128,6 @@
             </div>
             <div class="form-group form-check">
                 <label class="form-check-label">
-                    <input class="form-check-input" asp-for="HasBeenTransfered" /> @Html.DisplayNameFor(model => model.HasBeenTransfered)
-                </label>
-            </div>
-            <div class="form-group">
-                <label asp-for="IdMedicalTransferReason" class="control-label"></label>
-                <input asp-for="IdMedicalTransferReason" class="form-control" />
-                <span asp-validation-for="IdMedicalTransferReason" class="text-danger"></span>
-            </div>
-            <div class="form-group form-check">
-                <label class="form-check-label">
                     <input class="form-check-input" asp-for="IsBreastFeedingAtBirth" /> @Html.DisplayNameFor(model => model.IsBreastFeedingAtBirth)
                 </label>
             </div>
@@ -142,15 +141,21 @@
                 <input asp-for="BreastFeedingNotes" class="form-control" />
                 <span asp-validation-for="BreastFeedingNotes" class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="CreatedDate" class="control-label"></label>
-                <input asp-for="CreatedDate" class="form-control" />
-                <span asp-validation-for="CreatedDate" class="text-danger"></span>
+            <div class="form-group form-check">
+                <label class="form-check-label">
+                    <input class="form-check-input" asp-for="HasBeenTransfered" /> @Html.DisplayNameFor(model => model.HasBeenTransfered)
+                </label>
             </div>
             <div class="form-group">
-                <label asp-for="LastModifiedDate" class="control-label"></label>
-                <input asp-for="LastModifiedDate" class="form-control" />
-                <span asp-validation-for="LastModifiedDate" class="text-danger"></span>
+                <label asp-for="IdMedicalTransferReason" class="control-label"></label>
+                <select asp-for="IdMedicalTransferReason" class="form-select">
+                    <option value="">-- Choisissez une catégorie --</option>
+                    @foreach (var raisons in ViewBag.MedicalTransferReasons)
+                    {
+                        <option value="@raisons.ID">@raisons.Name</option>
+                    }
+                </select>
+                <span asp-validation-for="IdMedicalTransferReason" class="text-danger"></span>
             </div>
             <div class="form-group">
                 <input type="submit" value="Create" class="btn btn-primary" />

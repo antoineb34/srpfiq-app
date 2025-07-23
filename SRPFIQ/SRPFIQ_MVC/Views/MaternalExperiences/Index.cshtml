@@ -7,10 +7,10 @@
     var medicalTransferReasons = ViewBag.MedicalTransferReason as List<MedicalTransferReasonsViewModel>;
 }
 
-<h1>Index</h1>
+<h1>Expériences maternelles de la maman</h1>
 
 <p>
-    <a asp-action="Create">Create New</a>
+    <a asp-action="Create">Ajouter une nouvelle expérience</a>
 </p>
 <table class="table">
     <thead>
@@ -87,11 +87,11 @@
                 @Html.DisplayFor(modelItem => item.LastModifiedDate)
             </td>
             <td>
-                @Html.ActionLink("Edit", "Edit", new { id=item.ID }) |
-                @Html.ActionLink("Details", "Details", new { id = item.ID }) |
-                @Html.ActionLink("Delete", "Delete", new { id = item.ID })
+                @Html.ActionLink("Modifier", "Edit", new { id = item.ID }) |
+                @Html.ActionLink("Détails", "Details", new { id = item.ID }) |
+                @Html.ActionLink("Supprimer", "Delete", new { id = item.ID })
             </td>
         </tr>
-}
+        }
     </tbody>
 </table>

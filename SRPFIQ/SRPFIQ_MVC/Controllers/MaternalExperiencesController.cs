@@ -35,8 +35,11 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         // GET: MaternalExperiencesController/Create
-        public ActionResult Create()
+        [HttpGet]
+        public async Task<ActionResult>Create()
         {
+            ViewBag.BirthPlaces = await _birthPlaces.GetBirthPlacesAsync();
+            ViewBag.MedicalTransferReasons = await _medicalTransferReason.GetMedicalTransferReasonsAsync();
             return View();
         }
 
@@ -65,6 +68,7 @@ namespace SRPFIQ_MVC.Controllers
             var maternalExperience = await _maternalExperiencesService.GetMaternalExperiencesByIdAsync(id);
             if (maternalExperience == null) return NotFound();
             ViewBag.BirthPlaces = await _birthPlaces.GetBirthPlacesAsync();
+            ViewBag.MedicalTransferReasons = await _medicalTransferReason.GetMedicalTransferReasonsAsync();
             return View(maternalExperience);
         }
 
