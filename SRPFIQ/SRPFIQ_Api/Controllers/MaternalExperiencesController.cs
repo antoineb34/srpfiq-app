@@ -27,7 +27,7 @@ namespace SRPFIQ_Api.Controllers
         }
 
         // GET: MaternalExperiencesController/Details/5
-        [HttpGet("MaternalExperiences/details/{id}")]
+        [HttpGet("{id}")]
         public async Task<ActionResult> GetById(int id)
         {
             var maternalExperiencesService = await _maternalExperiencesService.GetByIdAsync(id);
@@ -36,7 +36,7 @@ namespace SRPFIQ_Api.Controllers
         }
 
         // POST: MaternalExperiencesController/Create
-        [HttpPost("MaternalExperiences/create")]
+        [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> Create(MaternalExperiencesDTO maternalExperience)
         {
@@ -50,7 +50,7 @@ namespace SRPFIQ_Api.Controllers
         }
 
         // POST: MaternalExperiencesController/Edit/5
-        [HttpPut("MaternalExperiences/edit/{id}")]
+        [HttpPut("{id}")]
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> Edit(int id, MaternalExperiencesDTO maternalExperience)
         {

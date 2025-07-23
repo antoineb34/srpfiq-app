@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using SRPFIQ_ApplicationCore.DTO;
+using SRPFIQ_ApplicationCore.DTO.MedicalNotes;
 using SRPFIQ_ApplicationCore.Interfaces;
 
 namespace SRPFIQ_Api.Controllers

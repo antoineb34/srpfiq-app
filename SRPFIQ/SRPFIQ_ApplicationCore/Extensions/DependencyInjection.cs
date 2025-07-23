@@ -3,6 +3,7 @@ using AutoMapper;
 using System.Reflection;
 using SRPFIQ_ApplicationCore.Interfaces;
 using SRPFIQ_ApplicationCore.Services;
+using SRPFIQ_ApplicationCore.Entites;
 
 namespace SRPFIQ_ApplicationCore.Extensions
 {
@@ -16,6 +17,8 @@ namespace SRPFIQ_ApplicationCore.Extensions
 
             services.AddScoped<IMedicalNotesService, MedicalNotesService>();
             services.AddScoped<IMaternalExperiencesService, MaternalExperiencesService>();
+            services.AddScoped<IBirthPlacesService, BirthPlacesService>();
+            services.AddScoped<IMedicalTransferReasonsService, MedicalTransferReasonsService>();
             services.AddScoped<IResourcesService, ResourcesService>();
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<IAuthService, AuthService>();

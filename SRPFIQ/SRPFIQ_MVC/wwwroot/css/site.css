@@ -70,3 +70,8 @@ a:hover {
   background-color: var(--brand-green);
   color: #fff;
 }
+
+.hidden
+{
+    display:none
+}

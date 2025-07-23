@@ -1,15 +1,7 @@
 ﻿using SRPFIQ_ApplicationCore.DTO.Requests;
 using SRPFIQ_ApplicationCore.DTO.Users;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
-namespace SRPFIQ_ApplicationCore.DTO
+namespace SRPFIQ_ApplicationCore.DTO.MedicalNotes
 {
     public class MedicalNotesDTO
     {

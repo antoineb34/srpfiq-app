@@ -21,7 +21,7 @@ namespace SRPFIQ_MVC.Services
 
         public async Task<MaternalExperiencesViewModel?> GetMaternalExperiencesByIdAsync(int id)
         {
-            return await _apiClient.GetAsync<MaternalExperiencesViewModel>($"api/MaternalExperiences/details/{id}");
+            return await _apiClient.GetAsync<MaternalExperiencesViewModel>($"api/MaternalExperiences/{id}");
         }
 
         public async Task<MaternalExperiencesViewModel> CreateMaternalExperiencesAsync(MaternalExperiencesViewModel MaternalExperiences)
@@ -31,12 +31,12 @@ namespace SRPFIQ_MVC.Services
 
         public async Task<MaternalExperiencesViewModel> UpdateMaternalExperiencesAsync(int id, MaternalExperiencesViewModel MaternalExperiences)
         {
-            return await _apiClient.PutAsync<MaternalExperiencesViewModel, MaternalExperiencesViewModel>($"api/MaternalExperiences/edit/{id}", MaternalExperiences);
+            return await _apiClient.PutAsync<MaternalExperiencesViewModel, MaternalExperiencesViewModel>($"api/MaternalExperiences/{id}", MaternalExperiences);
         }
 
         public async Task DeleteMaternalExperiencesAsync(int id)
         {
-            await _apiClient.DeleteAsync($"api/MaternalExperiences/delete/{id}");
+            await _apiClient.DeleteAsync($"api/MaternalExperiences/{id}");
         }
     }
 }

@@ -1,6 +1,4 @@
-﻿using SRPFIQ_ApplicationCore.DTO;
-using SRPFIQ_ApplicationCore.DTO.MaternalExperiences;
-using SRPFIQ_ApplicationCore.Entites;
+﻿using SRPFIQ_ApplicationCore.DTO.MedicalNotes;
 
 namespace SRPFIQ_ApplicationCore.Interfaces
 {

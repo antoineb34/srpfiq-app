@@ -1,7 +1,7 @@
 ﻿@model SRPFIQ_MVC.Models.MaternalExperiences.MaternalExperiencesViewModel
 
 @{
-    ViewData["Title"] = "Edit";
+    ViewData["Title"] = $"Vécu maternel pour demande #";
 }
 
 <h1>Edit</h1>
@@ -12,13 +12,11 @@
     <div class="col-md-4">
         <form asp-action="Edit">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-group">
-                <label asp-for="ID" class="control-label"></label>
+            <div class="form-group hidden">
                 <input asp-for="ID" class="form-control" />
                 <span asp-validation-for="ID" class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="IdRequest" class="control-label"></label>
+            <div class="form-group hidden">
                 <input asp-for="IdRequest" class="form-control" />
                 <span asp-validation-for="IdRequest" class="text-danger"></span>
             </div>
@@ -44,12 +42,23 @@
             </div>
             <div class="form-group">
                 <label asp-for="BabyGender" class="control-label"></label>
-                <input asp-for="BabyGender" class="form-control" />
+                <select asp-for="BabyGender">
+                    <option disabled selected>-- Choisissez --</option>
+                    <option value="F">Fille</option>
+                    <option value="G">Garçon</option>
+                </select>
+
                 <span asp-validation-for="BabyGender" class="text-danger"></span>
             </div>
             <div class="form-group">
                 <label asp-for="IdBirthPlace" class="control-label"></label>
-                <input asp-for="IdBirthPlace" class="form-control" />
+                <select asp-for="IdBirthPlace" class="form-select">
+                    <option value="">-- Choisissez une catégorie --</option>
+                    @foreach (var place in ViewBag.BirthPlaces)
+                    {
+                        <option value="@place.ID">@place.Name</option>
+                    }
+                </select>
                 <span asp-validation-for="IdBirthPlace" class="text-danger"></span>
             </div>
             <div class="form-group">

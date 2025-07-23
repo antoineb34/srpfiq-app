@@ -1,6 +1,5 @@
 ﻿using AutoMapper;
-using SRPFIQ_ApplicationCore.DTO;
-using SRPFIQ_ApplicationCore.DTO.MaternalExperiences;
+using SRPFIQ_ApplicationCore.DTO.MedicalNotes;
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_ApplicationCore.Interfaces;
 

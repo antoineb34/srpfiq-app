@@ -8,15 +8,21 @@ namespace SRPFIQ_MVC.Controllers
     public class MaternalExperiencesController : Controller
     {
         private readonly IMaternalExperiencesService _maternalExperiencesService;
-        public MaternalExperiencesController(IMaternalExperiencesService maternalExperiencesService)
+        private readonly IBirthPlacesService _birthPlaces;
+        private readonly IMedicalTransferReasonsService _medicalTransferReason;
+        public MaternalExperiencesController(IMaternalExperiencesService maternalExperiencesService, IBirthPlacesService birthPlacesService, IMedicalTransferReasonsService medicalTransferReason)
         {
             _maternalExperiencesService = maternalExperiencesService ?? throw new ArgumentNullException(nameof(maternalExperiencesService));
+            _birthPlaces = birthPlacesService ?? throw new ArgumentNullException(nameof(birthPlacesService));
+            _medicalTransferReason = medicalTransferReason ?? throw new ArgumentNullException(nameof(medicalTransferReason));
         }
 
         // GET: MaternalExperiencesController
         public async Task<ActionResult>Index()
         {
             var maternalExperiencesService = await _maternalExperiencesService.GetAllMaternalExperiencesAsync();
+            ViewBag.BirthPlaces = await _birthPlaces.GetBirthPlacesAsync();
+            ViewBag.MedicalTransferReason = await _medicalTransferReason.GetMedicalTransferReasonsAsync();
             return View(maternalExperiencesService);
         }
 
@@ -58,6 +64,7 @@ namespace SRPFIQ_MVC.Controllers
 
             var maternalExperience = await _maternalExperiencesService.GetMaternalExperiencesByIdAsync(id);
             if (maternalExperience == null) return NotFound();
+            ViewBag.BirthPlaces = await _birthPlaces.GetBirthPlacesAsync();
             return View(maternalExperience);
         }
 

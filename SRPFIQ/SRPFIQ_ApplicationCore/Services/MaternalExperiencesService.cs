@@ -38,8 +38,8 @@ namespace SRPFIQ_ApplicationCore.Services
 
         public async Task<IEnumerable<MaternalExperiencesDTO>> GetAllAsync()
         {
-            var MaternalExperiences = await _repositoryCRUD.GetAllAsync();
-            return _mapper.Map<IEnumerable<MaternalExperiencesDTO>>(MaternalExperiences);
+            var maternalExperiences = await _repositoryCRUD.GetAllAsync();
+            return _mapper.Map<IEnumerable<MaternalExperiencesDTO>>(maternalExperiences);
         }
 
         public async Task<MaternalExperiencesDTO?> GetByIdAsync(int id)
