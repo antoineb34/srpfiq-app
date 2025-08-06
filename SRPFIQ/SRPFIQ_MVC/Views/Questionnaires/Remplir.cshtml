@@ -4,12 +4,15 @@
 }
 
 <h1>Remplir</h1>
-<form asp-action="Remplir" method="post">
+<form asp-action="Évaluation pour demande" method="post">
     <input type="hidden" asp-for="IdRequest" />
     <input type="hidden" asp-for="PageNumber" />
 
     @foreach (var question in Model.Questions)
     {
+        <p>Type: @question.IdMainDataType</p>
+        <p>Options count: @question.Options?.Count()</p>
+
         <div class="question-block">
             <label><strong>@question.Title</strong></label>
             <p>@question.Instructions</p>
@@ -35,10 +38,28 @@
                     </label>
                 }
             }
+            else if (question.IdMainDataType == 6) 
+            {
+                foreach (var opt in question.Options)
+                {
+                    <table>
+                        <thead>
+                            <tr><th>Besoin</th><th>Nommé</th><th>Comblé</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>value="@opt.DisplayText"</td>
+                                <td><input type="checkbox" name="Answers[@question.ID]" value="@opt.DisplayText" /></td>
+                                <td><input type="checkbox" name="BesoinsCombles" value="Isolement" /></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                }
+            }
         </div>
     }
-
-    @if (Model.PageNumber == 3)
+    @if (Model.PageNumber == 1)
     {
         <hr />
         <h3>Besoins de la maman</h3>
@@ -72,6 +93,8 @@
         </select>
     }
 
+    
+
     <div class="navigation-buttons">
         @if (Model.PageNumber > 1)
         {
@@ -87,5 +110,7 @@
         }
     </div>
 </form>
+
+
 
 
