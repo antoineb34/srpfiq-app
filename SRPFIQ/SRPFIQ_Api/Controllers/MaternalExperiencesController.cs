@@ -21,7 +21,7 @@ namespace SRPFIQ_Api.Controllers
         [HttpGet]
         public async Task<ActionResult>GetAll()
         {
-            var maternalExperiencesService = await _maternalExperiencesService.GetAllAsync();
+            var maternalExperiencesService = await _maternalExperiencesService.GetAllByIdRequestAsync(5);
             
             return Ok(maternalExperiencesService);
         }

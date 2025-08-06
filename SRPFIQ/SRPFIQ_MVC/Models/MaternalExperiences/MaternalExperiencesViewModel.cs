@@ -7,7 +7,7 @@ namespace SRPFIQ_MVC.Models.MaternalExperiences
     {
         public int ID { get; set; }
         public int IdRequest { get; set; }
-        public RequestViewModel Request { get; set; }
+        public RequestViewModel? Request { get; set; }
 
         [DisplayName("Date d'accouchement")]
         public DateTime? BirthDate { get; set; }
@@ -26,7 +26,7 @@ namespace SRPFIQ_MVC.Models.MaternalExperiences
 
         [DisplayName("Lieu d'accouchement")]
         public int? IdBirthPlace { get; set; }
-        public BirthPlacesViewModel BirthPlaces { get; set; }
+        public BirthPlacesViewModel? BirthPlaces { get; set; }
         public string? BirthPlaceOther { get; set; }
         public bool IsNaturalDelivery { get; set; } = false;
         public bool HadInductionLabor { get; set; } = false;
@@ -43,7 +43,7 @@ namespace SRPFIQ_MVC.Models.MaternalExperiences
         public bool HasBeenTransfered { get; set; } = false;
         [DisplayName("Raison du transfert médical")]
         public int? IdMedicalTransferReason { get; set; }
-        public MedicalTransferReasonsViewModel MedicalTransferReasons { get; set; }
+        public MedicalTransferReasonsViewModel? MedicalTransferReasons { get; set; }
         public bool IsBreastFeedingAtBirth { get; set; } = false;
         public bool IsBreastFeedingSixWeeks { get; set; } = false;
         public string? BreastFeedingNotes { get; set; }
@@ -51,6 +51,6 @@ namespace SRPFIQ_MVC.Models.MaternalExperiences
         public DateTime CreatedDate { get; set; }
         [DisplayName("Modifié le")]
         public DateTime LastModifiedDate { get; set; }
-        public ICollection<MaternalExperiencesThemesViewModel> MaternalExperiencesThemes { get; set; }
+        public ICollection<MaternalExperiencesThemesViewModel>? MaternalExperiencesThemes { get; set; }
     }
 }

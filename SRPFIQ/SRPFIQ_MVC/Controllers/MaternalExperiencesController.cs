@@ -53,7 +53,8 @@ namespace SRPFIQ_MVC.Controllers
                 await _maternalExperiencesService.CreateMaternalExperiencesAsync(maternalExperience);
                 return RedirectToAction(nameof(Index));
             }
-           
+            ViewBag.BirthPlaces = await _birthPlaces.GetBirthPlacesAsync();
+            ViewBag.MedicalTransferReasons = await _medicalTransferReason.GetMedicalTransferReasonsAsync();
             return View();
         }
 
@@ -83,6 +84,8 @@ namespace SRPFIQ_MVC.Controllers
 
                 return RedirectToAction(nameof(Edit));
             }
+            ViewBag.BirthPlaces = await _birthPlaces.GetBirthPlacesAsync();
+            ViewBag.MedicalTransferReasons = await _medicalTransferReason.GetMedicalTransferReasonsAsync();
             return View(maternalExperience);
         }
 
@@ -104,7 +107,7 @@ namespace SRPFIQ_MVC.Controllers
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> ConfirmDelete(int id)
         {
-            var maternalExperience = await _maternalExperiencesService.GetMaternalExperiencesByIdAsync(id);
+            await _maternalExperiencesService.DeleteMaternalExperiencesAsync(id);
             return RedirectToAction(nameof(Index), "maternalExperiences");
         }
     }

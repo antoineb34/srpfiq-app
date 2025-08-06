@@ -20,7 +20,7 @@ namespace SRPFIQ_ApplicationCore.DTO.MaternalExperiences
         public string BabyName { get; set; }
         public string BabyGender { get; set; }
         public int? IdBirthPlace { get; set; }
-        public BirthPlaces BirthPlaces { get; set; }
+        public BirthPlaces? BirthPlaces { get; set; }
         public string? BirthPlaceOther { get; set; }
         public bool IsNaturalDelivery { get; set; } = false;
         public bool HadInductionLabor { get; set; } = false;
@@ -36,12 +36,12 @@ namespace SRPFIQ_ApplicationCore.DTO.MaternalExperiences
         public bool HadDeceased { get; set; } = false;
         public bool HasBeenTransfered { get; set; } = false;
         public int? IdMedicalTransferReason { get; set; }
-        public MedicalTransferReasons MedicalTransferReasons { get; set; }
+        public MedicalTransferReasons? MedicalTransferReasons { get; set; }
         public bool IsBreastFeedingAtBirth { get; set; } = false;
         public bool IsBreastFeedingSixWeeks { get; set; } = false;
         public string? BreastFeedingNotes { get; set; }
         public DateTime CreatedDate { get; set; }
         public DateTime LastModifiedDate { get; set; }
-        public ICollection<MaternalExperiencesThemes> MaternalExperiencesThemes { get; set; }
+        public ICollection<MaternalExperiencesThemes>? MaternalExperiencesThemes { get; set; }
     }
 }

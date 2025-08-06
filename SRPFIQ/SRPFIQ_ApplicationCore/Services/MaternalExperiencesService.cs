@@ -36,10 +36,11 @@ namespace SRPFIQ_ApplicationCore.Services
             return true;
         }
 
-        public async Task<IEnumerable<MaternalExperiencesDTO>> GetAllAsync()
+        public async Task<IEnumerable<MaternalExperiencesDTO>> GetAllByIdRequestAsync(int idRequest)
         {
-            var maternalExperiences = await _repositoryCRUD.GetAllAsync();
-            return _mapper.Map<IEnumerable<MaternalExperiencesDTO>>(maternalExperiences);
+            var allMaternalExperiences = await _repositoryCRUD.GetAllAsync();
+            var filteredMaternalExperiences = allMaternalExperiences.Where(m => m.IdRequest == idRequest);
+            return _mapper.Map<IEnumerable<MaternalExperiencesDTO>>(filteredMaternalExperiences);
         }
 
         public async Task<MaternalExperiencesDTO?> GetByIdAsync(int id)
