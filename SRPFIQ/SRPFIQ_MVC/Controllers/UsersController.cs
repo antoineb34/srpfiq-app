@@ -1,30 +1,34 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Models.Users;
 
-public class UsersController(IUserService userService) : Controller
+namespace SRPFIQ_MVC.Controllers
 {
-    private readonly IUserService _userService = userService;
-
-    public async Task<IActionResult> Index()
+    public class UsersController(IUserService userService) : Controller
     {
-        var users = await _userService.GetAllAsync();
-        return View(users);
-    }
+        private readonly IUserService _userService = userService;
 
-    [HttpGet]
-    public IActionResult Create()
-    {
-        return View();
-    }
+        public async Task<IActionResult> Index()
+        {
+            var users = await _userService.GetAllAsync();
+            return View(users);
+        }
 
-    [HttpPost]
-    public async Task<IActionResult> Create(UserCreateViewModel model)
-    {
-        if (!ModelState.IsValid)
-            return View(model);
+        [HttpGet]
+        public IActionResult Create()
+        {
+            return View();
+        }
 
-        await _userService.CreateAsync(model);
-        return RedirectToAction(nameof(Index));
+        [HttpPost]
+        public async Task<IActionResult> Create(UserCreateViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            await _userService.CreateAsync(model);
+            return RedirectToAction(nameof(Index));
+        }
     }
 }

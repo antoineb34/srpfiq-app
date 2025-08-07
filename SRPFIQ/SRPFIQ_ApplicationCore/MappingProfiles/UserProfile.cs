@@ -18,6 +18,8 @@ namespace SRPFIQ_ApplicationCore.MappingProfiles
 
             // Map UserLoginDTO to User entity for authentication
             CreateMap<User, UserLoginResponseDTO>();
+
+            CreateMap<UserRoles, UserRolesDTO>();
         }
     }
 }

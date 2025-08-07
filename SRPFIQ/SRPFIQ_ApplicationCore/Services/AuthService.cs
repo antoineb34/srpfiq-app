@@ -1,18 +1,17 @@
-using AutoMapper;
 using SRPFIQ_ApplicationCore.DTO.Users;
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_ApplicationCore.Interfaces;
 
 namespace SRPFIQ_ApplicationCore.Services
 {
-    public class AuthService(IRepositoryCRUD<User> userRepo, IMapper mapper) : IAuthService
+    public class AuthService(IRepositoryCRUD<User> userRepo, IJwtService jwtService) : IAuthService
     {
         private readonly IRepositoryCRUD<User> _userRepo = userRepo;
-        private readonly IMapper _mapper = mapper;
+        private readonly IJwtService _jwtService = jwtService;
 
-        public async Task<UserLoginResponseDTO?> LoginAsync(UserLoginDTO loginDto)
+        public async Task<UserLoginResponseDTO?> LoginAsync(UserLoginRequestDTO loginDto)
         {
-            var users = await _userRepo.GetAllAsync();
+            var users = await _userRepo.GetAllAsync(u => u.UserRoles);
 
             var user = users.FirstOrDefault(u =>
                 u.UserName == loginDto.UserName &&
@@ -21,7 +20,17 @@ namespace SRPFIQ_ApplicationCore.Services
             if (user == null)
                 return null;
 
-            return _mapper.Map<UserLoginResponseDTO>(user);
+            var token = _jwtService.GenerateToken(user);
+            var expiresInSeconds = 3600;
+
+            var responseDto = new UserLoginResponseDTO
+            {
+                Token = token,
+                TokenType = "Bearer",
+                ExpiresIn = expiresInSeconds
+            };
+
+            return responseDto;
         }
     }
 }
