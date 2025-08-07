@@ -6,13 +6,13 @@ namespace SRPFIQ_MVC.Services
     public class ApiClientService(IHttpClientFactory httpClientFactory, IConfiguration configuration, IHttpContextAccessor httpContextAccessor) : IApiClientService
     {
         private readonly IHttpClientFactory _httpClientFactory = httpClientFactory;
-        private readonly string _baseUrl = configuration.GetValue<string>("ApiSettings:BaseUrl") ?? throw new Exception("Base URL missing");
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
+
+        private readonly string? _clientName = configuration["ApiSettings:ClientName"];
 
         private HttpClient CreateClient()
         {
-            var client = _httpClientFactory.CreateClient();
-            client.BaseAddress = new Uri(_baseUrl);
+            var client = _httpClientFactory.CreateClient(_clientName ?? throw new Exception("HttpClient name is not configured. This should never happen."));
 
             var token = _httpContextAccessor.HttpContext?.Request.Cookies["JWTToken"];
             if (!string.IsNullOrEmpty(token))

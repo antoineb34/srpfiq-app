@@ -22,12 +22,14 @@ namespace SRPFIQ_ApplicationCore.Services
                 new(JwtRegisteredClaimNames.FamilyName, user.LastName ?? "")
             };
 
-            foreach (var role in user.UserRoles ?? Enumerable.Empty<UserRoles>())
+            var roles = user.UserRoles?.Where(r => !string.IsNullOrEmpty(r?.Name)).ToList();
+
+            if (roles == null || roles.Count == 0)
+                throw new InvalidOperationException("User must have at least one role.");
+
+            foreach (var role in roles)
             {
-                if (!string.IsNullOrEmpty(role?.Name))
-                {
-                    claims.Add(new Claim(ClaimTypes.Role, role.Name));
-                }
+                claims.Add(new Claim(ClaimTypes.Role, role.Name));
             }
 
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Jwt:Key"]!));

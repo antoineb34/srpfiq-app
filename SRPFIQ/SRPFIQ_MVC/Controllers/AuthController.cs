@@ -11,6 +11,11 @@ namespace SRPFIQ_MVC.Controllers
         [HttpGet]
         public IActionResult Login()
         {
+            if (User.Identity?.IsAuthenticated == true)
+            {
+                return RedirectToAction("Index", "Users");
+            }
+
             return View();
         }
 

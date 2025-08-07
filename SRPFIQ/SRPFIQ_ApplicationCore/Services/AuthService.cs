@@ -27,10 +27,7 @@ namespace SRPFIQ_ApplicationCore.Services
             {
                 Token = token,
                 TokenType = "Bearer",
-                ExpiresIn = expiresInSeconds,
-                UserId = user.Id.ToString(),
-                Username = user.UserName,
-                Roles = user.UserRoles?.Select(r => r.Name).ToList()
+                ExpiresIn = expiresInSeconds
             };
 
             return responseDto;
