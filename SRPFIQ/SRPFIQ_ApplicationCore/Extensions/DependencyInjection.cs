@@ -19,6 +19,7 @@ namespace SRPFIQ_ApplicationCore.Extensions
             services.AddScoped<IResourcesService, ResourcesService>();
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<IAuthService, AuthService>();
+            services.AddScoped<IJwtService, JwtService>();
 
             services.AddScoped<IQuestionnaireService, QuestionnaireService>();
             services.AddScoped<IQuestionnaireAnswerService, QuestionnaireAnswerService>();
