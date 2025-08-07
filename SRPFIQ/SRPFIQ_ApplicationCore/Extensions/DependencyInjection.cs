@@ -17,6 +17,7 @@ namespace SRPFIQ_ApplicationCore.Extensions
 
             services.AddScoped<IMedicalNotesService, MedicalNotesService>();
             services.AddScoped<IMaternalExperiencesService, MaternalExperiencesService>();
+            services.AddScoped<IMaternalExperiencesThemesService, MaternalExperiencesThemesService>();
             services.AddScoped<IBirthPlacesService, BirthPlacesService>();
             services.AddScoped<IMedicalTransferReasonsService, MedicalTransferReasonsService>();
             services.AddScoped<IResourcesService, ResourcesService>();

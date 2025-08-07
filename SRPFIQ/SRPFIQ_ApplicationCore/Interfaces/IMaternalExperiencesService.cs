@@ -1,4 +1,4 @@
-﻿using SRPFIQ_ApplicationCore.DTO.MaternalExperiences;
+﻿using SRPFIQ_ApplicationCore.DTO.MaternalExperiencesDTO;
 
 namespace SRPFIQ_ApplicationCore.Interfaces
 {

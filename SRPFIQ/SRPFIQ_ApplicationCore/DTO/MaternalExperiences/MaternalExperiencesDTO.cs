@@ -7,7 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using SRPFIQ_ApplicationCore.Entites;
-namespace SRPFIQ_ApplicationCore.DTO.MaternalExperiences
+namespace SRPFIQ_ApplicationCore.DTO.MaternalExperiencesDTO
 {
     public class MaternalExperiencesDTO
     {

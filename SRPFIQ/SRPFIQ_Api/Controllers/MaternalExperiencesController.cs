@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-using SRPFIQ_ApplicationCore.DTO.MaternalExperiences;
+using SRPFIQ_ApplicationCore.DTO.MaternalExperiencesDTO;
 using SRPFIQ_ApplicationCore.Interfaces;
 using SRPFIQ_MVC.Models.MaternalExperiences;
 
@@ -21,7 +21,7 @@ namespace SRPFIQ_Api.Controllers
         [HttpGet]
         public async Task<ActionResult>GetAll()
         {
-            var maternalExperiencesService = await _maternalExperiencesService.GetAllByIdRequestAsync(5);
+            var maternalExperiencesService = await _maternalExperiencesService.GetAllByIdRequestAsync(7);
             
             return Ok(maternalExperiencesService);
         }
@@ -52,7 +52,7 @@ namespace SRPFIQ_Api.Controllers
         // POST: MaternalExperiencesController/Edit/5
         [HttpPut("{id}")]
         [ValidateAntiForgeryToken]
-        public async Task<ActionResult> Edit(int id, MaternalExperiencesDTO maternalExperience)
+        public async Task<ActionResult<MaternalExperiencesDTO>> Edit(int id, MaternalExperiencesDTO maternalExperience)
         {
 
            var existingMaternalExperience= await _maternalExperiencesService.GetByIdAsync(id);

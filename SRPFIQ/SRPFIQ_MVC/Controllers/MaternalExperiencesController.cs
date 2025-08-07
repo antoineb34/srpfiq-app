@@ -10,11 +10,15 @@ namespace SRPFIQ_MVC.Controllers
         private readonly IMaternalExperiencesService _maternalExperiencesService;
         private readonly IBirthPlacesService _birthPlaces;
         private readonly IMedicalTransferReasonsService _medicalTransferReason;
-        public MaternalExperiencesController(IMaternalExperiencesService maternalExperiencesService, IBirthPlacesService birthPlacesService, IMedicalTransferReasonsService medicalTransferReason)
+        private readonly IMaternalExperiencesThemesService _maternalExperiencesThemes;
+
+        public MaternalExperiencesController(IMaternalExperiencesService maternalExperiencesService, IBirthPlacesService birthPlacesService, IMedicalTransferReasonsService medicalTransferReason, IMaternalExperiencesThemesService maternalExperiencesThemes)
         {
             _maternalExperiencesService = maternalExperiencesService ?? throw new ArgumentNullException(nameof(maternalExperiencesService));
             _birthPlaces = birthPlacesService ?? throw new ArgumentNullException(nameof(birthPlacesService));
             _medicalTransferReason = medicalTransferReason ?? throw new ArgumentNullException(nameof(medicalTransferReason));
+            _maternalExperiencesThemes = maternalExperiencesThemes ?? throw new ArgumentNullException(nameof(maternalExperiencesThemes));
+            _maternalExperiencesThemes = maternalExperiencesThemes;
         }
 
         // GET: MaternalExperiencesController
@@ -23,6 +27,8 @@ namespace SRPFIQ_MVC.Controllers
             var maternalExperiencesService = await _maternalExperiencesService.GetAllMaternalExperiencesAsync();
             ViewBag.BirthPlaces = await _birthPlaces.GetBirthPlacesAsync();
             ViewBag.MedicalTransferReason = await _medicalTransferReason.GetMedicalTransferReasonsAsync();
+            ViewBag.PreNatalMaternalExperiencesThemes = await _maternalExperiencesThemes.GetPreNatalMaternalExperiencesThemesAsync();
+            ViewBag.PostNatalMaternalExperiencesThemes = await _maternalExperiencesThemes.GetPostNatalMaternalExperiencesThemesAsync();
             return View(maternalExperiencesService);
         }
 
@@ -40,6 +46,8 @@ namespace SRPFIQ_MVC.Controllers
         {
             ViewBag.BirthPlaces = await _birthPlaces.GetBirthPlacesAsync();
             ViewBag.MedicalTransferReasons = await _medicalTransferReason.GetMedicalTransferReasonsAsync();
+            ViewBag.PreNatalMaternalExperiencesThemes = await _maternalExperiencesThemes.GetPreNatalMaternalExperiencesThemesAsync();
+            ViewBag.PostNatalMaternalExperiencesThemes = await _maternalExperiencesThemes.GetPostNatalMaternalExperiencesThemesAsync();
             return View();
         }
 
@@ -55,6 +63,8 @@ namespace SRPFIQ_MVC.Controllers
             }
             ViewBag.BirthPlaces = await _birthPlaces.GetBirthPlacesAsync();
             ViewBag.MedicalTransferReasons = await _medicalTransferReason.GetMedicalTransferReasonsAsync();
+            ViewBag.PreNatalMaternalExperiencesThemes = await _maternalExperiencesThemes.GetPreNatalMaternalExperiencesThemesAsync();
+            ViewBag.PostNatalMaternalExperiencesThemes = await _maternalExperiencesThemes.GetPostNatalMaternalExperiencesThemesAsync();
             return View();
         }
 
@@ -70,6 +80,8 @@ namespace SRPFIQ_MVC.Controllers
             if (maternalExperience == null) return NotFound();
             ViewBag.BirthPlaces = await _birthPlaces.GetBirthPlacesAsync();
             ViewBag.MedicalTransferReasons = await _medicalTransferReason.GetMedicalTransferReasonsAsync();
+            ViewBag.PreNatalMaternalExperiencesThemes = await _maternalExperiencesThemes.GetPreNatalMaternalExperiencesThemesAsync();
+            ViewBag.PostNatalMaternalExperiencesThemes = await _maternalExperiencesThemes.GetPostNatalMaternalExperiencesThemesAsync();
             return View(maternalExperience);
         }
 
@@ -86,6 +98,8 @@ namespace SRPFIQ_MVC.Controllers
             }
             ViewBag.BirthPlaces = await _birthPlaces.GetBirthPlacesAsync();
             ViewBag.MedicalTransferReasons = await _medicalTransferReason.GetMedicalTransferReasonsAsync();
+            ViewBag.MaternalExperiencesThemesPreNatal = await _maternalExperiencesThemes.GetPreNatalMaternalExperiencesThemesAsync();
+            ViewBag.MaternalExperiencesThemesPostNatal = await _maternalExperiencesThemes.GetPostNatalMaternalExperiencesThemesAsync();
             return View(maternalExperience);
         }
 
