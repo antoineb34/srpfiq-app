@@ -1,105 +1,74 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using SRPFIQ_ApplicationCore.DTO.MedicalNotes;
+using SRPFIQ_ApplicationCore.DTO.MedicalNotesCreate;
+using SRPFIQ_ApplicationCore.DTO.MedicalNotesUpdate;
 using SRPFIQ_ApplicationCore.Interfaces;
 
 namespace SRPFIQ_Api.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class MedicalNotesController : Controller
+    public class MedicalNotesController : ControllerBase
     {
-        private readonly IMedicalNotesService _MedicalNotesService;
+        private readonly IMedicalNotesService _medicalNotesService;
         public MedicalNotesController(IMedicalNotesService MedicalNotesService)
         {
-            _MedicalNotesService = MedicalNotesService ?? throw new ArgumentNullException(nameof(MedicalNotesService));
+            _medicalNotesService = MedicalNotesService ?? throw new ArgumentNullException(nameof(MedicalNotesService));
         }
 
         // GET: MedicalNotesController
         [HttpGet]
-        public async Task<ActionResult>Index()
+        public async Task<ActionResult>GetAll()
         {
-            var MedicalNotesService = await _MedicalNotesService.GetAllAsync();
-            return View(MedicalNotesService);
+            var MedicalNotesService = await _medicalNotesService.GetAllAsync();
+            return Ok(MedicalNotesService);
         }
 
         // GET: MedicalNotesController/Details/5
-        [HttpGet("api/MedicalNotes/detail")]
-        public async Task<ActionResult> Details(int id)
+        [HttpGet("{id}")]
+        public async Task<ActionResult> getById(int id)
         {
-            var MedicalNotesService = await _MedicalNotesService.GetByIdAsync(id);
+            var MedicalNotesService = await _medicalNotesService.GetByIdAsync(id);
             if (MedicalNotesService == null) return NotFound();
-            return View(MedicalNotesService);
-        }
-
-        // GET: MedicalNotesController/Create
-        [HttpGet("api/MedicalNotes/create")]
-        public ActionResult Create()
-        {
-            return View();
+            return Ok(MedicalNotesService);
         }
 
         // POST: MedicalNotesController/Create
-        [HttpPost("api/MedicalNotes/create")]
-        [ValidateAntiForgeryToken]
-        public async Task<ActionResult> Create(MedicalNotesDTO maternalExperience)
+        [HttpPost]
+        public async Task<ActionResult> Create([FromBody] CreateMedicalNotesDTO medicalNoteDto)
         {
-            if (ModelState.IsValid)
+            if (!ModelState.IsValid)
             {
-                await _MedicalNotesService.CreateAsync(maternalExperience);
-                return RedirectToAction(nameof(Index));
+                return BadRequest(ModelState);
             }
-           
-            return View();
-        }
+            var createdMedicalNotes = await _medicalNotesService.CreateAsync(medicalNoteDto);
 
-        // GET: MedicalNotesController/Edit/5
-        [HttpGet("api/MedicalNotes/edit/{id}")]
-
-        public async Task<ActionResult> Edit(int id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var maternalExperience = await _MedicalNotesService.GetByIdAsync(id);
-            if (maternalExperience == null) return NotFound();
-            return View(maternalExperience);
+            return CreatedAtAction(nameof(GetAll), new { id = createdMedicalNotes.ID }, createdMedicalNotes);
         }
 
         // POST: MedicalNotesController/Edit/5
-        [HttpPut("api/MedicalNotes/edit/{id}")]
-        [ValidateAntiForgeryToken]
-        public async Task<ActionResult> Edit(int id, MedicalNotesDTO maternalExperience)
+        [HttpPut("{id}")]
+        public async Task<ActionResult> Edit(int id, UpdateMedicalNotesDTO medicalNote)
         {
-            if (ModelState.IsValid)
-            {
-                await _MedicalNotesService.UpdateAsync(id, maternalExperience);
+            var existingMedicalNote = await _medicalNotesService.GetByIdAsync(id);
 
-                return RedirectToAction(nameof(Edit));
-            }
-            return View(maternalExperience);
-        }
+            if (existingMedicalNote == null)
+                return NotFound();
 
-        // GET: MedicalNotesController/Delete/5
-        [HttpGet("api/MedicalNotes/delete")]
-        public async Task<ActionResult>Delete(int id)
-        {
-            if (id == null) return NotFound();
-            var maternalExperience = await _MedicalNotesService.GetByIdAsync(id);
-            if (maternalExperience == null) return NotFound();
-            return View(maternalExperience);
+            await _medicalNotesService.UpdateAsync(id, medicalNote);
+            return NoContent();
         }
 
         // POST: MedicalNotesController/Delete/5
         [HttpDelete("{id}")]
-        [ValidateAntiForgeryToken]
         public async Task<ActionResult> ConfirmDelete(int id)
         {
-            var maternalExperience = await _MedicalNotesService.GetByIdAsync(id);
-            return RedirectToAction(nameof(Index), "api/MedicalNotes");
+            var medicalNote = await _medicalNotesService.GetByIdAsync(id);
+            if (medicalNote == null)
+                return NotFound();
+
+            await _medicalNotesService.DeleteAsync(id);
+            return NoContent();
         }
     }
 }

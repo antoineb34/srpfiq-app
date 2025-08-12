@@ -1,4 +1,6 @@
 ﻿using SRPFIQ_ApplicationCore.DTO.MedicalNotes;
+using SRPFIQ_ApplicationCore.DTO.MedicalNotesCreate;
+using SRPFIQ_ApplicationCore.DTO.MedicalNotesUpdate;
 
 namespace SRPFIQ_ApplicationCore.Interfaces
 {
@@ -6,8 +8,8 @@ namespace SRPFIQ_ApplicationCore.Interfaces
     {
         Task<IEnumerable<MedicalNotesDTO>> GetAllAsync();
         Task<MedicalNotesDTO?> GetByIdAsync(int id);
-        Task<MedicalNotesDTO> CreateAsync(MedicalNotesDTO MedicalNotes);
-        Task<bool> UpdateAsync(int id, MedicalNotesDTO MedicalNotes);
+        Task<MedicalNotesDTO> CreateAsync(CreateMedicalNotesDTO MedicalNotes);
+        Task<bool> UpdateAsync(int id, UpdateMedicalNotesDTO MedicalNotes);
         Task<bool> DeleteAsync(int id);
     }
 }

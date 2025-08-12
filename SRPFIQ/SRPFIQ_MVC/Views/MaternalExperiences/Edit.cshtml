@@ -9,13 +9,14 @@
     var medicalTransferReasons = ViewBag.MedicalTransferReason as List<MedicalTransferReasonsViewModel>;
     var medicalTranferReason = medicalTransferReasons?.FirstOrDefault(p => p.ID == Model.IdMedicalTransferReason);
 }
+
 <main class="container bg-white shadow p-4 mt-3 rounded-3">
     <h1 class="mt-3">Vécu maternel pour demande # @Model.IdRequest</h1>
 
     <hr class="my-5"/>
     <div>
         <div>
-            <form asp-action="Edit">
+            <form asp-action="Edit" method="post">
                 <div asp-validation-summary="ModelOnly" class="text-danger"></div>
                 <div class="form-group hidden">
                     <input asp-for="ID" class="form-control" />
@@ -247,14 +248,10 @@
                         </div>
                     </div>
                 </div>
-                <div class="form-group hidden">
-                    <label asp-for="CreatedDate" class="col-form-label"></label>
-                    <input asp-for="CreatedDate" class="form-control" />
-                    <span asp-validation-for="CreatedDate" class="text-danger"></span>
-                </div>
+                
                 <div class="form-group hidden">
                     <label asp-for="LastModifiedDate" class="col-form-label"></label>
-                    <input asp-for="LastModifiedDate" class="form-control" />
+                    <input asp-for="LastModifiedDate" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" />
                     <span asp-validation-for="LastModifiedDate" class="text-danger"></span>
                 </div>
                 <div class="offset-md-10">

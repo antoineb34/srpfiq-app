@@ -1,8 +1,8 @@
-﻿using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
+using SRPFIQ_ApplicationCore.DTO.CreateMaternalExperiencesDTO;
 using SRPFIQ_ApplicationCore.DTO.MaternalExperiencesDTO;
+using SRPFIQ_ApplicationCore.DTO.UpdateMaternalExperiencesDTO;
 using SRPFIQ_ApplicationCore.Interfaces;
-using SRPFIQ_MVC.Models.MaternalExperiences;
 
 namespace SRPFIQ_Api.Controllers
 {
@@ -34,25 +34,23 @@ namespace SRPFIQ_Api.Controllers
             if (maternalExperiencesService == null) return NotFound();
             return Ok(maternalExperiencesService);
         }
-
+        
         // POST: MaternalExperiencesController/Create
         [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<ActionResult> Create(MaternalExperiencesDTO maternalExperience)
+        public async Task<ActionResult> Create([FromBody] CreateMaternalExperiencesDTO maternalExperienceDto)
         {
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
             }
-            var createdMaternalExperiences = await _maternalExperiencesService.CreateAsync(maternalExperience);
+            var createdMaternalExperiences = await _maternalExperiencesService.CreateAsync(maternalExperienceDto);
 
-            return CreatedAtAction(nameof(GetById), new { id = createdMaternalExperiences.ID }, createdMaternalExperiences);
+            return CreatedAtAction(nameof(GetAll), new { id = createdMaternalExperiences.ID }, createdMaternalExperiences);
         }
 
         // POST: MaternalExperiencesController/Edit/5
         [HttpPut("{id}")]
-        [ValidateAntiForgeryToken]
-        public async Task<ActionResult<MaternalExperiencesDTO>> Edit(int id, MaternalExperiencesDTO maternalExperience)
+        public async Task<ActionResult<MaternalExperiencesDTO>> Edit(int id, UpdateMaternalExperiencesDTO maternalExperience)
         {
 
            var existingMaternalExperience= await _maternalExperiencesService.GetByIdAsync(id);
@@ -66,7 +64,6 @@ namespace SRPFIQ_Api.Controllers
 
         // POST: MaternalExperiencesController/Delete/5
         [HttpDelete("{id}")]
-        [ValidateAntiForgeryToken]
         public async Task<ActionResult> Delete(int id)
         {
             var maternalExperience = await _maternalExperiencesService.GetByIdAsync(id);

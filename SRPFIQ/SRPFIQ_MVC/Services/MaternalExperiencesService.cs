@@ -26,7 +26,7 @@ namespace SRPFIQ_MVC.Services
 
         public async Task<MaternalExperiencesViewModel> CreateMaternalExperiencesAsync(MaternalExperiencesViewModel MaternalExperiences)
         {
-            return await _apiClient.PostAsync<MaternalExperiencesViewModel, MaternalExperiencesViewModel>("api/MaternalExperiences/create", MaternalExperiences);
+            return await _apiClient.PostAsync<MaternalExperiencesViewModel, MaternalExperiencesViewModel>("api/MaternalExperiences", MaternalExperiences);
         }
 
         public async Task<MaternalExperiencesViewModel> UpdateMaternalExperiencesAsync(int id, MaternalExperiencesViewModel MaternalExperiences)

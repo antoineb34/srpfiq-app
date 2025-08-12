@@ -25,17 +25,17 @@ namespace SRPFIQ_MVC.Services
 
         public async Task<MedicalNotesViewModel> CreateMedicalNotesAsync(MedicalNotesViewModel MedicalNotes)
         {
-            return await _apiClient.PostAsync<MedicalNotesViewModel, MedicalNotesViewModel>("api/MedicalNotes/create", MedicalNotes);
+            return await _apiClient.PostAsync<MedicalNotesViewModel, MedicalNotesViewModel>("api/MedicalNotes", MedicalNotes);
         }
 
         public async Task<MedicalNotesViewModel> UpdateMedicalNotesAsync(int id, MedicalNotesViewModel MedicalNotes)
         {
-            return await _apiClient.PutAsync<MedicalNotesViewModel, MedicalNotesViewModel>($"api/MedicalNotes/edit/{id}", MedicalNotes);
+            return await _apiClient.PutAsync<MedicalNotesViewModel, MedicalNotesViewModel>($"api/MedicalNotes/{id}", MedicalNotes);
         }
 
         public async Task DeleteMedicalNotesAsync(int id)
         {
-            await _apiClient.DeleteAsync($"api/MedicalNotes/delete/{id}");
+            await _apiClient.DeleteAsync($"api/MedicalNotes/{id}");
         }
     }
 }

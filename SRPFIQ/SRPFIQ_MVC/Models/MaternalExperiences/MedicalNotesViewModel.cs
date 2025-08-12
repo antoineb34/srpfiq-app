@@ -20,12 +20,12 @@ namespace SRPFIQ_MVC.Models.MaternalExperiences
         [Description("Identifiant de la demande")]
         public int IdRequest { get; set; }
         [ForeignKey(nameof(IdRequest))]
-        public RequestViewModel Request { get; set; }
+        public RequestViewModel? Request { get; set; }
 
         [Description("Identifiant de l’utilisateur ayant créé la note médicale.")]
         public int IdUser { get; set; }
         [ForeignKey(nameof(IdUser))]
-        public UserViewModel User { get; set; }
+        public UserViewModel? User { get; set; }
 
         [Description("Date et heure de l’événement ")]
         public DateTime EventDate { get; set; }

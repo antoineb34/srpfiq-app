@@ -1,5 +1,7 @@
 ﻿using AutoMapper;
 using SRPFIQ_ApplicationCore.DTO.MedicalNotes;
+using SRPFIQ_ApplicationCore.DTO.MedicalNotesCreate;
+using SRPFIQ_ApplicationCore.DTO.MedicalNotesUpdate;
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_ApplicationCore.Interfaces;
 
@@ -15,22 +17,22 @@ namespace SRPFIQ_ApplicationCore.Services
             _mapper = mapper;
         }
 
-        public async Task<MedicalNotesDTO> CreateAsync(MedicalNotesDTO dto)
+        public async Task<MedicalNotesDTO> CreateAsync(CreateMedicalNotesDTO dto)
         {
-            var maternalExperience = _mapper.Map<MedicalNotes>(dto);
-            await _repositoryCRUD.AddAsync(maternalExperience);
+            var medicalNote = _mapper.Map<MedicalNotes>(dto);
+            await _repositoryCRUD.AddAsync(medicalNote);
             await _repositoryCRUD.SaveChangesAsync();
 
-            return _mapper.Map<MedicalNotesDTO>(maternalExperience);
+            return _mapper.Map<MedicalNotesDTO>(medicalNote);
         }
 
         public async Task<bool> DeleteAsync(int id)
         {
-            var maternalExperience = await _repositoryCRUD.GetByIdAsync(id);
-            if (maternalExperience == null)
+            var medicalNote = await _repositoryCRUD.GetByIdAsync(id);
+            if (medicalNote == null)
                 return false;
 
-            await _repositoryCRUD.DeleteAsync(maternalExperience);
+            await _repositoryCRUD.DeleteAsync(medicalNote);
             await _repositoryCRUD.SaveChangesAsync();
 
             return true;
@@ -44,21 +46,21 @@ namespace SRPFIQ_ApplicationCore.Services
 
         public async Task<MedicalNotesDTO?> GetByIdAsync(int id)
         {
-            var maternalExperience = await _repositoryCRUD.GetByIdAsync(id);
-            if (maternalExperience == null)
+            var medicalNote = await _repositoryCRUD.GetByIdAsync(id);
+            if (medicalNote == null)
                 return null;
 
-            return _mapper.Map<MedicalNotesDTO>(maternalExperience);
+            return _mapper.Map<MedicalNotesDTO>(medicalNote);
         }
 
-        public async Task<bool> UpdateAsync(int id, MedicalNotesDTO dto)
+        public async Task<bool> UpdateAsync(int id, UpdateMedicalNotesDTO dto)
         {
-            var maternalExperience = await _repositoryCRUD.GetByIdAsync(id);
-            if (maternalExperience == null)
+            var medicalNote = await _repositoryCRUD.GetByIdAsync(id);
+            if (medicalNote == null)
                 return false;
 
-            _mapper.Map(dto, maternalExperience);
-            await _repositoryCRUD.UpdateAsync(maternalExperience);
+            _mapper.Map(dto, medicalNote);
+            await _repositoryCRUD.UpdateAsync(medicalNote);
 
             await _repositoryCRUD.SaveChangesAsync();
 

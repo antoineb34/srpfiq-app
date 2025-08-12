@@ -53,7 +53,6 @@ namespace SRPFIQ_MVC.Controllers
 
         // POST: MaternalExperiencesController/Create
         [HttpPost]
-        [ValidateAntiForgeryToken]
         public async Task<ActionResult> Create(MaternalExperiencesViewModel maternalExperience)
         {
             if (ModelState.IsValid)
@@ -87,7 +86,6 @@ namespace SRPFIQ_MVC.Controllers
 
         // POST: MaternalExperiencesController/Edit/5
         [HttpPost]
-        [ValidateAntiForgeryToken]
         public async Task<ActionResult> Edit(int id, MaternalExperiencesViewModel maternalExperience)
         {
             if (ModelState.IsValid)
@@ -118,7 +116,6 @@ namespace SRPFIQ_MVC.Controllers
 
         // POST: MaternalExperiencesController/Delete/5
         [HttpPost]
-        [ValidateAntiForgeryToken]
         public async Task<ActionResult> ConfirmDelete(int id)
         {
             await _maternalExperiencesService.DeleteMaternalExperiencesAsync(id);

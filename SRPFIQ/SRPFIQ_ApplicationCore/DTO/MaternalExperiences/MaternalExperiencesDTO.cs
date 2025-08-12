@@ -1,12 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using SRPFIQ_ApplicationCore.Entites;
+﻿using SRPFIQ_ApplicationCore.Entites;
+
 namespace SRPFIQ_ApplicationCore.DTO.MaternalExperiencesDTO
 {
     public class MaternalExperiencesDTO

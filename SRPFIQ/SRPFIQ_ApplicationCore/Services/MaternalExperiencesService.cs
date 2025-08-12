@@ -1,27 +1,29 @@
 ﻿using AutoMapper;
-using SRPFIQ_ApplicationCore.DTO.MaternalExperiencesThemesDTO;
+using SRPFIQ_ApplicationCore.DTO.CreateMaternalExperiencesDTO;
+using SRPFIQ_ApplicationCore.DTO.MaternalExperiencesDTO;
+using SRPFIQ_ApplicationCore.DTO.UpdateMaternalExperiencesDTO;
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_ApplicationCore.Interfaces;
 
 namespace SRPFIQ_ApplicationCore.Services
 {
-    public class MaternalExperiencesThemesService : IMaternalExperiencesThemesService
+    public class MaternalExperiencesService : IMaternalExperiencesService
     {
-        private readonly IRepositoryCRUD<MaternalExperiencesThemes> _repositoryCRUD;
+        private readonly IRepositoryCRUD<MaternalExperiences> _repositoryCRUD;
         private readonly IMapper _mapper;
-        public MaternalExperiencesThemesService(IRepositoryCRUD<MaternalExperiencesThemes> repository, IMapper mapper)
+        public MaternalExperiencesService(IRepositoryCRUD<MaternalExperiences> repository, IMapper mapper)
         {
             _repositoryCRUD = repository;
             _mapper = mapper;
         }
 
-        public async Task<MaternalExperiencesThemesDTO> CreateAsync(MaternalExperiencesThemesDTO dto)
+        public async Task<MaternalExperiencesDTO> CreateAsync(CreateMaternalExperiencesDTO dto)
         {
-            var maternalExperience = _mapper.Map<MaternalExperiencesThemes>(dto);
+            var maternalExperience = _mapper.Map<MaternalExperiences>(dto);
             await _repositoryCRUD.AddAsync(maternalExperience);
             await _repositoryCRUD.SaveChangesAsync();
 
-            return _mapper.Map<MaternalExperiencesThemesDTO>(maternalExperience);
+            return _mapper.Map<MaternalExperiencesDTO>(maternalExperience);
         }
 
         public async Task<bool> DeleteAsync(int id)
@@ -36,36 +38,23 @@ namespace SRPFIQ_ApplicationCore.Services
             return true;
         }
 
-        public async Task<IEnumerable<MaternalExperiencesThemesDTO>> GetAllAsync()
+        public async Task<IEnumerable<MaternalExperiencesDTO>> GetAllByIdRequestAsync(int idRequest)
         {
-            var maternalExperiencesThemes = await _repositoryCRUD.GetAllAsync();
-            return _mapper.Map<IEnumerable<MaternalExperiencesThemesDTO>>(maternalExperiencesThemes);
-        }
-        
-        public async Task<IEnumerable<MaternalExperiencesThemesDTO>> GetPostNatalAsync()
-        {
-            var maternalExperiencesThemes = await _repositoryCRUD.GetAllAsync();
-            var postNatalMaternalExperiencesThemes = maternalExperiencesThemes.Where(m => !m.IsPrenatal);
-            return _mapper.Map<IEnumerable<MaternalExperiencesThemesDTO>>(postNatalMaternalExperiencesThemes);
+            var allMaternalExperiences = await _repositoryCRUD.GetAllAsync();
+            var filteredMaternalExperiences = allMaternalExperiences.Where(m => m.IdRequest == idRequest);
+            return _mapper.Map<IEnumerable<MaternalExperiencesDTO>>(filteredMaternalExperiences);
         }
 
-        public async Task<IEnumerable<MaternalExperiencesThemesDTO>> GetPreNatalAsync()
-        {
-            var maternalExperiencesThemes = await _repositoryCRUD.GetAllAsync();
-            var preNatalMaternalExperiencesThemes = maternalExperiencesThemes.Where(m => m.IsPrenatal);
-            return _mapper.Map<IEnumerable<MaternalExperiencesThemesDTO>>(preNatalMaternalExperiencesThemes);
-        }
-
-        public async Task<MaternalExperiencesThemesDTO?> GetByIdAsync(int id)
+        public async Task<MaternalExperiencesDTO?> GetByIdAsync(int id)
         {
             var maternalExperience = await _repositoryCRUD.GetByIdAsync(id);
             if (maternalExperience == null)
                 return null;
 
-            return _mapper.Map<MaternalExperiencesThemesDTO>(maternalExperience);
+            return _mapper.Map<MaternalExperiencesDTO>(maternalExperience);
         }
 
-        public async Task<bool> UpdateAsync(int id, MaternalExperiencesThemesDTO dto)
+        public async Task<bool> UpdateAsync(int id, UpdateMaternalExperiencesDTO dto)
         {
             var maternalExperience = await _repositoryCRUD.GetByIdAsync(id);
             if (maternalExperience == null)

@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Models.MaternalExperiences;
+
 namespace SRPFIQ_MVC.Controllers
 {
     public class MedicalNotesController : Controller
@@ -34,12 +35,11 @@ namespace SRPFIQ_MVC.Controllers
 
         // POST: MedicalNotesController/Create
         [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<ActionResult> Create(MedicalNotesViewModel maternalExperience)
+        public async Task<ActionResult> Create(MedicalNotesViewModel medicalNote)
         {
             if (ModelState.IsValid)
             {
-                await _MedicalNotesService.CreateMedicalNotesAsync(maternalExperience);
+                await _MedicalNotesService.CreateMedicalNotesAsync(medicalNote);
                 return RedirectToAction(nameof(Index));
             }
            
@@ -54,23 +54,22 @@ namespace SRPFIQ_MVC.Controllers
                 return NotFound();
             }
 
-            var maternalExperience = await _MedicalNotesService.GetMedicalNotesByIdAsync(id);
-            if (maternalExperience == null) return NotFound();
-            return View(maternalExperience);
+            var medicalNote = await _MedicalNotesService.GetMedicalNotesByIdAsync(id);
+            if (medicalNote == null) return NotFound();
+            return View(medicalNote);
         }
 
         // POST: MedicalNotesController/Edit/5
         [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<ActionResult> Edit(int id, MedicalNotesViewModel maternalExperience)
+        public async Task<ActionResult> Edit(int id, MedicalNotesViewModel medicalNote)
         {
             if (ModelState.IsValid)
             {
-                await _MedicalNotesService.UpdateMedicalNotesAsync(id, maternalExperience);
+                await _MedicalNotesService.UpdateMedicalNotesAsync(id, medicalNote);
 
                 return RedirectToAction(nameof(Edit));
             }
-            return View(maternalExperience);
+            return View(medicalNote);
         }
 
         // GET: MedicalNotesController/Delete/5
@@ -81,17 +80,16 @@ namespace SRPFIQ_MVC.Controllers
                 return NotFound();
             }
 
-            var maternalExperience = await _MedicalNotesService.GetMedicalNotesByIdAsync(id);
-            if (maternalExperience == null) return NotFound();
-            return View(maternalExperience);
+            var medicalNote = await _MedicalNotesService.GetMedicalNotesByIdAsync(id);
+            if (medicalNote == null) return NotFound();
+            return View(medicalNote);
         }
 
         // POST: MedicalNotesController/Delete/5
         [HttpPost]
-        [ValidateAntiForgeryToken]
         public async Task<ActionResult> ConfirmDelete(int id)
         {
-            var maternalExperience = await _MedicalNotesService.GetMedicalNotesByIdAsync(id);
+            var medicalNote = await _MedicalNotesService.GetMedicalNotesByIdAsync(id);
             return RedirectToAction(nameof(Index), "MedicalNotes");
         }
     }

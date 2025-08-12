@@ -1,7 +1,10 @@
 ﻿const selectLieuAccouchement = document.getElementById("lieuAccouchement");
 const checkedTransfert = document.getElementById("transfert");
+
 const allaitementNaissance = document.getElementById("allaitementNaissance");
 const allaitementSixSemaines = document.getElementById("allaitementSixSemaines");
+const noteAllaitement = document.getElementById("noteAllaitement");
+
 const boutonAjoutPreNatal = document.getElementById("boutonAjoutPreNatal");
 const boutonAjoutPostNatal = document.getElementById("boutonAjoutPostNatal");
 
@@ -18,6 +21,10 @@ document.addEventListener("DOMContentLoaded", function () {
     transfert.addEventListener("click", gererTransfert);
     allaitementNaissance.addEventListener("click", gererAllaitement);
     allaitementSixSemaines.addEventListener("click", gererAllaitement);
+
+    if (allaitementNaissance.checked || allaitementSixSemaines.checked) {
+        const noteAllaitement = document.getElementById("noteAllaitement").classList.add("hidden");
+    }
     boutonAjoutPreNatal.addEventListener("click", gererThemesAbordes);
     boutonAjoutPostNatal.addEventListener("click", gererThemesAbordes);
 });
@@ -50,7 +57,6 @@ function gererTransfert() {
 
 function gererAllaitement(e)
 {
-    const noteAllaitement = document.getElementById("noteAllaitement");
     const typeAllaitement = e.target;
     if (typeAllaitement == allaitementNaissance && typeAllaitement.checked)
     {

@@ -1,15 +1,15 @@
 ﻿using AutoMapper;
-using SRPFIQ_ApplicationCore.DTO.MaternalExperiencesDTO;
+using SRPFIQ_ApplicationCore.DTO.MaternalExperiencesThemesDTO;
 using SRPFIQ_ApplicationCore.Entites;
 
 namespace SRPFIQ_ApplicationCore.MappingProfiles
 {
-    public class MaternalExperiencesProfile : Profile
+    public class MaternalExperiencesThemesProfile : Profile
     {
-        public MaternalExperiencesProfile()
+        public MaternalExperiencesThemesProfile()
         {
-            CreateMap<MaternalExperiences, MaternalExperiencesDTO>();
-            CreateMap<MaternalExperiencesDTO, MaternalExperiences>();
+            CreateMap<MaternalExperiencesThemes, MaternalExperiencesThemesDTO>();
+            CreateMap<MaternalExperiencesThemesDTO, MaternalExperiencesThemes>();
         }
     }
 }
