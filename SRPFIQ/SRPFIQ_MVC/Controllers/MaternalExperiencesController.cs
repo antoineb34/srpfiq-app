@@ -90,6 +90,30 @@ namespace SRPFIQ_MVC.Controllers
         {
             if (ModelState.IsValid)
             {
+                maternalExperience.MaternalExperiencesThemes = new List<MaternalExperiencesThemesViewModel>();
+                // Boucle sur les thèmes prénatals
+                if (maternalExperience.SelectedPreNatalThemeIDs != null)
+                {
+                    foreach (var themeID in maternalExperience.SelectedPreNatalThemeIDs)
+                    {
+                        maternalExperience.MaternalExperiencesThemes.Add(new MaternalExperiencesThemesViewModel
+                        {
+                            ID = themeID,
+                        });
+                    }
+                }
+
+                // Boucle sur les thèmes postnatals
+                if (maternalExperience.SelectedPostNatalThemeIDs != null)
+                {
+                    foreach (var themeID in maternalExperience.SelectedPostNatalThemeIDs)
+                    {
+                        maternalExperience.MaternalExperiencesThemes.Add(new MaternalExperiencesThemesViewModel
+                        {
+                            ID = themeID,
+                        });
+                    }
+                }
                 await _maternalExperiencesService.UpdateMaternalExperiencesAsync(id, maternalExperience);
 
                 return RedirectToAction(nameof(Edit));

@@ -111,7 +111,7 @@ function gererThemesAbordes(e) {
 
             label.textContent = themeName;
 
-            input.name = "themePreNatal[]";
+            input.name = "SelectedPreNatalThemeIDs[]";
             input.value = themeID;
 
             donneesPreNatal.appendChild(div);
@@ -147,7 +147,7 @@ function gererThemesAbordes(e) {
 
             label.textContent = themeName;
 
-            input.name = "themePostNatal[]";
+            input.name = "SelectedPostNatalThemeIDs[]";
             input.value = themeID;
 
             donneesPostNatal.appendChild(div);

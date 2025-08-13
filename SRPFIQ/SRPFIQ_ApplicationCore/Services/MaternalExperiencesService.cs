@@ -1,16 +1,17 @@
 ﻿using AutoMapper;
+using Microsoft.EntityFrameworkCore;
 using SRPFIQ_ApplicationCore.DTO.CreateMaternalExperiencesDTO;
 using SRPFIQ_ApplicationCore.DTO.MaternalExperiencesDTO;
 using SRPFIQ_ApplicationCore.DTO.UpdateMaternalExperiencesDTO;
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_ApplicationCore.Interfaces;
-
 namespace SRPFIQ_ApplicationCore.Services
 {
     public class MaternalExperiencesService : IMaternalExperiencesService
     {
         private readonly IRepositoryCRUD<MaternalExperiences> _repositoryCRUD;
         private readonly IMapper _mapper;
+
         public MaternalExperiencesService(IRepositoryCRUD<MaternalExperiences> repository, IMapper mapper)
         {
             _repositoryCRUD = repository;
@@ -48,6 +49,7 @@ namespace SRPFIQ_ApplicationCore.Services
         public async Task<MaternalExperiencesDTO?> GetByIdAsync(int id)
         {
             var maternalExperience = await _repositoryCRUD.GetByIdAsync(id);
+
             if (maternalExperience == null)
                 return null;
 
@@ -56,11 +58,25 @@ namespace SRPFIQ_ApplicationCore.Services
 
         public async Task<bool> UpdateAsync(int id, UpdateMaternalExperiencesDTO dto)
         {
-            var maternalExperience = await _repositoryCRUD.GetByIdAsync(id);
+            var maternalExperience = await _repositoryCRUD.GetByIdAsync(id, me => me.MaternalExperiencesThemes);
             if (maternalExperience == null)
                 return false;
 
             _mapper.Map(dto, maternalExperience);
+
+            // Supprimer les anciennes associations
+            maternalExperience.MaternalExperiencesThemes.Clear();
+
+            // Ajouter les nouvelles associations
+            if (dto.MaternalExperiencesThemes != null)
+            {
+                foreach (var themeId in dto.MaternalExperiencesThemes)
+                {
+                    var theme = new MaternalExperiencesThemes { ID = themeId.ID };
+                    maternalExperience.MaternalExperiencesThemes.Add(theme);
+                }
+            }
+
             await _repositoryCRUD.UpdateAsync(maternalExperience);
 
             await _repositoryCRUD.SaveChangesAsync();

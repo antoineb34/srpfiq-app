@@ -12,6 +12,9 @@ namespace SRPFIQ_ApplicationCore.Interfaces
         Task SaveChangesAsync();
 
         IQueryable<T> Query();
+
+        Task<T?> GetByIdAsync(int id, params Expression<Func<T, object>>[] includes);
+
     }
 
 }

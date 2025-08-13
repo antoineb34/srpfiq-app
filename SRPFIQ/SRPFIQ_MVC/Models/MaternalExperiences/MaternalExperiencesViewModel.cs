@@ -90,5 +90,7 @@ namespace SRPFIQ_MVC.Models.MaternalExperiences
         public DateTime LastModifiedDate { get; set; }
 
         public ICollection<MaternalExperiencesThemesViewModel>? MaternalExperiencesThemes { get; set; }
+        public List<int>? SelectedPreNatalThemeIDs { get; set; }
+        public List<int>? SelectedPostNatalThemeIDs { get; set; }
     }
 }

@@ -38,5 +38,7 @@ namespace SRPFIQ_ApplicationCore.DTO.CreateMaternalExperiencesDTO
         public string? BreastFeedingNotes { get; set; }
         public DateTime CreatedDate { get; set; }
         public DateTime LastModifiedDate { get; set; }
+        public ICollection<MaternalExperiencesThemes>? MaternalExperiencesThemes { get; set; }
+
     }
 }
