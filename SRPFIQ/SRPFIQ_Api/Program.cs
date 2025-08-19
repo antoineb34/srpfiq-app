@@ -83,7 +83,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         {
             OnChallenge = async ctx =>
             {
-                ctx.HandleResponse(); // stop default
+                ctx.HandleResponse();
 
                 var http = ctx.HttpContext;
                 http.Response.StatusCode = StatusCodes.Status401Unauthorized;
@@ -195,7 +195,7 @@ app.UseExceptionHandler(errorApp =>
             context.Response.Headers.Pragma = "no-cache";
             if (status == 401 && !context.Response.Headers.ContainsKey("WWW-Authenticate"))
             {
-                context.Response.Headers["WWW-Authenticate"] =
+                context.Response.Headers.WWWAuthenticate =
                     @"Bearer error=""invalid_token"", error_description=""Unauthorized.""";
             }
         }
