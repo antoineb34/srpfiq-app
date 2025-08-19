@@ -25,12 +25,30 @@ builder.Services.AddProblemDetails(options =>
     options.CustomizeProblemDetails = ctx =>
     {
         var http = ctx.HttpContext;
+        var env = builder.Environment;
+
         ctx.ProblemDetails.Instance ??= http.Request.Path;
         ctx.ProblemDetails.Status ??= http.Response.StatusCode;
+        ctx.ProblemDetails.Title ??= ReasonPhrases.GetReasonPhrase(ctx.ProblemDetails.Status ?? 500);
+        ctx.ProblemDetails.Type ??= $"https://api.SRPFIQ.com/errors/{ctx.ProblemDetails.Status}";
+
         ctx.ProblemDetails.Extensions["traceId"] = http.TraceIdentifier;
         ctx.ProblemDetails.Extensions["timestamp"] = DateTimeOffset.UtcNow;
 
-        if (builder.Environment.IsDevelopment())
+        if (!ctx.ProblemDetails.Extensions.ContainsKey("code"))
+        {
+            var code = ctx.ProblemDetails.Status switch
+            {
+                StatusCodes.Status401Unauthorized => "invalid_token",
+                StatusCodes.Status403Forbidden => "forbidden",
+                StatusCodes.Status404NotFound => "not_found",
+                StatusCodes.Status405MethodNotAllowed => "method_not_allowed",
+                _ => "error"
+            };
+            ctx.ProblemDetails.Extensions["code"] = code;
+        }
+
+        if (env.IsDevelopment())
         {
             var ex = http.Features.Get<IExceptionHandlerFeature>()?.Error;
             if (ex is not null)
@@ -45,6 +63,7 @@ builder.Services.AddProblemDetails(options =>
     };
 });
 
+
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -53,18 +72,65 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateIssuer = true,
             ValidateAudience = true,
             ValidateLifetime = true,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!)),
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!)),
             ValidIssuer = builder.Configuration["Jwt:Issuer"],
             ValidAudience = builder.Configuration["Jwt:Audience"],
-            ClockSkew = TimeSpan.FromMinutes(5)
+            ClockSkew = TimeSpan.FromMinutes(2)
         };
 
         options.Events = new JwtBearerEvents
         {
-            OnChallenge = ctx => { ctx.HandleResponse(); throw new UnauthorizedAccessException("Invalid or missing token."); },
-            OnForbidden = ctx => { throw new InvalidOperationException("You do not have permission to access this resource."); }
+            OnChallenge = async ctx =>
+            {
+                ctx.HandleResponse(); // stop default
+
+                var http = ctx.HttpContext;
+                http.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                http.Response.ContentType = "application/problem+json; charset=utf-8";
+                http.Response.Headers.WWWAuthenticate =
+                    @"Bearer error=""invalid_token"", error_description=""Invalid or missing token.""";
+                http.Response.Headers.CacheControl = "no-store";
+                http.Response.Headers.Pragma = "no-cache";
+
+                var pds = http.RequestServices.GetRequiredService<IProblemDetailsService>();
+                await pds.WriteAsync(new ProblemDetailsContext
+                {
+                    HttpContext = http,
+                    ProblemDetails =
+                    {
+                        Status = 401,
+                        Title = "Unauthorized",
+                        Detail = "Invalid or missing token.",
+                        Type = "https://api.SRPFIQ.com/errors/401"
+                    }
+                });
+            },
+            OnForbidden = async ctx =>
+            {
+                var http = ctx.HttpContext;
+                http.Response.StatusCode = StatusCodes.Status403Forbidden;
+                http.Response.ContentType = "application/problem+json; charset=utf-8";
+                http.Response.Headers.CacheControl = "no-store";
+                http.Response.Headers.Pragma = "no-cache";
+
+                var pds = http.RequestServices.GetRequiredService<IProblemDetailsService>();
+                await pds.WriteAsync(new ProblemDetailsContext
+                {
+                    HttpContext = http,
+                    ProblemDetails =
+                    {
+                        Status = 403,
+                        Title = "Forbidden",
+                        Detail = "You do not have permission to access this resource.",
+                        Type = "https://api.SRPFIQ.com/errors/403",
+                        Extensions = { ["code"] = "forbidden" }
+                    }
+                });
+            }
         };
     });
+
 
 builder.Services.AddAuthorization();
 
@@ -109,7 +175,9 @@ app.UseExceptionHandler(errorApp =>
 {
     errorApp.Run(async context =>
     {
+        var env = app.Environment;
         var ex = context.Features.Get<IExceptionHandlerFeature>()?.Error;
+
         var status = ex switch
         {
             UnauthorizedAccessException => StatusCodes.Status401Unauthorized,
@@ -120,7 +188,17 @@ app.UseExceptionHandler(errorApp =>
         };
 
         context.Response.StatusCode = status;
-        context.Response.ContentType = "application/problem+json";
+        context.Response.ContentType = "application/problem+json; charset=utf-8";
+        if (status is 401 or 403)
+        {
+            context.Response.Headers.CacheControl = "no-store";
+            context.Response.Headers.Pragma = "no-cache";
+            if (status == 401 && !context.Response.Headers.ContainsKey("WWW-Authenticate"))
+            {
+                context.Response.Headers["WWW-Authenticate"] =
+                    @"Bearer error=""invalid_token"", error_description=""Unauthorized.""";
+            }
+        }
 
         var pds = context.RequestServices.GetRequiredService<IProblemDetailsService>();
         await pds.WriteAsync(new ProblemDetailsContext
@@ -130,37 +208,12 @@ app.UseExceptionHandler(errorApp =>
             {
                 Status = status,
                 Title  = ReasonPhrases.GetReasonPhrase(status),
-                Detail = ex?.Message
+                Detail = env.IsDevelopment()
+                         ? ex?.Message
+                         : (status == 500 ? "An unexpected error occurred." : null),
+                Type   = $"https://api.SRPFIQ.com/errors/{status}"
             }
         });
-    });
-});
-
-app.UseStatusCodePages(async sc =>
-{
-    var http = sc.HttpContext;
-    var status = http.Response.StatusCode;
-
-    http.Response.ContentType = "application/problem+json";
-
-    var title = ReasonPhrases.GetReasonPhrase(status);
-    var detail = status switch
-    {
-        404 => "The requested resource was not found.",
-        405 => "The HTTP method is not allowed for this endpoint.",
-        _ => "An error occurred while processing your request."
-    };
-
-    var pds = http.RequestServices.GetRequiredService<IProblemDetailsService>();
-    await pds.WriteAsync(new ProblemDetailsContext
-    {
-        HttpContext = http,
-        ProblemDetails =
-        {
-            Status = status,
-            Title  = title,
-            Detail = detail
-        }
     });
 });
 
