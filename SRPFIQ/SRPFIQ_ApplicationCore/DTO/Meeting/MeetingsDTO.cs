@@ -6,8 +6,10 @@ using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using SRPFIQ_ApplicationCore.DTO.Users;
+using SRPFIQ_ApplicationCore.DTO.Requests;
 
-namespace SRPFIQ_ApplicationCore.DTO.Users
+namespace SRPFIQ_ApplicationCore.DTO.Meeting
 {
     public class MeetingsDTO
     {
@@ -15,11 +17,11 @@ namespace SRPFIQ_ApplicationCore.DTO.Users
 
         public int IdRequest { get; set; }
 
-        public Request Request { get; set; }
+        public RequestDTO Request { get; set; }
 
         public int IdUser { get; set; }
 
-        public User User { get; set; }
+        public UserDTO User { get; set; }
 
         public int MeetingNumber { get; set; }
 

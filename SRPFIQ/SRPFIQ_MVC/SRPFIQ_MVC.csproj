@@ -14,4 +14,8 @@
     <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="8.0.7" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\SRPFIQ_ApplicationCore\SRPFIQ_ApplicationCore.csproj" />
+  </ItemGroup>
+
 </Project>

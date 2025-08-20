@@ -1,0 +1,63 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using SRPFIQ_ApplicationCore.DTO.Requests;
+using SRPFIQ_ApplicationCore.Interfaces.Requests;
+
+namespace SRPFIQ_API.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class RequestsController : ControllerBase
+    {
+        private readonly IRequestService _requestService;
+
+        public RequestsController(IRequestService requestService)
+        {
+            _requestService = requestService;
+        }
+
+        [HttpGet]
+        public async Task<ActionResult<IEnumerable<RequestDTO>>> GetAll()
+        {
+            var result = await _requestService.GetAllAsync();
+            return Ok(result);
+        }
+
+        [HttpGet("{id}")]
+        public async Task<ActionResult<RequestDTO>> GetById(int id)
+        {
+            var request = await _requestService.GetByIdAsync(id);
+            if (request == null)
+                return NotFound();
+
+            return Ok(request);
+        }
+
+        [HttpPost]
+        public async Task<ActionResult<RequestDTO>> Create(RequestDTO dto)
+        {
+            var newRequest = await _requestService.CreateAsync(dto);
+            return CreatedAtAction(nameof(GetById), new { id = newRequest.ID }, newRequest);
+        }
+
+        [HttpPut("{id}")]
+        public async Task<IActionResult> Update(int id, RequestDTO dto)
+        {
+            var updated = await _requestService.UpdateAsync(id, dto);
+            if (!updated)
+                return NotFound();
+
+            return NoContent();
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var deleted = await _requestService.DeleteAsync(id);
+            if (!deleted)
+                return NotFound();
+
+            return NoContent();
+        }
+    }
+}
+

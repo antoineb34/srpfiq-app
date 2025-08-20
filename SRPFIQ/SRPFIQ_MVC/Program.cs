@@ -1,4 +1,8 @@
 using SRPFIQ_MVC.Extensions;
+using SRPFIQ_MVC.Interfaces;
+using SRPFIQ_MVC.Interfaces.Requests;
+using SRPFIQ_MVC.Services;
+using SRPFIQ_MVC.Services.Requests;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,6 +23,10 @@ builder.Services.AddCors(options =>
                                 .AllowAnyMethod();
                       });
 });
+
+builder.Services.AddScoped<IRequestService, RequestService>();
+builder.Services.AddScoped<IRequestNoteService, RequestNoteService>();
+builder.Services.AddScoped<IApiClientService, ApiClientService>();
 
 var app = builder.Build();
 
