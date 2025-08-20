@@ -1,12 +1,6 @@
 ﻿using AutoMapper;
-using SRPFIQ_ApplicationCore.DTO.Meeting;
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_ApplicationCore.Interfaces;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace SRPFIQ_ApplicationCore.Services.Meeting
 {
@@ -21,19 +15,19 @@ namespace SRPFIQ_ApplicationCore.Services.Meeting
             _mapper = mapper;
         }
 
-        public async Task<IEnumerable<MeetingsDTO>> GetAllAsync()
+        public async Task<IEnumerable<object>> GetAllAsync()
         {
             var meetings = await _repositoryCRUD.GetAllAsync();
-            return _mapper.Map<IEnumerable<MeetingsDTO>>(meetings);
+            return _mapper.Map<IEnumerable<object>>(meetings);
         }
 
-        public async Task<MeetingsDTO?> GetByIdAsync(int id)
+        public async Task<object?> GetByIdAsync(int id)
         {
             var meeting = await _repositoryCRUD.GetByIdAsync(id);
-            return meeting == null ? null : _mapper.Map<MeetingsDTO>(meeting);
+            return meeting == null ? null : _mapper.Map<object>(meeting);
         }
 
-        public async Task<MeetingsDTO> CreateAsync(MeetingsDTO dto)
+        public async Task<object> CreateAsync(object dto)
         {
             var meeting = _mapper.Map<Meetings>(dto);
             meeting.CreatedDate = DateTime.UtcNow;
@@ -42,10 +36,10 @@ namespace SRPFIQ_ApplicationCore.Services.Meeting
             await _repositoryCRUD.AddAsync(meeting);
             await _repositoryCRUD.SaveChangesAsync();
 
-            return _mapper.Map<MeetingsDTO>(meeting);
+            return _mapper.Map<object>(meeting);
         }
 
-        public async Task<bool> UpdateAsync(int id, MeetingsDTO dto)
+        public async Task<bool> UpdateAsync(int id, object dto)
         {
             var meeting = await _repositoryCRUD.GetByIdAsync(id);
             if (meeting == null)

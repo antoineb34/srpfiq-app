@@ -1,0 +1,103 @@
+/* Flat, minimal, readable */
+
+.home-slab {
+  max-width: 980px;
+}
+
+/* Header */
+.home-header {
+  margin-bottom: 1.25rem;
+  padding-bottom: .75rem;
+  border-bottom: 1px solid #ecefe9;
+}
+
+.home-heading {
+  margin: 0 0 .25rem 0;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--brand-green, #2f6a02);
+  font-size: 1.6rem;
+}
+
+.home-role { color: var(--brand-orange, #d84b1a); font-weight: 800; }
+.home-name { color: var(--brand-light-green, #8bd25f); font-weight: 800; }
+
+.home-subheading {
+  margin: 0;
+  color: #6f7a71 !important;
+}
+
+/* Actions list */
+.home-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+/* Tile: flat card with border, no gradient */
+.home-tile {
+  display: grid;
+  grid-template-columns: 44px 1fr 16px;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid #e8ece5;
+  border-radius: 10px;
+  background: #fff;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color .12s ease, box-shadow .12s ease, transform .12s ease;
+}
+
+.home-tile:hover {
+  border-color: var(--brand-light-green, #a1da73);
+  box-shadow: 0 6px 16px rgba(0,0,0,.08);
+  transform: translateY(-1px);
+}
+
+.home-tile:focus-visible {
+  outline: 3px solid var(--brand-light-green, #bfe8a5);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+
+/* Icon */
+.tile-left {
+  width: 44px; height: 44px;
+  display: grid; place-items: center;
+  border-radius: 9px;
+  background: #f4f8ef;
+  color: var(--brand-green, #3a7d00);
+}
+
+.tile-left i { font-size: 1.1rem; }
+
+/* Text */
+.tile-title {
+  font-weight: 700;
+  color: var(--brand-green, #2e5f03);
+  line-height: 1.2;
+}
+
+.tile-desc {
+  margin-top: 2px;
+  color: #6d756e;
+  font-size: .95rem;
+}
+
+.tile-chevron {
+  font-size: 1.4rem;
+  color: #aab6a6;
+}
+
+/* Button stays on brand */
+.btn.btn-primary {
+  background-color: var(--brand-green, #3a7d00);
+  border-color: var(--brand-green, #3a7d00);
+}
+.btn.btn-primary:hover,
+.btn.btn-primary:focus {
+  background-color: #66b328;
+  border-color: #64a82d;
+}

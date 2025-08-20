@@ -41,6 +41,7 @@ namespace SRPFIQ_MVC.Models.Questionnaire
         [Description("La source de données pour le champ IdSubDataType.")]
         public int? IdSubDataSource { get; set; }
 
+        public List<QuestionnaireDataSourceOptions> Options { get; set; }
         [ForeignKey(nameof(IdQuestionnaire))]
         public Questionnaires Questionnaires { get; set; }
         [ForeignKey(nameof(IdMainDataSource))]
