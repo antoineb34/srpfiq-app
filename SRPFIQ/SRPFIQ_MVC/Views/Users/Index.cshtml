@@ -1,33 +1,86 @@
 @model IEnumerable<SRPFIQ_MVC.Models.Users.UserViewModel>
 
-<h1>Users</h1>
+<div class="container users-wrap py-4">
+    <header class="users-header">
+        <h1 class="users-heading">Utilisateurs</h1>
+        <div class="users-actions">
+            <a asp-action="Create" class="btn btn-primary">
+                <i class="fa fa-user-plus me-1"></i> Créer un utilisateur
+            </a>
+        </div>
+    </header>
 
-<p>
-    <a asp-action="Create" class="btn btn-primary">Create New User</a>
-</p>
+    <div class="card users-card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table users-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Id</th>
+                            <th>Prénom</th>
+                            <th>Nom</th>
+                            <th>Nom d’utilisateur</th>
+                            <th>Actif</th>
+                            <th>Mot de passe à changer</th>
+                            <th>Dernière connexion</th>
+                            <th>Rôles</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var user in Model)
+                        {
+                            <tr class="users-row">
+                                <td class="mono">@user.Id</td>
+                                <td>@user.FirstName</td>
+                                <td>@user.LastName</td>
+                                <td class="mono">@user.UserName</td>
+                                <td>
+                                    @if (user.Active)
+                                    {
+                                        <span class="badge status-badge status-ok">Actif</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge status-badge status-off">Inactif</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (user.MustChangePassword)
+                                    {
+                                        <span class="badge status-badge status-warn">Oui</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge status-badge status-ok">Non</span>
+                                    }
+                                </td>
+                                <td>
+                                    @(user.LastLoginDate.HasValue
+                                        ? user.LastLoginDate.Value.ToString("yyyy-MM-dd HH:mm")
+                                        : "—")
+                                </td>
+                                <td class="roles-cell">
+                                    @if (user.Roles.Any())
+                                    {
+                                        foreach (var r in user.Roles)
+                                        {
+                                            <span class="role-chip">@r</span>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">—</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
 
-<table class="table">
-    <thead>
-        <tr>
-            <th>Id</th>
-            <th>First Name</th>
-            <th>Last Name</th>
-            <th>User Name</th>
-            <th>Active</th>
-            <th>Must Change Password</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var user in Model)
-        {
-            <tr>
-                <td>@user.Id</td>
-                <td>@user.FirstName</td>
-                <td>@user.LastName</td>
-                <td>@user.UserName</td>
-                <td>@user.Active</td>
-                <td>@user.MustChangePassword</td>
-            </tr>
-        }
-    </tbody>
-</table>
+@section Styles {
+    <link rel="stylesheet" href="~/css/users.css" asp-append-version="true" />
+}
