@@ -1,0 +1,85 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using SRPFIQ_MVC.Interfaces.Requests;
+using SRPFIQ_MVC.Models.Requests;
+using SRPFIQ_MVC.Services.Requests;
+
+namespace SRPFIQ_MVC.Controllers
+{
+    public class RequestController : Controller
+    {
+        private readonly IRequestService _requestService;
+
+        public RequestController(IRequestService requestService)
+        {
+            _requestService = requestService;
+        }
+
+        // GET: Request
+        public async Task<IActionResult> Index(int start = 0, int limit = 10)
+        {
+            var requests = await _requestService.GetAllAsync(start, limit);
+            return View(requests);
+        }
+
+        // GET: Request/Details/5
+        public async Task<IActionResult> Details(int id)
+        {
+            var request = await _requestService.GetByIdAsync(id);
+            if (request == null) return NotFound();
+            return View(request);
+        }
+
+        // GET: Request/Create
+        public IActionResult Create()
+        {
+            return View();
+        }
+
+        // POST: Request/Create
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(RequestViewModel request)
+        {
+            if (!ModelState.IsValid) return View(request);
+
+            await _requestService.CreateAsync(request);
+            return RedirectToAction(nameof(Index));
+        }
+
+        // GET: Request/Edit/5
+        public async Task<IActionResult> Edit(int id)
+        {
+            var request = await _requestService.GetByIdAsync(id);
+            if (request == null) return NotFound();
+            return View(request);
+        }
+
+        // POST: Request/Edit/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, RequestViewModel request)
+        {
+            if (!ModelState.IsValid) return View(request);
+
+            await _requestService.UpdateAsync(id, request);
+            return RedirectToAction(nameof(Index));
+        }
+
+        // GET: Request/Delete/5
+        public async Task<IActionResult> Delete(int id)
+        {
+            var request = await _requestService.GetByIdAsync(id);
+            if (request == null) return NotFound();
+            return View(request);
+        }
+
+        // POST: Request/Delete/5
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int id)
+        {
+            await _requestService.DeleteAsync(id);
+            return RedirectToAction(nameof(Index));
+        }
+    }
+}

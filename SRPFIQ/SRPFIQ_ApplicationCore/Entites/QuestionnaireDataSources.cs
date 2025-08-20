@@ -20,5 +20,7 @@ namespace SRPFIQ_ApplicationCore.Entites
         public bool Active { get; set; } = true;
         [Description("Date de création système.")]
         public DateTime CreatedDate { get; set; }
+        public List<QuestionnaireDataSourceOptions> Options { get; set; } = new();
+
     }
 }

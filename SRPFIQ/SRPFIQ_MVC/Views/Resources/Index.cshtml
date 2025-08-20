@@ -1,4 +1,4 @@
-﻿@model IEnumerable<SRPFIQ_MVC.Models.Resources.ResourceViewModel>
+﻿@model SRPFIQ_MVC.Models.Pagination.PaginatedViewModel<SRPFIQ_MVC.Models.Resources.ResourceViewModel>
 
 @{
     ViewData["Title"] = "View";
@@ -12,29 +12,18 @@
 <table class="table">
     <thead>
         <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.ID)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Name)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.PhoneNumber)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.IdResourceCity)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Address)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.BusNearby)
-            </th>
+            <th>@Html.DisplayNameFor(model => model.Items.FirstOrDefault()!.ID)</th>
+            <th>@Html.DisplayNameFor(model => model.Items.FirstOrDefault()!.Name)</th>
+            <th>@Html.DisplayNameFor(model => model.Items.FirstOrDefault()!.PhoneNumber)</th>
+            <th>@Html.DisplayNameFor(model => model.Items.FirstOrDefault()!.IdResourceCity)</th>
+            <th>@Html.DisplayNameFor(model => model.Items.FirstOrDefault()!.Address)</th>
+            <th>@Html.DisplayNameFor(model => model.Items.FirstOrDefault()!.BusNearby)</th>
             <th></th>
         </tr>
     </thead>
+
     <tbody>
-@foreach (var item in Model) {
+@foreach (var item in Model.Items) {
         <tr>
             <td>
                 @Html.DisplayFor(modelItem => item.ID)
@@ -63,3 +52,22 @@
 }
     </tbody>
 </table>
+
+<div>
+    <span>Page @Model.CurrentPage of @Model.TotalPages</span>
+</div>
+
+<div>
+    @if (Model.HasPreviousPage)
+    {
+        <a href="?start=@((Model.CurrentPage - 2) * Model.Limit)&limit=@Model.Limit">Previous</a>
+    }
+
+    @if (Model.HasNextPage)
+    {
+        <a href="?start=@(Model.CurrentPage * Model.Limit)&limit=@Model.Limit">Next</a>
+    }
+</div>
+
+
+

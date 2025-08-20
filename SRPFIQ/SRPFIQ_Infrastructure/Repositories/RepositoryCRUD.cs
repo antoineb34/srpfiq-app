@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System.Linq.Expressions;
+using Microsoft.EntityFrameworkCore;
 using SRPFIQ_ApplicationCore.Interfaces;
 using SRPFIQ_Infrastructure.Data;
 
@@ -20,9 +21,19 @@ namespace SRPFIQ_Infrastructure.Repositories
             return await _dbSet.FindAsync(id);
         }
 
-        public async Task<IEnumerable<T>> GetAllAsync()
+        public async Task<IEnumerable<T>> GetAllAsync(params Expression<Func<T, object>>[] includes)
         {
-            return await _dbSet.ToListAsync();
+            IQueryable<T> query = _dbSet.AsQueryable();
+
+            if (includes != null && includes.Length > 0)
+            {
+                foreach (var include in includes)
+                {
+                    query = query.Include(include);
+                }
+            }
+
+            return await query.ToListAsync();
         }
 
         public async Task AddAsync(T entity)
@@ -44,6 +55,8 @@ namespace SRPFIQ_Infrastructure.Repositories
         {
             await _context.SaveChangesAsync();
         }
+
+        public IQueryable<T> Query() => _dbSet.AsQueryable();
     }
 
 }
