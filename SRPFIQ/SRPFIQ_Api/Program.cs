@@ -165,6 +165,10 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
+builder.Services.AddScoped<SRPFIQ_ApplicationCore.Interfaces.Requests.IRequestService, SRPFIQ_ApplicationCore.Services.Requests.RequestService>();
+builder.Services.AddScoped<SRPFIQ_ApplicationCore.Interfaces.Requests.IRequestNoteService, SRPFIQ_ApplicationCore.Services.Requests.RequestNoteService>();
+
+
 
 
 builder.Services.AddInfrastructure(builder.Configuration.GetConnectionString("ConnexionDB") ?? throw new Exception("Bad boy."));

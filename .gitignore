@@ -6,3 +6,4 @@ obj/
 *.vcxproj.user
 
 **/appsettings.Development.json
+/SRPFIQ/SRPFIQ_ApplicationCore/DTO/Meeting/MeetingsDTO.cs

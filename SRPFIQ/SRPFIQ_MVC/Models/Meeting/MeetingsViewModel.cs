@@ -1,14 +1,15 @@
 ﻿using SRPFIQ_ApplicationCore.Entites;
+using System.ComponentModel;
 
-namespace SRPFIQ_ApplicationCore.DTO.Meetings
+namespace SRPFIQ_MVC.Models.Meeting
 {
-    public class MeetingsDTO
+    public class MeetingsViewModel
     {
         public int ID { get; set; }
 
         public int IdRequest { get; set; }
 
-        public Request Request { get; set; }
+        public RequestNote Request { get; set; }
 
         public int IdUser { get; set; }
 

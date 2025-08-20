@@ -1,0 +1,149 @@
+﻿@model IEnumerable<SRPFIQ_MVC.Models.Requests.RequestViewModel>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Index</h1>
+
+<p>
+    <a asp-action="Create">Create New</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.ID)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.FolioNumber)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.FullName)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.MedicalCoverage)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.ReceivedRequestAt)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.PhoneNumber)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Email)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Address)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.ZipCode)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.EstimatedDeliveryDate)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.NbPregnancy)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.IsMonoparental)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.SpokenLanguage)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.ImmigrationStatus)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.NbChilds)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.ChildsAge)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.IdUserClosedBy)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.ClosedDate)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.CreatedDate)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.LastModifiedDate)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.ID)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.FolioNumber)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.FullName)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.MedicalCoverage)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.ReceivedRequestAt)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.PhoneNumber)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Email)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Address)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.ZipCode)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.EstimatedDeliveryDate)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.NbPregnancy)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.IsMonoparental)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.SpokenLanguage)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.ImmigrationStatus)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.NbChilds)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.ChildsAge)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.IdUserClosedBy)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.ClosedDate)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.CreatedDate)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.LastModifiedDate)
+            </td>
+            <td>
+                @Html.ActionLink("Edit", "Edit", new { /* id=item.PrimaryKey */ }) |
+                @Html.ActionLink("Details", "Details", new { /* id=item.PrimaryKey */ }) |
+                @Html.ActionLink("Delete", "Delete", new { /* id=item.PrimaryKey */ })
+            </td>
+        </tr>
+}
+    </tbody>
+</table>

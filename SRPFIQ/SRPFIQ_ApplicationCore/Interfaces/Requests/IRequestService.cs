@@ -1,0 +1,13 @@
+﻿using SRPFIQ_ApplicationCore.DTO.Requests;
+
+namespace SRPFIQ_ApplicationCore.Interfaces.Requests
+{
+    public interface IRequestService
+    {
+        Task<IEnumerable<RequestDTO>> GetAllAsync();
+        Task<RequestDTO?> GetByIdAsync(int id);
+        Task<RequestDTO> CreateAsync(RequestDTO dto);
+        Task<bool> UpdateAsync(int id, RequestDTO dto);
+        Task<bool> DeleteAsync(int id);
+    }
+}

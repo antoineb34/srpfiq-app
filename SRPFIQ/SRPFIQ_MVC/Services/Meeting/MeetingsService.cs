@@ -1,0 +1,59 @@
+﻿using SRPFIQ_MVC.Interfaces.Meeting;
+using SRPFIQ_MVC.Models.Meeting;
+using SRPFIQ_MVC.Models.Pagination;
+using System.Text.Json;
+using SRPFIQ_MVC.Interfaces;
+
+namespace SRPFIQ_MVC.Services
+{
+    public class MeetingsService : IMeetingsService
+    {
+        private readonly IApiClientService _apiClient;
+
+        public MeetingsService(IApiClientService apiClient)
+        {
+            _apiClient = apiClient;
+        }
+
+        public async Task<PaginatedViewModel<MeetingsViewModel>> GetAllAsync(int start = 0, int limit = 10)
+        {
+            var url = $"api/meetings?start={start}&limit={limit}";
+
+            var result = await _apiClient.GetAsync<PaginatedViewModel<MeetingsViewModel>>(url);
+
+            if (result == null)
+            {
+                return new PaginatedViewModel<MeetingsViewModel>
+                {
+                    Items = [],
+                    Start = start,
+                    Limit = limit,
+                    TotalCount = 0
+                };
+            }
+
+            return result;
+        }
+
+        public async Task<MeetingsViewModel?> GetByIdAsync(int id)
+        {
+            return await _apiClient.GetAsync<MeetingsViewModel>($"api/meetings/{id}");
+        }
+
+        public async Task<MeetingsViewModel> CreateAsync(MeetingsViewModel meeting)
+        {
+            return await _apiClient.PostAsync<MeetingsViewModel, MeetingsViewModel>("api/meetings", meeting);
+        }
+
+        public async Task<MeetingsViewModel> UpdateAsync(int id, MeetingsViewModel meeting)
+        {
+            return await _apiClient.PutAsync<MeetingsViewModel, MeetingsViewModel>($"api/meetings/{id}", meeting);
+        }
+
+        public async Task DeleteAsync(int id)
+        {
+            await _apiClient.DeleteAsync($"api/meetings/{id}");
+        }
+    }
+}
+
