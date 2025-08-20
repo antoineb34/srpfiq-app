@@ -108,8 +108,8 @@ namespace SRPFIQ_ApplicationCore.Entites
         [Description("Date de dernière modification système.")]
         public DateTime LastModifiedDate { get; set; }
 
-        [Description("Liste des thèmes d, expériences maternelles.")]
-        public ICollection<MaternalExperiencesThemes>? MaternalExperiencesThemes { get; set; }
+        [Description("Liste des thèmes d'expériences maternelles.")]
+        public ICollection<MaternalExperiences_MaternalExperiencesThemes> MaternalExperiences_MaternalExperiencesThemes { get; set; }
 
     }
 }

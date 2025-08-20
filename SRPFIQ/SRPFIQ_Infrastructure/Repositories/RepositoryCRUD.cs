@@ -73,6 +73,11 @@ namespace SRPFIQ_Infrastructure.Repositories
             return await query.FirstOrDefaultAsync(e => EF.Property<int>(e, "ID") == id);
         }
 
+        public IQueryable<T> Query<T>() where T : class
+        {
+            return _context.Set<T>();
+        }
+
     }
 
 }

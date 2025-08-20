@@ -12,7 +12,7 @@ namespace SRPFIQ_MVC.Services
             _apiClient = apiClient;
         }
 
-        public async Task<List<MedicalNotesViewModel>> GetAllMedicalNotesAsync()
+        public async Task<List<MedicalNotesViewModel>> GetAllMedicalNotesByIdRequestAsync(int idRequest)
         {
             var result = await _apiClient.GetAsync<List<MedicalNotesViewModel>>("api/MedicalNotes");
             return result ?? [];

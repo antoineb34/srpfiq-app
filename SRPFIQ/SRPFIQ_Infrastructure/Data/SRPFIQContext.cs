@@ -342,17 +342,19 @@ namespace SRPFIQ_Infrastructure.Data
                 new UserRoles { ID = 5, Name = "Super Maman-Relais", Active = true, }
                 );
 
-            modelBuilder.Entity<MaternalExperiences>()
-                .HasMany(t => t.MaternalExperiencesThemes)
-                .WithMany(m => m.MaternalExperiences)
-                .UsingEntity<Dictionary<string, object>>(
-                    "MaternalExperiences_MaternalExperiencesThemes", j =>
-                    {
-                        j.Property<int>("ID").UseIdentityColumn();
-                        j.Property<int>("MaternalExperiencesID").HasColumnName("IdMaternalExperiences");
-                        j.Property<int>("MaternalExperiencesThemesID").HasColumnName("IdMaternalExperiencesThemes");
-                    }
-                    );
+            modelBuilder.Entity<MaternalExperiences_MaternalExperiencesThemes>()
+                .HasKey(x => new { x.IdMaternalExperiences, x.IdMaternalExperiencesThemes });
+
+            modelBuilder.Entity<MaternalExperiences_MaternalExperiencesThemes>()
+                .HasOne(x => x.MaternalExperience)
+                .WithMany(x => x.MaternalExperiences_MaternalExperiencesThemes)
+                .HasForeignKey(x => x.IdMaternalExperiences);
+
+            modelBuilder.Entity<MaternalExperiences_MaternalExperiencesThemes>()
+                .HasOne(x => x.MaternalExperiencesThemes)
+                .WithMany(x => x.MaternalExperiences_MaternalExperiencesThemes)
+                .HasForeignKey(x => x.IdMaternalExperiencesThemes);
+
             modelBuilder.Entity<User>()
                 .HasMany(r => r.UserRoles)
                 .WithMany(u => u.User)

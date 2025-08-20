@@ -15,6 +15,7 @@ var MyAllowSpecificOrigins = "_myAllowSpecificOrigins";
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
 builder.Services.AddExternalApiServices(apiBaseUrl, clientName);
 
 // Add HttpContextAccessor for ApiClientService

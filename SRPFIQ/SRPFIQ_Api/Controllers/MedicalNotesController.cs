@@ -20,7 +20,7 @@ namespace SRPFIQ_Api.Controllers
         [HttpGet]
         public async Task<ActionResult>GetAll()
         {
-            var MedicalNotesService = await _medicalNotesService.GetAllAsync();
+            var MedicalNotesService = await _medicalNotesService.GetAllByIdRequestAsync(7);
             return Ok(MedicalNotesService);
         }
 

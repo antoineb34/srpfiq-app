@@ -15,7 +15,7 @@ namespace SRPFIQ_MVC.Controllers
         // GET: MedicalNotesController
         public async Task<ActionResult>Index()
         {
-            var MedicalNotesService = await _MedicalNotesService.GetAllMedicalNotesAsync();
+            var MedicalNotesService = await _MedicalNotesService.GetAllMedicalNotesByIdRequestAsync(7);
             return View(MedicalNotesService);
         }
 
@@ -37,13 +37,17 @@ namespace SRPFIQ_MVC.Controllers
         [HttpPost]
         public async Task<ActionResult> Create(MedicalNotesViewModel medicalNote)
         {
+            if (DateTime.TryParse($"{medicalNote.EventDateOnly} {medicalNote.EventTimeOnly}", out var fullDateTime))
+            {
+                medicalNote.EventDate = fullDateTime;
+            }
             if (ModelState.IsValid)
             {
                 await _MedicalNotesService.CreateMedicalNotesAsync(medicalNote);
                 return RedirectToAction(nameof(Index));
             }
            
-            return View();
+            return View(medicalNote);
         }
 
         // GET: MedicalNotesController/Edit/5
@@ -63,6 +67,10 @@ namespace SRPFIQ_MVC.Controllers
         [HttpPost]
         public async Task<ActionResult> Edit(int id, MedicalNotesViewModel medicalNote)
         {
+            if (DateTime.TryParse($"{medicalNote.EventDateOnly} {medicalNote.EventTimeOnly}", out var fullDateTime))
+            {
+                medicalNote.EventDate = fullDateTime;
+            }
             if (ModelState.IsValid)
             {
                 await _MedicalNotesService.UpdateMedicalNotesAsync(id, medicalNote);

@@ -24,7 +24,7 @@ namespace SRPFIQ_ApplicationCore.Entites
         [Description("Abordé en prénatal (Si false, c’est du postnatal)")]
         public bool IsPrenatal { get; set; }
 
-        public ICollection<MaternalExperiences> MaternalExperiences { get; set; }
+        public ICollection<MaternalExperiences_MaternalExperiencesThemes> MaternalExperiences_MaternalExperiencesThemes { get; set; }
 
 
 
