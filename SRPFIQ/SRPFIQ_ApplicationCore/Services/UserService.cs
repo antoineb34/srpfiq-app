@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using SRPFIQ_ApplicationCore.DTO.Users;
 using SRPFIQ_ApplicationCore.Entites;
@@ -9,12 +10,12 @@ namespace SRPFIQ_ApplicationCore.Services
     public class UserService(
         IRepositoryCRUD<User> repositoryUser,
         IRepositoryCRUD<UserRoles> repositoryRoles,
-        IPasswordService passwordService,
+        IPasswordHasher<User> passwordHasher,
         IMapper mapper) : IUserService
     {
         private readonly IRepositoryCRUD<User> _repositoryUser = repositoryUser;
-        private readonly IPasswordService _passwordService = passwordService;
         private readonly IRepositoryCRUD<UserRoles> _repositoryRoles = repositoryRoles;
+        private readonly IPasswordHasher<User> _passwordHasher = passwordHasher;
         private readonly IMapper _mapper = mapper;
 
         public async Task<UserDTO> CreateAsync(UserCreateDTO dto)
@@ -44,7 +45,7 @@ namespace SRPFIQ_ApplicationCore.Services
                 throw new KeyNotFoundException("One or more roles are invalid.");
         
             var user = _mapper.Map<User>(dto);
-            user.PasswordHash = _passwordService.Hash(dto.Password);
+            user.PasswordHash = _passwordHasher.HashPassword(user, dto.Password);
             user.UserRoles = roles;
         
             await _repositoryUser.AddAsync(user);
