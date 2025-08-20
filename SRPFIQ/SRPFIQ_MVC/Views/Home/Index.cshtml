@@ -2,149 +2,68 @@
     ViewData["Title"] = "Home";
 
     var isAuth = (User?.Identity?.IsAuthenticated == true);
-
-    // Use the exact claim URIs you confirmed in your dump
     var given = User?.FindFirst("http://schemas.xmlsoap.org/ws/2005/05/identity/claims/givenname")?.Value;
-    var role = User?.FindFirst("http://schemas.microsoft.com/ws/2008/06/identity/claims/role")?.Value;
+    var role  = User?.FindFirst("http://schemas.microsoft.com/ws/2008/06/identity/claims/role")?.Value;
 
-    var display = string.IsNullOrWhiteSpace(given) ? "utilisateur" : given;
-    var roleText = string.IsNullOrWhiteSpace(role) ? "" : " (" + role + ")";
-
-    // Simple role check (avoid StringComparison in Razor to keep it bulletproof)
-    var isAdmin = !string.IsNullOrWhiteSpace(role) && role.ToLowerInvariant().Contains("admin");
+    var displayName = string.IsNullOrWhiteSpace(given) ? "utilisateur" : given;
+    var displayRole = string.IsNullOrWhiteSpace(role) ? "utilisateur" : role;
 }
 
-<div class="container py-4">
-    <div class="row justify-content-center">
-
-        <div class="container mt-4">
-            <h3>Token Debug</h3>
-            <p>
-                AuthType: @User?.Identity?.AuthenticationType <br />
-                Name: @User?.Identity?.Name <br />
-                RoleClaimType: @(((System.Security.Claims.ClaimsIdentity)User.Identity).RoleClaimType) <br />
-                NameClaimType: @(((System.Security.Claims.ClaimsIdentity)User.Identity).NameClaimType)
-            </p>
-
-            <div class="table-responsive">
-                <table class="table table-bordered table-sm">
-                    <thead>
-                        <tr>
-                            <th>Claim Type</th>
-                            <th>Value</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var c in User.Claims)
-                        {
-                            <tr>
-                                <td class="text-break">@c.Type</td>
-                                <td class="text-break">@c.Value</td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <div class="col-lg-8">
-
-            <div class="card shadow-sm border-0 mb-4">
-                <div class="card-body p-4">
-                    <h1 class="h3 mb-1">
-                        @if (isAuth)
-                        {
-                            @:Bonjour, @display@roleText
-                        }
-                        else
-                        {
-                            @:Bienvenue
-                        }
-                    </h1>
-                    <p class="text-muted mb-0">
-                        @if (isAuth)
-                        {
-                            @:Heureux de vous revoir. Choisissez une action ci-dessous.
-                        }
-                        else
-                        {
-                            @:Connectez-vous pour accéder aux fonctionnalités.
-                        }
-                    </p>
-                </div>
-            </div>
-
+<div class="container home-slab py-4">
+    <!-- Header -->
+    <header class="home-header">
+        <h1 class="home-heading">
             @if (isAuth)
             {
-                <div class="row g-3">
-                    <!-- Common actions -->
-                    <div class="col-12 col-md-6">
-                        <a class="text-decoration-none" asp-controller="Resources" asp-action="Index">
-                            <div class="card shadow-sm h-100 border-0 hover-shadow">
-                                <div class="card-body">
-                                    <div class="d-flex align-items-center mb-2">
-                                        <i class="fa fa-boxes me-2"></i>
-                                        <h2 class="h5 mb-0">Ressources</h2>
-                                    </div>
-                                    <p class="text-muted mb-0">Parcourez et gérez les ressources.</p>
-                                </div>
-                            </div>
-                        </a>
-                    </div>
-
-                    <div class="col-12 col-md-6">
-                        <a class="text-decoration-none" asp-controller="Users" asp-action="Index">
-                            <div class="card shadow-sm h-100 border-0 hover-shadow">
-                                <div class="card-body">
-                                    <div class="d-flex align-items-center mb-2">
-                                        <i class="fa fa-users me-2"></i>
-                                        <h2 class="h5 mb-0">Utilisateurs</h2>
-                                    </div>
-                                    <p class="text-muted mb-0">Voir la liste et les détails des utilisateurs.</p>
-                                </div>
-                            </div>
-                        </a>
-                    </div>
-
-                    @if (isAdmin)
-                    {
-                        <div class="col-12">
-                            <a class="text-decoration-none" asp-controller="Admin" asp-action="Index">
-                                <div class="card shadow-sm border-0 h-100 bg-light">
-                                    <div class="card-body">
-                                        <div class="d-flex align-items-center mb-2">
-                                            <i class="fa fa-shield-halved me-2"></i>
-                                            <h2 class="h5 mb-0">Panneau d’administration</h2>
-                                        </div>
-                                        <p class="text-muted mb-0">Accès rapide aux outils d’admin.</p>
-                                    </div>
-                                </div>
-                            </a>
-                        </div>
-                    }
-                </div>
+                @:Bonjour <span class="home-role">@displayRole</span>, <span class="home-name">@displayName</span>
             }
             else
             {
-                <div class="text-center">
-                    <a class="btn btn-primary mt-2" asp-controller="Auth" asp-action="Login">
-                        <i class="fa fa-sign-in-alt me-1"></i> Connexion
-                    </a>
-                </div>
+                @:Bienvenue
             }
+        </h1>
+        <p class="home-subheading text-muted">
+            @(isAuth ? "Choisissez une action ci-dessous." : "Connectez-vous pour accéder aux fonctionnalités.")
+        </p>
+    </header>
+
+    @if (isAuth)
+    {
+        <!-- Actions -->
+        <nav class="home-actions" aria-label="Actions principales">
+            <a class="home-tile" asp-controller="Resources" asp-action="Index">
+                <div class="tile-left">
+                    <i class="fa fa-boxes"></i>
+                </div>
+                <div class="tile-body">
+                    <div class="tile-title">Ressources</div>
+                    <div class="tile-desc">Parcourez et gérez les ressources.</div>
+                </div>
+                <div class="tile-chevron" aria-hidden="true">›</div>
+            </a>
+
+            <a class="home-tile" asp-controller="Users" asp-action="Index">
+                <div class="tile-left">
+                    <i class="fa fa-users"></i>
+                </div>
+                <div class="tile-body">
+                    <div class="tile-title">Utilisateurs</div>
+                    <div class="tile-desc">Voir la liste et les détails des utilisateurs.</div>
+                </div>
+                <div class="tile-chevron" aria-hidden="true">›</div>
+            </a>
+        </nav>
+    }
+    else
+    {
+        <div>
+            <a class="btn btn-primary" asp-controller="Auth" asp-action="Login">
+                <i class="fa fa-sign-in-alt me-1"></i> Connexion
+            </a>
         </div>
-    </div>
+    }
 </div>
 
-<style>
-    /* tiny UX sugar without touching site.css */
-    .hover-shadow:hover {
-
-
-
-
-        box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .15) !important;
-        transform: translateY(-1px);
-        transition: all .15s ease-in-out;
-    }
-</style>
+@section Styles {
+    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+}
