@@ -1,4 +1,5 @@
-﻿using SRPFIQ_ApplicationCore.DTO.Questionnaire;
+﻿using Microsoft.EntityFrameworkCore;
+using SRPFIQ_ApplicationCore.DTO.Questionnaire;
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_ApplicationCore.Interfaces;
 using SRPFIQ_ApplicationCore.Interfaces.Questionnaire;
@@ -85,7 +86,15 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
             IdMainDataType = q.IdMainDataType,
             IdMainDataSource = q.IdMainDataSource,
             IdSubDataType = q.IdSubDataType,
-            IdSubDataSource = q.IdSubDataSource
+            IdSubDataSource = q.IdSubDataSource,
+            Options = q.QuestionnairesDataSources?.Options
+            .Where(o => o.Active)
+            .Select(o => new QuestionnaireDataSourceOptionDTO
+            {
+                ID = o.ID,
+                DisplayText = o.DisplayText,
+                Active = o.Active
+            }).ToList() ?? new List<QuestionnaireDataSourceOptionDTO>()
         };
 
         private static QuestionnaireQuestions FromDto(QuestionnaireQuestionDTO dto) => new QuestionnaireQuestions

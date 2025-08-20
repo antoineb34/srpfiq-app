@@ -1,4 +1,5 @@
-﻿using SRPFIQ_ApplicationCore.Entites;
+﻿using SRPFIQ_ApplicationCore.DTO.Users;
+using SRPFIQ_ApplicationCore.Entites;
 
 
 namespace SRPFIQ_ApplicationCore.DTO.Requests
@@ -7,9 +8,9 @@ namespace SRPFIQ_ApplicationCore.DTO.Requests
     {
         public int ID { get; set; }
 
-        public string FolioNumber { get; set; }
+        public string FolioNumber { get; set; } = string.Empty;
 
-        public string FullName { get; set; }
+        public string FullName { get; set; } = string.Empty;
 
         public string? MedicalCoverage { get; set; }
 
@@ -39,13 +40,14 @@ namespace SRPFIQ_ApplicationCore.DTO.Requests
 
         public int? IdUserClosedBy { get; set; }
 
-        public User? UserClosedBy { get; set; }
+        public UserDTO? UserClosedBy { get; set; }
 
         public DateTime? ClosedDate { get; set; }
 
         public DateTime CreatedDate { get; set; }
 
         public DateTime LastModifiedDate { get; set; }
-        public List<User> Users { get; set; } = new List<User>();
+
+        public List<UserDTO> Users { get; set; } = new List<UserDTO>();
     }
 }

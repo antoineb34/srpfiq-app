@@ -20,5 +20,6 @@ namespace SRPFIQ_ApplicationCore.DTO.Questionnaire
         public int? IdMainDataSource { get; set; }
         public int? IdSubDataType { get; set; }
         public int? IdSubDataSource { get; set; }
+        public List<QuestionnaireDataSourceOptionDTO> Options { get; set; }
     }
 }

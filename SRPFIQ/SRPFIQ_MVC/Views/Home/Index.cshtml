@@ -1,8 +1,69 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Home";
+
+    var isAuth = (User?.Identity?.IsAuthenticated == true);
+    var given = User?.FindFirst("http://schemas.xmlsoap.org/ws/2005/05/identity/claims/givenname")?.Value;
+    var role  = User?.FindFirst("http://schemas.microsoft.com/ws/2008/06/identity/claims/role")?.Value;
+
+    var displayName = string.IsNullOrWhiteSpace(given) ? "utilisateur" : given;
+    var displayRole = string.IsNullOrWhiteSpace(role) ? "utilisateur" : role;
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="container home-slab py-4">
+    <!-- Header -->
+    <header class="home-header">
+        <h1 class="home-heading">
+            @if (isAuth)
+            {
+                @:Bonjour <span class="home-role">@displayRole</span>, <span class="home-name">@displayName</span>
+            }
+            else
+            {
+                @:Bienvenue
+            }
+        </h1>
+        <p class="home-subheading text-muted">
+            @(isAuth ? "Choisissez une action ci-dessous." : "Connectez-vous pour accéder aux fonctionnalités.")
+        </p>
+    </header>
+
+    @if (isAuth)
+    {
+        <!-- Actions -->
+        <nav class="home-actions" aria-label="Actions principales">
+            <a class="home-tile" asp-controller="Resources" asp-action="Index">
+                <div class="tile-left">
+                    <i class="fa fa-boxes"></i>
+                </div>
+                <div class="tile-body">
+                    <div class="tile-title">Ressources</div>
+                    <div class="tile-desc">Parcourez et gérez les ressources.</div>
+                </div>
+                <div class="tile-chevron" aria-hidden="true">›</div>
+            </a>
+
+            <a class="home-tile" asp-controller="Users" asp-action="Index">
+                <div class="tile-left">
+                    <i class="fa fa-users"></i>
+                </div>
+                <div class="tile-body">
+                    <div class="tile-title">Utilisateurs</div>
+                    <div class="tile-desc">Voir la liste et les détails des utilisateurs.</div>
+                </div>
+                <div class="tile-chevron" aria-hidden="true">›</div>
+            </a>
+        </nav>
+    }
+    else
+    {
+        <div>
+            <a class="btn btn-primary" asp-controller="Auth" asp-action="Login">
+                <i class="fa fa-sign-in-alt me-1"></i> Connexion
+            </a>
+        </div>
+    }
 </div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+}
