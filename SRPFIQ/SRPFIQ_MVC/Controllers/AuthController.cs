@@ -28,7 +28,6 @@ namespace SRPFIQ_MVC.Controllers
             var user = await _authService.LoginAsync(model);
 
             if (user == null || string.IsNullOrEmpty(user.Token))
-            if (user == null || string.IsNullOrEmpty(user.Token))
             {
                 ModelState.AddModelError(string.Empty, "Invalid username or password.");
                 return View(model);
@@ -42,7 +41,7 @@ namespace SRPFIQ_MVC.Controllers
                 Expires = DateTime.UtcNow.AddSeconds(user.ExpiresIn)
             });
 
-            return RedirectToAction("Index", "Home");
+            return RedirectToAction("Index", "Users");
         }
 
         [HttpPost]
