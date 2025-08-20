@@ -1,4 +1,5 @@
-﻿using SRPFIQ_MVC.Interfaces;
+﻿using Newtonsoft.Json.Serialization;
+using SRPFIQ_MVC.Interfaces;
 using System.Net.Http.Headers;
 
 namespace SRPFIQ_MVC.Services
@@ -45,11 +46,38 @@ namespace SRPFIQ_MVC.Services
         public async Task<TResponse> PutAsync<TRequest, TResponse>(string url, TRequest data)
         {
             var client = CreateClient();
-            var response = await client.PutAsJsonAsync(url, data);
-            response.EnsureSuccessStatusCode();
+            try
+            {
+                var response = await client.PutAsJsonAsync(url, data);
 
-            var result = await response.Content.ReadFromJsonAsync<TResponse>() ?? throw new InvalidOperationException($"PUT to '{url}' returned null content.");
-            return result;
+                if (response.IsSuccessStatusCode)
+                {
+                    Console.WriteLine("Mise à jour réussie !");
+                }
+                else
+                {
+                    var errorContent = await response.Content.ReadAsStringAsync();
+                    Console.WriteLine($"Erreur API : {response.StatusCode} - {response.ReasonPhrase}");
+                    Console.WriteLine("Contenu de l'erreur : " + errorContent);
+                    return default;
+                }
+                response.EnsureSuccessStatusCode();
+
+                var result = await response.Content.ReadFromJsonAsync<TResponse>() ?? throw new InvalidOperationException($"PUT to '{url}' returned null content.");
+                return result;
+            }
+            catch (HttpRequestException ex)
+            {
+                Console.WriteLine("Erreur de requête HTTP : " + ex.Message);
+                return default;
+
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Erreur inattendue : " + ex.Message); return default;
+
+            }
+
         }
 
         public async Task<bool> DeleteAsync(string url)

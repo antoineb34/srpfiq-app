@@ -17,6 +17,11 @@ namespace SRPFIQ_MVC.Extensions
             services.AddScoped<IResourcesService, ResourcesService>();
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<IAuthService, AuthService>();
+            services.AddScoped<IMedicalNoteService, MedicalNoteService>();
+            services.AddScoped<IMaternalExperiencesService, MaternalExperiencesService>();
+            services.AddScoped<IMaternalExperiencesThemesService, MaternalExperiencesThemesService>();
+            services.AddScoped<IBirthPlacesService, BirthPlacesService>();
+            services.AddScoped<IMedicalTransferReasonsService, MedicalTransferReasonsService>();
 
 
             return services;
