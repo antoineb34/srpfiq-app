@@ -7,16 +7,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace SRPFIQ_ApplicationCore.Services
 {
-    public class ResourcesService : IResourcesService
+    public class ResourcesService(IRepositoryCRUD<Resources> repository, IMapper mapper) : IResourcesService
     {
-        private readonly IRepositoryCRUD<Resources> _repositoryCRUD;
-        private readonly IMapper _mapper;
-
-        public ResourcesService(IRepositoryCRUD<Resources> repository, IMapper mapper)
-        {
-            _repositoryCRUD = repository;
-            _mapper = mapper;
-        }
+        private readonly IRepositoryCRUD<Resources> _repositoryCRUD = repository;
+        private readonly IMapper _mapper = mapper;
 
         public async Task<ResourcesDTO> CreateAsync(ResourcesDTO dto)
         {

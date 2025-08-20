@@ -1,4 +1,5 @@
 ﻿using SRPFIQ_ApplicationCore.Entites;
+<<<<<<<< HEAD:SRPFIQ/SRPFIQ_ApplicationCore/DTO/Meeting/MeetingsDTO.cs
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -10,6 +11,10 @@ using SRPFIQ_ApplicationCore.DTO.Users;
 using SRPFIQ_ApplicationCore.DTO.Requests;
 
 namespace SRPFIQ_ApplicationCore.DTO.Meeting
+========
+
+namespace SRPFIQ_ApplicationCore.DTO.Meetings
+>>>>>>>> dev:SRPFIQ/SRPFIQ_ApplicationCore/DTO/Meetings/MeetingsDTO.cs
 {
     public class MeetingsDTO
     {

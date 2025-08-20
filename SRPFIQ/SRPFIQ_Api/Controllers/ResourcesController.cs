@@ -4,19 +4,16 @@ using Microsoft.AspNetCore.Mvc;
 using SRPFIQ_ApplicationCore.Interfaces;
 using SRPFIQ_ApplicationCore.DTO.Resources;
 using SRPFIQ_ApplicationCore.DTO.Pagination;
+using Microsoft.AspNetCore.Authorization;
 
 namespace SRPFIQ_Api.Controllers
 {
     [ApiController]
+    [Authorize(Roles = "Maman-Relais")]
     [Route("api/[controller]")]
-    public class ResourcesController : ControllerBase
+    public class ResourcesController(IResourcesService resourceService) : ControllerBase
     {
-        private readonly IResourcesService _resourceService;
-
-        public ResourcesController(IResourcesService resourceService)
-        {
-            _resourceService = resourceService;
-        }
+        private readonly IResourcesService _resourceService = resourceService;
 
         // GET: api/Resources
         [HttpGet]

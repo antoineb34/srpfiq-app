@@ -3,6 +3,9 @@ using AutoMapper;
 using System.Reflection;
 using SRPFIQ_ApplicationCore.Interfaces;
 using SRPFIQ_ApplicationCore.Services;
+using SRPFIQ_ApplicationCore.Interfaces.Questionnaire;
+using SRPFIQ_ApplicationCore.Services.Questionnaire;
+using SRPFIQ_ApplicationCore.Entites;
 
 namespace SRPFIQ_ApplicationCore.Extensions
 {
@@ -14,8 +17,19 @@ namespace SRPFIQ_ApplicationCore.Extensions
             // Register all AutoMapper profiles in this assembly (AppCore)
             services.AddAutoMapper(Assembly.GetExecutingAssembly());
 
+            services.AddScoped<IMedicalNotesService, MedicalNotesService>();
+            services.AddScoped<IMaternalExperiencesService, MaternalExperiencesService>();
+            services.AddScoped<IMaternalExperiencesThemesService, MaternalExperiencesThemesService>();
+            services.AddScoped<IBirthPlacesService, BirthPlacesService>();
+            services.AddScoped<IMedicalTransferReasonsService, MedicalTransferReasonsService>();
             services.AddScoped<IResourcesService, ResourcesService>();
+            services.AddScoped<IUserService, UserService>();
+            services.AddScoped<IAuthService, AuthService>();
+            services.AddScoped<IJwtService, JwtService>();
 
+            services.AddScoped<IQuestionnaireService, QuestionnaireService>();
+            services.AddScoped<IQuestionnaireAnswerService, QuestionnaireAnswerService>();
+            services.AddScoped<IQuestionnaireQuestionService, QuestionnaireQuestionService>();
             return services;
         }
     }
