@@ -1,8 +1,19 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Home";
+
+    var isAuth = (User?.Identity?.IsAuthenticated == true);
+
+    // Use the exact claim URIs you confirmed in your dump
+    var given = User?.FindFirst("http://schemas.xmlsoap.org/ws/2005/05/identity/claims/givenname")?.Value;
+    var role = User?.FindFirst("http://schemas.microsoft.com/ws/2008/06/identity/claims/role")?.Value;
+
+    var display = string.IsNullOrWhiteSpace(given) ? "utilisateur" : given;
+    var roleText = string.IsNullOrWhiteSpace(role) ? "" : " (" + role + ")";
+
+    // Simple role check (avoid StringComparison in Razor to keep it bulletproof)
+    var isAdmin = !string.IsNullOrWhiteSpace(role) && role.ToLowerInvariant().Contains("admin");
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="container py-4">
+    <p>@isAdmin</p>
 </div>

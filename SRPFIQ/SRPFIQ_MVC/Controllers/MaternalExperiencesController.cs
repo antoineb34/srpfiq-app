@@ -1,0 +1,125 @@
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using SRPFIQ_MVC.Interfaces;
+using SRPFIQ_MVC.Models.MaternalExperiences;
+namespace SRPFIQ_MVC.Controllers
+{
+    public class MaternalExperiencesController : Controller
+    {
+        private readonly IMaternalExperiencesService _maternalExperiencesService;
+        private readonly IBirthPlacesService _birthPlaces;
+        private readonly IMedicalTransferReasonsService _medicalTransferReason;
+        private readonly IMaternalExperiencesThemesService _maternalExperiencesThemes;
+
+        public MaternalExperiencesController(IMaternalExperiencesService maternalExperiencesService, IBirthPlacesService birthPlacesService, IMedicalTransferReasonsService medicalTransferReason, IMaternalExperiencesThemesService maternalExperiencesThemes)
+        {
+            _maternalExperiencesService = maternalExperiencesService ?? throw new ArgumentNullException(nameof(maternalExperiencesService));
+            _birthPlaces = birthPlacesService ?? throw new ArgumentNullException(nameof(birthPlacesService));
+            _medicalTransferReason = medicalTransferReason ?? throw new ArgumentNullException(nameof(medicalTransferReason));
+            _maternalExperiencesThemes = maternalExperiencesThemes ?? throw new ArgumentNullException(nameof(maternalExperiencesThemes));
+            _maternalExperiencesThemes = maternalExperiencesThemes;
+        }
+
+        // GET: MaternalExperiencesController
+        public async Task<ActionResult>Index()
+        {
+            var maternalExperiencesService = await _maternalExperiencesService.GetAllMaternalExperiencesAsync();
+            ViewBag.BirthPlaces = await _birthPlaces.GetBirthPlacesAsync();
+            ViewBag.MedicalTransferReason = await _medicalTransferReason.GetMedicalTransferReasonsAsync();
+            ViewBag.PreNatalMaternalExperiencesThemes = await _maternalExperiencesThemes.GetPreNatalMaternalExperiencesThemesAsync();
+            ViewBag.PostNatalMaternalExperiencesThemes = await _maternalExperiencesThemes.GetPostNatalMaternalExperiencesThemesAsync();
+            return View(maternalExperiencesService);
+        }
+
+        // GET: MaternalExperiencesController/Details/5
+        public async Task<ActionResult> Details(int id)
+        {
+            var maternalExperiencesService = await _maternalExperiencesService.GetMaternalExperiencesByIdAsync(id);
+            if (maternalExperiencesService == null) return NotFound();
+            return View(maternalExperiencesService);
+        }
+
+        // GET: MaternalExperiencesController/Create
+        [HttpGet]
+        public async Task<ActionResult>Create()
+        {
+            ViewBag.BirthPlaces = await _birthPlaces.GetBirthPlacesAsync();
+            ViewBag.MedicalTransferReasons = await _medicalTransferReason.GetMedicalTransferReasonsAsync();
+            ViewBag.PreNatalMaternalExperiencesThemes = await _maternalExperiencesThemes.GetPreNatalMaternalExperiencesThemesAsync();
+            ViewBag.PostNatalMaternalExperiencesThemes = await _maternalExperiencesThemes.GetPostNatalMaternalExperiencesThemesAsync();
+            return View();
+        }
+
+        // POST: MaternalExperiencesController/Create
+        [HttpPost]
+        public async Task<ActionResult> Create(MaternalExperiencesViewModel maternalExperience)
+        {
+            if (ModelState.IsValid)
+            {
+                await _maternalExperiencesService.CreateMaternalExperiencesAsync(maternalExperience);
+                return RedirectToAction(nameof(Index));
+            }
+            ViewBag.BirthPlaces = await _birthPlaces.GetBirthPlacesAsync();
+            ViewBag.MedicalTransferReasons = await _medicalTransferReason.GetMedicalTransferReasonsAsync();
+            ViewBag.PreNatalMaternalExperiencesThemes = await _maternalExperiencesThemes.GetPreNatalMaternalExperiencesThemesAsync();
+            ViewBag.PostNatalMaternalExperiencesThemes = await _maternalExperiencesThemes.GetPostNatalMaternalExperiencesThemesAsync();
+            return View();
+        }
+
+        // GET: MaternalExperiencesController/Edit/5
+        public async Task<ActionResult> Edit(int id)
+        {
+            if (id == null)
+            {
+                return NotFound();
+            }
+
+            var maternalExperience = await _maternalExperiencesService.GetMaternalExperiencesByIdAsync(id);
+            if (maternalExperience == null) return NotFound();
+            ViewBag.BirthPlaces = await _birthPlaces.GetBirthPlacesAsync();
+            ViewBag.MedicalTransferReasons = await _medicalTransferReason.GetMedicalTransferReasonsAsync();
+            ViewBag.PreNatalMaternalExperiencesThemes = await _maternalExperiencesThemes.GetPreNatalMaternalExperiencesThemesAsync();
+            ViewBag.PostNatalMaternalExperiencesThemes = await _maternalExperiencesThemes.GetPostNatalMaternalExperiencesThemesAsync();
+            return View(maternalExperience);
+        }
+
+        // POST: MaternalExperiencesController/Edit/5
+        [HttpPost]
+        public async Task<ActionResult> Edit(int id, MaternalExperiencesViewModel maternalExperience)
+        {
+            if (ModelState.IsValid)
+            {
+                await _maternalExperiencesService.UpdateMaternalExperiencesAsync(id, maternalExperience);
+
+                return RedirectToAction(nameof(Edit));
+            }
+            ViewBag.BirthPlaces = await _birthPlaces.GetBirthPlacesAsync();
+            ViewBag.MedicalTransferReasons = await _medicalTransferReason.GetMedicalTransferReasonsAsync();
+            ViewBag.MaternalExperiencesThemesPreNatal = await _maternalExperiencesThemes.GetPreNatalMaternalExperiencesThemesAsync();
+            ViewBag.MaternalExperiencesThemesPostNatal = await _maternalExperiencesThemes.GetPostNatalMaternalExperiencesThemesAsync();
+            return View(maternalExperience);
+        }
+
+        // GET: MaternalExperiencesController/Delete/5
+        public async Task<ActionResult>Delete(int id)
+        {
+            if (id == null)
+            {
+                return NotFound();
+            }
+
+            var maternalExperience = await _maternalExperiencesService.GetMaternalExperiencesByIdAsync(id);
+            if (maternalExperience == null) return NotFound();
+            return View(maternalExperience);
+        }
+
+        // POST: MaternalExperiencesController/Delete/5
+        [HttpPost]
+        public async Task<ActionResult> ConfirmDelete(int id)
+        {
+            await _maternalExperiencesService.DeleteMaternalExperiencesAsync(id);
+            return RedirectToAction(nameof(Index), "maternalExperiences");
+        }
+    }
+}

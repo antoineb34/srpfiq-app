@@ -1,9 +1,11 @@
-﻿namespace SRPFIQ_ApplicationCore.Interfaces
+﻿using System.Linq.Expressions;
+
+namespace SRPFIQ_ApplicationCore.Interfaces
 {
     public interface IRepositoryCRUD<T> where T : class
     {
         Task<T?> GetByIdAsync(int id);
-        Task<IEnumerable<T>> GetAllAsync();
+        Task<IEnumerable<T>> GetAllAsync(params Expression<Func<T, object>>[] includes);
         Task AddAsync(T entity);
         Task UpdateAsync(T entity);
         Task DeleteAsync(T entity);

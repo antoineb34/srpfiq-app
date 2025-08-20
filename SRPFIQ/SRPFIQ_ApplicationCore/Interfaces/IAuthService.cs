@@ -4,6 +4,6 @@ namespace SRPFIQ_ApplicationCore.Interfaces
 {
     public interface IAuthService
     {
-        Task<UserLoginResponseDTO?> LoginAsync(UserLoginDTO loginDto);
+        Task<UserLoginResponseDTO?> LoginAsync(UserLoginRequestDTO loginDto);
     }
 }

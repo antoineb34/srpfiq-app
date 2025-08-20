@@ -1,11 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace SRPFIQ_MVC.Models.Questionnaire
 {
@@ -30,10 +25,10 @@ namespace SRPFIQ_MVC.Models.Questionnaire
         [ForeignKey(nameof(IdQuestionnaire))]
         public Questionnaires Questionnaires { get; set; }
 
-        //[ForeignKey(nameof(IdRequest))]
-        //public Request Requests { get; set; }
+        [ForeignKey(nameof(IdRequest))]
+        public object Requests { get; set; } = null!; // Placeholder until Request model is ready
 
-        //[ForeignKey(nameof(IdUser))]
-        //public User Users { get; set; }
+        [ForeignKey(nameof(IdUser))]
+        public object Users { get; set; } = null!; // Placeholder until User model is ready
     }
 }

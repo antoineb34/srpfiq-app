@@ -18,7 +18,7 @@ namespace SRPFIQ_ApplicationCore.Entites
         public int IdRequest { get; set; }
 
         [ForeignKey(nameof(IdRequest))]
-        public Request Request { get; set; }
+        public Request? Request { get; set; }
 
         [Description("Date réelle d’accouchement.")]
         public DateTime? BirthDate { get; set; }
@@ -41,7 +41,7 @@ namespace SRPFIQ_ApplicationCore.Entites
         public int? IdBirthPlace { get; set; }
         
         [ForeignKey(nameof(IdBirthPlace))]
-        public BirthPlaces BirthPlaces { get; set; }
+        public BirthPlaces? BirthPlaces { get; set; }
         
         [MaxLength(100)]
         [Description("Si Autre comme option pour le lieu d’accouchement.")]
@@ -90,7 +90,7 @@ namespace SRPFIQ_ApplicationCore.Entites
         public int? IdMedicalTransferReason { get; set; }
 
         [ForeignKey(nameof(IdMedicalTransferReason))]
-        public MedicalTransferReasons MedicalTransferReasons { get; set; }
+        public MedicalTransferReasons? MedicalTransferReasons { get; set; }
 
         [Description("Allaitement à la naissance?")]
         public bool IsBreastFeedingAtBirth { get; set; } = false;
@@ -109,7 +109,7 @@ namespace SRPFIQ_ApplicationCore.Entites
         public DateTime LastModifiedDate { get; set; }
 
         [Description("Liste des thèmes d, expériences maternelles.")]
-        public ICollection<MaternalExperiencesThemes> MaternalExperiencesThemes { get; set; }
+        public ICollection<MaternalExperiencesThemes>? MaternalExperiencesThemes { get; set; }
 
     }
 }

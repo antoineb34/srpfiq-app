@@ -1,0 +1,45 @@
+﻿using SRPFIQ_MVC.Models;
+using SRPFIQ_MVC.Models.Request;
+using SRPFIQ_MVC.Models.Users;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace SRPFIQ_MVC.Models.MaternalExperiences
+{
+    public class MedicalNotesViewModel
+    {
+        [Key]
+        public int ID {  get; set; }
+
+        [Description("Identifiant de la demande")]
+        public int IdRequest { get; set; }
+        [ForeignKey(nameof(IdRequest))]
+        public RequestViewModel? Request { get; set; }
+
+        [Description("Identifiant de l’utilisateur ayant créé la note médicale.")]
+        public int IdUser { get; set; }
+        [ForeignKey(nameof(IdUser))]
+        public UserViewModel? User { get; set; }
+
+        [Description("Date et heure de l’événement ")]
+        public DateTime EventDate { get; set; }
+
+        [Description("Description de l’intervention médical ")]
+        public string Description { get; set; }
+        
+        [Description("Champ texte libre ")]
+        public string? Notes { get; set; }
+
+        [Description("Date de création système ")]
+        public DateTime CreatedDate { get; set; }
+        
+        [Description("Date de dernière modification")]
+        public DateTime LastModifiedDate { get; set; }
+    }
+}

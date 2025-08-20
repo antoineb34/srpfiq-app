@@ -11,6 +11,8 @@
 
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
 
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&display=swap" rel="stylesheet" />
@@ -51,15 +53,38 @@
                             </a>
                         </li>
                         <li class="nav-item">
+                            <a class="nav-link" asp-controller="MaternalExperiences" asp-action="Index">
+                                <i class="fa fa-boxes me-1"></i> MaternalExperiences
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="MedicalNotes" asp-action="Index">
+                                <i class="fa fa-boxes me-1"></i> MedicalNote
+                            </a>
+                        </li>
+                        <li class="nav-item"></li>
                             <a class="nav-link" asp-controller="Questionnaires" asp-action="Remplir">
                                 <i class="fa fa-boxes me-1"></i> Questionnaires test
                             </a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Auth" asp-action="Login">
-                                <i class="fa fa-sign-in-alt me-1"></i> Connexion
-                            </a>
-                        </li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <form asp-controller="Auth" asp-action="Logout" method="post" class="d-inline">
+                                    <button type="submit" class="nav-link btn btn-link text-decoration-none">
+                                        <i class="fa fa-sign-out-alt me-1"></i> Déconnexion
+                                    </button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Auth" asp-action="Login">
+                                    <i class="fa fa-sign-in-alt me-1"></i> Connexion
+                                </a>
+                            </li>
+                        }
                     </ul>
                 </div>
             </div>

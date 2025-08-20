@@ -11,17 +11,18 @@ namespace SRPFIQ_Api.Controllers
         private readonly IAuthService _authService = authService;
 
         [HttpPost("login")]
-        public async Task<ActionResult<UserLoginResponseDTO>> Login([FromBody] UserLoginDTO loginDto)
+        public async Task<IActionResult> Login([FromBody] UserLoginRequestDTO loginDto)
         {
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
 
-            var user = await _authService.LoginAsync(loginDto);
+            var loginResponse = await _authService.LoginAsync(loginDto);
 
-            if (user == null)
+            if (loginResponse == null)
                 return Unauthorized("Invalid username or password.");
 
-            return Ok(user);
+            return Ok(loginResponse);
         }
+
     }
 }

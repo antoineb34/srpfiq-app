@@ -4,18 +4,18 @@ using SRPFIQ_MVC.Models.Users;
 
 namespace SRPFIQ_MVC.Controllers
 {
-    public class AuthController : Controller
+    public class AuthController(IAuthService authService) : Controller
     {
-        private readonly IAuthService _authService;
-
-        public AuthController(IAuthService authService)
-        {
-            _authService = authService;
-        }
+        private readonly IAuthService _authService = authService;
 
         [HttpGet]
         public IActionResult Login()
         {
+            if (User.Identity?.IsAuthenticated == true)
+            {
+                return RedirectToAction("Index", "Users");
+            }
+
             return View();
         }
 
@@ -27,14 +27,28 @@ namespace SRPFIQ_MVC.Controllers
 
             var user = await _authService.LoginAsync(model);
 
-            if (user == null)
+            if (user == null || string.IsNullOrEmpty(user.Token))
             {
                 ModelState.AddModelError(string.Empty, "Invalid username or password.");
                 return View(model);
             }
 
-            // TEMP: just redirect to Users list for now
-            return RedirectToAction("Index", "Users");
+            Response.Cookies.Append("JWTToken", user.Token, new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = true,
+                SameSite = SameSiteMode.Strict,
+                Expires = DateTime.UtcNow.AddSeconds(user.ExpiresIn)
+            });
+
+            return RedirectToAction("Index", "Home");
+        }
+
+        [HttpPost]
+        public IActionResult Logout()
+        {
+            Response.Cookies.Delete("JWTToken");
+            return RedirectToAction("Login");
         }
     }
 }
