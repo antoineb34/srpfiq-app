@@ -9,7 +9,7 @@ namespace SRPFIQ_MVC.Models.Meeting
 
         public int IdRequest { get; set; }
 
-        public Request Request { get; set; }
+        public RequestNote Request { get; set; }
 
         public int IdUser { get; set; }
 
