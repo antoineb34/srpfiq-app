@@ -1,17 +1,19 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Interfaces.Requests;
-using SRPFIQ_MVC.Models.Requests;
-using SRPFIQ_MVC.Services.Requests;
+using SRPFIQ_MVC.Models.Request;
 
 namespace SRPFIQ_MVC.Controllers
 {
     public class RequestController : Controller
     {
         private readonly IRequestService _requestService;
+        private readonly IMedicalNoteService _medicalNotes;
 
-        public RequestController(IRequestService requestService)
+        public RequestController(IRequestService requestService, IMedicalNoteService medicalNoteService)
         {
             _requestService = requestService;
+            _medicalNotes = medicalNoteService;
         }
 
         // GET: Request
@@ -25,6 +27,9 @@ namespace SRPFIQ_MVC.Controllers
         public async Task<IActionResult> Details(int id)
         {
             var request = await _requestService.GetByIdAsync(id);
+
+            ViewBag.MedicalNotes = await _medicalNotes.GetAllMedicalNotesByIdRequestAsync(id);
+
             if (request == null) return NotFound();
             return View(request);
         }

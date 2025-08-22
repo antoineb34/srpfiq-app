@@ -16,9 +16,9 @@ namespace SRPFIQ_API.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<RequestDTO>>> GetAll()
+        public async Task<ActionResult<IEnumerable<RequestDTO>>> GetAll(int start = 0, int limit = 10)
         {
-            var result = await _requestService.GetAllAsync();
+            var result = await _requestService.GetAllAsync(start, limit);
             return Ok(result);
         }
 

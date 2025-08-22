@@ -1,7 +1,7 @@
 ﻿using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Interfaces.Requests;
 using SRPFIQ_MVC.Models.Pagination;
-using SRPFIQ_MVC.Models.Requests;
+using SRPFIQ_MVC.Models.Request;
 
 namespace SRPFIQ_MVC.Services.Requests
 {
@@ -16,7 +16,7 @@ namespace SRPFIQ_MVC.Services.Requests
 
         public async Task<PaginatedViewModel<RequestViewModel>> GetAllAsync(int start = 0, int limit = 10)
         {
-            var url = $"api/request?start={start}&limit={limit}";
+            var url = $"api/requests?start={start}&limit={limit}";
 
             var result = await _apiClient.GetAsync<PaginatedViewModel<RequestViewModel>>(url);
 
@@ -36,23 +36,25 @@ namespace SRPFIQ_MVC.Services.Requests
 
         public async Task<RequestViewModel?> GetByIdAsync(int id)
         {
-            return await _apiClient.GetAsync<RequestViewModel>($"api/request/{id}");
+            return await _apiClient.GetAsync<RequestViewModel>($"api/requests/{id}");
         }
 
         public async Task<RequestViewModel> CreateAsync(RequestViewModel request)
         {
-            return await _apiClient.PostAsync<RequestViewModel, RequestViewModel>("api/request", request);
+            return await _apiClient.PostAsync<RequestViewModel, RequestViewModel>("api/requests", request);
         }
 
         public async Task<RequestViewModel> UpdateAsync(int id, RequestViewModel request)
         {
-            return await _apiClient.PutAsync<RequestViewModel, RequestViewModel>($"api/request/{id}", request);
+            return await _apiClient.PutAsync<RequestViewModel, RequestViewModel>($"api/requests/{id}", request);
         }
 
         public async Task DeleteAsync(int id)
         {
-            await _apiClient.DeleteAsync($"api/request/{id}");
+            await _apiClient.DeleteAsync($"api/requests/{id}");
         }
+
+        
     }
 }
 

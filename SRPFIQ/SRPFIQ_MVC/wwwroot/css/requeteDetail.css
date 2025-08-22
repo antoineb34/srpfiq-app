@@ -1,0 +1,14 @@
+﻿#tableRequeteDetail td, #tableRequeteDetail th {
+    border: 1px solid black;
+    padding: 5px;
+    text-align: center;
+}
+
+#tableRequeteDetail th
+{
+    background-color:lightgray;
+}
+
+table tr:nth-child(odd) {
+    background-color: #f2f2f2; /* Couleur de fond pour les lignes impaires */
+}

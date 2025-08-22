@@ -15,7 +15,7 @@
             
             <div class="form-group hidden">
                 <label asp-for="IdRequest" class="control-label"></label>
-                <input asp-for="IdRequest" class="form-control" value="7"/>
+                <input asp-for="IdRequest" class="form-control"/>
                 <span asp-validation-for="IdRequest" class="text-danger"></span>
             </div>
             <div class="form-group hidden">
@@ -26,7 +26,7 @@
             <div class="row">
                 <div class="row col-4">
                     <label asp-for="EventDateOnly" class="control-label col-3">Date</label>
-                    <input asp-for="EventDateOnly" type="date" class="col-8 p-2" />
+                    <input asp-for="EventDateOnly" type="date" class="col-8 p-2" value="@DateTime.Now.ToString("yyyy-MM-dd")" />
                     <span asp-validation-for="EventDate" class="text-danger"></span>
                 </div>
                 <div class="col-4">

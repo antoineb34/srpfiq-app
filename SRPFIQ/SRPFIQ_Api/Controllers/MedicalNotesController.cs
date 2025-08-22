@@ -17,10 +17,10 @@ namespace SRPFIQ_Api.Controllers
         }
 
         // GET: MedicalNotesController
-        [HttpGet]
-        public async Task<ActionResult>GetAll()
+        [HttpGet("ByRequest/{idRequest}")]
+        public async Task<ActionResult>GetAll(int idRequest)
         {
-            var MedicalNotesService = await _medicalNotesService.GetAllByIdRequestAsync(7);
+            var MedicalNotesService = await _medicalNotesService.GetAllByIdRequestAsync(idRequest);
             return Ok(MedicalNotesService);
         }
 

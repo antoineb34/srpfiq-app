@@ -40,9 +40,9 @@ namespace SRPFIQ_ApplicationCore.Services
 
         public async Task<IEnumerable<MedicalNotesDTO>> GetAllByIdRequestAsync(int idRequest)
         {
-            var allMedicalNotes = await _repositoryCRUD.GetAllAsync();
-            var filteredMedicalNotes = allMedicalNotes.Where(m => m.IdRequest == idRequest);
-            return _mapper.Map<IEnumerable<MedicalNotesDTO>>(filteredMedicalNotes);
+            var filteredMedicalNotes = await _repositoryCRUD.GetByConditionAsync(m => m.IdRequest == idRequest);
+            var orderedFilteredMedicalNotes =filteredMedicalNotes.OrderBy(m => m.EventDate);
+            return _mapper.Map<IEnumerable<MedicalNotesDTO>>(orderedFilteredMedicalNotes ?? Enumerable.Empty<MedicalNotes>());
         }
 
         public async Task<MedicalNotesDTO?> GetByIdAsync(int id)

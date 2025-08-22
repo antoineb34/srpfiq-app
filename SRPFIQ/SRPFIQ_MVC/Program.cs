@@ -18,6 +18,14 @@ var MyAllowSpecificOrigins = "_myAllowSpecificOrigins";
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
+// Ajouter le service de session
+builder.Services.AddDistributedMemoryCache(); // nécessaire pour stocker la session
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(30); // durée de vie de la session
+    options.Cookie.HttpOnly = true;                // sécurité
+    options.Cookie.IsEssential = true;             // requis pour GDPR
+});
 builder.Services.AddExternalApiServices(apiBaseUrl, clientName);
 
 // Add HttpContextAccessor for ApiClientService
@@ -80,10 +88,18 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
+// activer session
+app.UseSession();
+
 app.UseCors(MyAllowSpecificOrigins);
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.MapControllerRoute(
+    name: "requestDetail",
+    pattern: "Request/Details/{idRequest}",
+    defaults: new { controller = "Request", action = "Detail" });
 
 app.MapControllerRoute(
     name: "default",

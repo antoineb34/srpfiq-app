@@ -54,6 +54,10 @@ a:hover {
   color: var(--brand-orange);
 }
 
+textarea
+{
+    resize:none;
+}
 /* Optional: Customize buttons */
 .btn-primary {
   background-color: var(--brand-green);

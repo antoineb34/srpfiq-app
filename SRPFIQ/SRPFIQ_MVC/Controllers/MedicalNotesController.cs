@@ -13,9 +13,9 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         // GET: MedicalNotesController
-        public async Task<ActionResult>Index()
+        public async Task<ActionResult>Index(int idRequest)
         {
-            var MedicalNotesService = await _MedicalNotesService.GetAllMedicalNotesByIdRequestAsync(7);
+            var MedicalNotesService = await _MedicalNotesService.GetAllMedicalNotesByIdRequestAsync(idRequest);
             return View(MedicalNotesService);
         }
 
@@ -28,9 +28,19 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         // GET: MedicalNotesController/Create
-        public ActionResult Create()
+        [HttpGet]
+        public ActionResult Create(int idRequest)
         {
-            return View();
+            HttpContext.Session.SetInt32("IdRequest", idRequest);
+            return RedirectToAction("CreateClean");
+        }
+
+        [HttpGet]
+        public ActionResult CreateClean()
+        {
+            var idRequest = HttpContext.Session.GetInt32("IdRequest") ?? 0;
+            var model = new MedicalNotesViewModel { IdRequest = idRequest };
+            return View("Create", model);
         }
 
         // POST: MedicalNotesController/Create
@@ -44,7 +54,8 @@ namespace SRPFIQ_MVC.Controllers
             if (ModelState.IsValid)
             {
                 await _MedicalNotesService.CreateMedicalNotesAsync(medicalNote);
-                return RedirectToAction(nameof(Index));
+                HttpContext.Session.Remove("IdRequest");
+                return RedirectToAction(actionName: "Detail", controllerName: "Request", routeValues: new { idRequest = medicalNote.IdRequest }, fragment: "interventions");
             }
            
             return View(medicalNote);
