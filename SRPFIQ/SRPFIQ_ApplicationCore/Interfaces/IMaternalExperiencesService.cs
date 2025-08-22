@@ -6,7 +6,7 @@ namespace SRPFIQ_ApplicationCore.Interfaces
 {
     public interface IMaternalExperiencesService
     {
-        Task<IEnumerable<MaternalExperiencesDTO>> GetAllByIdRequestAsync(int idRrequest);
+        Task<MaternalExperiencesDTO> GetAllByIdRequestAsync(int idRequest);
         Task<MaternalExperiencesDTO?> GetByIdAsync(int id);
         Task<MaternalExperiencesDTO> CreateAsync(CreateMaternalExperiencesDTO maternalExperiences);
         Task<bool> UpdateAsync(int id, UpdateMaternalExperiencesDTO maternalExperiences);

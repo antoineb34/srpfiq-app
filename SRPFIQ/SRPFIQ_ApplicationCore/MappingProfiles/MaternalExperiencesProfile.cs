@@ -10,6 +10,9 @@ namespace SRPFIQ_ApplicationCore.MappingProfiles
     {
         public MaternalExperiencesProfile()
         {
+            CreateMap<MaternalExperiences, MaternalExperiencesDTO>();
+            CreateMap<MaternalExperiencesDTO, MaternalExperiences>();
+
             CreateMap<MaternalExperiences, MaternalExperiencesDTO>()
                 .ForMember(dest => dest.MaternalExperiencesThemes, opt => opt.MapFrom(src =>
                     src.MaternalExperiences_MaternalExperiencesThemes

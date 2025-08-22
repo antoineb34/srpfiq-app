@@ -4,6 +4,7 @@
 @{
     ViewData["Title"] = "Details";
     var medicalNotes = ViewBag.MedicalNotes as List<MedicalNotesViewModel>;
+    var maternalExperiences = ViewBag.MaternalExperiences as MaternalExperiencesViewModel;
     var i = 1;
 }
 <main class="container bg-white shadow p-4 mt-3 rounded-3">
@@ -155,12 +156,44 @@
             }
         </tbody>
     </table>
-    
-   
 
+    <hr class="my-5">
 
+    <h2 id="maternalExperiences">
+        Vécu maternel (
+            @if(maternalExperiences == null)
+            {
+                <i>À faire)</i>
+                <form id="myFormMaternalExperiences" class="d-inline-block" asp-action="Create" asp-controller="MaternalExperiences" asp-route-id="@Model.ID" method="get">
+                    <button type="submit" class="btn btn-outline-info">
+                        <span class="bi bi-plus"> </span>
+                    </button>
+                </form>
+            }
+            else if (maternalExperiences?.BirthDate != null)
+            {
+                <i>Terminé) </i>
+                
+            }
+            else
+            {
+                <i>En cours)</i>
+                <form id="myFormMaternalExperiences" class="d-inline-block" asp-action="Edit" asp-controller="MaternalExperiences" asp-route-id="@maternalExperiences.ID" method="get">
+                    <button type="submit" class="btn btn-outline-info">
+                        <span class="bi bi-arrow-repeat"> </span>
+                    </button>
+                </form>
+            }
+        
+        </div>
+    </h2>
+    <span>
+        Dernière mise à jour le @(maternalExperiences?.LastModifiedDate.ToString("dd/MM/yyyy") ?? "N/A")
+    </span>
+    <hr class="my-5">
 <div>
-    @Html.ActionLink("Edit", "Edit", new { /* id = Model.PrimaryKey */ }) |
+
+    @Html.ActionLink("Edit", "Edit", new {id = Model.ID }) |
     <a asp-action="Index">Back to List</a>
 </div>
 </main>

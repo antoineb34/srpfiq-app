@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Models.MaternalExperiences;
 namespace SRPFIQ_MVC.Controllers
@@ -22,9 +23,9 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         // GET: MaternalExperiencesController
-        public async Task<ActionResult>Index()
+        public async Task<ActionResult>Index(int idRequest)
         {
-            var maternalExperiencesService = await _maternalExperiencesService.GetAllMaternalExperiencesAsync();
+            var maternalExperiencesService = await _maternalExperiencesService.GetAllMaternalExperiencesByIdRequestAsync(idRequest);
             ViewBag.BirthPlaces = await _birthPlaces.GetBirthPlacesAsync();
             ViewBag.MedicalTransferReason = await _medicalTransferReason.GetMedicalTransferReasonsAsync();
             ViewBag.PreNatalMaternalExperiencesThemes = await _maternalExperiencesThemes.GetPreNatalMaternalExperiencesThemesAsync();
@@ -42,13 +43,23 @@ namespace SRPFIQ_MVC.Controllers
 
         // GET: MaternalExperiencesController/Create
         [HttpGet]
-        public async Task<ActionResult>Create()
+        public async Task<ActionResult>Create(int id)
         {
+            HttpContext.Session.SetInt32("IdRequest", id);
+            return RedirectToAction("CreateClean");
+        }
+
+        [HttpGet]
+        public async Task<ActionResult> CreateClean()
+        {
+            var idRequest = HttpContext.Session.GetInt32("IdRequest") ?? 0;
+            var model = new MaternalExperiencesViewModel { IdRequest = idRequest };
+
             ViewBag.BirthPlaces = await _birthPlaces.GetBirthPlacesAsync();
             ViewBag.MedicalTransferReasons = await _medicalTransferReason.GetMedicalTransferReasonsAsync();
             ViewBag.PreNatalMaternalExperiencesThemes = await _maternalExperiencesThemes.GetPreNatalMaternalExperiencesThemesAsync();
             ViewBag.PostNatalMaternalExperiencesThemes = await _maternalExperiencesThemes.GetPostNatalMaternalExperiencesThemesAsync();
-            return View();
+            return View("Create", model);
         }
 
         // POST: MaternalExperiencesController/Create
@@ -82,13 +93,14 @@ namespace SRPFIQ_MVC.Controllers
                     }
                 }
                 await _maternalExperiencesService.CreateMaternalExperiencesAsync(maternalExperience);
-                return RedirectToAction(nameof(Index));
+                HttpContext.Session.Remove("IdRequest");
+                return RedirectToAction(actionName: "Detail", controllerName: "Request", routeValues: new { idRequest = maternalExperience.IdRequest }, fragment: "maternalExperiences");
             }
             ViewBag.BirthPlaces = await _birthPlaces.GetBirthPlacesAsync();
             ViewBag.MedicalTransferReasons = await _medicalTransferReason.GetMedicalTransferReasonsAsync();
             ViewBag.PreNatalMaternalExperiencesThemes = await _maternalExperiencesThemes.GetPreNatalMaternalExperiencesThemesAsync();
             ViewBag.PostNatalMaternalExperiencesThemes = await _maternalExperiencesThemes.GetPostNatalMaternalExperiencesThemesAsync();
-            return View();
+            return View(maternalExperience);
         }
 
         // GET: MaternalExperiencesController/Edit/5

@@ -1,4 +1,5 @@
-﻿using Newtonsoft.Json.Serialization;
+﻿using Newtonsoft.Json;
+using Newtonsoft.Json.Serialization;
 using SRPFIQ_MVC.Interfaces;
 using System.Net.Http.Headers;
 
@@ -27,10 +28,23 @@ namespace SRPFIQ_MVC.Services
 
         public async Task<T?> GetAsync<T>(string url)
         {
+        //    var client = CreateClient();
+        //    var response = await client.GetAsync(url);
+        //    response.EnsureSuccessStatusCode();
+        //    return await response.Content.ReadFromJsonAsync<T>();
+
             var client = CreateClient();
             var response = await client.GetAsync(url);
-            response.EnsureSuccessStatusCode();
-            return await response.Content.ReadFromJsonAsync<T>();
+
+            if (!response.IsSuccessStatusCode)
+                return default;
+
+            var content = await response.Content.ReadAsStringAsync();
+
+            if (string.IsNullOrWhiteSpace(content))
+                return default;
+
+            return JsonConvert.DeserializeObject<T>(content);
         }
 
         public async Task<TResponse> PostAsync<TRequest, TResponse>(string url, TRequest data)

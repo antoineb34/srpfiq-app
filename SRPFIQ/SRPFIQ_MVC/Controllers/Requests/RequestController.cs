@@ -9,11 +9,13 @@ namespace SRPFIQ_MVC.Controllers
     {
         private readonly IRequestService _requestService;
         private readonly IMedicalNoteService _medicalNotes;
+        private readonly IMaternalExperiencesService _maternalExperiences;
 
-        public RequestController(IRequestService requestService, IMedicalNoteService medicalNoteService)
+        public RequestController(IRequestService requestService, IMedicalNoteService medicalNoteService, IMaternalExperiencesService maternalExperiencesService)
         {
             _requestService = requestService;
             _medicalNotes = medicalNoteService;
+            _maternalExperiences = maternalExperiencesService;
         }
 
         // GET: Request
@@ -29,6 +31,7 @@ namespace SRPFIQ_MVC.Controllers
             var request = await _requestService.GetByIdAsync(id);
 
             ViewBag.MedicalNotes = await _medicalNotes.GetAllMedicalNotesByIdRequestAsync(id);
+            ViewBag.MaternalExperiences = await _maternalExperiences.GetAllMaternalExperiencesByIdRequestAsync(id);
 
             if (request == null) return NotFound();
             return View(request);

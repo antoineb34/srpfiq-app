@@ -18,10 +18,10 @@ namespace SRPFIQ_Api.Controllers
         }
 
         // GET: MaternalExperiencesController
-        [HttpGet]
-        public async Task<ActionResult>GetAll()
+        [HttpGet("byRequest/{idRequest}")]
+        public async Task<ActionResult>GetAll(int idRequest)
         {
-            var maternalExperiencesService = await _maternalExperiencesService.GetAllByIdRequestAsync(7);
+            var maternalExperiencesService = await _maternalExperiencesService.GetAllByIdRequestAsync(idRequest);
             
             return Ok(maternalExperiencesService);
         }
