@@ -18,6 +18,13 @@ namespace SRPFIQ_Api.Controllers
             return Ok(users);
         }
 
+        [HttpGet("roles")]
+        public async Task<ActionResult<IEnumerable<UserRolesDTO>>> GetUserRoles()
+        {
+            var roles = await _userService.GetUserRoles();
+            return Ok(roles);
+        }
+
         // POST: api/Users
         [HttpPost]
         public async Task<ActionResult<UserDTO>> Create([FromBody] UserCreateDTO userDto)
@@ -29,5 +36,7 @@ namespace SRPFIQ_Api.Controllers
 
             return CreatedAtAction(nameof(GetAll), new { id = createdUser.Id }, createdUser);
         }
+
+
     }
 }

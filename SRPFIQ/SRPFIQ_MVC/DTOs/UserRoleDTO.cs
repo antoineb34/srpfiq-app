@@ -1,4 +1,4 @@
-namespace SRPFIQ_MVC.DTOs.Users
+namespace SRPFIQ_MVC.DTOs
 {
     public class UserRoleDto
     {

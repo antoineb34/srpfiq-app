@@ -1,6 +1,7 @@
-﻿using Newtonsoft.Json.Serialization;
+﻿using System.Net.Http.Headers;
+using System.Text;
+using System.Text.Json;
 using SRPFIQ_MVC.Interfaces;
-using System.Net.Http.Headers;
 
 namespace SRPFIQ_MVC.Services
 {
@@ -11,6 +12,12 @@ namespace SRPFIQ_MVC.Services
 
         private readonly string? _clientName = configuration["ApiSettings:ClientName"];
 
+        private static readonly JsonSerializerOptions JsonOpts = new()
+        {
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+            WriteIndented = true
+        };
+
         private HttpClient CreateClient()
         {
             var client = _httpClientFactory.CreateClient(_clientName ?? throw new Exception("HttpClient name is not configured. This should never happen."));
@@ -18,8 +25,7 @@ namespace SRPFIQ_MVC.Services
             var token = _httpContextAccessor.HttpContext?.Request.Cookies["JWTToken"];
             if (!string.IsNullOrEmpty(token))
             {
-                client.DefaultRequestHeaders.Authorization =
-                    new AuthenticationHeaderValue("Bearer", token);
+                client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
             }
 
             return client;
@@ -27,64 +33,135 @@ namespace SRPFIQ_MVC.Services
 
         public async Task<T?> GetAsync<T>(string url)
         {
-            var client = CreateClient();
-            var response = await client.GetAsync(url);
-            response.EnsureSuccessStatusCode();
-            return await response.Content.ReadFromJsonAsync<T>();
-        }
-
-        public async Task<TResponse> PostAsync<TRequest, TResponse>(string url, TRequest data)
-        {
-            var client = CreateClient();
-            var response = await client.PostAsJsonAsync(url, data);
-            response.EnsureSuccessStatusCode();
-
-            var result = await response.Content.ReadFromJsonAsync<TResponse>() ?? throw new InvalidOperationException($"POST to '{url}' returned null content.");
-            return result;
-        }
-
-        public async Task<TResponse> PutAsync<TRequest, TResponse>(string url, TRequest data)
-        {
-            var client = CreateClient();
             try
             {
-                var response = await client.PutAsJsonAsync(url, data);
+                var client = CreateClient();
+                Console.WriteLine($"GET {url}");
 
-                if (response.IsSuccessStatusCode)
-                {
-                    Console.WriteLine("Mise à jour réussie !");
-                }
-                else
-                {
-                    var errorContent = await response.Content.ReadAsStringAsync();
-                    Console.WriteLine($"Erreur API : {response.StatusCode} - {response.ReasonPhrase}");
-                    Console.WriteLine("Contenu de l'erreur : " + errorContent);
-                    return default;
-                }
+                var response = await client.GetAsync(url);
+                var body = await response.Content.ReadAsStringAsync();
+
+                Console.WriteLine($"GET {url} -> {(int)response.StatusCode} {response.ReasonPhrase}");
+                if (!string.IsNullOrWhiteSpace(body))
+                    Console.WriteLine($"Response body:\n{body}");
+
                 response.EnsureSuccessStatusCode();
 
-                var result = await response.Content.ReadFromJsonAsync<TResponse>() ?? throw new InvalidOperationException($"PUT to '{url}' returned null content.");
-                return result;
+                // Deserialize after logging
+                return string.IsNullOrWhiteSpace(body) ? default : JsonSerializer.Deserialize<T>(body, JsonOpts);
             }
             catch (HttpRequestException ex)
             {
-                Console.WriteLine("Erreur de requête HTTP : " + ex.Message);
+                Console.WriteLine($"Erreur HTTP (GET {url}) : {ex.Message}");
                 return default;
-
             }
             catch (Exception ex)
             {
-                Console.WriteLine("Erreur inattendue : " + ex.Message); return default;
-
+                Console.WriteLine($"Erreur inattendue (GET {url}) : {ex.Message}");
+                return default;
             }
+        }
 
+        public async Task<TResponse?> PostAsync<TRequest, TResponse>(string url, TRequest data)
+        {
+            try
+            {
+                var client = CreateClient();
+
+                // Log outgoing payload
+                var json = JsonSerializer.Serialize(data, JsonOpts);
+                Console.WriteLine($"POST {url}\nPayload:\n{json}");
+
+                var content = new StringContent(json, Encoding.UTF8, "application/json");
+                var response = await client.PostAsync(url, content);
+
+                var body = await response.Content.ReadAsStringAsync();
+                Console.WriteLine($"POST {url} -> {(int)response.StatusCode} {response.ReasonPhrase}");
+                if (!string.IsNullOrWhiteSpace(body))
+                    Console.WriteLine($"Response body:\n{body}");
+
+                response.EnsureSuccessStatusCode();
+
+                return string.IsNullOrWhiteSpace(body)
+                    ? default
+                    : JsonSerializer.Deserialize<TResponse>(body, JsonOpts)
+                      ?? throw new InvalidOperationException($"POST to '{url}' returned null content.");
+            }
+            catch (HttpRequestException ex)
+            {
+                Console.WriteLine($"Erreur HTTP (POST {url}) : {ex.Message}");
+                return default;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Erreur inattendue (POST {url}) : {ex.Message}");
+                return default;
+            }
+        }
+
+        public async Task<TResponse?> PutAsync<TRequest, TResponse>(string url, TRequest data)
+        {
+            try
+            {
+                var client = CreateClient();
+
+                // Log outgoing payload
+                var json = JsonSerializer.Serialize(data, JsonOpts);
+                Console.WriteLine($"PUT {url}\nPayload:\n{json}");
+
+                var content = new StringContent(json, Encoding.UTF8, "application/json");
+                var response = await client.PutAsync(url, content);
+
+                var body = await response.Content.ReadAsStringAsync();
+                Console.WriteLine($"PUT {url} -> {(int)response.StatusCode} {response.ReasonPhrase}");
+                if (!string.IsNullOrWhiteSpace(body))
+                    Console.WriteLine($"Response body:\n{body}");
+
+                response.EnsureSuccessStatusCode();
+
+                return string.IsNullOrWhiteSpace(body)
+                    ? default
+                    : JsonSerializer.Deserialize<TResponse>(body, JsonOpts)
+                      ?? throw new InvalidOperationException($"PUT to '{url}' returned null content.");
+            }
+            catch (HttpRequestException ex)
+            {
+                Console.WriteLine($"Erreur HTTP (PUT {url}) : {ex.Message}");
+                return default;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Erreur inattendue (PUT {url}) : {ex.Message}");
+                return default;
+            }
         }
 
         public async Task<bool> DeleteAsync(string url)
         {
-            var client = CreateClient();
-            var response = await client.DeleteAsync(url);
-            return response.IsSuccessStatusCode;
+            try
+            {
+                var client = CreateClient();
+                Console.WriteLine($"DELETE {url}");
+
+                var response = await client.DeleteAsync(url);
+                var body = await response.Content.ReadAsStringAsync();
+
+                Console.WriteLine($"DELETE {url} -> {(int)response.StatusCode} {response.ReasonPhrase}");
+                if (!string.IsNullOrWhiteSpace(body))
+                    Console.WriteLine($"Response body:\n{body}");
+
+                return response.IsSuccessStatusCode;
+            }
+            catch (HttpRequestException ex)
+            {
+                Console.WriteLine($"Erreur HTTP (DELETE {url}) : {ex.Message}");
+                return false;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Erreur inattendue (DELETE {url}) : {ex.Message}");
+                return false;
+            }
         }
     }
 }
