@@ -1,4 +1,8 @@
+@using System.Globalization
 @model IEnumerable<SRPFIQ_MVC.Models.Users.UserViewModel>
+@{
+    var frCA = CultureInfo.GetCultureInfo("fr-CA");
+}
 
 <div class="container users-wrap py-4">
     <header class="users-header">
@@ -29,42 +33,45 @@
                     <tbody>
                         @foreach (var user in Model)
                         {
-                            <tr class="users-row">
-                                <td class="mono">@user.Id</td>
-                                <td>@user.FirstName</td>
-                                <td>@user.LastName</td>
-                                <td class="mono">@user.UserName</td>
+                            <tr class="users-row @(user.Active ? "" : "is-inactive")">
+                                <td class="mono text-muted">@user.Id</td>
+                                <td class="fw-500">@user.FirstName</td>
+                                <td class="fw-500">@user.LastName</td>
+                                <td class="mono truncate" title="@user.UserName">@user.UserName</td>
+
                                 <td>
-                                    @if (user.Active)
+                                    <span class="badge status-badge @(user.Active ? "status-ok" : "status-off")">
+                                        @(user.Active ? "Actif" : "Inactif")
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span
+                                        class="badge status-badge @(user.MustChangePassword ? "status-warn" : "status-ok")">
+                                        @(user.MustChangePassword ? "Oui" : "Non")
+                                    </span>
+                                </td>
+
+                                <td class="date-cell">
+                                    @if (user.LastLoginDate is DateTime dt)
                                     {
-                                        <span class="badge status-badge status-ok">Actif</span>
+                                        <time datetime="@dt.ToString("o")">
+                                            <div>@dt.ToString("d MMMM yyyy", frCA)</div>
+                                            <div class="time-sub">@dt.ToString("H 'h' mm", frCA)</div>
+                                        </time>
                                     }
                                     else
                                     {
-                                        <span class="badge status-badge status-off">Inactif</span>
+                                        <span class="text-muted">—</span>
                                     }
                                 </td>
-                                <td>
-                                    @if (user.MustChangePassword)
-                                    {
-                                        <span class="badge status-badge status-warn">Oui</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge status-badge status-ok">Non</span>
-                                    }
-                                </td>
-                                <td>
-                                    @(user.LastLoginDate.HasValue
-                                        ? user.LastLoginDate.Value.ToString("yyyy-MM-dd HH:mm")
-                                        : "—")
-                                </td>
+
                                 <td class="roles-cell">
-                                    @if (user.Roles.Any())
+                                    @if (user.Roles?.Any() == true)
                                     {
                                         foreach (var r in user.Roles)
                                         {
-                                            <span class="role-chip">@r</span>
+                                            <span class="role-chip" title="@r">@r</span>
                                         }
                                     }
                                     else
