@@ -10,6 +10,9 @@ namespace SRPFIQ_ApplicationCore.MappingProfiles
         {
             CreateMap<MaternalExperiencesThemes, MaternalExperiencesThemesDTO>();
             CreateMap<MaternalExperiencesThemesDTO, MaternalExperiencesThemes>();
+
+            CreateMap<MaternalExperiencesThemes, TablePivotMaternalExperiencesThemesDTO>();
+            CreateMap<TablePivotMaternalExperiencesThemesDTO, MaternalExperiencesThemes>();
         }
     }
 }

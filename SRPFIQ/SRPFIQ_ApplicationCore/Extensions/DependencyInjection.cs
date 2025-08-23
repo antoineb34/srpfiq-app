@@ -5,6 +5,8 @@ using SRPFIQ_ApplicationCore.Services;
 using SRPFIQ_ApplicationCore.Interfaces.Questionnaire;
 using SRPFIQ_ApplicationCore.Services.Questionnaire;
 using SRPFIQ_ApplicationCore.Entites;
+using SRPFIQ_ApplicationCore.Services.Requests;
+using SRPFIQ_ApplicationCore.Interfaces.Requests;
 using Microsoft.AspNetCore.Identity;
 
 
@@ -32,6 +34,7 @@ namespace SRPFIQ_ApplicationCore.Extensions
             services.AddScoped<IQuestionnaireService, QuestionnaireService>();
             services.AddScoped<IQuestionnaireAnswerService, QuestionnaireAnswerService>();
             services.AddScoped<IQuestionnaireQuestionService, QuestionnaireQuestionService>();
+            services.AddScoped<IRequestService, RequestService>();
             return services;
         }
     }

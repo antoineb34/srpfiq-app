@@ -1,10 +1,11 @@
-﻿using SRPFIQ_ApplicationCore.DTO.Requests;
+﻿using SRPFIQ_ApplicationCore.DTO.Pagination;
+using SRPFIQ_ApplicationCore.DTO.Requests;
 
 namespace SRPFIQ_ApplicationCore.Interfaces.Requests
 {
     public interface IRequestService
     {
-        Task<IEnumerable<RequestDTO>> GetAllAsync();
+        Task<PaginatedResponse<RequestDTO>> GetAllAsync(int start, int limit);
         Task<RequestDTO?> GetByIdAsync(int id);
         Task<RequestDTO> CreateAsync(RequestDTO dto);
         Task<bool> UpdateAsync(int id, RequestDTO dto);

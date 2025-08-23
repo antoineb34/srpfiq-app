@@ -1,11 +1,13 @@
-﻿using SRPFIQ_MVC.Interfaces;
+﻿
+using SRPFIQ_MVC.Interfaces;
+using SRPFIQ_MVC.Interfaces.Requests;
 using SRPFIQ_MVC.Services;
+using SRPFIQ_MVC.Services.Requests;
 
 namespace SRPFIQ_MVC.Extensions
 {
     public static class ServiceCollectionExtensions
     {
-
         public static IServiceCollection AddExternalApiServices(this IServiceCollection services, string apiBaseUrl, string clientName)
         {
             services.AddHttpClient(clientName, c =>
@@ -22,8 +24,9 @@ namespace SRPFIQ_MVC.Extensions
             services.AddScoped<IMaternalExperiencesThemesService, MaternalExperiencesThemesService>();
             services.AddScoped<IBirthPlacesService, BirthPlacesService>();
             services.AddScoped<IMedicalTransferReasonsService, MedicalTransferReasonsService>();
-
-
+            services.AddScoped<IRequestService, RequestService>();
+            services.AddScoped<IQuestionnaireService, QuestionnaireService>();
+  
             return services;
         }
     }

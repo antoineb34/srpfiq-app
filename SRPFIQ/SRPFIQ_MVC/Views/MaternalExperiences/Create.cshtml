@@ -10,9 +10,11 @@
 <div>
     <div>
         <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
             
             <div class="form-group hidden">
-                <input asp-for="IdRequest" class="form-control" value="5"/>
+                <label asp-for="IdRequest" class="control-label"></label>
+                <input asp-for="IdRequest" class="form-control"/>
             </div>
             <div class="row mb-2">
                 <div class="form-group col-md-6 col-xl-4 row">
@@ -197,7 +199,9 @@
                     </div>
                 </div>
             </div>
+
             <hr class="my-5" />
+
             <div class="row mb-5">
                 <div class="form-group col-md-6 row">
                     <div class="col-md-5">

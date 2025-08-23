@@ -1,4 +1,5 @@
-﻿using System.Linq.Expressions;
+﻿using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 
 namespace SRPFIQ_ApplicationCore.Interfaces
 {
@@ -12,6 +13,11 @@ namespace SRPFIQ_ApplicationCore.Interfaces
         Task SaveChangesAsync();
 
         IQueryable<T> Query();
+        IQueryable<T> Query<T>() where T : class;
+
+        Task<T?> GetByIdAsync(int id, params Expression<Func<T, object>>[] includes);
+
+        Task<IEnumerable<T>> GetByConditionAsync(Expression<Func<T, bool>> predicate, params Expression<Func<T, object>>[] includes);
     }
 
 }

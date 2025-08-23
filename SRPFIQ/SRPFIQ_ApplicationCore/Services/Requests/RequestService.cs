@@ -1,8 +1,10 @@
 ﻿using AutoMapper;
+using SRPFIQ_ApplicationCore.DTO.Pagination;
 using SRPFIQ_ApplicationCore.DTO.Requests;
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_ApplicationCore.Interfaces;
 using SRPFIQ_ApplicationCore.Interfaces.Requests;
+using System.Collections.Generic;
 
 namespace SRPFIQ_ApplicationCore.Services.Requests
 {
@@ -35,10 +37,20 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
             return true;
         }
 
-        public async Task<IEnumerable<RequestDTO>> GetAllAsync()
+        public async Task<PaginatedResponse<RequestDTO>> GetAllAsync(int start, int limit)
         {
-            var requests = await _repositoryCRUD.GetAllAsync();
-            return _mapper.Map<IEnumerable<RequestDTO>>(requests);
+            var allItems = await _repositoryCRUD.GetAllAsync();
+            var pagedItems = allItems.Skip(start).Take(limit).ToList();
+
+            var mappedItems = _mapper.Map<List<RequestDTO>>(pagedItems);
+            return new PaginatedResponse<RequestDTO>
+            {
+                Items = mappedItems,
+                Start = start,
+                Limit = limit,
+                TotalCount = allItems.Count()
+            };
+
         }
 
         public async Task<RequestDTO?> GetByIdAsync(int id)
@@ -56,6 +68,14 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
             await _repositoryCRUD.UpdateAsync(request);
             await _repositoryCRUD.SaveChangesAsync();
             return true;
+        }
+
+        public class PaginatedViewModel<T>
+        {
+            public IEnumerable<T> Items { get; set; }
+            public int Start { get; set; }
+            public int Limit { get; set; }
+            public int TotalCount { get; set; }
         }
     }
 }

@@ -29,19 +29,26 @@
                     <input asp-for="IdUser" class="form-control" />
                     <span asp-validation-for="IdUser" class="text-danger"></span>
                 </div>
-                <div class="form-group">
-                    <label asp-for="EventDate" class="control-label"></label>
-                    <input asp-for="EventDate" class="form-control" />
-                    <span asp-validation-for="EventDate" class="text-danger"></span>
+                <div class="row">
+                    <div class="row col-4">
+                        <label asp-for="EventDateOnly" class="control-label col-3">Date</label>
+                        <input asp-for="EventDateOnly" type="date" value="@Model.EventDateOnly" class="col-8 p-2" />
+                        <span asp-validation-for="EventDate" class="text-danger"></span>
+                    </div>
+                    <div class="col-4">
+                        <label asp-for="EventTimeOnly" class="control-label col-3">Heure</label>
+                        <input asp-for="EventTimeOnly" type="time" value="@Model.EventTimeOnly" class="col-8 p-2" />
+                        <span asp-validation-for="EventDate" class="text-danger"></span>
+                    </div>
                 </div>
                 <div class="form-group">
-                    <label asp-for="Description" class="control-label"></label>
-                    <textarea asp-for="Description" class="form-control"></textarea>
+                    <label asp-for="Description" class="control-label">Intervention</label>
+                    <textarea asp-for="Description" rows="10" class="form-control"></textarea>
                     <span asp-validation-for="Description" class="text-danger"></span>
                 </div>
                 <div class="form-group">
                     <label asp-for="Notes" class="control-label"></label>
-                    <textarea asp-for="Notes" class="form-control"></textarea>
+                    <textarea asp-for="Notes" rows="10" class="form-control"></textarea>
                     <span asp-validation-for="Notes" class="text-danger"></span>
                 </div>
                 <div class="form-group hidden">
@@ -57,7 +64,7 @@
     </div>
 
     <div>
-        <a asp-action="Index">Back to List</a>
+        <a asp-action="Detail" asp-controller="Request" asp-route-idrequest="@Model.IdRequest">Back to List</a>
     </div>
 </main>
 @section Scripts {

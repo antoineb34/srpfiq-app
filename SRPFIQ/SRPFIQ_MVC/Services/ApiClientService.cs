@@ -1,4 +1,4 @@
-﻿using System.Net.Http.Headers;
+using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using SRPFIQ_MVC.Interfaces;
@@ -15,6 +15,7 @@ namespace SRPFIQ_MVC.Services
         private static readonly JsonSerializerOptions JsonOpts = new()
         {
             PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+            PropertyNameCaseInsensitive = true,
             WriteIndented = true
         };
 
@@ -36,19 +37,17 @@ namespace SRPFIQ_MVC.Services
             try
             {
                 var client = CreateClient();
-                Console.WriteLine($"GET {url}");
-
                 var response = await client.GetAsync(url);
                 var body = await response.Content.ReadAsStringAsync();
 
                 Console.WriteLine($"GET {url} -> {(int)response.StatusCode} {response.ReasonPhrase}");
-                if (!string.IsNullOrWhiteSpace(body))
-                    Console.WriteLine($"Response body:\n{body}");
+                if (!string.IsNullOrWhiteSpace(body)) Console.WriteLine($"Response body:\n{body}");
 
-                response.EnsureSuccessStatusCode();
+                if (!response.IsSuccessStatusCode) return default;
 
-                // Deserialize after logging
-                return string.IsNullOrWhiteSpace(body) ? default : JsonSerializer.Deserialize<T>(body, JsonOpts);
+                return string.IsNullOrWhiteSpace(body)
+                    ? default
+                    : JsonSerializer.Deserialize<T>(body, JsonOpts);
             }
             catch (HttpRequestException ex)
             {
@@ -68,7 +67,6 @@ namespace SRPFIQ_MVC.Services
             {
                 var client = CreateClient();
 
-                // Log outgoing payload
                 var json = JsonSerializer.Serialize(data, JsonOpts);
                 Console.WriteLine($"POST {url}\nPayload:\n{json}");
 
@@ -77,8 +75,7 @@ namespace SRPFIQ_MVC.Services
 
                 var body = await response.Content.ReadAsStringAsync();
                 Console.WriteLine($"POST {url} -> {(int)response.StatusCode} {response.ReasonPhrase}");
-                if (!string.IsNullOrWhiteSpace(body))
-                    Console.WriteLine($"Response body:\n{body}");
+                if (!string.IsNullOrWhiteSpace(body)) Console.WriteLine($"Response body:\n{body}");
 
                 response.EnsureSuccessStatusCode();
 
@@ -105,7 +102,6 @@ namespace SRPFIQ_MVC.Services
             {
                 var client = CreateClient();
 
-                // Log outgoing payload
                 var json = JsonSerializer.Serialize(data, JsonOpts);
                 Console.WriteLine($"PUT {url}\nPayload:\n{json}");
 
@@ -114,8 +110,7 @@ namespace SRPFIQ_MVC.Services
 
                 var body = await response.Content.ReadAsStringAsync();
                 Console.WriteLine($"PUT {url} -> {(int)response.StatusCode} {response.ReasonPhrase}");
-                if (!string.IsNullOrWhiteSpace(body))
-                    Console.WriteLine($"Response body:\n{body}");
+                if (!string.IsNullOrWhiteSpace(body)) Console.WriteLine($"Response body:\n{body}");
 
                 response.EnsureSuccessStatusCode();
 
@@ -147,8 +142,7 @@ namespace SRPFIQ_MVC.Services
                 var body = await response.Content.ReadAsStringAsync();
 
                 Console.WriteLine($"DELETE {url} -> {(int)response.StatusCode} {response.ReasonPhrase}");
-                if (!string.IsNullOrWhiteSpace(body))
-                    Console.WriteLine($"Response body:\n{body}");
+                if (!string.IsNullOrWhiteSpace(body)) Console.WriteLine($"Response body:\n{body}");
 
                 return response.IsSuccessStatusCode;
             }

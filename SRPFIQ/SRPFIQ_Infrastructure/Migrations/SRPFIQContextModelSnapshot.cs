@@ -22,31 +22,6 @@ namespace SRPFIQ_Infrastructure.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("MaternalExperiences_MaternalExperiencesThemes", b =>
-                {
-                    b.Property<int>("ID")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
-
-                    b.Property<int>("MaternalExperiencesID")
-                        .HasColumnType("int")
-                        .HasColumnName("IdMaternalExperiences");
-
-                    b.Property<int>("MaternalExperiencesThemesID")
-                        .HasColumnType("int")
-                        .HasColumnName("IdMaternalExperiencesThemes");
-
-                    b.HasKey("ID");
-
-                    b.HasIndex("MaternalExperiencesID");
-
-                    b.HasIndex("MaternalExperiencesThemesID");
-
-                    b.ToTable("MaternalExperiences_MaternalExperiencesThemes");
-                });
-
             modelBuilder.Entity("Resources_ResourceCategories", b =>
                 {
                     b.Property<int>("ID")
@@ -644,6 +619,21 @@ namespace SRPFIQ_Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("SRPFIQ_ApplicationCore.Entites.MaternalExperiences_MaternalExperiencesThemes", b =>
+                {
+                    b.Property<int>("IdMaternalExperiences")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdMaternalExperiencesThemes")
+                        .HasColumnType("int");
+
+                    b.HasKey("IdMaternalExperiences", "IdMaternalExperiencesThemes");
+
+                    b.HasIndex("IdMaternalExperiencesThemes");
+
+                    b.ToTable("MaternalExperiences_MaternalExperiencesThemes");
+                });
+
             modelBuilder.Entity("SRPFIQ_ApplicationCore.Entites.MedicalNotes", b =>
                 {
                     b.Property<int>("ID")
@@ -1074,28 +1064,28 @@ namespace SRPFIQ_Infrastructure.Migrations
                         {
                             ID = 1,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 8, 23, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Acquis Dimension"
                         },
                         new
                         {
                             ID = 2,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 8, 23, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Besoins Maman Choix"
                         },
                         new
                         {
                             ID = 3,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 8, 23, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Besoins Maman Liste"
                         },
                         new
                         {
                             ID = 4,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 8, 23, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Thèmes liste"
                         });
                 });
@@ -1335,7 +1325,7 @@ namespace SRPFIQ_Infrastructure.Migrations
                         {
                             ID = 1,
                             Active = false,
-                            CreatedDate = new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 8, 23, 0, 0, 0, 0, DateTimeKind.Local),
                             Description = "Reproduction du sondage en ligne",
                             Name = "Évaluation"
                         });
@@ -1424,6 +1414,66 @@ namespace SRPFIQ_Infrastructure.Migrations
                     b.HasIndex("IdUserClosedBy");
 
                     b.ToTable("Request");
+
+                    b.HasData(
+                        new
+                        {
+                            ID = 1,
+                            Address = "123 Rue Fictive, Montréal, QC",
+                            ChildsAge = "4",
+                            CreatedDate = new DateTime(2025, 8, 1, 14, 31, 0, 0, DateTimeKind.Utc),
+                            Email = "alice.tremblay@example.com",
+                            EstimatedDeliveryDate = new DateTime(2026, 3, 15, 0, 0, 0, 0, DateTimeKind.Utc),
+                            FolioNumber = "FOL-0001",
+                            FullName = "Alice Tremblay",
+                            ImmigrationStatus = "Résident permanent",
+                            IsMonoparental = false,
+                            LastModifiedDate = new DateTime(2025, 8, 1, 14, 31, 0, 0, DateTimeKind.Utc),
+                            MedicalCoverage = "RAMQ",
+                            NbChilds = 1,
+                            NbPregnancy = "2",
+                            PhoneNumber = "514-555-0101",
+                            ReceivedRequestAt = new DateTime(2025, 8, 1, 14, 30, 0, 0, DateTimeKind.Utc),
+                            SpokenLanguage = "français",
+                            ZipCode = "H2X 1A4"
+                        },
+                        new
+                        {
+                            ID = 2,
+                            Address = "456 Avenue Bidon, Laval, QC",
+                            ChildsAge = "2, 6",
+                            CreatedDate = new DateTime(2025, 8, 12, 13, 6, 0, 0, DateTimeKind.Utc),
+                            Email = "bob.lavoie@example.com",
+                            EstimatedDeliveryDate = new DateTime(2026, 1, 10, 0, 0, 0, 0, DateTimeKind.Utc),
+                            FolioNumber = "FOL-0002",
+                            FullName = "Bob Lavoie",
+                            ImmigrationStatus = "Citoyen canadien",
+                            IsMonoparental = true,
+                            LastModifiedDate = new DateTime(2025, 8, 12, 13, 6, 0, 0, DateTimeKind.Utc),
+                            MedicalCoverage = "Privée",
+                            NbChilds = 2,
+                            NbPregnancy = "1",
+                            PhoneNumber = "418-555-0199",
+                            ReceivedRequestAt = new DateTime(2025, 8, 12, 13, 5, 0, 0, DateTimeKind.Utc),
+                            SpokenLanguage = "français, anglais",
+                            ZipCode = "H7N 2B1"
+                        },
+                        new
+                        {
+                            ID = 3,
+                            Address = "789 Boulevard Test, Québec, QC",
+                            CreatedDate = new DateTime(2025, 8, 20, 9, 46, 0, 0, DateTimeKind.Utc),
+                            Email = "chantal.nguyen@example.com",
+                            FolioNumber = "FOL-0003",
+                            FullName = "Chantal Nguyen",
+                            ImmigrationStatus = "Travailleur temporaire",
+                            IsMonoparental = false,
+                            LastModifiedDate = new DateTime(2025, 8, 20, 9, 46, 0, 0, DateTimeKind.Utc),
+                            NbPregnancy = "1",
+                            ReceivedRequestAt = new DateTime(2025, 8, 20, 9, 45, 0, 0, DateTimeKind.Utc),
+                            SpokenLanguage = "français",
+                            ZipCode = "G1K 3A4"
+                        });
                 });
 
             modelBuilder.Entity("SRPFIQ_ApplicationCore.Entites.RequestNote", b =>
@@ -2342,49 +2392,49 @@ namespace SRPFIQ_Infrastructure.Migrations
                         {
                             ID = 1,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 8, 23, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Friperie"
                         },
                         new
                         {
                             ID = 2,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 8, 23, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Banque alimentaire"
                         },
                         new
                         {
                             ID = 3,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 8, 23, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Épicerie communautaire"
                         },
                         new
                         {
                             ID = 4,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 8, 23, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Ressourcerie"
                         },
                         new
                         {
                             ID = 5,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 8, 23, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Services sociaux"
                         },
                         new
                         {
                             ID = 6,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 8, 23, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Magasins d'articles d'occasion"
                         },
                         new
                         {
                             ID = 7,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 8, 23, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Magasin de vêtements pour enfants"
                         });
                 });
@@ -2419,91 +2469,91 @@ namespace SRPFIQ_Infrastructure.Migrations
                         {
                             ID = 1,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 8, 23, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Sainte-Foy"
                         },
                         new
                         {
                             ID = 2,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 8, 23, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "D’Youville"
                         },
                         new
                         {
                             ID = 3,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 8, 23, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Limoilou"
                         },
                         new
                         {
                             ID = 4,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 8, 23, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Beauport"
                         },
                         new
                         {
                             ID = 5,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 8, 23, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Charlesbourg"
                         },
                         new
                         {
                             ID = 6,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 8, 23, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "St-Roch"
                         },
                         new
                         {
                             ID = 7,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 8, 23, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "St-Sauveur"
                         },
                         new
                         {
                             ID = 8,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 8, 23, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Les Rivières"
                         },
                         new
                         {
                             ID = 9,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 8, 23, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Lebourgneuf"
                         },
                         new
                         {
                             ID = 10,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 8, 23, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Saint-Sacrement"
                         },
                         new
                         {
                             ID = 11,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 8, 23, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Les Saules"
                         },
                         new
                         {
                             ID = 12,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 8, 23, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Loretteville"
                         },
                         new
                         {
                             ID = 13,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 8, 23, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Val-Bélair"
                         });
                 });
@@ -2888,21 +2938,6 @@ namespace SRPFIQ_Infrastructure.Migrations
                     b.ToTable("UserPermissions");
                 });
 
-            modelBuilder.Entity("MaternalExperiences_MaternalExperiencesThemes", b =>
-                {
-                    b.HasOne("SRPFIQ_ApplicationCore.Entites.MaternalExperiences", null)
-                        .WithMany()
-                        .HasForeignKey("MaternalExperiencesID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("SRPFIQ_ApplicationCore.Entites.MaternalExperiencesThemes", null)
-                        .WithMany()
-                        .HasForeignKey("MaternalExperiencesThemesID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
             modelBuilder.Entity("Resources_ResourceCategories", b =>
                 {
                     b.HasOne("SRPFIQ_ApplicationCore.Entites.ResourceCategories", null)
@@ -2939,6 +2974,25 @@ namespace SRPFIQ_Infrastructure.Migrations
                     b.Navigation("MedicalTransferReasons");
 
                     b.Navigation("Request");
+                });
+
+            modelBuilder.Entity("SRPFIQ_ApplicationCore.Entites.MaternalExperiences_MaternalExperiencesThemes", b =>
+                {
+                    b.HasOne("SRPFIQ_ApplicationCore.Entites.MaternalExperiences", "MaternalExperience")
+                        .WithMany("MaternalExperiences_MaternalExperiencesThemes")
+                        .HasForeignKey("IdMaternalExperiences")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SRPFIQ_ApplicationCore.Entites.MaternalExperiencesThemes", "MaternalExperiencesThemes")
+                        .WithMany("MaternalExperiences_MaternalExperiencesThemes")
+                        .HasForeignKey("IdMaternalExperiencesThemes")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("MaternalExperience");
+
+                    b.Navigation("MaternalExperiencesThemes");
                 });
 
             modelBuilder.Entity("SRPFIQ_ApplicationCore.Entites.MedicalNotes", b =>
@@ -3028,7 +3082,7 @@ namespace SRPFIQ_Infrastructure.Migrations
             modelBuilder.Entity("SRPFIQ_ApplicationCore.Entites.QuestionnaireDataSourceOptions", b =>
                 {
                     b.HasOne("SRPFIQ_ApplicationCore.Entites.QuestionnaireDataSources", "QuestionnaireDataSources")
-                        .WithMany()
+                        .WithMany("Options")
                         .HasForeignKey("IdQuestionnaireDataSource")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -3131,6 +3185,21 @@ namespace SRPFIQ_Infrastructure.Migrations
                         .HasForeignKey("UserRolesID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("SRPFIQ_ApplicationCore.Entites.MaternalExperiences", b =>
+                {
+                    b.Navigation("MaternalExperiences_MaternalExperiencesThemes");
+                });
+
+            modelBuilder.Entity("SRPFIQ_ApplicationCore.Entites.MaternalExperiencesThemes", b =>
+                {
+                    b.Navigation("MaternalExperiences_MaternalExperiencesThemes");
+                });
+
+            modelBuilder.Entity("SRPFIQ_ApplicationCore.Entites.QuestionnaireDataSources", b =>
+                {
+                    b.Navigation("Options");
                 });
 
             modelBuilder.Entity("SRPFIQ_ApplicationCore.Entites.ResourceCities", b =>

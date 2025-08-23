@@ -13,10 +13,10 @@ namespace SRPFIQ_MVC.Services
             _apiClient = apiClient;
         }
 
-        public async Task<List<MaternalExperiencesViewModel>> GetAllMaternalExperiencesAsync()
+        public async Task<MaternalExperiencesViewModel> GetAllMaternalExperiencesByIdRequestAsync(int idRequest)
         {
-            var result = await _apiClient.GetAsync<List<MaternalExperiencesViewModel>>("api/MaternalExperiences");
-            return result ?? [];
+            var result = await _apiClient.GetAsync<MaternalExperiencesViewModel>($"api/MaternalExperiences/byRequest/{idRequest}");
+            return result;
         }
 
         public async Task<MaternalExperiencesViewModel?> GetMaternalExperiencesByIdAsync(int id)

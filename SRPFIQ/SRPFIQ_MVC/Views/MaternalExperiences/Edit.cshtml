@@ -209,8 +209,11 @@
                         </div>
                     </div>
                 </div>
+
                 <hr class="my-5"/>
+
                 <div class="row mb-5">
+                    <div id="themesData" data-themes='@Html.Raw(Json.Serialize(Model.MaternalExperiencesThemes))'></div>
                     <div class="form-group col-md-6 row">
                         <div class="col-md-5">
                             <label class="col-form-label">Thèmes abordés en prénatal</label>
@@ -267,6 +270,7 @@
 
     @section Scripts {
         @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+
         <script src="~/js/MaternalExperiences.js" asp-append-version="true"></script>
     }
 </main>
