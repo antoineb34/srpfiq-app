@@ -68,7 +68,12 @@ namespace SRPFIQ_ApplicationCore.Services
 
         public async Task<IEnumerable<UserDTO>> GetAllAsync()
         {
-            var users = await _repositoryUser.GetAllAsync();
+            var users = await _repositoryUser
+                .Query()
+                .Include(u => u.UserRoles)
+                .AsNoTracking()
+                .ToListAsync();
+
             return _mapper.Map<IEnumerable<UserDTO>>(users);
         }
 

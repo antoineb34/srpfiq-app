@@ -12,11 +12,9 @@ namespace SRPFIQ_MVC.Services
 
         public async Task<IEnumerable<UserViewModel>> GetAllAsync()
         {
-            var url = "api/Users";
-            var apiUsers = await _apiClient.GetAsync<IEnumerable<UserDTO>>(url)
-                          ?? [];
+            var apiUsers = await _apiClient.GetAsync<IEnumerable<UserDTO>>("api/Users") ?? [];
 
-            return [.. apiUsers.Select(u => new UserViewModel
+            return apiUsers.Select(u => new UserViewModel
             {
                 Id = u.Id,
                 FirstName = u.FirstName,
@@ -25,8 +23,15 @@ namespace SRPFIQ_MVC.Services
                 Active = u.Active,
                 MustChangePassword = u.MustChangePassword,
                 LastLoginDate = u.LastLoginDate,
-                Roles = [.. u.UserRoles.Select(r => r.Name)]
-            })];
+
+                Roles = [..(u.UserRoles ?? Enumerable.Empty<UserRolesDTO>())
+                    .Where(r => r.Active)
+                    .Select(r => r.Name)
+                    .Where(n => !string.IsNullOrWhiteSpace(n))
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .OrderBy(n => n)
+                ]
+            });
         }
 
         public async Task<UserViewModel> CreateAsync(UserCreateViewModel vm)
