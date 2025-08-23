@@ -1,5 +1,4 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
-using AutoMapper;
 using System.Reflection;
 using SRPFIQ_ApplicationCore.Interfaces;
 using SRPFIQ_ApplicationCore.Services;
@@ -8,6 +7,8 @@ using SRPFIQ_ApplicationCore.Services.Questionnaire;
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_ApplicationCore.Services.Requests;
 using SRPFIQ_ApplicationCore.Interfaces.Requests;
+using Microsoft.AspNetCore.Identity;
+
 
 namespace SRPFIQ_ApplicationCore.Extensions
 {
@@ -28,6 +29,7 @@ namespace SRPFIQ_ApplicationCore.Extensions
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<IAuthService, AuthService>();
             services.AddScoped<IJwtService, JwtService>();
+            services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 
             services.AddScoped<IQuestionnaireService, QuestionnaireService>();
             services.AddScoped<IQuestionnaireAnswerService, QuestionnaireAnswerService>();

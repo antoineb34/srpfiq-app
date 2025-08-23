@@ -342,6 +342,75 @@ namespace SRPFIQ_Infrastructure.Data
                 new UserRoles { ID = 5, Name = "Super Maman-Relais", Active = true, }
                 );
 
+
+            // Hard coded request temporary
+            modelBuilder.Entity<Request>().HasData(
+                new Request
+                {
+                    ID = 1,
+                    FolioNumber = "FOL-0001",
+                    FullName = "Alice Tremblay",
+                    MedicalCoverage = "RAMQ",
+                    ReceivedRequestAt = new DateTime(2025, 8, 1, 14, 30, 0, DateTimeKind.Utc),
+                    PhoneNumber = "514-555-0101",
+                    Email = "alice.tremblay@example.com",
+                    Address = "123 Rue Fictive, Montréal, QC",
+                    ZipCode = "H2X 1A4",
+                    EstimatedDeliveryDate = new DateTime(2026, 3, 15, 0, 0, 0, DateTimeKind.Utc),
+                    NbPregnancy = "2",
+                    IsMonoparental = false,
+                    SpokenLanguage = "français",
+                    ImmigrationStatus = "Résident permanent",
+                    NbChilds = 1,
+                    ChildsAge = "4",
+                    CreatedDate = new DateTime(2025, 8, 1, 14, 31, 0, DateTimeKind.Utc),
+                    LastModifiedDate = new DateTime(2025, 8, 1, 14, 31, 0, DateTimeKind.Utc)
+                },
+                new Request
+                {
+                    ID = 2,
+                    FolioNumber = "FOL-0002",
+                    FullName = "Bob Lavoie",
+                    MedicalCoverage = "Privée",
+                    ReceivedRequestAt = new DateTime(2025, 8, 12, 13, 5, 0, DateTimeKind.Utc),
+                    PhoneNumber = "418-555-0199",
+                    Email = "bob.lavoie@example.com",
+                    Address = "456 Avenue Bidon, Laval, QC",
+                    ZipCode = "H7N 2B1",
+                    EstimatedDeliveryDate = new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Utc),
+                    NbPregnancy = "1",
+                    IsMonoparental = true,
+                    SpokenLanguage = "français, anglais",
+                    ImmigrationStatus = "Citoyen canadien",
+                    NbChilds = 2,
+                    ChildsAge = "2, 6",
+                    CreatedDate = new DateTime(2025, 8, 12, 13, 6, 0, DateTimeKind.Utc),
+                    LastModifiedDate = new DateTime(2025, 8, 12, 13, 6, 0, DateTimeKind.Utc)
+                },
+                new Request
+                {
+                    ID = 3,
+                    FolioNumber = "FOL-0003",
+                    FullName = "Chantal Nguyen",
+                    MedicalCoverage = null,
+                    ReceivedRequestAt = new DateTime(2025, 8, 20, 9, 45, 0, DateTimeKind.Utc),
+                    PhoneNumber = null,
+                    Email = "chantal.nguyen@example.com",
+                    Address = "789 Boulevard Test, Québec, QC",
+                    ZipCode = "G1K 3A4",
+                    EstimatedDeliveryDate = null,
+                    NbPregnancy = "1",
+                    IsMonoparental = false,
+                    SpokenLanguage = "français",
+                    ImmigrationStatus = "Travailleur temporaire",
+                    NbChilds = null,
+                    ChildsAge = null,
+                    CreatedDate = new DateTime(2025, 8, 20, 9, 46, 0, DateTimeKind.Utc),
+                    LastModifiedDate = new DateTime(2025, 8, 20, 9, 46, 0, DateTimeKind.Utc)
+                }
+            );
+
+
             modelBuilder.Entity<MaternalExperiences_MaternalExperiencesThemes>()
                 .HasKey(x => new { x.IdMaternalExperiences, x.IdMaternalExperiencesThemes });
 

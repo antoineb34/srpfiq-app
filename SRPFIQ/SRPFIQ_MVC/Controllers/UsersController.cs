@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Models.Users;
 
@@ -16,19 +17,53 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         [HttpGet]
-        public IActionResult Create()
+        public async Task<IActionResult> Create()
         {
-            return View();
+            var roles = await _userService.GetRolesAsync();
+            var vm = new UserCreateViewModel
+            {
+                Roles = [.. roles.Select(r => new SelectListItem { Value = r.Id.ToString(), Text = r.Name })]
+            };
+            return View(vm);
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(UserCreateViewModel model)
         {
-            if (!ModelState.IsValid)
-                return View(model);
+            if (model.UserRoleIds is null || model.UserRoleIds.Count == 0)
+            {
+                ModelState.AddModelError(nameof(model.UserRoleIds), "Sélectionne au moins un rôle.");
+            }
 
-            await _userService.CreateAsync(model);
-            return RedirectToAction(nameof(Index));
+            if (!ModelState.IsValid)
+            {
+                var roles = await _userService.GetRolesAsync();
+                model.Roles = roles.Select(r => new SelectListItem { Value = r.Id.ToString(), Text = r.Name }).ToList();
+                return View(model);
+            }
+
+            try
+            {
+                var created = await _userService.CreateAsync(model);
+                if (created is null)
+                {
+                    ModelState.AddModelError("", "Erreur API lors de la création.");
+                }
+            }
+            catch (ArgumentException ex)
+            {
+                ModelState.AddModelError("", ex.Message);
+            }
+
+            if (!ModelState.IsValid)
+            {
+                var roles = await _userService.GetRolesAsync();
+                model.Roles = roles.Select(r => new SelectListItem { Value = r.Id.ToString(), Text = r.Name }).ToList();
+                return View(model);
+            }
+
+            return RedirectToAction("Index");
         }
     }
 }

@@ -1,3 +1,6 @@
+using Microsoft.AspNetCore.Mvc.Rendering;
+using SRPFIQ_ApplicationCore.DTO.Users;
+using SRPFIQ_MVC.DTOs;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Models.Users;
 
@@ -9,16 +12,54 @@ namespace SRPFIQ_MVC.Services
 
         public async Task<IEnumerable<UserViewModel>> GetAllAsync()
         {
-            var url = "api/Users";
+            var apiUsers = await _apiClient.GetAsync<IEnumerable<UserDTO>>("api/Users") ?? [];
 
-            var users = await _apiClient.GetAsync<IEnumerable<UserViewModel>>(url);
+            return apiUsers.Select(u => new UserViewModel
+            {
+                Id = u.Id,
+                FirstName = u.FirstName,
+                LastName = u.LastName,
+                UserName = u.UserName,
+                Active = u.Active,
+                MustChangePassword = u.MustChangePassword,
+                LastLoginDate = u.LastLoginDate,
 
-            return users ?? [];
+                Roles = [..(u.UserRoles ?? Enumerable.Empty<UserRolesDTO>())
+                    .Where(r => r.Active)
+                    .Select(r => r.Name)
+                    .Where(n => !string.IsNullOrWhiteSpace(n))
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .OrderBy(n => n)
+                ]
+            });
         }
 
-        public async Task<UserViewModel> CreateAsync(UserCreateViewModel user)
+        public async Task<UserViewModel> CreateAsync(UserCreateViewModel vm)
         {
-            return await _apiClient.PostAsync<UserCreateViewModel, UserViewModel>("api/Users", user);
+            if (string.IsNullOrWhiteSpace(vm.FirstName) ||
+                string.IsNullOrWhiteSpace(vm.LastName) ||
+                string.IsNullOrWhiteSpace(vm.UserName) ||
+                string.IsNullOrWhiteSpace(vm.Password) ||
+                vm.UserRoleIds is null || vm.UserRoleIds.Count == 0)
+            {
+                throw new ArgumentException("All fields required and at least one role.");
+            }
+
+            var req = new CreateUserDTO
+            {
+                FirstName = vm.FirstName,
+                LastName = vm.LastName,
+                UserName = vm.UserName,
+                Password = vm.Password,
+                UserRoleIds = vm.UserRoleIds
+            };
+
+            return await _apiClient.PostAsync<CreateUserDTO, UserViewModel>("api/Users", req);
+        }
+
+        public async Task<IEnumerable<UserRolesDTO>> GetRolesAsync()
+        {
+            return await _apiClient.GetAsync<IEnumerable<UserRolesDTO>>("api/Users/roles") ?? [];
         }
     }
 }

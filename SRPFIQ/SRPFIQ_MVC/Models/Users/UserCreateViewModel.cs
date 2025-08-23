@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Mvc.Rendering;
+
 namespace SRPFIQ_MVC.Models.Users
 {
     public class UserCreateViewModel
@@ -6,8 +8,7 @@ namespace SRPFIQ_MVC.Models.Users
         public string LastName { get; set; } = null!;
         public string UserName { get; set; } = null!;
         public string Password { get; set; } = null!;
-        public bool Active { get; set; }
-        public bool MustChangePassword { get; set; }
-        public List<int> UserRoleIds { get; set; } = new();
+        public List<int> UserRoleIds { get; set; } = [];
+        public IEnumerable<SelectListItem> Roles { get; set; } = [];
     }
 }

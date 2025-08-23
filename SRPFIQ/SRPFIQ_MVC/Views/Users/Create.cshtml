@@ -27,14 +27,15 @@
         <span asp-validation-for="Password" class="text-danger"></span>
     </div>
 
-    <div class="mb-3">
-        <label asp-for="Active" class="form-label"></label>
-        <input asp-for="Active" class="form-check-input" type="checkbox" />
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="MustChangePassword" class="form-label"></label>
-        <input asp-for="MustChangePassword" class="form-check-input" type="checkbox" />
+    <div>
+        <label>Roles</label>
+        @foreach (var role in Model.Roles)
+        {
+            <div>
+                <input type="checkbox" name="UserRoleIds" value="@role.Value" />
+                @role.Text
+            </div>
+        }
     </div>
 
     <button type="submit" class="btn btn-primary">Create</button>

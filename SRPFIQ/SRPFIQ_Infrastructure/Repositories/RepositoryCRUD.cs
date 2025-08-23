@@ -21,19 +21,17 @@ namespace SRPFIQ_Infrastructure.Repositories
             return await _dbSet.FindAsync(id);
         }
 
-        public async Task<IEnumerable<T>> GetAllAsync(params Expression<Func<T, object>>[] includes)
+        public async Task<IEnumerable<T>> GetAllAsync(Func<IQueryable<T>, IQueryable<T>>? queryShaper = null, bool asNoTracking = true)
         {
-            IQueryable<T> query = _dbSet.AsQueryable();
+            IQueryable<T> q = _dbSet;
 
-            if (includes != null && includes.Length > 0)
-            {
-                foreach (var include in includes)
-                {
-                    query = query.Include(include);
-                }
-            }
+            if (queryShaper != null)
+                q = queryShaper(q);
 
-            return await query.ToListAsync();
+            if (asNoTracking)
+                q = q.AsNoTracking();
+
+            return await q.ToListAsync();
         }
 
         public async Task AddAsync(T entity)

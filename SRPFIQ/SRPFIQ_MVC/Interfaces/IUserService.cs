@@ -1,3 +1,4 @@
+using SRPFIQ_ApplicationCore.DTO.Users;
 using SRPFIQ_MVC.Models.Users;
 
 namespace SRPFIQ_MVC.Interfaces
@@ -6,5 +7,6 @@ namespace SRPFIQ_MVC.Interfaces
     {
         Task<IEnumerable<UserViewModel>> GetAllAsync();
         Task<UserViewModel> CreateAsync(UserCreateViewModel user);
+        Task<IEnumerable<UserRolesDTO>> GetRolesAsync();
     }
 }

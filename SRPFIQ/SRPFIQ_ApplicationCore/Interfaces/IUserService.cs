@@ -9,5 +9,6 @@ namespace SRPFIQ_ApplicationCore.Interfaces
         Task<UserDTO> CreateAsync(UserCreateDTO dto);
         Task<UserDTO> UpdateAsync(int id);
         Task<bool> DeleteAsync(int id);
+        Task<IEnumerable<UserRolesDTO>> GetUserRoles();
     }
 }

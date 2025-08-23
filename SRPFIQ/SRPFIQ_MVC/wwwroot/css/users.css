@@ -1,0 +1,106 @@
+/* Users index — flat, minimal, matches home */
+
+.users-wrap { max-width: 1100px; }
+
+/* Header */
+.users-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #ecefe9;
+}
+.users-heading {
+  margin: 0;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--brand-green, #2f6a02);
+  font-size: 1.5rem;
+}
+
+/* Card shell */
+.users-card {
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.06) !important;
+}
+
+/* Table */
+.users-table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.users-table thead th {
+  background: #f7faf5;
+  color: #304330;
+  font-weight: 700;
+  border-bottom: 1px solid #e8ece5 !important;
+  padding: 12px 14px;
+  white-space: nowrap;
+}
+.users-table tbody td {
+  padding: 12px 14px;
+  vertical-align: middle;
+  border-top: 1px solid #f0f3ee !important;
+}
+.users-row:hover td {
+  background: #fbfdf9;
+}
+
+/* Mono cells (id/username) */
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 0.95rem;
+}
+
+/* Status badges */
+.status-badge {
+  border-radius: 999px;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+.status-ok {
+  background: #eef7e8;
+  color: var(--brand-green, #2f6a02);
+  border-color: #e2f0d9;
+}
+.status-off {
+  background: #f6f6f6;
+  color: #6f7a71;
+  border-color: #ececec;
+}
+.status-warn {
+  background: #fff4e6;
+  color: var(--brand-orange, #d84b1a);
+  border-color: #ffe7cd;
+}
+
+/* Role chips */
+.roles-cell {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.role-chip {
+  display: inline-block;
+  padding: 0.18rem 0.55rem;
+  font-size: 0.78rem;
+  border-radius: 999px;
+  background: #f0f6ea;
+  color: var(--brand-green, #3a7d00);
+  border: 1px solid #e0ecd6;
+}
+
+/* Button keeps brand */
+.btn.btn-primary {
+  background-color: var(--brand-green, #3a7d00);
+  border-color: var(--brand-green, #3a7d00);
+}
+.btn.btn-primary:hover,
+.btn.btn-primary:focus {
+  background-color: #66b328;
+  border-color: #64a82d;
+}
