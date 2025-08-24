@@ -38,7 +38,7 @@ namespace SRPFIQ_MVC.Models.Request
 
         [MaxLength(255)]
         [EmailAddress]
-        [DisplayName("courriel")]
+        [DisplayName("Courriel")]
         public string? Email { get; set; }
 
         [MaxLength(500)]
@@ -49,7 +49,7 @@ namespace SRPFIQ_MVC.Models.Request
         [DisplayName("Code postal")]
         public string? ZipCode { get; set; }
 
-        [DisplayName("Date prévue")]
+        [DisplayName("Date prévue d'accouchement")]
         public DateTime? EstimatedDeliveryDate { get; set; }
 
         [MaxLength(50)]
@@ -72,7 +72,7 @@ namespace SRPFIQ_MVC.Models.Request
         public int? NbChilds { get; set; }
 
         [MaxLength(200)]
-        [DisplayName("âge des enfants")]
+        [DisplayName("Âge des enfants")]
         public string? ChildsAge { get; set; }
 
         public int? IdUserClosedBy { get; set; }
