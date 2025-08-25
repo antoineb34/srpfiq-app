@@ -152,7 +152,7 @@ namespace SRPFIQ_MVC.Controllers
                 }
                 await _maternalExperiencesService.UpdateMaternalExperiencesAsync(id, maternalExperience);
 
-                return RedirectToAction(nameof(Edit));
+                return RedirectToAction(actionName: "Detail", controllerName: "Request", routeValues: new { idRequest = maternalExperience.IdRequest }, fragment: "maternalExperiences");
             }
             ViewBag.BirthPlaces = await _birthPlaces.GetBirthPlacesAsync();
             ViewBag.MedicalTransferReasons = await _medicalTransferReason.GetMedicalTransferReasonsAsync();

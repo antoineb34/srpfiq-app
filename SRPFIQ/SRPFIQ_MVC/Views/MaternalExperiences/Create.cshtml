@@ -251,14 +251,14 @@
                 <span asp-validation-for="LastModifiedDate" class="text-danger"></span>
             </div>
             <div class="offset-md-10">
-                <input type="submit" value="Sauvegarder" class="btn btn-outline-success " />
+                <input type="submit" value="Sauvegarder" class="btn btn-outline-success" />
             </div>
         </form>
     </div>
 </div>
 
 <div>
-    <a asp-action="Index">Back to List</a>
+    <a asp-action="Detail" asp-controller="Request" asp-route-idrequest="@Model.IdRequest">Back to List</a>
 </div>
 </main>
 

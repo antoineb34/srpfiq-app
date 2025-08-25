@@ -1,6 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using SRPFIQ_MVC.Interfaces;
+using SRPFIQ_MVC.Interfaces.Meeting;
 using SRPFIQ_MVC.Interfaces.Requests;
+using SRPFIQ_MVC.Models.Meeting;
+using SRPFIQ_MVC.Models.Pagination;
 using SRPFIQ_MVC.Models.Request;
 
 namespace SRPFIQ_MVC.Controllers
@@ -10,12 +13,14 @@ namespace SRPFIQ_MVC.Controllers
         private readonly IRequestService _requestService;
         private readonly IMedicalNoteService _medicalNotes;
         private readonly IMaternalExperiencesService _maternalExperiences;
+        private readonly IMeetingsService _meetingService;
 
-        public RequestController(IRequestService requestService, IMedicalNoteService medicalNoteService, IMaternalExperiencesService maternalExperiencesService)
+        public RequestController(IRequestService requestService, IMedicalNoteService medicalNoteService, IMaternalExperiencesService maternalExperiencesService, IMeetingsService meetingsService)
         {
             _requestService = requestService;
             _medicalNotes = medicalNoteService;
             _maternalExperiences = maternalExperiencesService;
+            _meetingService = meetingsService;
         }
 
         // GET: Request
@@ -32,7 +37,8 @@ namespace SRPFIQ_MVC.Controllers
 
             ViewBag.MedicalNotes = await _medicalNotes.GetAllMedicalNotesByIdRequestAsync(id);
             ViewBag.MaternalExperiences = await _maternalExperiences.GetAllMaternalExperiencesByIdRequestAsync(id);
-
+            ViewBag.Meetings = await _meetingService.GetAllByIdRequestAsync(id);
+           
             if (request == null) return NotFound();
             return View(request);
         }

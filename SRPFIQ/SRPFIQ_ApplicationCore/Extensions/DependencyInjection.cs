@@ -8,6 +8,8 @@ using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_ApplicationCore.Services.Requests;
 using SRPFIQ_ApplicationCore.Interfaces.Requests;
 using Microsoft.AspNetCore.Identity;
+using SRPFIQ_ApplicationCore.Interfaces.Meeting;
+using SRPFIQ_ApplicationCore.Services.Meeting;
 
 
 namespace SRPFIQ_ApplicationCore.Extensions
@@ -25,7 +27,9 @@ namespace SRPFIQ_ApplicationCore.Extensions
             services.AddScoped<IMaternalExperiencesThemesService, MaternalExperiencesThemesService>();
             services.AddScoped<IBirthPlacesService, BirthPlacesService>();
             services.AddScoped<IMedicalTransferReasonsService, MedicalTransferReasonsService>();
+
             services.AddScoped<IResourcesService, ResourcesService>();
+
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<IAuthService, AuthService>();
             services.AddScoped<IJwtService, JwtService>();
@@ -34,7 +38,9 @@ namespace SRPFIQ_ApplicationCore.Extensions
             services.AddScoped<IQuestionnaireService, QuestionnaireService>();
             services.AddScoped<IQuestionnaireAnswerService, QuestionnaireAnswerService>();
             services.AddScoped<IQuestionnaireQuestionService, QuestionnaireQuestionService>();
+
             services.AddScoped<IRequestService, RequestService>();
+            services.AddScoped<IMeetingsService, MeetingsService>();
             return services;
         }
     }

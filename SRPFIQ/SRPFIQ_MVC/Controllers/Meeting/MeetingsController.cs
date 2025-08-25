@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_MVC.Interfaces.Meeting;
+using SRPFIQ_MVC.Models.MaternalExperiences;
 using SRPFIQ_MVC.Models.Meeting;
 
 namespace SRPFIQ_MVC.Controllers
@@ -14,9 +16,9 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         // GET: Meetings
-        public async Task<IActionResult> Index(int start = 0, int limit = 10)
+        public async Task<IActionResult> Index(int idRequest, int start = 0, int limit = 10)
         {
-            var paginatedMeetings = await _meetingsService.GetAllAsync(start, limit);
+            var paginatedMeetings = await _meetingsService.GetAllByIdRequestAsync(idRequest, start, limit);
             return View(paginatedMeetings);
         }
 
@@ -31,9 +33,19 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         // GET: Meetings/Create
-        public IActionResult Create()
+        public async Task<ActionResult>Create(int id)
         {
-            return View();
+            HttpContext.Session.SetInt32("IdRequest", id);
+            return RedirectToAction("CreateClean");
+        }
+
+        [HttpGet]
+        public async Task<ActionResult> CreateClean()
+        {
+            var idRequest = HttpContext.Session.GetInt32("IdRequest") ?? 0;
+            var model = new MeetingsViewModel { IdRequest = idRequest };
+
+            return View("Create", model);
         }
 
         // POST: Meetings/Create

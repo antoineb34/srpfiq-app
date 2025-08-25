@@ -1,10 +1,13 @@
 ﻿@using SRPFIQ_MVC.Models.MaternalExperiences
+@using SRPFIQ_MVC.Models.Meeting
+@using SRPFIQ_MVC.Models.Pagination
 @model SRPFIQ_MVC.Models.Request.RequestViewModel
 
 @{
     ViewData["Title"] = "Details";
     var medicalNotes = ViewBag.MedicalNotes as List<MedicalNotesViewModel>;
     var maternalExperiences = ViewBag.MaternalExperiences as MaternalExperiencesViewModel;
+    var meetings = ViewBag.Meetings as PaginatedViewModel<MeetingsViewModel>;
     var i = 1;
 }
 <main class="container bg-white shadow p-4 mt-3 rounded-3">
@@ -123,7 +126,39 @@
     </div>
     
     <hr class="my-5">
-    <!--Récupérer meetings-->
+    <h2 id="meetings">Suivis</h2>
+    <div class="d-flex justify-content-end mb-3">
+        @Html.ActionLink("Ajouter un suivi", "Create", "Meetings", new { idRequest = Model.ID })
+    </div>
+    <table id="tableRequeteDetail" class="w-100">
+        <thead class="">
+            <tr>
+                <th class="p-2"># Suivi</th>
+                <th>Date du suivi</th>
+                <th>Type de suivi</th>
+                <th>Durée (min) 0 / nombre (texto)</th>
+                <th>Fait par </th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (meetings?.Items != null && meetings.Items.Any())
+            {
+                @foreach (var suivi in meetings.Items)
+                {
+                    <tr>
+                        <td>@i</td>
+                        <td>@suivi.EventDate</td>
+                        <td>@suivi.IdMeetingType</td>
+                        <td>@suivi.Amount</td>
+                        <td>@suivi.IdUser</td>
+                        <td>@Html.ActionLink("Consulter", "Edit", "Meetings", new { id = suivi.ID })</td>
+                    </tr>
+                    i++;
+                }
+            }
+        </tbody>
+    </table>
     <hr class="my-5">
     <!--Eval autonomie-->
     <hr class="my-5">
@@ -173,6 +208,11 @@
             else if (maternalExperiences?.BirthDate != null)
             {
                 <i>Terminé) </i>
+                <form id="myFormMaternalExperiences" class="d-inline-block" asp-action="Edit" asp-controller="MaternalExperiences" asp-route-id="@maternalExperiences.ID" method="get">
+                    <button type="submit" class="btn btn-outline-info">
+                        <span class="bi bi-arrow-repeat"> </span>
+                    </button>
+                </form>
                 
             }
             else
