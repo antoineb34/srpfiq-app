@@ -1,5 +1,7 @@
 ﻿using AutoMapper;
-using SRPFIQ_ApplicationCore.DTO.Pagination;
+using SRPFIQ_ApplicationCore.DTO;
+using SRPFIQ_ApplicationCore.DTO.CreateMeetingsDTO;
+using SRPFIQ_ApplicationCore.DTO.UpdateMeetingsDTO;
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_ApplicationCore.Interfaces;
 using SRPFIQ_ApplicationCore.Interfaces.Meeting;
@@ -17,37 +19,34 @@ namespace SRPFIQ_ApplicationCore.Services.Meeting
             _mapper = mapper;
         }
 
-        public async Task<IEnumerable<Meetings>> GetAllAsync()
+        public async Task<IEnumerable<MeetingsDTO>> GetAllAsync()
         {
             var meetings = await _repositoryCRUD.GetAllAsync();
-            return _mapper.Map<IEnumerable<Meetings>>(meetings);
+            return _mapper.Map<IEnumerable<MeetingsDTO>>(meetings);
         }
 
-        public async Task<IEnumerable<Meetings>> GetAllByIdRequestAsync(int idRequest)
+        public async Task<IEnumerable<MeetingsDTO>> GetAllByIdRequestAsync(int idRequest)
         {
             var filteredMeetings = await _repositoryCRUD.GetByConditionAsync(m => m.IdRequest == idRequest);
-            return filteredMeetings;
+            return _mapper.Map< IEnumerable<MeetingsDTO>>(filteredMeetings ?? Enumerable.Empty<Meetings>());
         }
 
-        public async Task<Meetings?> GetByIdAsync(int id)
+        public async Task<MeetingsDTO?> GetByIdAsync(int id)
         {
             var meeting = await _repositoryCRUD.GetByIdAsync(id);
-            return meeting == null ? null : _mapper.Map<Meetings>(meeting);
+            return meeting == null ? null : _mapper.Map<MeetingsDTO>(meeting);
         }
 
-        public async Task<Meetings> CreateAsync(Meetings dto)
+        public async Task<MeetingsDTO> CreateAsync(CreateMeetingsDTO dto)
         {
             var meeting = _mapper.Map<Meetings>(dto);
-            meeting.CreatedDate = DateTime.UtcNow;
-            meeting.LastModifiedDate = DateTime.UtcNow;
-
             await _repositoryCRUD.AddAsync(meeting);
             await _repositoryCRUD.SaveChangesAsync();
 
-            return _mapper.Map<Meetings>(meeting);
+            return _mapper.Map<MeetingsDTO>(meeting);
         }
 
-        public async Task<bool> UpdateAsync(int id, Meetings dto)
+        public async Task<bool> UpdateAsync(int id, UpdateMeetingsDTO dto)
         {
             var meeting = await _repositoryCRUD.GetByIdAsync(id);
             if (meeting == null)

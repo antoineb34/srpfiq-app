@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using SRPFIQ_ApplicationCore.DTO;
 using SRPFIQ_ApplicationCore.Entites;
 
 namespace SRPFIQ_Infrastructure.Data

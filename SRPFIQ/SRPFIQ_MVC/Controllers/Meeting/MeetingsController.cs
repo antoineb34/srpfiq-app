@@ -16,14 +16,16 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         // GET: Meetings
-        public async Task<IActionResult> Index(int idRequest, int start = 0, int limit = 10)
+        [HttpGet]
+        public async Task<ActionResult> Index(int idRequest, int start = 0, int limit = 10)
         {
             var paginatedMeetings = await _meetingsService.GetAllByIdRequestAsync(idRequest, start, limit);
             return View(paginatedMeetings);
         }
 
         // GET: Meetings/Details/5
-        public async Task<IActionResult> Details(int id)
+        [HttpGet]
+        public async Task<ActionResult> Details(int id)
         {
             var meeting = await _meetingsService.GetByIdAsync(id);
             if (meeting == null)
@@ -33,9 +35,10 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         // GET: Meetings/Create
-        public async Task<ActionResult>Create(int id)
+        [HttpGet]
+        public async Task<ActionResult>Create(int idRequest)
         {
-            HttpContext.Session.SetInt32("IdRequest", id);
+            HttpContext.Session.SetInt32("IdRequest", idRequest);
             return RedirectToAction("CreateClean");
         }
 
@@ -50,16 +53,16 @@ namespace SRPFIQ_MVC.Controllers
 
         // POST: Meetings/Create
         [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(MeetingsViewModel model)
+        public async Task<ActionResult> Create(MeetingsViewModel meeting)
         {
             if (ModelState.IsValid)
             {
-                await _meetingsService.CreateAsync(model);
-                return RedirectToAction(nameof(Index));
+                await _meetingsService.CreateAsync(meeting);
+                HttpContext.Session.Remove("IdRequest");
+                return RedirectToAction(actionName: "Detail", controllerName: "Request", routeValues: new { idRequest = meeting.IdRequest }, fragment: "Meetings");
             }
 
-            return View(model);
+            return View(meeting);
         }
 
         // GET: Meetings/Edit/5

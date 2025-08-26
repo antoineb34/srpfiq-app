@@ -17,7 +17,7 @@ namespace SRPFIQ_MVC.Services
 
         public async Task<PaginatedViewModel<MeetingsViewModel>> GetAllAsync(int start = 0, int limit = 10)
         {
-            var url = $"api/meetings?start={start}&limit={limit}";
+            var url = $"api/Meetings?start={start}&limit={limit}";
 
             var result = await _apiClient.GetAsync<PaginatedViewModel<MeetingsViewModel>>(url);
 
@@ -55,17 +55,17 @@ namespace SRPFIQ_MVC.Services
 
         public async Task<MeetingsViewModel?> GetByIdAsync(int id)
         {
-            return await _apiClient.GetAsync<MeetingsViewModel>($"api/meetings/{id}");
+            return await _apiClient.GetAsync<MeetingsViewModel>($"api/Meetings/{id}");
         }
 
         public async Task<MeetingsViewModel> CreateAsync(MeetingsViewModel meeting)
         {
-            return await _apiClient.PostAsync<MeetingsViewModel, MeetingsViewModel>("api/meetings", meeting);
+            return await _apiClient.PostAsync<MeetingsViewModel, MeetingsViewModel>("api/Meetings", meeting);
         }
 
         public async Task<MeetingsViewModel> UpdateAsync(int id, MeetingsViewModel meeting)
         {
-            return await _apiClient.PutAsync<MeetingsViewModel, MeetingsViewModel>($"api/meetings/{id}", meeting);
+            return await _apiClient.PutAsync<MeetingsViewModel, MeetingsViewModel>($"api/Meetings/{id}", meeting);
         }
 
         public async Task DeleteAsync(int id)

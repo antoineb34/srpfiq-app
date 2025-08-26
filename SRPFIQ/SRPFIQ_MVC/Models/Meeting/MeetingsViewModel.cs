@@ -9,11 +9,11 @@ namespace SRPFIQ_MVC.Models.Meeting
 
         public int IdRequest { get; set; }
 
-        public RequestNote Request { get; set; }
+        public RequestNote? Request { get; set; }
 
         public int IdUser { get; set; }
 
-        public User User { get; set; }
+        public User? User { get; set; }
 
         [DisplayName("Numéro du meeting")]
         public int MeetingNumber { get; set; }

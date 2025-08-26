@@ -1,4 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using SRPFIQ_ApplicationCore.DTO;
+using SRPFIQ_ApplicationCore.DTO.CreateMeetingsDTO;
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_ApplicationCore.Interfaces.Meeting;
 
@@ -17,7 +19,7 @@ namespace SPRFIQ_API.Controllers
 
         // GET: api/Meetings
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<Meetings>>> GetAll()
+        public async Task<ActionResult<IEnumerable<MeetingsDTO>>> GetAll()
         {
             var result = await _meetingsService.GetAllAsync();
             return Ok(result);
@@ -25,7 +27,7 @@ namespace SPRFIQ_API.Controllers
 
         // GET: api/Meetings/byRequest
         [HttpGet("byRequest/{idRequest}")]
-        public async Task<ActionResult> GetAll(int idRequest)
+        public async Task<ActionResult<IEnumerable<MeetingsDTO>>> GetAll(int idRequest)
         {
             var meetingsService = await _meetingsService.GetAllByIdRequestAsync(idRequest);
 
@@ -34,7 +36,7 @@ namespace SPRFIQ_API.Controllers
 
         // GET: api/Meetings/5
         [HttpGet("{id}")]
-        public async Task<ActionResult<Meetings>> GetById(int id)
+        public async Task<ActionResult<MeetingsDTO>> GetById(int id)
         {
             var meeting = await _meetingsService.GetByIdAsync(id);
             if (meeting == null)
@@ -45,16 +47,20 @@ namespace SPRFIQ_API.Controllers
 
         // POST: api/Meetings
         [HttpPost]
-        public async Task<ActionResult<Meetings>> Create(Meetings dto)
+        public async Task<ActionResult> Create([FromBody] CreateMeetingsDTO meetingDto)
         {
-            // var created = await _meetingsService.CreateAsync(dto);
-            // return CreatedAtAction(nameof(GetById), new { id = created.ID }, created);
-            throw new NotImplementedException();
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+            var createdMeetings = await _meetingsService.CreateAsync(meetingDto);
+
+            return CreatedAtAction(nameof(GetAll), new { id = createdMeetings.ID }, createdMeetings);
         }
 
         // PUT: api/Meetings/5
         [HttpPut("{id}")]
-        public async Task<IActionResult> Update(int id, Meetings dto)
+        public async Task<IActionResult> Update(int id, MeetingsDTO dto)
         {
             // if (id != dto.ID)
             //     return BadRequest("ID mismatch");
