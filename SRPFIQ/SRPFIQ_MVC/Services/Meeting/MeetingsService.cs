@@ -35,20 +35,11 @@ namespace SRPFIQ_MVC.Services
             return result;
         }
 
-        public async Task<PaginatedViewModel<MeetingsViewModel>> GetAllByIdRequestAsync(int idRequest, int start = 0, int limit = 10)
+        public async Task<List<MeetingsViewModel>> GetAllByIdRequestAsync(int idRequest, int start = 0, int limit = 10)
         {
-            var result = await _apiClient.GetAsync<PaginatedViewModel<MeetingsViewModel>>($"api/Meetings/byRequest/{idRequest}?start={start}&limit={limit}");
+            var result = await _apiClient.GetAsync<List<MeetingsViewModel>>($"api/Meetings/byRequest/{idRequest}?start={start}&limit={limit}");
             
-            if (result == null)
-            {
-                return new PaginatedViewModel<MeetingsViewModel>
-                {
-                    Items = [],
-                    Start = start,
-                    Limit = limit,
-                    TotalCount = 0
-                };
-            }
+            
 
             return result;
         }

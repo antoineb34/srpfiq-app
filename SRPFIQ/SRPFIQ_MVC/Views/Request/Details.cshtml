@@ -7,7 +7,7 @@
     ViewData["Title"] = "Details";
     var medicalNotes = ViewBag.MedicalNotes as List<MedicalNotesViewModel>;
     var maternalExperiences = ViewBag.MaternalExperiences as MaternalExperiencesViewModel;
-    var meetings = ViewBag.Meetings as PaginatedViewModel<MeetingsViewModel>;
+    var meetings = ViewBag.Meetings as List<MeetingsViewModel>;
     var i = 1;
 }
 <main class="container bg-white shadow p-4 mt-3 rounded-3">
@@ -142,9 +142,9 @@
             </tr>
         </thead>
         <tbody>
-            @if (meetings?.Items != null && meetings.Items.Any())
+            @if (meetings != null && meetings.Any())
             {
-                @foreach (var suivi in meetings.Items)
+                @foreach (var suivi in meetings)
                 {
                     <tr>
                         <td>@i</td>

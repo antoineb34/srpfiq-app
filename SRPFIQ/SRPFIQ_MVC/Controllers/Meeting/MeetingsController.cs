@@ -55,6 +55,9 @@ namespace SRPFIQ_MVC.Controllers
         [HttpPost]
         public async Task<ActionResult> Create(MeetingsViewModel meeting)
         {
+            var meetings = await _meetingsService.GetAllByIdRequestAsync(meeting.IdRequest, 0, 2000);
+            meeting.MeetingNumber = meetings.Count() + 1;
+            meeting.IdUser = 1;
             if (ModelState.IsValid)
             {
                 await _meetingsService.CreateAsync(meeting);
