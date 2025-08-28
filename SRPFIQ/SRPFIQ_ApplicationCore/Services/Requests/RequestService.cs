@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Microsoft.EntityFrameworkCore;
 using SRPFIQ_ApplicationCore.DTO.Pagination;
 using SRPFIQ_ApplicationCore.DTO.Requests;
 using SRPFIQ_ApplicationCore.Entites;
@@ -40,6 +41,9 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
         public async Task<PaginatedResponse<RequestDTO>> GetAllAsync(int start, int limit)
         {
             var allItems = await _repositoryCRUD.GetAllAsync();
+           
+
+
             var pagedItems = allItems.Skip(start).Take(limit).ToList();
 
             var mappedItems = _mapper.Map<List<RequestDTO>>(pagedItems);
@@ -50,6 +54,7 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
                 Limit = limit,
                 TotalCount = allItems.Count()
             };
+
 
         }
 

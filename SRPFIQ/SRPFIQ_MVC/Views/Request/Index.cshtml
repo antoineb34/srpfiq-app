@@ -1,12 +1,17 @@
 ﻿@using SRPFIQ_ApplicationCore.Entites
+@using SRPFIQ_MVC.Models.MaternalExperiences
+@using SRPFIQ_MVC.Models.Meeting
 @using SRPFIQ_MVC.Models.Pagination
+@using SRPFIQ_MVC.Models.Questionnaire
 @using SRPFIQ_MVC.Models.Request
 @model PaginatedViewModel<SRPFIQ_MVC.Models.Request.RequestViewModel>
 
 @{
     ViewData["Title"] = "Index";
     var sample = Model.Items.FirstOrDefault() ?? new RequestViewModel();
-    
+    var maternalExperiences = ViewBag.MaternalExperiences as MaternalExperiencesViewModel;
+    var questionnaireAnswer = ViewBag.QuestionnaireAnswers as QuestionnaireAnswersViewModel;
+    var meeting = ViewBag.Meetings as MeetingsViewModel;
 
 }
 <main class="container bg-white shadow p-4 mt-3 rounded-3">
@@ -30,6 +35,9 @@
                 @Html.DisplayNameFor(model => sample.EstimatedDeliveryDate)
             </th>
             <th>
+                @Html.DisplayNameFor(model => sample.NbChilds)
+            </th>
+            <th>
                 @Html.DisplayNameFor(model => sample.LastModifiedDate)
             </th>
             <th>
@@ -42,34 +50,60 @@
         </tr>
     </thead>
     <tbody>
-@foreach (var item in Model.Items) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.ID)
-            </td>
+        @foreach (var item in Model.Items) {
+            <tr>
+                <td>
+                    @Html.DisplayFor(modelItem => item.ID)
+                </td>
           
-            <td>
-                @Html.DisplayFor(modelItem => item.FullName)
-            </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.FullName)
+                </td>
            
-            <td>
-                @Html.DisplayFor(modelItem => item.EstimatedDeliveryDate)
-            </td>
-            <td>
-                <!-- Date dernier suivi-->
-            </td>
-            <td>
-            </td>
-            <td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.EstimatedDeliveryDate)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.NbChilds)
+                </td>
+               <td>
+                    @meeting?.EventDate
+                </td>
                 
-            </td>
-            <td>
-                    @Html.ActionLink("Edit", "Edit", new { id = item.ID }) |
-                    @Html.ActionLink("Details", "Details", new { id = item.ID }) |
-                    @Html.ActionLink("Delete", "Delete", new { id = item.ID })
-            </td>
-        </tr>
-}
+                <td>
+                    @if (questionnaireAnswer == null)
+                    {
+                        <span>À faire</span>
+                    }
+                    else if (questionnaireAnswer?.IdStatus == 2)
+                    {
+                        <span>Terminé </span>
+                    }
+                    else
+                    {
+                        <span>En cours</span>
+                    }
+                </td> 
+                <td>
+                    @if(maternalExperiences == null)
+                    {
+                        <span>À faire</span>
+                    }
+                    else if (maternalExperiences?.BirthDate != null)
+                    {
+                        <span>Terminé </span>
+                    }
+                    else
+                    {
+                        <span>En cours</span>
+                    }
+                </td>
+                <td>
+                        @Html.ActionLink("Consulter", "Details", new { id = item.ID }) |
+                        @Html.ActionLink("Ajouter une intervention médicale", "Create", "MedicalNotes", new { idRequest = item.ID })
+                    </td>
+            </tr>
+        }
     </tbody>
 </table>
 </main>
