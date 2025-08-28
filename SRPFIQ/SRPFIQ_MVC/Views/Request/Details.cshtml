@@ -1,12 +1,14 @@
 ﻿@using SRPFIQ_MVC.Models.MaternalExperiences
 @using SRPFIQ_MVC.Models.Meeting
 @using SRPFIQ_MVC.Models.Pagination
+@using SRPFIQ_MVC.Models.Questionnaire
 @model SRPFIQ_MVC.Models.Request.RequestViewModel
 
 @{
     ViewData["Title"] = "Details";
     var medicalNotes = ViewBag.MedicalNotes as List<MedicalNotesViewModel>;
     var maternalExperiences = ViewBag.MaternalExperiences as MaternalExperiencesViewModel;
+    var questionnaireAnswer = ViewBag.QuestionnaireAnswers as QuestionnaireAnswersViewModel;
     var meetings = ViewBag.Meetings as List<MeetingsViewModel>;
     var i = 1;
 }
@@ -126,6 +128,7 @@
     </div>
     
     <hr class="my-5">
+
     <h2 id="meetings">Suivis</h2>
     <div class="d-flex justify-content-end mb-3">
         @Html.ActionLink("Ajouter un suivi", "Create", "Meetings", new { idRequest = Model.ID })
@@ -136,7 +139,7 @@
                 <th class="p-2"># Suivi</th>
                 <th>Date du suivi</th>
                 <th>Type de suivi</th>
-                <th>Durée (min) 0 / nombre (texto)</th>
+                <th>Durée (min) / nombre (texto)</th>
                 <th>Fait par </th>
                 <th></th>
             </tr>
@@ -148,7 +151,7 @@
                 {
                     <tr>
                         <td>@i</td>
-                        <td>@suivi.EventDate</td>
+                        <td>@suivi.EventDate.ToShortDateString()</td>
                         <td>@suivi.IdMeetingType</td>
                         <td>@suivi.Amount</td>
                         <td>@suivi.IdUser</td>
@@ -161,6 +164,41 @@
     </table>
     <hr class="my-5">
     <!--Eval autonomie-->
+    <h2 id="maternalExperiences">
+        Évaluation d'autonomie (
+        @if (questionnaireAnswer == null)
+        {
+            <i>À faire)</i>
+            <form id="myFormQuestionnaireAnswer" class="d-inline-block" asp-action="Create" asp-controller="QuestionnaireAnswer" asp-route-id="@Model.ID" method="get">
+                <button type="submit" class="btn btn-outline-info">
+                    <span class="bi bi-plus"> </span>
+                </button>
+            </form>
+        }
+        else if (questionnaireAnswer?.IdStatus != null)
+        {
+            <i>Terminé) </i>
+            <form id="myFormQuestionnaireAnswer" class="d-inline-block" asp-action="Edit" asp-controller="QuestionnaireAnswer" asp-route-id="@questionnaireAnswer.ID" method="get">
+                <button type="submit" class="btn btn-outline-info">
+                    <span class="bi bi-arrow-repeat"> </span>
+                </button>
+            </form>
+
+        }
+        else
+        {
+            <i>En cours)</i>
+            <form id="myFormQuestionnaireAnswer" class="d-inline-block" asp-action="Edit" asp-controller="QuestionnaireAnswer" asp-route-id="@questionnaireAnswer.ID" method="get">
+                <button type="submit" class="btn btn-outline-info">
+                    <span class="bi bi-arrow-repeat"> </span>
+                </button>
+            </form>
+        }
+    </h2>
+     <span>
+        Dernière mise à jour le @(questionnaireAnswer?.LastModifiedDate.ToString("dd/MM/yyyy") ?? "N/A")
+    </span>
+
     <hr class="my-5">
 
     <h2 id="interventions">Interventions médicales</h2>

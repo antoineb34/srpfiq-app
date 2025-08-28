@@ -35,7 +35,7 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
 
         public async Task<bool> DeleteAsync(int id)
         {
-            var answer = await _answerService.GetAnswersByRequestIdAsync(id);
+            var answer = await _answerService.GetByIdRequestAsync(id);
             if (answer != null) return false;
 
             var questionnaire = await _questionnairesRepository.GetByIdAsync(id);

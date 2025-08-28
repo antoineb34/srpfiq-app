@@ -1,17 +1,15 @@
-﻿using SRPFIQ_ApplicationCore.Entites;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using SRPFIQ_ApplicationCore.DTO.CreateQuestionnaireAnswers;
+using SRPFIQ_ApplicationCore.DTO.QuestionnaireAnswers;
+using SRPFIQ_ApplicationCore.DTO.UpdateQuestionnaireAnswers;
 
-namespace SRPFIQ_ApplicationCore.Interfaces.Questionnaire
+namespace SRPFIQ_ApplicationCore.Interfaces
 {
     public interface IQuestionnaireAnswerService
     {
-        Task<QuestionnaireAnswers> StartQuestionnaireAsync(int requestId, int questionnaireId);
-        Task<bool> SaveAnswerAsync(int answerId, List<QuestionnaireAnswerResults> results);
-        Task<bool> SubmitAsync(int answerId);
-        Task<QuestionnaireAnswers> GetAnswersByRequestIdAsync(int requestId);
+        Task<QuestionnaireAnswersDTO> GetByIdRequestAsync(int idRequest);
+        Task<QuestionnaireAnswersDTO?> GetByIdAsync(int id);
+        Task<QuestionnaireAnswersDTO> CreateAsync(CreateQuestionnaireAnswersDTO QuestionnaireAnswers);
+        Task<bool> UpdateAsync(int id, UpdateQuestionnaireAnswersDTO QuestionnaireAnswers);
+        Task<bool> DeleteAsync(int id);
     }
 }

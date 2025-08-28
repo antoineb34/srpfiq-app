@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using SRPFIQ_ApplicationCore.DTO;
+using SRPFIQ_ApplicationCore.DTO.QuestionnaireAnswers;
 using SRPFIQ_ApplicationCore.Entites;
 
 namespace SRPFIQ_Infrastructure.Data
@@ -18,7 +19,7 @@ namespace SRPFIQ_Infrastructure.Data
         public DbSet<QuestionnaireQuestions> QuestionnaireQuestions { get; set; }
         public DbSet<QuestionnaireDataSources> QuestionnaireDataSources { get; set; }
         public DbSet<QuestionnaireDataSourceOptions> QuestionnaireDataSourceOptions { get; set; }
-        public DbSet<QuestionnaireAnswers> QuestionnaireAnswers { get; set; }
+        public DbSet<QuestionnaireAnswersDTO> QuestionnaireAnswers { get; set; }
         public DbSet<QuestionnaireAnswerResults> QuestionnaireAnswerResults { get; set; }
         public DbSet<Meetings> Meetings { get; set; }
         public DbSet<MaternalExperiences> MaternalExperiences { get; set; }

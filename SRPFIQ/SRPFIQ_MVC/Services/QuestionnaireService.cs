@@ -118,7 +118,7 @@ namespace SRPFIQ_MVC.Services
     var metaResponse = await _httpClient.PostAsJsonAsync("api/QuestionnaireAnswers", answerMetadata);
     metaResponse.EnsureSuccessStatusCode();
 
-    var savedMeta = await metaResponse.Content.ReadFromJsonAsync<QuestionnaireAnswers>();
+    var savedMeta = await metaResponse.Content.ReadFromJsonAsync<QuestionnaireAnswersViewModel>();
     if (savedMeta == null)
         throw new Exception("Impossible de sauvegarder le questionnaire.");
 

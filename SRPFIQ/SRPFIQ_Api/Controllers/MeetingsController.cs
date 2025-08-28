@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using SRPFIQ_ApplicationCore.DTO;
 using SRPFIQ_ApplicationCore.DTO.CreateMeetingsDTO;
+using SRPFIQ_ApplicationCore.DTO.UpdateMeetingsDTO;
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_ApplicationCore.Interfaces.Meeting;
 
@@ -60,17 +61,16 @@ namespace SPRFIQ_API.Controllers
 
         // PUT: api/Meetings/5
         [HttpPut("{id}")]
-        public async Task<IActionResult> Update(int id, MeetingsDTO dto)
+        public async Task<IActionResult> Update(int id, UpdateMeetingsDTO dto)
         {
-            // if (id != dto.ID)
-            //     return BadRequest("ID mismatch");
+            if (id != dto.ID)
+                return BadRequest("ID mismatch");
 
-            // var success = await _meetingsService.UpdateAsync(id, dto);
-            // if (!success)
-            //     return NotFound();
+             var success = await _meetingsService.UpdateAsync(id, dto);
+             if (!success)
+                 return NotFound();
 
-            // return NoContent();
-            throw new NotImplementedException();
+             return NoContent();
         }
 
         // DELETE: api/Meetings/5

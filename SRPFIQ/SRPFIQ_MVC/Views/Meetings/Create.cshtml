@@ -1,4 +1,5 @@
 ﻿@model SRPFIQ_MVC.Models.Meeting.MeetingsViewModel
+@using SRPFIQ_MVC.Models.Meeting
 
 @{
     ViewData["Title"] = "Create";
@@ -33,11 +34,9 @@
                 <div class="row offset-2 col-sm-5">
                     <label class="col-sm-5" asp-for="IdMeetingType"></label>
                     <div class="col-sm-7">
-                        <select asp-for="IdMeetingType" class="form-select" id="IdMeetingType">
-                            <option disabled>-- Choisissez un type de rencontre --</option>
-                            <option value="1">Téléphonique</option>
-                            <option value="2">Texto</option>
-                            <option value="3">Présentiel</option>
+                        <select asp-for="IdMeetingType" class="form-select"
+                                asp-items="Html.GetEnumSelectList<MeetingType>()">
+                            <option value="" selected disabled> -- Type de rencontre --</option>
                         </select>
                     </div>
                     <span asp-validation-for="IdMeetingType" class="text-danger"></span>
@@ -74,7 +73,7 @@
                 <input class="col-sm-7" asp-for="LastModifiedDate" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" />
                 <span asp-validation-for="LastModifiedDate" class="text-danger"></span>
             </div>
-            <div class="offset-md-10">
+            <div class="offset-md-11">
                 <input class="btn btn-outline-success " type="submit" value="Sauvegarder" />
             </div>
         </form>

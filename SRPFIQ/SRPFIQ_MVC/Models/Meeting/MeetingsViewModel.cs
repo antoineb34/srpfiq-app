@@ -1,5 +1,6 @@
 ﻿using SRPFIQ_ApplicationCore.Entites;
 using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
 
 namespace SRPFIQ_MVC.Models.Meeting
 {
@@ -22,7 +23,7 @@ namespace SRPFIQ_MVC.Models.Meeting
         public DateTime EventDate { get; set; }
 
         [DisplayName("Type de rencontre")]
-        public int IdMeetingType { get; set; }
+        public MeetingType IdMeetingType { get; set; }
 
         [DisplayName("Durée (min) / Nombre (texto)")]
         public int Amount { get; set; }
@@ -37,5 +38,12 @@ namespace SRPFIQ_MVC.Models.Meeting
         public DateTime CreatedDate { get; set; }
 
         public DateTime LastModifiedDate { get; set; }
+        
+    }
+    public enum MeetingType
+    {
+        Telephonique = 1,
+        Texto = 2,
+        Presentiel = 3
     }
 }

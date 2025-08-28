@@ -2,8 +2,6 @@
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Interfaces.Meeting;
 using SRPFIQ_MVC.Interfaces.Requests;
-using SRPFIQ_MVC.Models.Meeting;
-using SRPFIQ_MVC.Models.Pagination;
 using SRPFIQ_MVC.Models.Request;
 
 namespace SRPFIQ_MVC.Controllers
@@ -11,16 +9,18 @@ namespace SRPFIQ_MVC.Controllers
     public class RequestController : Controller
     {
         private readonly IRequestService _requestService;
-        private readonly IMedicalNoteService _medicalNotes;
-        private readonly IMaternalExperiencesService _maternalExperiences;
+        private readonly IMedicalNoteService _medicalNotesService;
+        private readonly IMaternalExperiencesService _maternalExperiencesService;
         private readonly IMeetingsService _meetingService;
+        private readonly IQuestionnaireAnswerService _questionnaireAnswerService;
 
-        public RequestController(IRequestService requestService, IMedicalNoteService medicalNoteService, IMaternalExperiencesService maternalExperiencesService, IMeetingsService meetingsService)
+        public RequestController(IRequestService requestService, IMedicalNoteService medicalNoteService, IMaternalExperiencesService maternalExperiencesService, IMeetingsService meetingsService, IQuestionnaireAnswerService questionnaireAnswerService)
         {
             _requestService = requestService;
-            _medicalNotes = medicalNoteService;
-            _maternalExperiences = maternalExperiencesService;
+            _medicalNotesService = medicalNoteService;
+            _maternalExperiencesService = maternalExperiencesService;
             _meetingService = meetingsService;
+            _questionnaireAnswerService = questionnaireAnswerService;
         }
 
         // GET: Request
@@ -35,10 +35,11 @@ namespace SRPFIQ_MVC.Controllers
         {
             var request = await _requestService.GetByIdAsync(id);
 
-            ViewBag.MedicalNotes = await _medicalNotes.GetAllMedicalNotesByIdRequestAsync(id);
-            ViewBag.MaternalExperiences = await _maternalExperiences.GetAllMaternalExperiencesByIdRequestAsync(id);
+            ViewBag.MedicalNotes = await _medicalNotesService.GetAllMedicalNotesByIdRequestAsync(id);
+            ViewBag.MaternalExperiences = await _maternalExperiencesService.GetAllMaternalExperiencesByIdRequestAsync(id);
             ViewBag.Meetings = await _meetingService.GetAllByIdRequestAsync(id);
-           
+            ViewBag.QuestionnaireAnswer = await _questionnaireAnswerService.GetAllByIdRequestAsync(id);
+
             if (request == null) return NotFound();
             return View(request);
         }

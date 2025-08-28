@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SRPFIQ_MVC.Models.Questionnaire
 {
-    public class QuestionnaireAnswers
+    public class QuestionnaireAnswersViewModel
     {
         [Key]
         [Description("Identifiant de la réponse.")]

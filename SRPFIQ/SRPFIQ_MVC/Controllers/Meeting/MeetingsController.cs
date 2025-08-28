@@ -46,9 +46,9 @@ namespace SRPFIQ_MVC.Controllers
         public async Task<ActionResult> CreateClean()
         {
             var idRequest = HttpContext.Session.GetInt32("IdRequest") ?? 0;
-            var model = new MeetingsViewModel { IdRequest = idRequest };
+            var meeting = new MeetingsViewModel { IdRequest = idRequest };
 
-            return View("Create", model);
+            return View("Create", meeting);
         }
 
         // POST: Meetings/Create
@@ -80,19 +80,18 @@ namespace SRPFIQ_MVC.Controllers
 
         // POST: Meetings/Edit/5
         [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, MeetingsViewModel model)
+        public async Task<IActionResult> Edit(int id, MeetingsViewModel meeting)
         {
-            if (id != model.ID)
+            if (id != meeting.ID)
                 return BadRequest();
 
             if (ModelState.IsValid)
             {
-                await _meetingsService.UpdateAsync(id, model);
-                return RedirectToAction(nameof(Index));
+                await _meetingsService.UpdateAsync(id, meeting);
+                return RedirectToAction(nameof(Edit));
             }
 
-            return View(model);
+            return View(meeting);
         }
 
         // GET: Meetings/Delete/5
@@ -107,7 +106,6 @@ namespace SRPFIQ_MVC.Controllers
 
         // POST: Meetings/Delete/5
         [HttpPost, ActionName("Delete")]
-        [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             await _meetingsService.DeleteAsync(id);

@@ -86,6 +86,8 @@ namespace SRPFIQ_MVC.Models.Request
         public DateTime CreatedDate { get; set; }
 
         [Required]
+        [DisplayName("Date dernier suivi")]
+        [DisplayFormat(DataFormatString = "{0:yyyy-MM-dd}")]
         public DateTime LastModifiedDate { get; set; }
         public ICollection<UserViewModel> Users { get; set; } = new List<UserViewModel>();
 

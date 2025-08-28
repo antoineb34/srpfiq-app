@@ -1,10 +1,13 @@
-﻿@using SRPFIQ_MVC.Models.Pagination
+﻿@using SRPFIQ_ApplicationCore.Entites
+@using SRPFIQ_MVC.Models.Pagination
 @using SRPFIQ_MVC.Models.Request
 @model PaginatedViewModel<SRPFIQ_MVC.Models.Request.RequestViewModel>
 
 @{
     ViewData["Title"] = "Index";
     var sample = Model.Items.FirstOrDefault() ?? new RequestViewModel();
+    
+
 }
 <main class="container bg-white shadow p-4 mt-3 rounded-3">
 
@@ -26,7 +29,15 @@
             <th>
                 @Html.DisplayNameFor(model => sample.EstimatedDeliveryDate)
             </th>
-       
+            <th>
+                @Html.DisplayNameFor(model => sample.LastModifiedDate)
+            </th>
+            <th>
+                Évaluation
+            </th>
+            <th>
+                Vécu maternel
+            </th>
             <th></th>
         </tr>
     </thead>
@@ -43,6 +54,14 @@
            
             <td>
                 @Html.DisplayFor(modelItem => item.EstimatedDeliveryDate)
+            </td>
+            <td>
+                <!-- Date dernier suivi-->
+            </td>
+            <td>
+            </td>
+            <td>
+                
             </td>
             <td>
                     @Html.ActionLink("Edit", "Edit", new { id = item.ID }) |
