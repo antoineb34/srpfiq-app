@@ -21,10 +21,10 @@
 <p>
     <a asp-action="Create">Create New</a>
 </p>
-<table class="table">
+<table class="w-100">
     <thead>
         <tr>
-            <th>
+            <th class="p-2">
                 @Html.DisplayNameFor(model => sample.ID)
             </th>
            
@@ -99,9 +99,9 @@
                     }
                 </td>
                 <td>
-                        @Html.ActionLink("Consulter", "Details", new { id = item.ID }) |
-                        @Html.ActionLink("Ajouter une intervention médicale", "Create", "MedicalNotes", new { idRequest = item.ID })
-                    </td>
+                    @Html.ActionLink("Consulter", "Details", new { id = item.ID }) |
+                    @Html.ActionLink("Ajouter une intervention médicale", "Create", "MedicalNotes", new { idRequest = item.ID })
+                </td>
             </tr>
         }
     </tbody>

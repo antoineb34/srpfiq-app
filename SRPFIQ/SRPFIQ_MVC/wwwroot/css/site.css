@@ -11,13 +11,40 @@
 body {
   font-family: var(--brand-font);
   background-color: #f8f9fa;
-  color: var(--brand-green);
+  
   display: flex;
   flex-direction: column;
 }
 
+h1, h2, h3, h4, h5, h6 {
+    color: var(--brand-green);
+    text-decoration-line: underline;
+    text-decoration-color: var(--brand-light-orange);
+    font-family: 'Book Antiqua', serif;
+}
+h1 {
+    text-decoration-thickness: 5px;
+}
+h2 {
+    text-decoration-thickness: 3px;
+}
+
+th {
+    background-color: var(--brand-orange);
+    color: white;
+}
+tr:nth-child(even) {
+    background-color: #f2f2f2; /* Couleur de fond pour les lignes impaires */
+}
+
+td,  th {
+    border: 1px solid black;
+    padding: 5px;
+    text-align: center;
+}
+
 main {
-  flex-grow: 1;
+    flex-grow: 1;
 }
 
 /* Navbar Branding */

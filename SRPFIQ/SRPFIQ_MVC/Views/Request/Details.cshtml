@@ -16,7 +16,7 @@
     <h1>Demande # @Model.ID</h1>
 
     <div>
-        <hr />
+        <hr class="my-5"/>
         <div class="row mb-4">
             <div class="row col-sm-5">
                 <div class ="col-sm-5">
@@ -164,12 +164,27 @@
     </table>
     <hr class="my-5">
     <!--Eval autonomie-->
-    <h2 id="maternalExperiences">
-        Évaluation d'autonomie (
+    <div class="d-flex gap-3">
+        <h2 id="questionnaireAnswer">
+            Évaluation d'autonomie 
+            @if (questionnaireAnswer == null)
+            {
+                <span>(<i>À faire</i>)</span>
+            }
+            else if (questionnaireAnswer?.IdStatus != null)
+            {
+                <span>(<i>Terminé</i>)</span>
+            }
+            else
+            {
+                <span>
+                    (<i>En cours</i>)
+                </span>
+            }
+        </h2>
         @if (questionnaireAnswer == null)
         {
-            <i>À faire)</i>
-            <form id="myFormQuestionnaireAnswer" class="d-inline-block" asp-action="Create" asp-controller="QuestionnaireAnswer" asp-route-id="@Model.ID" method="get">
+            <form id="myFormQuestionnaireAnswer" asp-action="Create" asp-controller="QuestionnaireAnswer" asp-route-id="@Model.ID" method="get">
                 <button type="submit" class="btn btn-outline-info">
                     <span class="bi bi-plus"> </span>
                 </button>
@@ -177,24 +192,21 @@
         }
         else if (questionnaireAnswer?.IdStatus != null)
         {
-            <i>Terminé) </i>
             <form id="myFormQuestionnaireAnswer" class="d-inline-block" asp-action="Edit" asp-controller="QuestionnaireAnswer" asp-route-id="@questionnaireAnswer.ID" method="get">
                 <button type="submit" class="btn btn-outline-info">
                     <span class="bi bi-arrow-repeat"> </span>
                 </button>
             </form>
-
         }
         else
         {
-            <i>En cours)</i>
             <form id="myFormQuestionnaireAnswer" class="d-inline-block" asp-action="Edit" asp-controller="QuestionnaireAnswer" asp-route-id="@questionnaireAnswer.ID" method="get">
                 <button type="submit" class="btn btn-outline-info">
                     <span class="bi bi-arrow-repeat"> </span>
                 </button>
             </form>
         }
-    </h2>
+    </div>
      <span>
         Dernière mise à jour le @(questionnaireAnswer?.LastModifiedDate.ToString("dd/MM/yyyy") ?? "N/A")
     </span>
@@ -205,8 +217,8 @@
     <div class="d-flex justify-content-end mb-3">
         @Html.ActionLink("Ajouter une intervention", "Create", "MedicalNotes", new { idRequest = Model.ID })
     </div>
-    <table id="tableRequeteDetail" class="w-100">
-        <thead class="">
+    <table class="w-100">
+        <thead>
             <tr>
                 <th class="p-2"># Intervention</th>
                 <th>Date</th>
@@ -231,47 +243,50 @@
     </table>
 
     <hr class="my-5">
+    <div class="d-flex gap-3">
+        <h2 id="maternalExperiences">
+            Vécu maternel
+                @if(maternalExperiences == null)
+                {
+                    <span>(<i>À faire</i>)</span>
+                }
+                else if (maternalExperiences?.BirthDate != null)
+                {
+                    <span>(<i>Terminé</i>)</span>
+                }
+                else
+                {
+                    <span>(<i>En cours</i>)</span>
+                }
+        </h2>
+        @if (maternalExperiences == null)
+        {
+            <form id="myFormMaternalExperiences" class="d-inline-block" asp-action="Create" asp-controller="MaternalExperiences" asp-route-id="@Model.ID" method="get">
+                <button type="submit" class="btn btn-outline-info">
+                    <span class="bi bi-plus"> </span>
+                </button>
+            </form>
+        }
+        else if (maternalExperiences?.BirthDate != null)
+        {
+            <form id="myFormMaternalExperiences" class="d-inline-block" asp-action="Edit" asp-controller="MaternalExperiences" asp-route-id="@maternalExperiences.ID" method="get">
+                <button type="submit" class="btn btn-outline-info">
+                    <span class="bi bi-arrow-repeat"> </span>
+                </button>
+            </form>
 
-    <h2 id="maternalExperiences">
-        Vécu maternel (
-            @if(maternalExperiences == null)
-            {
-                <i>À faire)</i>
-                <form id="myFormMaternalExperiences" class="d-inline-block" asp-action="Create" asp-controller="MaternalExperiences" asp-route-id="@Model.ID" method="get">
-                    <button type="submit" class="btn btn-outline-info">
-                        <span class="bi bi-plus"> </span>
-                    </button>
-                </form>
-            }
-            else if (maternalExperiences?.BirthDate != null)
-            {
-                <i>Terminé) </i>
-                <form id="myFormMaternalExperiences" class="d-inline-block" asp-action="Edit" asp-controller="MaternalExperiences" asp-route-id="@maternalExperiences.ID" method="get">
-                    <button type="submit" class="btn btn-outline-info">
-                        <span class="bi bi-arrow-repeat"> </span>
-                    </button>
-                </form>
-                
-            }
-            else
-            {
-                <i>En cours)</i>
-                <form id="myFormMaternalExperiences" class="d-inline-block" asp-action="Edit" asp-controller="MaternalExperiences" asp-route-id="@maternalExperiences.ID" method="get">
-                    <button type="submit" class="btn btn-outline-info">
-                        <span class="bi bi-arrow-repeat"> </span>
-                    </button>
-                </form>
-            }
-        
-        </div>
-    </h2>
+        }
+        else
+        {
+            <form id="myFormMaternalExperiences" class="d-inline-block" asp-action="Edit" asp-controller="MaternalExperiences" asp-route-id="@maternalExperiences.ID" method="get">
+                <button type="submit" class="btn btn-outline-info">
+                    <span class="bi bi-arrow-repeat"> </span>
+                </button>
+            </form>
+        }
+    </div>
     <span>
         Dernière mise à jour le @(maternalExperiences?.LastModifiedDate.ToString("dd/MM/yyyy") ?? "N/A")
     </span>
     <hr class="my-5">
 </main>
-
-@section Styles{
-    <link rel="stylesheet" href="~/css/requeteDetail.css" asp-append-version="true" />
-
-}
