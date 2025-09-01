@@ -1,10 +1,10 @@
 ﻿@model SRPFIQ_MVC.Models.Request.RequestViewModel
 
 @{
-    ViewData["Title"] = "Edit";
+    ViewData["Title"] = "Mise à jour de la demande # " + @Model.ID;
 }
 <main class="container bg-white shadow p-4 mt-3 rounded-3">
-    <h1>Mise à jour de la demande # @Model.ID</h1>
+    <h1>@ViewData["Title"]</h1>
     <hr />
     <div>
         <form asp-action="Edit">

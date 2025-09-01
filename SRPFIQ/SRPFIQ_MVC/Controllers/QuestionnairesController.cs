@@ -32,7 +32,7 @@ namespace SRPFIQ_MVC.Controllers
             return View(viewModel);
         }
         // GET: QuestionnairesController/Create
-        public IActionResult Create(QuestionnaireModelView model, string action)
+        public IActionResult Create(QuestionnaireViewModel model, string action)
         {
             _questionnaireService.SaveAnswersAsync(model);
 

@@ -2,7 +2,7 @@
 
 namespace SRPFIQ_MVC.Models.Questionnaire
 {
-    public class QuestionnaireModelView
+    public class QuestionnaireViewModel
     {
         public int IdRequest { get; set; }
         public int IdUser { get; set; }

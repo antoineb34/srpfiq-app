@@ -7,103 +7,103 @@
 @model PaginatedViewModel<SRPFIQ_MVC.Models.Request.RequestViewModel>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Mes demandes";
     var sample = Model.Items.FirstOrDefault() ?? new RequestViewModel();
     var maternalExperiences = ViewBag.MaternalExperiences as MaternalExperiencesViewModel;
     var questionnaireAnswer = ViewBag.QuestionnaireAnswers as QuestionnaireAnswersViewModel;
     var meeting = ViewBag.Meetings as MeetingsViewModel;
 
 }
-<main class="container bg-white shadow p-4 mt-3 rounded-3">
+<main class="container">
 
-<h1>Mes demandes</h1>
+    <h1>@ViewData["Title"]</h1>
 
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="w-100">
-    <thead>
-        <tr>
-            <th class="p-2">
-                @Html.DisplayNameFor(model => sample.ID)
-            </th>
-           
-            <th>
-                @Html.DisplayNameFor(model => sample.FullName)
-            </th>          
-            <th>
-                @Html.DisplayNameFor(model => sample.EstimatedDeliveryDate)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => sample.NbChilds)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => sample.LastModifiedDate)
-            </th>
-            <th>
-                Évaluation
-            </th>
-            <th>
-                Vécu maternel
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model.Items) {
+    <p>
+        <a asp-action="Create">Create New</a>
+    </p>
+    <table class="w-100">
+        <thead>
             <tr>
-                <td>
-                    @Html.DisplayFor(modelItem => item.ID)
-                </td>
-          
-                <td>
-                    @Html.DisplayFor(modelItem => item.FullName)
-                </td>
+                <th class="p-2">
+                    @Html.DisplayNameFor(model => sample.ID)
+                </th>
            
-                <td>
-                    @Html.DisplayFor(modelItem => item.EstimatedDeliveryDate)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.NbChilds)
-                </td>
-               <td>
-                    @meeting?.EventDate
-                </td>
-                
-                <td>
-                    @if (questionnaireAnswer == null)
-                    {
-                        <span>À faire</span>
-                    }
-                    else if (questionnaireAnswer?.IdStatus == 2)
-                    {
-                        <span>Terminé </span>
-                    }
-                    else
-                    {
-                        <span>En cours</span>
-                    }
-                </td> 
-                <td>
-                    @if(maternalExperiences == null)
-                    {
-                        <span>À faire</span>
-                    }
-                    else if (maternalExperiences?.BirthDate != null)
-                    {
-                        <span>Terminé </span>
-                    }
-                    else
-                    {
-                        <span>En cours</span>
-                    }
-                </td>
-                <td>
-                    @Html.ActionLink("Consulter", "Details", new { id = item.ID }) |
-                    @Html.ActionLink("Ajouter une intervention médicale", "Create", "MedicalNotes", new { idRequest = item.ID })
-                </td>
+                <th>
+                    @Html.DisplayNameFor(model => sample.FullName)
+                </th>          
+                <th>
+                    @Html.DisplayNameFor(model => sample.EstimatedDeliveryDate)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => sample.NbChilds)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => sample.LastModifiedDate)
+                </th>
+                <th>
+                    Évaluation
+                </th>
+                <th>
+                    Vécu maternel
+                </th>
+                <th></th>
             </tr>
-        }
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Items) {
+                <tr>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.ID)
+                    </td>
+          
+                    <td>
+                        @Html.DisplayFor(modelItem => item.FullName)
+                    </td>
+           
+                    <td>
+                        @Html.DisplayFor(modelItem => item.EstimatedDeliveryDate)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.NbChilds)
+                    </td>
+                   <td>
+                        @meeting?.EventDate
+                    </td>
+                
+                    <td>
+                        @if (questionnaireAnswer == null)
+                        {
+                            <span>À faire</span>
+                        }
+                        else if (questionnaireAnswer?.IdStatus == 2)
+                        {
+                            <span>Terminé </span>
+                        }
+                        else
+                        {
+                            <span>En cours</span>
+                        }
+                    </td> 
+                    <td>
+                        @if(maternalExperiences == null)
+                        {
+                            <span>À faire</span>
+                        }
+                        else if (maternalExperiences?.BirthDate != null)
+                        {
+                            <span>Terminé </span>
+                        }
+                        else
+                        {
+                            <span>En cours</span>
+                        }
+                    </td>
+                    <td>
+                        @Html.ActionLink("Consulter", "Details", new { id = item.ID }) |
+                        @Html.ActionLink("Ajouter une intervention médicale", "Create", "MedicalNotes", new { idRequest = item.ID })
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
 </main>

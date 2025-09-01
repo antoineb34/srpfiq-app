@@ -5,127 +5,125 @@
 @model SRPFIQ_MVC.Models.Request.RequestViewModel
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Demande # "+@Model.ID;
     var medicalNotes = ViewBag.MedicalNotes as List<MedicalNotesViewModel>;
     var maternalExperiences = ViewBag.MaternalExperiences as MaternalExperiencesViewModel;
     var questionnaireAnswer = ViewBag.QuestionnaireAnswers as QuestionnaireAnswersViewModel;
     var meetings = ViewBag.Meetings as List<MeetingsViewModel>;
     var i = 1;
 }
-<main class="container bg-white shadow p-4 mt-3 rounded-3">
-    <h1>Demande # @Model.ID</h1>
+<main class="container">
+    <h1>@ViewData["Title"]</h1>
 
-    <div>
-        <hr class="my-5"/>
-        <div class="row mb-4">
-            <div class="row col-sm-5">
-                <div class ="col-sm-5">
-                    @Html.DisplayNameFor(model => model.FullName)
-                </div>
-                <div class ="col-sm-7 bg-light border border-2">
-                    @Html.DisplayFor(model => model.FullName)
-                </div>
+    <hr class="my-5"/>
+    <div class="row mb-4">
+        <div class="row col-sm-5">
+            <div class ="col-sm-5">
+                @Html.DisplayNameFor(model => model.FullName)
             </div>
-            <div class="row offset-2 col-sm-5">
-                <div class="col-sm-5">
-                    @Html.DisplayNameFor(model => model.IsMonoparental)
-                </div>
-                <div class="col-sm-7 bg-light border border-2">
-                    @Html.DisplayFor(model => model.IsMonoparental)
-                </div>
+            <div class ="col-sm-7 bg-light border border-2">
+                @Html.DisplayFor(model => model.FullName)
             </div>
         </div>
-        <div class="row mb-4">
-            <div class="row col-sm-5">
-                <div class="col-sm-5">
-                    @Html.DisplayNameFor(model => model.EstimatedDeliveryDate)
-                </div>
-                    <div class="col-sm-7 bg-light border border-2">
-                    @Html.DisplayFor(model => model.EstimatedDeliveryDate)
-                </div>
+        <div class="row offset-2 col-sm-5">
+            <div class="col-sm-5">
+                @Html.DisplayNameFor(model => model.IsMonoparental)
             </div>
-            <div class="row offset-2 col-sm-5">
-                <div class="col-sm-5">
-                    @Html.DisplayNameFor(model => model.NbPregnancy)
-                </div>
-                    <div class="col-sm-7 bg-light border border-2">
-                    @Html.DisplayFor(model => model.NbPregnancy)
-                </div>
+            <div class="col-sm-7 bg-light border border-2">
+                @Html.DisplayFor(model => model.IsMonoparental)
             </div>
         </div>
-        <div class="row mb-4">
-            <div class="row col-sm-5">
-                <div class="col-sm-5">
-                    @Html.DisplayNameFor(model => model.PhoneNumber)
-                </div>
-                <div class="col-sm-7 bg-light border border-2">
-                    @Html.DisplayFor(model => model.PhoneNumber)
-                </div>
-            </div>
-            <div class="row offset-2 col-sm-5">
-                <div class="col-sm-5">
-                    Statut
-                </div>
-                <div class="col-sm-6 bg-light border border-2">
-                    @if(Model.ClosedDate==null)
-                    {
-                        <span>En cours </span>
-                    }
-                    else
-                    {
-                        <span>Fermée le @Model.ClosedDate </span>
-                    }
-                </div>
-                <div class="col-sm-1">
-                    @if(Model.ClosedDate==null)
-                    {
-                        <form id="myForm" asp-action="cloturerDemande" method="post">
-                            <button type="button" class="btn btn-outline-danger">
-                                <span class="bi bi-folder-x"></span>
-                            </button>
-                        </form>
-                    }
-                </div>
-            </div>
-        </div>
-        <div class="row mb-4">
-            <div class="row col-sm-5">
-                <div class="col-sm-5">
-                    @Html.DisplayNameFor(model => model.MedicalCoverage)
-                </div>
-                    <div class="col-sm-7 bg-light border border-2">
-                    @Html.DisplayFor(model => model.MedicalCoverage)
-                </div>
-            </div>
-            <div class="row offset-2 col-sm-5">
-                <div class="col-sm-5">
-                    @Html.DisplayNameFor(model => model.SpokenLanguage)
-                </div>
-                    <div class="col-sm-7 bg-light border border-2">
-                    @Html.DisplayFor(model => model.SpokenLanguage)
-                </div>
-            </div>
-        </div>
-        <div class="row mb-4">
-            <div class="row col-sm-5">
-                <div class="col-sm-5">
-                    @Html.DisplayNameFor(model => model.Address)
-                </div>
-                <div class="col-sm-7 bg-light border border-2">
-                    @Html.DisplayFor(model => model.Address)
-                    @Html.DisplayFor(model => model.ZipCode)
-                </div>
-            </div>
-            <div class="row offset-2 col-sm-5">
-                <div class="col-sm-5">
-                    @Html.DisplayNameFor(model => model.ImmigrationStatus)
-                </div>
-                    <div class="col-sm-7 bg-light border border-2">
-                    @Html.DisplayFor(model => model.ImmigrationStatus)
-                </div>
-            </div>
-        </div>       
     </div>
+    <div class="row mb-4">
+        <div class="row col-sm-5">
+            <div class="col-sm-5">
+                @Html.DisplayNameFor(model => model.EstimatedDeliveryDate)
+            </div>
+                <div class="col-sm-7 bg-light border border-2">
+                @Html.DisplayFor(model => model.EstimatedDeliveryDate)
+            </div>
+        </div>
+        <div class="row offset-2 col-sm-5">
+            <div class="col-sm-5">
+                @Html.DisplayNameFor(model => model.NbPregnancy)
+            </div>
+                <div class="col-sm-7 bg-light border border-2">
+                @Html.DisplayFor(model => model.NbPregnancy)
+            </div>
+        </div>
+    </div>
+    <div class="row mb-4">
+        <div class="row col-sm-5">
+            <div class="col-sm-5">
+                @Html.DisplayNameFor(model => model.PhoneNumber)
+            </div>
+            <div class="col-sm-7 bg-light border border-2">
+                @Html.DisplayFor(model => model.PhoneNumber)
+            </div>
+        </div>
+        <div class="row offset-2 col-sm-5">
+            <div class="col-sm-5">
+                Statut
+            </div>
+            <div class="col-sm-6 bg-light border border-2">
+                @if(Model.ClosedDate==null)
+                {
+                    <span>En cours </span>
+                }
+                else
+                {
+                    <span>Fermée le @Model.ClosedDate </span>
+                }
+            </div>
+            <div class="col-sm-1">
+                @if(Model.ClosedDate==null)
+                {
+                    <form id="myForm" asp-action="cloturerDemande" method="post">
+                        <button type="button" class="btn btn-outline-danger">
+                            <span class="bi bi-folder-x"></span>
+                        </button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="row mb-4">
+        <div class="row col-sm-5">
+            <div class="col-sm-5">
+                @Html.DisplayNameFor(model => model.MedicalCoverage)
+            </div>
+                <div class="col-sm-7 bg-light border border-2">
+                @Html.DisplayFor(model => model.MedicalCoverage)
+            </div>
+        </div>
+        <div class="row offset-2 col-sm-5">
+            <div class="col-sm-5">
+                @Html.DisplayNameFor(model => model.SpokenLanguage)
+            </div>
+                <div class="col-sm-7 bg-light border border-2">
+                @Html.DisplayFor(model => model.SpokenLanguage)
+            </div>
+        </div>
+    </div>
+    <div class="row mb-4">
+        <div class="row col-sm-5">
+            <div class="col-sm-5">
+                @Html.DisplayNameFor(model => model.Address)
+            </div>
+            <div class="col-sm-7 bg-light border border-2">
+                @Html.DisplayFor(model => model.Address)
+                @Html.DisplayFor(model => model.ZipCode)
+            </div>
+        </div>
+        <div class="row offset-2 col-sm-5">
+            <div class="col-sm-5">
+                @Html.DisplayNameFor(model => model.ImmigrationStatus)
+            </div>
+                <div class="col-sm-7 bg-light border border-2">
+                @Html.DisplayFor(model => model.ImmigrationStatus)
+            </div>
+        </div>
+    </div>       
     
     <hr class="my-5">
 
@@ -162,7 +160,9 @@
             }
         </tbody>
     </table>
+
     <hr class="my-5">
+
     <!--Eval autonomie-->
     <div class="d-flex gap-3">
         <h2 id="questionnaireAnswer">
@@ -184,7 +184,7 @@
         </h2>
         @if (questionnaireAnswer == null)
         {
-            <form id="myFormQuestionnaireAnswer" asp-action="Create" asp-controller="QuestionnaireAnswer" asp-route-id="@Model.ID" method="get">
+            <form id="myFormQuestionnaireAnswer" asp-action="Remplir" asp-controller="Questionnaires" asp-route-id="@Model.ID" method="get">
                 <button type="submit" class="btn btn-outline-info">
                     <span class="bi bi-plus"> </span>
                 </button>
@@ -192,7 +192,7 @@
         }
         else if (questionnaireAnswer?.IdStatus != null)
         {
-            <form id="myFormQuestionnaireAnswer" class="d-inline-block" asp-action="Edit" asp-controller="QuestionnaireAnswer" asp-route-id="@questionnaireAnswer.ID" method="get">
+            <form id="myFormQuestionnaireAnswer" class="d-inline-block" asp-action="Edit" asp-controller="Questionnaires" asp-route-id="@questionnaireAnswer.ID" method="get">
                 <button type="submit" class="btn btn-outline-info">
                     <span class="bi bi-arrow-repeat"> </span>
                 </button>
@@ -200,14 +200,14 @@
         }
         else
         {
-            <form id="myFormQuestionnaireAnswer" class="d-inline-block" asp-action="Edit" asp-controller="QuestionnaireAnswer" asp-route-id="@questionnaireAnswer.ID" method="get">
+            <form id="myFormQuestionnaireAnswer" class="d-inline-block" asp-action="Edit" asp-controller="Questionnaires" asp-route-id="@questionnaireAnswer.ID" method="get">
                 <button type="submit" class="btn btn-outline-info">
                     <span class="bi bi-arrow-repeat"> </span>
                 </button>
             </form>
         }
     </div>
-     <span>
+        <span>
         Dernière mise à jour le @(questionnaireAnswer?.LastModifiedDate.ToString("dd/MM/yyyy") ?? "N/A")
     </span>
 
@@ -230,7 +230,7 @@
         <tbody>
             @foreach (var note in medicalNotes)
             {
-                 <tr>
+                    <tr>
                     <td>@i</td>
                     <td>@note.EventDateOnly</td>
                     <td>@note.EventTimeOnly</td>
@@ -243,6 +243,7 @@
     </table>
 
     <hr class="my-5">
+
     <div class="d-flex gap-3">
         <h2 id="maternalExperiences">
             Vécu maternel

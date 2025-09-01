@@ -41,7 +41,6 @@ builder.Services.AddCors(options =>
                                 .AllowAnyMethod();
                       });
 });
-builder.Services.AddHttpClient<IQuestionnaireService, QuestionnaireService>(client => client.BaseAddress = new Uri(builder.Configuration.GetValue<string>("APIUrl")));
 
 
 builder.Services.AddAuthentication("Bearer")

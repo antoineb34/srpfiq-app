@@ -1,116 +1,113 @@
-﻿@model SRPFIQ_MVC.Models.Questionnaire.QuestionnaireModelView
+﻿@model SRPFIQ_MVC.Models.Questionnaire.QuestionnaireViewModel
 @{
     ViewData["Title"] = "Remplir";
 }
+<main class="container">
+    <h1>Remplir</h1>
+    <form asp-action="Évaluation pour demande" method="post">
+        <input type="hidden" asp-for="IdRequest" />
+        <input type="hidden" asp-for="PageNumber" />
 
-<h1>Remplir</h1>
-<form asp-action="Évaluation pour demande" method="post">
-    <input type="hidden" asp-for="IdRequest" />
-    <input type="hidden" asp-for="PageNumber" />
+        @foreach (var question in Model.Questions)
+        {
+            <p>Type: @question.IdMainDataType</p>
+            <p>Options count: @question.Options?.Count()</p>
 
-    @foreach (var question in Model.Questions)
-    {
-        <p>Type: @question.IdMainDataType</p>
-        <p>Options count: @question.Options?.Count()</p>
+            <div class="question-block">
+                <label><strong>@question.Title</strong></label>
+                <p>@question.Instructions</p>
 
-        <div class="question-block">
-            <label><strong>@question.Title</strong></label>
-            <p>@question.Instructions</p>
-
-            @if (question.IdMainDataType == 2) // Radio bouton
-            {
-                foreach (var opt in question.Options)
+                @if (question.IdMainDataType == 2) // Radio bouton
                 {
-                    <label>
-                        <input type="radio" name="Answers[@question.ID]" value="@opt.DisplayText"
-                        @(Model.Answers.ContainsKey(question.ID) && Model.Answers[question.ID] == opt.DisplayText ? "checked" : "") />
-                        @opt.DisplayText
-                    </label>
+                    foreach (var opt in question.Options)
+                    {
+                        <label>
+                            <input type="radio" name="Answers[@question.ID]" value="@opt.DisplayText"
+                            @(Model.Answers.ContainsKey(question.ID) && Model.Answers[question.ID] == opt.DisplayText ? "checked" : "") />
+                            @opt.DisplayText
+                        </label>
+                    }
                 }
-            }
-            else if (question.IdMainDataType == 3) // Checkbox
-            {
-                foreach (var opt in question.Options)
+                else if (question.IdMainDataType == 3) // Checkbox
                 {
-                    <label>
-                        <input type="checkbox" name="Answers[@question.ID]" value="@opt.DisplayText" />
-                        @opt.DisplayText
-                    </label>
+                    foreach (var opt in question.Options)
+                    {
+                        <label>
+                            <input type="checkbox" name="Answers[@question.ID]" value="@opt.DisplayText" />
+                            @opt.DisplayText
+                        </label>
+                    }
                 }
-            }
-            else if (question.IdMainDataType == 6) 
-            {
-                foreach (var opt in question.Options)
+                else if (question.IdMainDataType == 6) 
                 {
-                    <table>
-                        <thead>
-                            <tr><th>Besoin</th><th>Nommé</th><th>Comblé</th></tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>value="@opt.DisplayText"</td>
-                                <td><input type="checkbox" name="Answers[@question.ID]" value="@opt.DisplayText" /></td>
-                                <td><input type="checkbox" name="BesoinsCombles" value="Isolement" /></td>
-                            </tr>
-                        </tbody>
-                    </table>
+                    foreach (var opt in question.Options)
+                    {
+                        <table>
+                            <thead>
+                                <tr><th>Besoin</th><th>Nommé</th><th>Comblé</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>value="@opt.DisplayText"</td>
+                                    <td><input type="checkbox" name="Answers[@question.ID]" value="@opt.DisplayText" /></td>
+                                    <td><input type="checkbox" name="BesoinsCombles" value="Isolement" /></td>
+                                </tr>
+                            </tbody>
+                        </table>
                     
+                    }
                 }
-            }
-        </div>
-    }
-    @if (Model.PageNumber == 1)
-    {
-        <hr />
-        <h3>Besoins de la maman</h3>
-        <table>
-            <thead>
-                <tr><th>Besoin</th><th>Nommé</th><th>Comblé</th></tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>Isolement</td>
-                    <td><input type="checkbox" name="BesoinsNommes" value="Isolement" /></td>
-                    <td><input type="checkbox" name="BesoinsCombles" value="Isolement" /></td>
-                </tr>
-                <tr>
-                    <td>Droits</td>
-                    <td><input type="checkbox" name="BesoinsNommes" value="Droits" /></td>
-                    <td><input type="checkbox" name="BesoinsCombles" value="Droits" /></td>
-                </tr>
-            </tbody>
-        </table>
+            </div>
+        }
+        @if (Model.PageNumber == 1)
+        {
+            <hr />
+            <h3>Besoins de la maman</h3>
+            <table>
+                <thead>
+                    <tr><th>Besoin</th><th>Nommé</th><th>Comblé</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Isolement</td>
+                        <td><input type="checkbox" name="BesoinsNommes" value="Isolement" /></td>
+                        <td><input type="checkbox" name="BesoinsCombles" value="Isolement" /></td>
+                    </tr>
+                    <tr>
+                        <td>Droits</td>
+                        <td><input type="checkbox" name="BesoinsNommes" value="Droits" /></td>
+                        <td><input type="checkbox" name="BesoinsCombles" value="Droits" /></td>
+                    </tr>
+                </tbody>
+            </table>
 
-        <h3>Besoins hors mandat</h3>
-        <select name="BesoinsHorsMandat" multiple>
-            <option value="Visite de friperies">Visite de friperies</option>
-            <option value="Aide à l’épicerie">Aide à l’épicerie</option>
-        </select>
+            <h3>Besoins hors mandat</h3>
+            <select name="BesoinsHorsMandat" multiple>
+                <option value="Visite de friperies">Visite de friperies</option>
+                <option value="Aide à l’épicerie">Aide à l’épicerie</option>
+            </select>
 
-        <h3>Thèmes abordés</h3>
-        <select name="ThemesAbordes" multiple>
-            <option value="Droits de la famille">Droits de la famille</option>
-        </select>
-    }
+            <h3>Thèmes abordés</h3>
+            <select name="ThemesAbordes" multiple>
+                <option value="Droits de la famille">Droits de la famille</option>
+            </select>
+        }
 
     
 
-    <div class="navigation-buttons">
-        @if (Model.PageNumber > 1)
-        {
-            <button name="action" value="Précédent">Précédent</button>
-        }
-        @if (Model.PageNumber < Model.TotalPages)
-        {
-            <button name="action" value="Suivant">Suivant</button>
-        }
-        else
-        {
-            <button name="action" value="Soumettre">Soumettre</button>
-        }
-    </div>
-</form>
-
-
-
-
+        <div class="navigation-buttons offset-10">
+            @if (Model.PageNumber > 1)
+            {
+                    <button name="action" class="btn btn-outline-warning" value="Précédent">Précédent</button>
+            }
+            @if (Model.PageNumber < Model.TotalPages)
+            {
+                <button name="action" class="btn btn-outline-warning"  value="Suivant">Suivant</button>
+            }
+            else
+            {
+                <button name="action" class="btn btn-outline-success" value="Soumettre">Soumettre</button>
+            }
+        </div>
+    </form>
+</main>

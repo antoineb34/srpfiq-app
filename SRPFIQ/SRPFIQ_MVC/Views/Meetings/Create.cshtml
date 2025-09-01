@@ -2,14 +2,14 @@
 @using SRPFIQ_MVC.Models.Meeting
 
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "Ajout d’une note de suivi";
 }
 
-<main class="container bg-white shadow p-4 mt-3 rounded-3">
+<main class="container">
 
-    <h1>Ajout d’une note de suivi</h1>
+    <h1>@ViewData["Title"]</h1>
 
-    <hr />
+    <hr class="my-5"/>
     <div>
         <form asp-action="Create" method="post">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>

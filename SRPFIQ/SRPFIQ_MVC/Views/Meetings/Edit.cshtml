@@ -3,11 +3,12 @@
 @{
     ViewData["Title"] = "Edit";
 }
-<main class="container bg-white shadow p-4 mt-3 rounded-3">
+<main class="Suivi # @Model.MeetingNumber">
 
-    <h1>Suivi # @Model.MeetingNumber</h1>
+    <h1>@ViewData["Title"]</h1>
 
-    <hr />
+    <hr class="my-5" />
+
     <div>
         <form asp-action="Edit" method="post">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>

@@ -3,11 +3,12 @@
 @{
     ViewData["Title"] = "Ajout d’une intervention médicale ";
 }
-<main class="container bg-white shadow p-4 mt-3 rounded-3">
+<main class="container">
 
     <h1>@ViewData["Title"]</h1>
 
-<hr />
+<hr class="my-5"/>
+
     <div>
         <form asp-action="Create" method="post">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
