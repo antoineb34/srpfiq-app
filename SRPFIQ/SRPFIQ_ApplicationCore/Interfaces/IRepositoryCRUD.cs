@@ -19,5 +19,4 @@ namespace SRPFIQ_ApplicationCore.Interfaces
 
         Task<IEnumerable<T>> GetByConditionAsync(Expression<Func<T, bool>> predicate, params Expression<Func<T, object>>[] includes);
     }
-
 }

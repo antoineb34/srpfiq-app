@@ -9,18 +9,14 @@
 @{
     ViewData["Title"] = "Mes demandes";
     var sample = Model.Items.FirstOrDefault() ?? new RequestViewModel();
-    var maternalExperiences = ViewBag.MaternalExperiences as MaternalExperiencesViewModel;
-    var questionnaireAnswer = ViewBag.QuestionnaireAnswers as QuestionnaireAnswersViewModel;
-    var meeting = ViewBag.Meetings as MeetingsViewModel;
-
 }
 <main class="container">
 
     <h1>@ViewData["Title"]</h1>
 
-    <p>
-        <a asp-action="Create">Create New</a>
-    </p>
+    <div class="d-flex justify-content-end mb-3">
+        @Html.ActionLink("Ajouter une demande", "Create", "Request")
+    </div>
     <table class="w-100">
         <thead>
             <tr>
@@ -67,15 +63,15 @@
                         @Html.DisplayFor(modelItem => item.NbChilds)
                     </td>
                    <td>
-                        @meeting?.EventDate
+                        @(item.LastMeeting?.ToString("yyyy-MM-dd"))
                     </td>
                 
                     <td>
-                        @if (questionnaireAnswer == null)
+                        @if (item.QuestionnaireAnswers.FirstOrDefault() == null)
                         {
                             <span>À faire</span>
                         }
-                        else if (questionnaireAnswer?.IdStatus == 2)
+                        else if (item.IdStatus == 2)
                         {
                             <span>Terminé </span>
                         }
@@ -85,11 +81,11 @@
                         }
                     </td> 
                     <td>
-                        @if(maternalExperiences == null)
+                        @if(item.MaternalExperiences==null)
                         {
                             <span>À faire</span>
                         }
-                        else if (maternalExperiences?.BirthDate != null)
+                        else if (item.BirthDate != null)
                         {
                             <span>Terminé </span>
                         }

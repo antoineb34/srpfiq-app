@@ -1,4 +1,5 @@
-﻿using System;
+﻿using SRPFIQ_ApplicationCore.DTO;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -72,6 +73,11 @@ namespace SRPFIQ_ApplicationCore.Entites
         [Required]
         public DateTime LastModifiedDate { get; set; }
         public ICollection<User> Users { get; set; } = new List<User>();
+        [NotMapped]
+        public DateTime? LastMeeting { get; set; }
+        public ICollection<MaternalExperiences> MaternalExperiences { get; set; }
+        public ICollection<Meetings> Meetings { get; set; } = new List<Meetings>();
+        public ICollection<QuestionnaireAnswers> QuestionnaireAnswers { get; set; }
 
     }
 }

@@ -1,6 +1,6 @@
 ﻿using SRPFIQ_ApplicationCore.Entites;
 
-namespace SRPFIQ_ApplicationCore.DTO.MaternalExperiencesDTO
+namespace SRPFIQ_ApplicationCore.DTO
 {
     public class MaternalExperiencesDTO
     {

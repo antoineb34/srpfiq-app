@@ -1,12 +1,9 @@
-﻿using SRPFIQ_MVC.Models.Users;
-using System;
-using System.Collections.Generic;
+﻿using SRPFIQ_ApplicationCore.DTO;
+using SRPFIQ_ApplicationCore.DTO.QuestionnaireAnswers;
+using SRPFIQ_MVC.Models.Users;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace SRPFIQ_MVC.Models.Request
 {
@@ -50,6 +47,7 @@ namespace SRPFIQ_MVC.Models.Request
         public string? ZipCode { get; set; }
 
         [DisplayName("Date prévue d'accouchement")]
+        [DisplayFormat(DataFormatString = "{0:yyyy-MM-dd}", ApplyFormatInEditMode = false)]
         public DateTime? EstimatedDeliveryDate { get; set; }
 
         [MaxLength(50)]
@@ -90,6 +88,13 @@ namespace SRPFIQ_MVC.Models.Request
         [DisplayFormat(DataFormatString = "{0:yyyy-MM-dd}")]
         public DateTime LastModifiedDate { get; set; }
         public ICollection<UserViewModel> Users { get; set; } = new List<UserViewModel>();
+
+        public DateTime? LastMeeting { get; set; }
+        public DateTime? BirthDate { get; set; }
+        public int? IdStatus { get; set; }
+        public List<MaternalExperiencesDTO> MaternalExperiences { get; set; }
+        public List<MeetingsDTO> Meetings { get; set; } = new();
+        public List<QuestionnaireAnswersDTO> QuestionnaireAnswers { get; set; }
 
     }
 }

@@ -19,7 +19,7 @@ namespace SRPFIQ_Infrastructure.Data
         public DbSet<QuestionnaireQuestions> QuestionnaireQuestions { get; set; }
         public DbSet<QuestionnaireDataSources> QuestionnaireDataSources { get; set; }
         public DbSet<QuestionnaireDataSourceOptions> QuestionnaireDataSourceOptions { get; set; }
-        public DbSet<QuestionnaireAnswersDTO> QuestionnaireAnswers { get; set; }
+        public DbSet<QuestionnaireAnswers> QuestionnaireAnswers { get; set; }
         public DbSet<QuestionnaireAnswerResults> QuestionnaireAnswerResults { get; set; }
         public DbSet<Meetings> Meetings { get; set; }
         public DbSet<MaternalExperiences> MaternalExperiences { get; set; }
@@ -31,37 +31,38 @@ namespace SRPFIQ_Infrastructure.Data
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+
             modelBuilder.Entity<MaternalExperiencesThemes>().HasData(
                 new MaternalExperiencesThemes { ID = 1, Code = "A1", Name = "Grossesse(s) antérieure(s)", IsPrenatal = true },
-            new MaternalExperiencesThemes { ID = 2, Code = "B2", Name = "Rôle de l'accompagnante", IsPrenatal = true },
-            new MaternalExperiencesThemes { ID = 3, Code = "C3", Name = "Plan de naissance", IsPrenatal = true },
-            new MaternalExperiencesThemes { ID = 4, Code = "D4", Name = "Droits des parents", IsPrenatal = true },
-            new MaternalExperiencesThemes { ID = 5, Code = "E5", Name = "Santé physique et mentale", IsPrenatal = true },
-            new MaternalExperiencesThemes { ID = 6, Code = "F6", Name = "Situation familiale", IsPrenatal = true },
-            new MaternalExperiencesThemes { ID = 7, Code = "G7", Name = "Sexualité", IsPrenatal = true },
-            new MaternalExperiencesThemes { ID = 8, Code = "H8", Name = "Ressources pré et postnatales", IsPrenatal = true },
-            new MaternalExperiencesThemes { ID = 9, Code = "I9", Name = "Interventions médicales", IsPrenatal = true },
-            new MaternalExperiencesThemes { ID = 10, Code = "A1", Name = "Bilan", IsPrenatal = false },
-            new MaternalExperiencesThemes { ID = 11, Code = "B2", Name = "Santé physique et mentale", IsPrenatal = false },
-            new MaternalExperiencesThemes { ID = 12, Code = "C3", Name = "Situation familiale", IsPrenatal = false },
-            new MaternalExperiencesThemes { ID = 13, Code = "D4", Name = "Sexualité", IsPrenatal = false },
-            new MaternalExperiencesThemes { ID = 14, Code = "E5", Name = "Ressources postnatales et références", IsPrenatal = false },
-            new MaternalExperiencesThemes { ID = 15, Code = "F6", Name = "Interventions médicales", IsPrenatal = false },
-            new MaternalExperiencesThemes { ID = 16, Code = "G7", Name = "Soins du bébé", IsPrenatal = false },
-            new MaternalExperiencesThemes { ID = 17, Code = "H8", Name = "Fratrie", IsPrenatal = false },
-            new MaternalExperiencesThemes { ID = 18, Code = "I9", Name = "Adaptation à la venue de bébé", IsPrenatal = false },
-            new MaternalExperiencesThemes { ID = 19, Code = "J10", Name = "Allaitement", IsPrenatal = false },
-            new MaternalExperiencesThemes { ID = 20, Code = "K11", Name = "Lien avec autres intervenants", IsPrenatal = false },
-            new MaternalExperiencesThemes { ID = 21, Code = "L12", Name = "Deuil", IsPrenatal = false },
-            new MaternalExperiencesThemes { ID = 22, Code = "J10", Name = "Déclenchement naturel", IsPrenatal = true },
-            new MaternalExperiencesThemes { ID = 23, Code = "K11", Name = "Gestion de la douleur", IsPrenatal = true },
-            new MaternalExperiencesThemes { ID = 24, Code = "L12", Name = "AVAC", IsPrenatal = true },
-            new MaternalExperiencesThemes { ID = 25, Code = "M13", Name = "Césarienne", IsPrenatal = true },
-            new MaternalExperiencesThemes { ID = 26, Code = "N14", Name = "Soins du bébé", IsPrenatal = true },
-            new MaternalExperiencesThemes { ID = 27, Code = "O15", Name = "Adaptation à la venue de bébé", IsPrenatal = true },
-            new MaternalExperiencesThemes { ID = 28, Code = "P16", Name = "Allaitement", IsPrenatal = true },
-            new MaternalExperiencesThemes { ID = 29, Code = "Q17", Name = "Lien avec autres intervenants", IsPrenatal = true }
-        );
+                new MaternalExperiencesThemes { ID = 2, Code = "B2", Name = "Rôle de l'accompagnante", IsPrenatal = true },
+                new MaternalExperiencesThemes { ID = 3, Code = "C3", Name = "Plan de naissance", IsPrenatal = true },
+                new MaternalExperiencesThemes { ID = 4, Code = "D4", Name = "Droits des parents", IsPrenatal = true },
+                new MaternalExperiencesThemes { ID = 5, Code = "E5", Name = "Santé physique et mentale", IsPrenatal = true },
+                new MaternalExperiencesThemes { ID = 6, Code = "F6", Name = "Situation familiale", IsPrenatal = true },
+                new MaternalExperiencesThemes { ID = 7, Code = "G7", Name = "Sexualité", IsPrenatal = true },
+                new MaternalExperiencesThemes { ID = 8, Code = "H8", Name = "Ressources pré et postnatales", IsPrenatal = true },
+                new MaternalExperiencesThemes { ID = 9, Code = "I9", Name = "Interventions médicales", IsPrenatal = true },
+                new MaternalExperiencesThemes { ID = 10, Code = "A1", Name = "Bilan", IsPrenatal = false },
+                new MaternalExperiencesThemes { ID = 11, Code = "B2", Name = "Santé physique et mentale", IsPrenatal = false },
+                new MaternalExperiencesThemes { ID = 12, Code = "C3", Name = "Situation familiale", IsPrenatal = false },
+                new MaternalExperiencesThemes { ID = 13, Code = "D4", Name = "Sexualité", IsPrenatal = false },
+                new MaternalExperiencesThemes { ID = 14, Code = "E5", Name = "Ressources postnatales et références", IsPrenatal = false },
+                new MaternalExperiencesThemes { ID = 15, Code = "F6", Name = "Interventions médicales", IsPrenatal = false },
+                new MaternalExperiencesThemes { ID = 16, Code = "G7", Name = "Soins du bébé", IsPrenatal = false },
+                new MaternalExperiencesThemes { ID = 17, Code = "H8", Name = "Fratrie", IsPrenatal = false },
+                new MaternalExperiencesThemes { ID = 18, Code = "I9", Name = "Adaptation à la venue de bébé", IsPrenatal = false },
+                new MaternalExperiencesThemes { ID = 19, Code = "J10", Name = "Allaitement", IsPrenatal = false },
+                new MaternalExperiencesThemes { ID = 20, Code = "K11", Name = "Lien avec autres intervenants", IsPrenatal = false },
+                new MaternalExperiencesThemes { ID = 21, Code = "L12", Name = "Deuil", IsPrenatal = false },
+                new MaternalExperiencesThemes { ID = 22, Code = "J10", Name = "Déclenchement naturel", IsPrenatal = true },
+                new MaternalExperiencesThemes { ID = 23, Code = "K11", Name = "Gestion de la douleur", IsPrenatal = true },
+                new MaternalExperiencesThemes { ID = 24, Code = "L12", Name = "AVAC", IsPrenatal = true },
+                new MaternalExperiencesThemes { ID = 25, Code = "M13", Name = "Césarienne", IsPrenatal = true },
+                new MaternalExperiencesThemes { ID = 26, Code = "N14", Name = "Soins du bébé", IsPrenatal = true },
+                new MaternalExperiencesThemes { ID = 27, Code = "O15", Name = "Adaptation à la venue de bébé", IsPrenatal = true },
+                new MaternalExperiencesThemes { ID = 28, Code = "P16", Name = "Allaitement", IsPrenatal = true },
+                new MaternalExperiencesThemes { ID = 29, Code = "Q17", Name = "Lien avec autres intervenants", IsPrenatal = true }
+            );
 
             modelBuilder.Entity<BirthPlaces>().HasData(
                   new BirthPlaces { ID = 1, Name = "CHUL", Active = true },
@@ -412,6 +413,20 @@ namespace SRPFIQ_Infrastructure.Data
                 }
             );
 
+            modelBuilder.Entity<MaternalExperiences>()
+                .HasOne(me => me.Request)
+                .WithMany(r => r.MaternalExperiences)
+                .HasForeignKey(me => me.IdRequest);
+
+            modelBuilder.Entity<QuestionnaireAnswers>()
+                .HasOne(qa => qa.Request)
+                .WithMany(r => r.QuestionnaireAnswers)
+                .HasForeignKey(qa => qa.IdRequest);
+
+            modelBuilder.Entity<Meetings>()
+                .HasOne(m => m.Request)
+                .WithMany(r => r.Meetings)
+                .HasForeignKey(m => m.IdRequest);
 
             modelBuilder.Entity<MaternalExperiences_MaternalExperiencesThemes>()
                 .HasKey(x => new { x.IdMaternalExperiences, x.IdMaternalExperiencesThemes });

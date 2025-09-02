@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using SRPFIQ_ApplicationCore.DTO.CreateMaternalExperiencesDTO;
-using SRPFIQ_ApplicationCore.DTO.MaternalExperiencesDTO;
+using SRPFIQ_ApplicationCore.DTO;
 using SRPFIQ_ApplicationCore.DTO.UpdateMaternalExperiencesDTO;
 using SRPFIQ_ApplicationCore.Interfaces;
 

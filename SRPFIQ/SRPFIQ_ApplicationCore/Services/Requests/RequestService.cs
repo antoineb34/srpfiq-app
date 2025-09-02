@@ -1,11 +1,12 @@
 ﻿using AutoMapper;
-using Microsoft.EntityFrameworkCore;
+using SRPFIQ_ApplicationCore.DTO;
 using SRPFIQ_ApplicationCore.DTO.Pagination;
+using SRPFIQ_ApplicationCore.DTO.QuestionnaireAnswers;
 using SRPFIQ_ApplicationCore.DTO.Requests;
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_ApplicationCore.Interfaces;
 using SRPFIQ_ApplicationCore.Interfaces.Requests;
-using System.Collections.Generic;
+using System.Net.NetworkInformation;
 
 namespace SRPFIQ_ApplicationCore.Services.Requests
 {
@@ -40,22 +41,33 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
 
         public async Task<PaginatedResponse<RequestDTO>> GetAllAsync(int start, int limit)
         {
-            var allItems = await _repositoryCRUD.GetAllAsync();
-           
+            var allItems = await _repositoryCRUD.GetByConditionAsync(
+                r => true,
+                r => r.MaternalExperiences,
+                r => r.QuestionnaireAnswers,
+                r => r.Meetings
+            );
 
+            var mappedItems = allItems.Select(item =>
+            {
+                var dto = _mapper.Map<RequestDTO>(item);
+                dto.LastMeeting = item.Meetings?.Any() == true
+                    ? item.Meetings.Max(m => (DateTime?)m.EventDate)
+                    : null;
+                dto.BirthDate = item.MaternalExperiences?.FirstOrDefault()?.BirthDate;
+                dto.IdStatus = item.QuestionnaireAnswers?.FirstOrDefault()?.IdStatus;
+                return dto;
+            }).ToList();
 
-            var pagedItems = allItems.Skip(start).Take(limit).ToList();
+            var pagedItems = mappedItems.Skip(start).Take(limit).ToList();
 
-            var mappedItems = _mapper.Map<List<RequestDTO>>(pagedItems);
             return new PaginatedResponse<RequestDTO>
             {
-                Items = mappedItems,
+                Items = pagedItems,
                 Start = start,
                 Limit = limit,
-                TotalCount = allItems.Count()
+                TotalCount = mappedItems.Count
             };
-
-
         }
 
         public async Task<RequestDTO?> GetByIdAsync(int id)

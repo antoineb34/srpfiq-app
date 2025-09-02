@@ -1,5 +1,5 @@
 ﻿using SRPFIQ_ApplicationCore.DTO.CreateMaternalExperiencesDTO;
-using SRPFIQ_ApplicationCore.DTO.MaternalExperiencesDTO;
+using SRPFIQ_ApplicationCore.DTO;
 using SRPFIQ_ApplicationCore.DTO.UpdateMaternalExperiencesDTO;
 
 namespace SRPFIQ_ApplicationCore.Interfaces

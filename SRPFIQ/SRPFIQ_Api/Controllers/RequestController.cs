@@ -15,6 +15,7 @@ namespace SRPFIQ_API.Controllers
             _requestService = requestService;
         }
 
+        //api/Request
         [HttpGet]
         public async Task<ActionResult<IEnumerable<RequestDTO>>> GetAll(int start = 0, int limit = 10)
         {
@@ -22,6 +23,7 @@ namespace SRPFIQ_API.Controllers
             return Ok(result);
         }
 
+        //api/Request/id
         [HttpGet("{id}")]
         public async Task<ActionResult<RequestDTO>> GetById(int id)
         {

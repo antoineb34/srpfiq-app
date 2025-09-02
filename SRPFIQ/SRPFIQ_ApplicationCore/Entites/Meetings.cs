@@ -16,7 +16,7 @@ namespace SRPFIQ_ApplicationCore.Entites
         [Required]
         public int IdRequest { get; set; }
 
-        [ForeignKey("IdRequest")]
+        [ForeignKey(nameof(IdRequest))]
         public Request Request { get; set; }
 
         [Required]
