@@ -1,7 +1,9 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System.Linq.Expressions;
+using Microsoft.EntityFrameworkCore;
 using SRPFIQ_ApplicationCore.DTO;
 using SRPFIQ_ApplicationCore.DTO.QuestionnaireAnswers;
 using SRPFIQ_ApplicationCore.Entites;
+using SRPFIQ_ApplicationCore.Interfaces;
 
 namespace SRPFIQ_Infrastructure.Data
 {
@@ -30,9 +32,66 @@ namespace SRPFIQ_Infrastructure.Data
         public DbSet<MedicalTransferReasons> MedicalTransferReasons { get; set; }
         public DbSet<BirthPlaces> BirthPlaces { get; set; }
 
+        public override int SaveChanges()
+        {
+            StampAuditFields();
+            return base.SaveChanges();
+        }
+
+        public override Task<int> SaveChangesAsync(CancellationToken ct = default)
+        {
+            StampAuditFields();
+            return base.SaveChangesAsync(ct);
+        }
+
+        private void StampAuditFields()
+        {
+            var now = DateTime.UtcNow;
+
+            foreach (var e in ChangeTracker.Entries<IHasCreated>())
+                if (e.State == EntityState.Added)
+                    e.Entity.CreatedDate = e.Entity.CreatedDate == default ? now : e.Entity.CreatedDate;
+
+            foreach (var e in ChangeTracker.Entries<IHasLastModified>())
+                if (e.State is EntityState.Added or EntityState.Modified)
+                    e.Entity.LastModifiedDate = now;
+        }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            foreach (var et in modelBuilder.Model.GetEntityTypes())
+            {
+                if (typeof(IActivatable).IsAssignableFrom(et.ClrType))
+                {
+                    var p = Expression.Parameter(et.ClrType, "x");
+                    var body = Expression.Equal(
+                        Expression.Property(p, nameof(IActivatable.Active)),
+                        Expression.Constant(true)
+                    );
+                    et.SetQueryFilter(Expression.Lambda(body, p));
+                }
+            }
+            
             base.OnModelCreating(modelBuilder);
+
+            foreach (var et in modelBuilder.Model.GetEntityTypes())
+            {
+                var clr = et.ClrType;
+
+                if (typeof(IHasCreated).IsAssignableFrom(clr))
+                    modelBuilder.Entity(clr)
+                        .Property<DateTime>(nameof(IHasCreated.CreatedDate))
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("SYSUTCDATETIME()")
+                        .ValueGeneratedOnAdd();
+
+                if (typeof(IHasLastModified).IsAssignableFrom(clr))
+                    modelBuilder.Entity(clr)
+                        .Property<DateTime>(nameof(IHasLastModified.LastModifiedDate))
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("SYSUTCDATETIME()")
+                        .ValueGeneratedOnAdd();
+            }
 
             modelBuilder.Entity<MaternalExperiencesThemes>().HasData(
                 new MaternalExperiencesThemes { ID = 1, Code = "A1", Name = "Grossesse(s) antérieure(s)", IsPrenatal = true },

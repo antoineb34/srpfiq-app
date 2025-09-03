@@ -9,11 +9,8 @@ using System.Threading.Tasks;
 
 namespace SRPFIQ_ApplicationCore.Entites
 {
-    public class QuestionnaireDataSourceOptions
+    public class QuestionnaireDataSourceOptions : BaseEntity
     {
-        [Key]
-        [Description("Identifiant du questionnaire Data source options.")]
-        public int ID { get; set; }
         [Description("Identifiant du questionnaire Data source.")]
         public int IdQuestionnaireDataSource { get; set; }
         [Description("Si inactif, ne sera pas affichée dans le contrôle HTML. .")]

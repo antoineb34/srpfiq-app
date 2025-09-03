@@ -5,14 +5,12 @@ using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using SRPFIQ_ApplicationCore.Interfaces;
 
 namespace SRPFIQ_ApplicationCore.Entites
 {
-    public class UserRoles
+    public class UserRoles : BaseEntity, IActivatable
     {
-        [Key]
-        public int ID { get; set; }
-
         public string Name { get; set; }
 
         public bool Active { get; set; } = true;

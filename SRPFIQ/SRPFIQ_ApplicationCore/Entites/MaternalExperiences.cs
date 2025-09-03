@@ -9,11 +9,8 @@ using System.Threading.Tasks;
 
 namespace SRPFIQ_ApplicationCore.Entites
 {
-    public class MaternalExperiences
+    public class MaternalExperiences : BaseEntity
     {
-        [Key]
-        public int ID {  get; set; }
-
         [Description("Identifiant de la demande.")]
         public int IdRequest { get; set; }
 

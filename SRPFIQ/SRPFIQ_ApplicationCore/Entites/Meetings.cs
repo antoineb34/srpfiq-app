@@ -8,11 +8,8 @@ using System.Threading.Tasks;
 
 namespace SRPFIQ_ApplicationCore.Entites
 {
-    public class Meetings
+    public class Meetings : BaseEntity
     {
-        [Key]
-        public int ID { get; set; }
-
         [Required]
         public int IdRequest { get; set; }
 

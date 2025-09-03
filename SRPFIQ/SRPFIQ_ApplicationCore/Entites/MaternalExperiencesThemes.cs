@@ -9,11 +9,8 @@ using System.Xml.Linq;
 
 namespace SRPFIQ_ApplicationCore.Entites
 {
-    public class MaternalExperiencesThemes
+    public class MaternalExperiencesThemes : BaseEntity
     {
-        [Key]
-        public int ID {  get; set; }
-
         [MaxLength(50)]
         [Description("Référence interne pour le SRPFIQ.")]
         public string Code { get; set; }
