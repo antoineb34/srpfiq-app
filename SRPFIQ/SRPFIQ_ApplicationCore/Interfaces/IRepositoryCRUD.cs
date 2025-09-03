@@ -1,9 +1,9 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using SRPFIQ_ApplicationCore.Entites;
 using System.Linq.Expressions;
 
 namespace SRPFIQ_ApplicationCore.Interfaces
 {
-    public interface IRepositoryCRUD<T> where T : class
+    public interface IRepositoryCRUD<T> where T : BaseEntity
     {
         Task<T?> GetByIdAsync(int id);
         Task<IEnumerable<T>> GetAllAsync(Func<IQueryable<T>, IQueryable<T>>? queryShaper = null, bool asNoTracking = true);
@@ -13,7 +13,7 @@ namespace SRPFIQ_ApplicationCore.Interfaces
         Task SaveChangesAsync();
 
         IQueryable<T> Query();
-        IQueryable<T> Query<T>() where T : class;
+        IQueryable<T> Query<T>() where T : BaseEntity;
 
         Task<T?> GetByIdAsync(int id, params Expression<Func<T, object>>[] includes);
 

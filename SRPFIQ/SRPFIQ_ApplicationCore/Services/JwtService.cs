@@ -16,7 +16,7 @@ namespace SRPFIQ_ApplicationCore.Services
         {
             var claims = new List<Claim>
             {
-                new(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
+                new(JwtRegisteredClaimNames.Sub, user.ID.ToString()),
                 new(JwtRegisteredClaimNames.UniqueName, user.UserName),
                 new(JwtRegisteredClaimNames.GivenName, user.FirstName ?? ""),
                 new(JwtRegisteredClaimNames.FamilyName, user.LastName ?? "")
