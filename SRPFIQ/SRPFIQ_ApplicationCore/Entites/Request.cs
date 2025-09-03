@@ -1,4 +1,5 @@
 ﻿using SRPFIQ_ApplicationCore.DTO;
+using SRPFIQ_ApplicationCore.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -9,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace SRPFIQ_ApplicationCore.Entites
 {
-    public class Request : BaseEntity
+    public class Request : BaseEntity, IAuditable
     {
         [Required]
         [MaxLength(25)]

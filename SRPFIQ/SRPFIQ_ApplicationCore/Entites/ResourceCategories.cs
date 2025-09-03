@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using SRPFIQ_ApplicationCore.Interfaces;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 
@@ -6,7 +7,7 @@ namespace SRPFIQ_ApplicationCore.Entites
 {
     [Description("Table qui permet de définir des catégories de ressources afin de simplifier la recherche.")]
     [Index(nameof(Name), IsUnique = true)]
-    public class ResourceCategories : BaseEntity
+    public class ResourceCategories : BaseEntity, IActivatable, IHasCreated
     {
         [Description("Nom de la catégorie.")]
         public string Name { get; set; }

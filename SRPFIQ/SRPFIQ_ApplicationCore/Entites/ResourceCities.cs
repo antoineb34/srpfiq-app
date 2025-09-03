@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using SRPFIQ_ApplicationCore.Interfaces;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 
@@ -6,7 +7,7 @@ namespace SRPFIQ_ApplicationCore.Entites
 {
     [Description("Table qui permet de définir les quartiers disponibles lors de la création/recherche d’une ressource.")]
     [Index(nameof(Name), IsUnique = true)]
-    public class ResourceCities : BaseEntity
+    public class ResourceCities : BaseEntity, IActivatable, IHasCreated
     {
         [Description("Nom du quartier.")]
         public string Name { get; set; }
