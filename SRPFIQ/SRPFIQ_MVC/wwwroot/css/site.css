@@ -33,6 +33,20 @@ th {
     background-color: var(--brand-orange);
     color: white;
 }
+
+th a, th a:hover {
+    display: block;
+    width: 100%;
+    height: 100%;
+    color: inherit;
+    padding: 8px;
+    text-decoration: none;
+}
+
+th a:hover
+{
+    text-decoration:underline;
+}
 tr:nth-child(even) {
     background-color: #f2f2f2; /* Couleur de fond pour les lignes impaires */
 }

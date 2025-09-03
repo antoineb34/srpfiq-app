@@ -10,8 +10,8 @@ namespace SRPFIQ_ApplicationCore.DTO
         public DateTime? BirthDate { get; set; }
         public int? SizeAtBirthDays { get; set; }
         public int? SizeAtBirthWeeks { get; set; }
-        public string BabyName { get; set; }
-        public string BabyGender { get; set; }
+        public string? BabyName { get; set; }
+        public string? BabyGender { get; set; }
         public int? IdBirthPlace { get; set; }
         public BirthPlaces? BirthPlaces { get; set; }
         public string? BirthPlaceOther { get; set; }

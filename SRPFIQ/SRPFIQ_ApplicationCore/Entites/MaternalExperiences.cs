@@ -31,11 +31,11 @@ namespace SRPFIQ_ApplicationCore.Entites
 
         [MaxLength(100)]
         [Description("Nom du bébé.")]
-        public string BabyName { get; set; }
+        public string? BabyName { get; set; }
 
         [MaxLength(1)]
         [Description("Sexe du bébé.")]
-        public string BabyGender  { get; set; }
+        public string? BabyGender  { get; set; }
 
         [Description("Identifiant du lieu d’accouchement.")]
         public int? IdBirthPlace { get; set; }

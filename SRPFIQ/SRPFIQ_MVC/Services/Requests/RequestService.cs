@@ -14,9 +14,9 @@ namespace SRPFIQ_MVC.Services.Requests
             _apiClient = apiClient;
         }
 
-        public async Task<PaginatedViewModel<RequestViewModel>> GetAllAsync(int start = 0, int limit = 10)
+        public async Task<PaginatedViewModel<RequestViewModel>> GetAllAsync(string mode, string sortBy, string sortDirection, int start = 0, int limit = 10)
         {
-            var url = $"api/requests?start={start}&limit={limit}";
+            var url = $"api/requests?mode={mode}&sortBy={sortBy}&sortDirection={sortDirection}&start={start}&limit={limit}";
 
             var result = await _apiClient.GetAsync<PaginatedViewModel<RequestViewModel>>(url);
 

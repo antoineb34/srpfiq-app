@@ -24,9 +24,20 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         // GET: Request
-        public async Task<IActionResult> Index(int start = 0, int limit = 10)
+        public async Task<IActionResult> Index(string mode, string sortBy, string sortDirection, int start = 0, int limit = 10)
         {
-            var requests = await _requestService.GetAllAsync(start, limit);
+            HttpContext.Session.SetString("mode", mode);
+            if (sortBy != "default")
+            {
+                HttpContext.Session.SetString("sortBy", sortBy);
+                HttpContext.Session.SetString("sortDirection", sortDirection);
+            }
+            else
+            {
+                HttpContext.Session.SetString("sortBy", "default");
+                HttpContext.Session.SetString("sortDirection", "default");
+            }
+            var requests = await _requestService.GetAllAsync(mode, sortBy, sortDirection, start, limit);
             return View(requests);
         }
 

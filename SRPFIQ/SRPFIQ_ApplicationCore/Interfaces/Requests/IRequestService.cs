@@ -5,7 +5,7 @@ namespace SRPFIQ_ApplicationCore.Interfaces.Requests
 {
     public interface IRequestService
     {
-        Task<PaginatedResponse<RequestDTO>> GetAllAsync(int start, int limit);
+        Task<PaginatedResponse<RequestDTO>> GetAllAsync(string mode, string sortBy, string sortDirection, int start, int limit);
         Task<RequestDTO?> GetByIdAsync(int id);
         Task<RequestDTO> CreateAsync(RequestDTO dto);
         Task<bool> UpdateAsync(int id, RequestDTO dto);

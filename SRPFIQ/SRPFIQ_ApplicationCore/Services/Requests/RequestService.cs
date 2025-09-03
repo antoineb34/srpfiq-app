@@ -39,7 +39,7 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
             return true;
         }
 
-        public async Task<PaginatedResponse<RequestDTO>> GetAllAsync(int start, int limit)
+        public async Task<PaginatedResponse<RequestDTO>> GetAllAsync(string mode, string sortBy, string sortDirection, int start, int limit)
         {
             var allItems = await _repositoryCRUD.GetByConditionAsync(
                 r => true,
@@ -59,7 +59,86 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
                 return dto;
             }).ToList();
 
-            var pagedItems = mappedItems.Skip(start).Take(limit).ToList();
+            // 🔍 Filtrage selon le mode
+            DateTime seuil = DateTime.Now.AddMonths(-3);
+
+            var filteredItems = mode switch
+            {
+                "terminees" => mappedItems
+                    .Where(dto => dto.IdStatus == 2 && dto.ClosedDate <= seuil)
+                    .ToList(),
+
+                _ => mappedItems
+                    .Where(dto => dto.IdStatus != 2)
+                    .ToList()
+            };
+            var sortedItems = filteredItems;
+            // 🔃 Tri dynamique
+            if (!string.IsNullOrEmpty(sortBy) && sortBy != "default")
+            {
+                switch (sortBy)
+                {
+                    case "MaternalExperiences":
+                        sortedItems = sortDirection switch
+                        {
+                            "asc" => filteredItems
+                                .OrderBy(x => {
+                                    if (x.MaternalExperiences == null || !x.MaternalExperiences.Any())
+                                        return 0;
+                                    else if (x.BirthDate == null)
+                                        return 1;
+                                    else
+                                        return 2;
+                                })
+                                .ThenBy(x => x.BirthDate)
+                                .ToList(),
+
+                            "desc" => filteredItems
+                                .OrderBy(x => {
+                                    if (x.MaternalExperiences == null || !x.MaternalExperiences.Any())
+                                        return 2;
+                                    else if (x.BirthDate == null)
+                                        return 1;
+                                    else
+                                        return 0;
+                                })
+                                .ThenByDescending(x => x.BirthDate)
+                                .ToList(),
+
+                            _ => filteredItems
+                        };
+                        break;
+                    case "Evaluation":
+                        sortedItems = sortDirection switch
+                        {
+                            "asc" => filteredItems
+                                .OrderBy(x => x.IdStatus == null ? 0 : x.IdStatus)
+                                .ToList(),
+
+                            "desc" => filteredItems
+                                .OrderByDescending(x => x.IdStatus == null ? 0 : x.IdStatus)
+                                .ToList(),
+
+                            _ => filteredItems
+                        };
+                        break;
+
+                    default:
+                        var prop = typeof(RequestDTO).GetProperty(sortBy);
+                        if (prop != null)
+                        {
+                            sortedItems = sortDirection switch
+                            {
+                                "asc" => filteredItems.OrderBy(x => prop.GetValue(x)).ToList(),
+                                "desc" => filteredItems.OrderByDescending(x => prop.GetValue(x)).ToList(),
+                                _ => filteredItems
+                            };
+                        }
+                        break;
+                }
+            }
+
+            var pagedItems = sortedItems.Skip(start).Take(limit).ToList();
 
             return new PaginatedResponse<RequestDTO>
             {
