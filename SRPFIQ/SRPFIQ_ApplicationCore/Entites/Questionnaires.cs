@@ -9,11 +9,8 @@ using System.Xml;
 
 namespace SRPFIQ_ApplicationCore.Entites
 {
-    public class Questionnaires
+    public class Questionnaires : BaseEntity
     {
-        [Key]
-        [Description("Identifiant du questionnaire.")]
-        public int ID {  get; set; }
         [MaxLength(100)]
         [Description("Terme non unique permettant à l’utilisateur de distinguer un questionnaire d’un autre.")]
         public string Name { get; set; } 

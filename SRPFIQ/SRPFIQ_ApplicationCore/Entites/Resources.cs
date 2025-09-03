@@ -7,12 +7,8 @@ namespace SRPFIQ_ApplicationCore.Entites
 {
     [Description("Table qui permet de définir la liste des ressources disponibles pour les mamans.")]
     [Index(nameof(BusNearby))]
-    public class Resources
+    public class Resources : BaseEntity
     {
-        [Key]
-        [Description("ID de la resources.")]
-        public int ID { get; set; }
-
         [MaxLength(200)]
         [Description("Nom de la resource.")]
         public string Name { get; set; }

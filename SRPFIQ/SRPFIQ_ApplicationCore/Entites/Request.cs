@@ -1,4 +1,5 @@
 ﻿using SRPFIQ_ApplicationCore.DTO;
+using SRPFIQ_ApplicationCore.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -9,11 +10,8 @@ using System.Threading.Tasks;
 
 namespace SRPFIQ_ApplicationCore.Entites
 {
-    public class Request
+    public class Request : BaseEntity, IAuditable
     {
-        [Key]
-        public int ID { get; set; }
-
         [Required]
         [MaxLength(25)]
         public string FolioNumber { get; set; }

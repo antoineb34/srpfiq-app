@@ -8,11 +8,8 @@ using System.Threading.Tasks;
 
 namespace SRPFIQ_ApplicationCore.Entites
 {
-    public class RequestNote
+    public class RequestNote : BaseEntity
     {
-        [Key]
-        public int ID { get; set; }
-
         [Required]
         public int IdRequest { get; set; }
 
