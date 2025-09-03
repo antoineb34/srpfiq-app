@@ -18,5 +18,51 @@ namespace SRPFIQ_ApplicationCore.Interfaces
         Task<T?> GetByIdAsync(int id, params Expression<Func<T, object>>[] includes);
 
         Task<IEnumerable<T>> GetByConditionAsync(Expression<Func<T, bool>> predicate, params Expression<Func<T, object>>[] includes);
+
+
+        //New functionalities for the repo.
+
+        // Get by ID (supports includes)
+        Task<T?> GetByIdAsync(
+            int id,
+            bool includeInactive = false,
+            bool NoAsTracking = false,
+            Func<IQueryable<T>, IQueryable<T>>? include = null,
+            CancellationToken ct = default);
+
+        // List with optional filtering + ordering + includes
+        Task<List<T>> ListAsync(
+            Expression<Func<T, bool>>? predicate = null,
+            Expression<Func<T, object>>? orderBy = null,
+            bool descending = false,
+            bool includeInactive = false,
+            bool NoAsTracking = false,
+            Func<IQueryable<T>, IQueryable<T>>? include = null,
+            CancellationToken ct = default);
+
+        // Paginated list with filtering + ordering + includes
+        Task<List<T>> PaginatedListAsync<TKey>(
+            Expression<Func<T, bool>>? predicate,
+            Expression<Func<T, TKey>> orderBy,
+            bool descending,
+            int skip,
+            int take,
+            bool NoAsTracking = false,
+            bool includeInactive = false,
+            Func<IQueryable<T>, IQueryable<T>>? include = null,
+            CancellationToken ct = default);
+
+        Task<bool> ExistsAsync(int id, CancellationToken ct = default);
+
+        Task<int> CountAsync(Expression<Func<T, bool>>? predicate = null,
+                     bool includeInactive = false,
+                     CancellationToken ct = default);
+
+        // Commands
+        Task<T> AddAsync(T entity, CancellationToken ct = default);
+        Task UpdateAsync(T entity, CancellationToken ct = default);
+        Task DeactivateAsync(T entity, CancellationToken ct = default);
+        Task ActivateAsync(T entity, CancellationToken ct = default);
+        Task HardDeleteAsync(T entity, CancellationToken ct = default);
     }
 }

@@ -8,11 +8,8 @@ using System.Threading.Tasks;
 
 namespace SRPFIQ_ApplicationCore.Entites
 {
-    public class UserRoles
+    public class UserRoles : BaseEntity
     {
-        [Key]
-        public int ID { get; set; }
-
         public string Name { get; set; }
 
         public bool Active { get; set; } = true;

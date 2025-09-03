@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace SRPFIQ_ApplicationCore.Entites
 {
-    public class MaternalExperiences_MaternalExperiencesThemes
+    public class MaternalExperiences_MaternalExperiencesThemes : BaseEntity
     {
         public int IdMaternalExperiences { get; set; }
         public int IdMaternalExperiencesThemes { get; set; }

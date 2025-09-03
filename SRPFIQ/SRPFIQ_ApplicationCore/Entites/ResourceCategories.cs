@@ -6,12 +6,8 @@ namespace SRPFIQ_ApplicationCore.Entites
 {
     [Description("Table qui permet de définir des catégories de ressources afin de simplifier la recherche.")]
     [Index(nameof(Name), IsUnique = true)]
-    public class ResourceCategories
+    public class ResourceCategories : BaseEntity
     {
-        [Key]
-        [Description("ID de la catégorie.")]
-        public int ID { get; set; }
-
         [Description("Nom de la catégorie.")]
         public string Name { get; set; }
 

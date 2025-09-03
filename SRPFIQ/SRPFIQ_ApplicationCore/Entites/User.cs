@@ -2,11 +2,8 @@
 
 namespace SRPFIQ_ApplicationCore.Entites
 {
-    public class User
+    public class User : BaseEntity
     {
-        [Key]
-        public int Id { get; set; }
-
         [MaxLength(200)]
         public string FirstName { get; set; }
 

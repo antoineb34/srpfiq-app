@@ -9,11 +9,8 @@ using System.Threading.Tasks;
 
 namespace SRPFIQ_ApplicationCore.Entites
 {
-    public class Request
+    public class Request : BaseEntity
     {
-        [Key]
-        public int ID { get; set; }
-
         [Required]
         [MaxLength(25)]
         public string FolioNumber { get; set; }

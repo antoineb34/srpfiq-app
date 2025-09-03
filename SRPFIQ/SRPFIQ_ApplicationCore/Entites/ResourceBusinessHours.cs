@@ -4,11 +4,8 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SRPFIQ_ApplicationCore.Entites
 {
-    public class ResourceBusinessHours
+    public class ResourceBusinessHours : BaseEntity
     {
-        [Key]
-        public int ID { get; set; }
-
         [Description("Identifiant de la ressources.")]
         public int IdResource { get; set; }
 
