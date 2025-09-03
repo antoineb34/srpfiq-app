@@ -231,9 +231,9 @@
                         {
                             <span>En cours</span>
                         }
-                    </td> 
+                    </td>
                     <td>
-                        @if(item.MaternalExperiences==null)
+                        @if (item.MaternalExperiences == null || !item.MaternalExperiences.Any())
                         {
                             <span>À faire</span>
                         }

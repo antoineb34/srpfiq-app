@@ -23,4 +23,8 @@
     <ProjectReference Include="..\SRPFIQ_ApplicationCore\SRPFIQ_ApplicationCore.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Migrations\" />
+  </ItemGroup>
+
 </Project>

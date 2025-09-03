@@ -62,7 +62,7 @@
                     </div>
                     <div class="col">
                         <select asp-for="BabyGender" class="form-select">
-                            <option disabled selected>-- Choisissez --</option>
+                            <option disabled selected>-- Choisissez le sexe--</option>
                             <option value="F">Fille</option>
                             <option value="G">Garçon</option>
                         </select>
@@ -77,7 +77,7 @@
                     </div>
                     <div class="col">
                         <select asp-for="IdBirthPlace" class="form-select" id="lieuAccouchement">
-                            <option disabled>-- Choisissez une catégorie --</option>
+                            <option disabled selected>-- Choisissez un lieu --</option>
                             @foreach (var place in ViewBag.BirthPlaces)
                             {
                                 <option value="@place.ID">@place.Name</option>

@@ -52,9 +52,9 @@ namespace SRPFIQ_ApplicationCore.DTO.Requests
         public DateTime? BirthDate { get; set; }
         public DateTime? LastMeeting { get; set; }
         public int? IdStatus { get; set; }
-        public List<MaternalExperiencesDTO> MaternalExperiences { get; set; } = new();
-        public List<MeetingsDTO> Meetings { get; set; } = new();
+        public List<MaternalExperiencesDTO>? MaternalExperiences { get; set; } = new();
+        public List<MeetingsDTO>? Meetings { get; set; } = new();
 
-        public List<QuestionnaireAnswersDTO> QuestionnaireAnswers { get; set; } = new();
+        public List<QuestionnaireAnswersDTO>? QuestionnaireAnswers { get; set; } = new();
     }
 }

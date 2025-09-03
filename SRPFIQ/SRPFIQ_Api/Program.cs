@@ -1,13 +1,14 @@
-using SRPFIQ_Infrastructure.Data;
-using Microsoft.EntityFrameworkCore;
-using SRPFIQ_Infrastructure.Extensions;
-using SRPFIQ_ApplicationCore.Extensions;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.IdentityModel.Tokens;
-using System.Text;
 using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using SRPFIQ_ApplicationCore.Extensions;
+using SRPFIQ_Infrastructure.Data;
+using SRPFIQ_Infrastructure.Extensions;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Configuration
@@ -18,6 +19,10 @@ builder.Services.AddControllers()
     {
         options.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;
     });
+builder.Services.Configure<ApiBehaviorOptions>(options =>
+{
+    options.SuppressModelStateInvalidFilter = true;
+});
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddDbContext<SRPFIQContext>(options =>
@@ -168,12 +173,6 @@ builder.Services.AddSwaggerGen(c =>
         }
     });
 });
-
-builder.Services.AddScoped<SRPFIQ_ApplicationCore.Interfaces.Requests.IRequestService, SRPFIQ_ApplicationCore.Services.Requests.RequestService>();
-builder.Services.AddScoped<SRPFIQ_ApplicationCore.Interfaces.Requests.IRequestNoteService, SRPFIQ_ApplicationCore.Services.Requests.RequestNoteService>();
-
-
-
 
 builder.Services.AddInfrastructure(builder.Configuration.GetConnectionString("ConnexionDB") ?? throw new Exception("Bad boy."));
 builder.Services.AddAppCore();

@@ -69,7 +69,7 @@ namespace SRPFIQ_MVC.Controllers
             if (!ModelState.IsValid) return View(request);
 
             await _requestService.CreateAsync(request);
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(Index), new { mode="default", sortBy= "default", sortDirection="default" });
         }
 
         // GET: Request/Edit/5

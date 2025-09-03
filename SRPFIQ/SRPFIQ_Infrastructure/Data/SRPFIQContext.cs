@@ -24,6 +24,8 @@ namespace SRPFIQ_Infrastructure.Data
         public DbSet<Meetings> Meetings { get; set; }
         public DbSet<MaternalExperiences> MaternalExperiences { get; set; }
         public DbSet<MaternalExperiencesThemes> MaternalExperiencesThemes { get; set; }
+        public DbSet<MaternalExperiences_MaternalExperiencesThemes> MaternalExperiences_MaternalExperiencesThemes { get; set; }
+
         public DbSet<MedicalNotes> MedicalNotes { get; set; }
         public DbSet<MedicalTransferReasons> MedicalTransferReasons { get; set; }
         public DbSet<BirthPlaces> BirthPlaces { get; set; }

@@ -76,8 +76,8 @@ namespace SRPFIQ_ApplicationCore.Entites
         [NotMapped]
         public DateTime? LastMeeting { get; set; }
         public ICollection<MaternalExperiences> MaternalExperiences { get; set; }
-        public ICollection<Meetings> Meetings { get; set; } = new List<Meetings>();
-        public ICollection<QuestionnaireAnswers> QuestionnaireAnswers { get; set; }
+        public ICollection<Meetings>? Meetings { get; set; } = new List<Meetings>();
+        public ICollection<QuestionnaireAnswers>? QuestionnaireAnswers { get; set; }
 
     }
 }

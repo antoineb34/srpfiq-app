@@ -92,9 +92,9 @@ namespace SRPFIQ_MVC.Models.Request
         public DateTime? LastMeeting { get; set; }
         public DateTime? BirthDate { get; set; }
         public int? IdStatus { get; set; }
-        public List<MaternalExperiencesDTO> MaternalExperiences { get; set; }
-        public List<MeetingsDTO> Meetings { get; set; } = new();
-        public List<QuestionnaireAnswersDTO> QuestionnaireAnswers { get; set; }
+        public List<MaternalExperiencesDTO>? MaternalExperiences { get; set; }
+        public List<MeetingsDTO>? Meetings { get; set; } = new();
+        public List<QuestionnaireAnswersDTO>? QuestionnaireAnswers { get; set; }
 
     }
 }
