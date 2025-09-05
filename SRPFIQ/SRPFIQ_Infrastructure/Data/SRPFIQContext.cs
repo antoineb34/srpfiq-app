@@ -59,19 +59,6 @@ namespace SRPFIQ_Infrastructure.Data
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            foreach (var et in modelBuilder.Model.GetEntityTypes())
-            {
-                if (typeof(IActivatable).IsAssignableFrom(et.ClrType))
-                {
-                    var p = Expression.Parameter(et.ClrType, "x");
-                    var body = Expression.Equal(
-                        Expression.Property(p, nameof(IActivatable.Active)),
-                        Expression.Constant(true)
-                    );
-                    et.SetQueryFilter(Expression.Lambda(body, p));
-                }
-            }
-            
             base.OnModelCreating(modelBuilder);
 
             foreach (var et in modelBuilder.Model.GetEntityTypes())

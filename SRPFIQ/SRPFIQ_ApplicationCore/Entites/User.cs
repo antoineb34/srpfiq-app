@@ -1,8 +1,9 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using SRPFIQ_ApplicationCore.Interfaces;
 
 namespace SRPFIQ_ApplicationCore.Entites
 {
-    public class User : BaseEntity
+    public class User : BaseEntity, IActivatable
     {
         [MaxLength(200)]
         public string FirstName { get; set; }
