@@ -39,7 +39,7 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
             return true;
         }
 
-        public async Task<PaginatedResponse<RequestDTO>> GetAllAsync(string mode, string sortBy, string sortDirection, int start, int limit)
+        public async Task<PaginatedResponse<RequestDTO>> GetAllAsync(string mode, string sortBy, string sortDirection, int start, int limit, Dictionary<string, string> search = null)
         {
             var allItems = await _repositoryCRUD.GetByConditionAsync(
                 r => true,
@@ -72,7 +72,49 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
                     .Where(dto => dto.IdStatus != 2)
                     .ToList()
             };
-            var sortedItems = filteredItems;
+
+            var searchedItems = filteredItems;
+            if (search != null)
+            {
+                foreach (var item in search)
+                {
+                    var key = item.Key;
+                    var value = item.Value;
+
+                    switch(key)
+                    {
+                        case "evalStatus":
+                            key = "IdStatus";
+                            break;
+                        case "requestStatus":
+                            key = "Status";
+                            break;
+                    }
+
+                    searchedItems = filteredItems.Where(x =>
+                    {
+                        var prop = x.GetType().GetProperty(key);
+                        if (prop == null) return false;
+
+                        var propValue = prop.GetValue(x)?.ToString();
+
+                        if (key == "lastName" || key == "firstName")
+                        {
+                            return propValue.Contains(value, StringComparison.InvariantCultureIgnoreCase);
+                        }
+
+                        // Cas spécifique : si valeur du filtre est "0", on veut que la propriété soit null
+                        if (key == "IdStatus" || key == "MaternalExperiences" && value == "0")
+                        {
+                            return propValue == null;
+                        }
+
+                        return propValue?.ToLowerInvariant() == value.ToLowerInvariant();
+                    })
+                    .ToList(); 
+                }
+            }
+                var sortedItems = searchedItems;
             // 🔃 Tri dynamique
             if (!string.IsNullOrEmpty(sortBy) && sortBy != "default")
             {
@@ -81,7 +123,7 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
                     case "MaternalExperiences":
                         sortedItems = sortDirection switch
                         {
-                            "asc" => filteredItems
+                            "asc" => searchedItems
                                 .OrderBy(x => {
                                     if (x.MaternalExperiences == null || !x.MaternalExperiences.Any())
                                         return 0;
@@ -93,7 +135,7 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
                                 .ThenBy(x => x.BirthDate)
                                 .ToList(),
 
-                            "desc" => filteredItems
+                            "desc" => searchedItems
                                 .OrderBy(x => {
                                     if (x.MaternalExperiences == null || !x.MaternalExperiences.Any())
                                         return 2;

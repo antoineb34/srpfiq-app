@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using SRPFIQ_ApplicationCore.DTO.Requests;
 using SRPFIQ_ApplicationCore.Interfaces.Requests;
+using SRPFIQ_MVC.Models.Request;
 
 namespace SRPFIQ_API.Controllers
 {
@@ -17,9 +18,15 @@ namespace SRPFIQ_API.Controllers
 
         //api/Request
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<RequestDTO>>> GetAll(string mode, string sortBy, string sortDirection, int start = 0, int limit = 10)
+        public async Task<ActionResult<IEnumerable<RequestDTO>>> GetAll(string mode, string sortBy, string sortDirection, int start = 0, int limit = 10, [FromQuery] Dictionary<string, string> search = null)
         {
-            var result = await _requestService.GetAllAsync(mode, sortBy, sortDirection, start, limit);
+            var excludedKeys = new[] { "mode", "sortBy", "sortDirection", "start", "limit" };
+
+            var filteredSearch = search?
+                .Where(kvp => !excludedKeys.Contains(kvp.Key, StringComparer.OrdinalIgnoreCase))
+                .ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
+
+            var result = await _requestService.GetAllAsync(mode, sortBy, sortDirection, start, limit, filteredSearch);
             return Ok(result);
         }
 
