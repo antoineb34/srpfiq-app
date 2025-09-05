@@ -1,4 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.WebUtilities;
+using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Interfaces.Meeting;
 using SRPFIQ_MVC.Interfaces.Requests;
@@ -37,9 +39,17 @@ namespace SRPFIQ_MVC.Controllers
                 HttpContext.Session.SetString("sortBy", "default");
                 HttpContext.Session.SetString("sortDirection", "default");
             }
-            var requests = await _requestService.GetAllAsync(mode, sortBy, sortDirection, start, limit);
+
+            IFormCollection form = new FormCollection(new Dictionary<string, Microsoft.Extensions.Primitives.StringValues>());
+            if (Request.Method == "POST" && Request.HasFormContentType)
+            {
+                 form = Request.Form;
+            }
+
+            var requests = await _requestService.GetAllAsync(form, mode, sortBy, sortDirection, start, limit);
             return View(requests);
         }
+
 
         // GET: Request/Details/5
         public async Task<IActionResult> Details(int id)
