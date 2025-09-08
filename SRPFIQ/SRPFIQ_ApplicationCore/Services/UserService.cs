@@ -23,15 +23,6 @@ namespace SRPFIQ_ApplicationCore.Services
         {
             ArgumentNullException.ThrowIfNull(dto);
 
-            if (string.IsNullOrWhiteSpace(dto.UserName))
-                throw new ArgumentException("Username is required.", nameof(dto));
-
-            if (string.IsNullOrWhiteSpace(dto.Password))
-                throw new ArgumentException("Password is required.", nameof(dto));
-
-            if (dto.UserRoleIds == null || dto.UserRoleIds.Count == 0)
-                throw new ArgumentException("At least one role is required.", nameof(dto));
-
             var exists = await _repositoryUser.Query()
                 .AnyAsync(u => u.UserName == dto.UserName);
             if (exists)
