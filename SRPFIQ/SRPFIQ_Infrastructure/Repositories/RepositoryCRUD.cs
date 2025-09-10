@@ -39,6 +39,7 @@ namespace SRPFIQ_Infrastructure.Repositories
         public async Task AddAsync(T entity)
         {
             await _dbSet.AddAsync(entity);
+            await _context.SaveChangesAsync();
         }
 
         public async Task UpdateAsync(T entity)
@@ -105,32 +106,17 @@ namespace SRPFIQ_Infrastructure.Repositories
             return await q.FirstOrDefaultAsync(e => e.ID == id, ct);
         }
 
-        public async Task<List<T>> ListAsync(
-            Expression<Func<T, bool>>? predicate = null,
-            Expression<Func<T, object>>? orderBy = null,
-            bool descending = false,
-            bool asNoTracking = false,
-            Func<IQueryable<T>, IQueryable<T>>? include = null,
-            CancellationToken ct = default)
+        public async Task<List<TResult>> ListAsync<TResult>(
+        Expression<Func<T, bool>>? predicate,
+        Expression<Func<T, TResult>> selector,
+        bool asNoTracking = true,
+        CancellationToken ct = default)
         {
             IQueryable<T> q = _dbSet;
-
-            if (predicate != null)
-                q = q.Where(predicate);
-
-            if (include != null)
-                q = include(q);
-
-            if (orderBy != null)
-                q = descending ? q.OrderByDescending(orderBy) : q.OrderBy(orderBy);
-
-            if (asNoTracking)
-                q = q.AsNoTracking();
-
-            return await q.ToListAsync(ct);
+            if (asNoTracking) q = q.AsNoTracking();
+            if (predicate != null) q = q.Where(predicate);
+            return await q.Select(selector).ToListAsync(ct);
         }
-
-
 
         public async Task<List<T>> PaginatedListAsync<TKey>(
             Expression<Func<T, bool>>? predicate,

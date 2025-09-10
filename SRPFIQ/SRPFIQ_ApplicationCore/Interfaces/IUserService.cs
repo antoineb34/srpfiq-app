@@ -6,7 +6,7 @@ namespace SRPFIQ_ApplicationCore.Interfaces
     {
         Task<IEnumerable<UserDTO>> GetAllAsync();
         Task<UserDTO?> GetByIdAsync(int id);
-        Task<UserDTO> CreateAsync(UserCreateDTO dto, CancellationToken ct);
+        Task<UserDTO?> CreateAsync(UserCreateDTO dto, CancellationToken ct);
         Task<UserDTO> UpdateAsync(int id, UserUpdateDTO dto);
         Task<bool> DeactivateAsync(int id);
         Task<bool> ActivateAsync(int id);

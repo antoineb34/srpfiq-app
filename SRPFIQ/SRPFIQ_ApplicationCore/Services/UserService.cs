@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using SRPFIQ_ApplicationCore.DTO.Users;
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_ApplicationCore.Interfaces;
+using SRPFIQ_ApplicationCore.Exceptions;
 
 namespace SRPFIQ_ApplicationCore.Services
 {
@@ -19,30 +20,28 @@ namespace SRPFIQ_ApplicationCore.Services
         private readonly IPasswordHasher<User> _passwordHasher = passwordHasher;
         private readonly IMapper _mapper = mapper;
 
-        public async Task<UserDTO> CreateAsync(UserCreateDTO dto, CancellationToken ct)
+        public async Task<UserDTO?> CreateAsync(UserCreateDTO dto, CancellationToken ct)
         {
             var username = dto.UserName.Trim();
             var normalized = username.ToLowerInvariant();
 
-            var exists = await _repositoryUser.ExistsAsync(u => u.UserName.ToLower() == normalized, ct);
+            var exists = await _repositoryUser.ExistsAsync(predicate: u => u.UserName.ToLower() == normalized, ct: ct);
 
             if (exists)
-                return null;
+                throw new BusinessRuleException("Invalid username or password.");
 
             var roleIds = dto.UserRoleIds.Distinct().ToList();
-            var roles = await _repositoryRoles.Query()
-                .Where(r => roleIds.Contains(r.ID))
-                .ToListAsync();
+            var roles = await _repositoryRoles.ListAsync(predicate: u => u.Active, ct: ct);
 
-            if (roles.Count != roleIds.Count)
-                return null;
+            var roless = roles.Select(r => r.ID).ToList();
+            if(!roleIds.All(roless.Contains))
+                throw new BusinessRuleException("Invalid roles provided.");
 
             var user = _mapper.Map<User>(dto);
             user.PasswordHash = _passwordHasher.HashPassword(user, dto.Password);
             user.Roles = roles;
 
             await _repositoryUser.AddAsync(user);
-            await _repositoryUser.SaveChangesAsync();
 
             return _mapper.Map<UserDTO>(user);
         }

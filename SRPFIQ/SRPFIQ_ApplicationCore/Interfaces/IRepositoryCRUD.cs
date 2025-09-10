@@ -37,6 +37,12 @@ namespace SRPFIQ_ApplicationCore.Interfaces
             bool NoAsTracking = false,
             Func<IQueryable<T>, IQueryable<T>>? include = null,
             CancellationToken ct = default);
+        
+            Task<List<TResult>> ListAsync<TResult>(
+                Expression<Func<T, bool>>? predicate,
+                Expression<Func<T, TResult>> selector,
+                bool asNoTracking = true,
+                CancellationToken ct = default);
 
         // Paginated list with filtering + ordering + includes
         Task<List<T>> PaginatedListAsync<TKey>(
