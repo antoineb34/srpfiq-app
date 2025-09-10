@@ -1,4 +1,5 @@
-﻿using SRPFIQ_ApplicationCore.DTO.Pagination;
+﻿using SRPFIQ_ApplicationCore.DTO.CloseRequest;
+using SRPFIQ_ApplicationCore.DTO.Pagination;
 using SRPFIQ_ApplicationCore.DTO.Requests;
 
 namespace SRPFIQ_ApplicationCore.Interfaces.Requests
@@ -11,5 +12,6 @@ namespace SRPFIQ_ApplicationCore.Interfaces.Requests
         Task<RequestDTO> CreateAsync(RequestDTO dto);
         Task<bool> UpdateAsync(int id, RequestDTO dto);
         Task<bool> DeleteAsync(int id);
+        Task<bool> CloseRequestAsync(int id, CloseRequestDTO dto);
     }
 }

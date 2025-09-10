@@ -13,5 +13,6 @@ namespace SRPFIQ_MVC.Interfaces.Requests
         Task<RequestViewModel> CreateAsync(RequestViewModel request);
         Task<RequestViewModel> UpdateAsync(int id, RequestViewModel request);
         Task DeleteAsync(int id);
+        Task<RequestViewModel> CloseRequestAsync(int id, RequestViewModel request);
     }
 }

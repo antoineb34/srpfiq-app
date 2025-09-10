@@ -78,8 +78,9 @@
             <div class="col-sm-1">
                 @if(Model.ClosedDate==null)
                 {
-                    <form id="myForm" asp-action="cloturerDemande" method="post">
-                        <button type="button" class="btn btn-outline-danger">
+                    <form id="myForm" asp-action="CloseRequest" method="post">
+                        <input type="hidden" value="@Model.ID" name="id"/>
+                        <button type="submit" class="btn btn-outline-danger">
                             <span class="bi bi-folder-x"></span>
                         </button>
                     </form>

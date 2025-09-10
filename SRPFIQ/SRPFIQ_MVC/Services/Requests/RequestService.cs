@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.WebUtilities;
+using SRPFIQ_ApplicationCore.DTO.Requests;
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Interfaces.Requests;
@@ -110,7 +111,10 @@ namespace SRPFIQ_MVC.Services.Requests
             await _apiClient.DeleteAsync($"api/requests/{id}");
         }
 
-        
+        public async Task<RequestViewModel> CloseRequestAsync(int id, RequestViewModel request)
+        {
+            return await _apiClient.PutAsync<RequestViewModel, RequestViewModel>($"api/requests/Close/{id}", request);
+        }
     }
 }
 

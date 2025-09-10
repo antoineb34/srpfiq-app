@@ -2,6 +2,7 @@
 using AutoMapper.QueryableExtensions;
 using Microsoft.EntityFrameworkCore;
 using SRPFIQ_ApplicationCore.DTO;
+using SRPFIQ_ApplicationCore.DTO.CloseRequest;
 using SRPFIQ_ApplicationCore.DTO.Pagination;
 using SRPFIQ_ApplicationCore.DTO.QuestionnaireAnswers;
 using SRPFIQ_ApplicationCore.DTO.Requests;
@@ -55,7 +56,7 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
             if (mode == "terminees")
             {
                 DateTime seuil = DateTime.Now.AddMonths(-3);
-                query = query.Where(r => r.ClosedDate != null && r.ClosedDate <= seuil);
+                query = query.Where(r => r.ClosedDate != null && r.ClosedDate >= seuil);
             }
             else
             {
@@ -274,6 +275,19 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
         {
             var request = await _repositoryCRUD.GetByIdAsync(id);
             if (request == null) return false;
+
+            _mapper.Map(dto, request);
+            await _repositoryCRUD.UpdateAsync(request);
+            await _repositoryCRUD.SaveChangesAsync();
+            return true;
+        }
+
+        public async Task<bool>CloseRequestAsync(int id, CloseRequestDTO dto)
+        {
+            var request = await _repositoryCRUD.GetByIdAsync(id);
+            if (request == null) return false;
+
+            request.ClosedDate = DateTime.Now;
 
             _mapper.Map(dto, request);
             await _repositoryCRUD.UpdateAsync(request);

@@ -171,8 +171,8 @@
                             direction = sortBy != "ID" ? "asc" : @newSortDirection;
                             newSortBy = sortBy == "ID" && newSortDirection == "default" ? "default" : "ID";              
                         }
-                        <div class="d-flex align-items-center">
-                            <a asp-controller="Request" asp-action="Search" asp-route-sortBy="@newSortBy" asp-route-sortDirection="@direction">@Html.DisplayNameFor(model => sample.ID)</a>
+                        
+                        <a class="d-flex align-items-center" asp-controller="Request" asp-action="Search" asp-route-sortBy="@newSortBy" asp-route-sortDirection="@direction">@Html.DisplayNameFor(model => sample.ID)
                       
                             @if (sortBy == "ID")
                             {
@@ -182,7 +182,7 @@
                             {
                                 <span class="@neutralSortIcon"></span>
                             }
-                        </div>
+                        </a>
                     </th>
            
                     <th>
@@ -190,8 +190,8 @@
                             direction = sortBy != "FullName" ? "asc" : @newSortDirection;
                             newSortBy = sortBy == "FullName" && newSortDirection == "default" ? "default" : "FullName";
                         }
-                        <div class="d-flex align-items-center">
-                            <a asp-controller="Request" asp-action="Search" asp-route-sortBy="@newSortBy" asp-route-sortDirection="@direction">@Html.DisplayNameFor(model => sample.FullName)</a>
+                        
+                        <a class="d-flex align-items-center" asp-controller="Request" asp-action="Search" asp-route-sortBy="@newSortBy" asp-route-sortDirection="@direction">@Html.DisplayNameFor(model => sample.FullName)
                             @if (sortBy == "FullName")
                             {
                                 <span class="@sortIcon"></span>
@@ -200,15 +200,15 @@
                             {
                                 <span class="@neutralSortIcon"></span>
                             }
-                        </div>
+                        </a>
                     </th>          
                     <th>
                         @{ 
                              direction = sortBy != "EstimatedDeliveryDate" ? "asc" : @newSortDirection;
                             newSortBy = sortBy == "EstimatedDeliveryDate" && newSortDirection == "default" ? "default" : "EstimatedDeliveryDate";
                         }
-                        <div class="d-flex align-items-center">
-                            <a asp-controller="Request" asp-action="Search" asp-route-sortBy="@newSortBy" asp-route-sortDirection="@direction">@Html.DisplayNameFor(model => sample.EstimatedDeliveryDate)</a>
+                        
+                        <a class="d-flex align-items-center" asp-controller="Request" asp-action="Search" asp-route-sortBy="@newSortBy" asp-route-sortDirection="@direction">@Html.DisplayNameFor(model => sample.EstimatedDeliveryDate)
                             @if (sortBy == "EstimatedDeliveryDate")
                             {
                                 <span class="@sortIcon"></span>
@@ -217,15 +217,15 @@
                             {
                                 <span class="@neutralSortIcon"></span>
                             }
-                        </div>
+                        </a>
                     </th>
                     <th>
                         @{
                             direction = sortBy != "NbChilds" ? "asc" : @newSortDirection;
                             newSortBy = sortBy == "NbChilds" && newSortDirection == "default" ? "default" : "NbChilds";
                         }
-                        <div class="d-flex align-items-center">
-                            <a asp-controller="Request" asp-action="Search" asp-route-sortBy="@newSortBy" asp-route-sortDirection="@direction">@Html.DisplayNameFor(model => sample.NbChilds)</a>
+                        
+                        <a class="d-flex align-items-center" asp-controller="Request" asp-action="Search" asp-route-sortBy="@newSortBy" asp-route-sortDirection="@direction">@Html.DisplayNameFor(model => sample.NbChilds)
                             @if (sortBy == "NbChilds")
                             {
                                 <span class="@sortIcon"></span>
@@ -234,15 +234,15 @@
                             {
                                 <span class="@neutralSortIcon"></span>
                             }
-                        </div>
+                        </a>
                     </th>
                     <th>
                         @{
                             direction = sortBy != "LastMeeting" ? "asc" : @newSortDirection;
                             newSortBy = sortBy == "LastMeeting" && newSortDirection == "default" ? "default" : "LastMeeting";
                         }
-                        <div class="d-flex align-items-center">
-                            <a asp-controller="Request" asp-action="Search" asp-route-sortBy="@newSortBy" asp-route-sortDirection="@direction">@Html.DisplayNameFor(model => sample.LastMeeting)</a>
+                        
+                        <a class="d-flex align-items-center" asp-controller="Request" asp-action="Search" asp-route-sortBy="@newSortBy" asp-route-sortDirection="@direction">@Html.DisplayNameFor(model => sample.LastMeeting)
                             @if (sortBy == "LastMeeting")
                             {
                                 <span class="@sortIcon"></span>
@@ -251,15 +251,15 @@
                             {
                                 <span class="@neutralSortIcon"></span>
                             }
-                        </div>
-                        </th>
+                        </a>
+                    </th>
                     <th>
                         @{
                             direction = sortBy != "Evaluation" ? "asc" : @newSortDirection;
                             newSortBy = sortBy == "Evaluation" && newSortDirection == "default" ? "default" : "Evaluation";
                         }
-                        <div class="d-flex align-items-center">
-                            <a asp-controller="Request" asp-action="Search" asp-route-sortBy="@newSortBy" asp-route-sortDirection="@direction">Évaluation</a>
+                        
+                        <a class="d-flex align-items-center" asp-controller="Request" asp-action="Search" asp-route-sortBy="@newSortBy" asp-route-sortDirection="@direction">Évaluation
                             @if (sortBy == "Evaluation")
                             {
                                 <span class="@sortIcon"></span>
@@ -268,15 +268,15 @@
                             {
                                 <span class="@neutralSortIcon"></span>
                             }
-                        </div>
+                        </a>
                     </th>
                     <th>
                         @{ 
                             direction = sortBy != "MaternalExperiences" ? "asc" : @newSortDirection;
                             newSortBy = sortBy == "MaternalExperiences" && newSortDirection == "default" ? "default" : "MaternalExperiences";
                         }
-                        <div class="d-flex align-items-center">
-                            <a asp-controller="Request" asp-action="Search" asp-route-sortBy="@newSortBy" asp-route-sortDirection="@direction">Vécu maternel</a>
+                        
+                        <a class="d-flex align-items-center" asp-controller="Request" asp-action="Search" asp-route-sortBy="@newSortBy" asp-route-sortDirection="@direction">Vécu maternel
                             @if (sortBy == "MaternalExperiences")
                             {
                                 <span class="@sortIcon"></span>
@@ -285,15 +285,15 @@
                             {
                                 <span class="@neutralSortIcon"></span>
                             }
-                        </div>
+                        </a>
                     </th>
                     <th>
                         @{ 
                             direction = sortBy != "Status" ? "asc" : @newSortDirection;
                             newSortBy = sortBy == "Status" && newSortDirection == "default" ? "default" : "Status";
                         }
-                        <div class="d-flex align-items-center">
-                            <a asp-controller="Request" asp-action="Search" asp-route-sortBy="@newSortBy" asp-route-sortDirection="@direction">Statut</a>
+                        
+                        <a class="d-flex align-items-center" asp-controller="Request" asp-action="Search" asp-route-sortBy="@newSortBy" asp-route-sortDirection="@direction">Statut
                             @if (sortBy == "Status")
                             {
                                 <span class="@sortIcon"></span>
@@ -302,15 +302,15 @@
                             {
                                 <span class="@neutralSortIcon"></span>
                             }
-                        </div>
+                        </a>
                     </th>
                     <th>
                         @{ 
                             direction = sortBy != "Username" ? "asc" : @newSortDirection;
                             newSortBy = sortBy == "Username" && newSortDirection == "default" ? "default" : "Username";
                         }
-                        <div class="d-flex align-items-center">
-                            <a asp-controller="Request" asp-action="Search" asp-route-sortBy="@newSortBy" asp-route-sortDirection="@direction">Bénévoles</a>
+                        
+                        <a class="d-flex align-items-center" asp-controller="Request" asp-action="Search" asp-route-sortBy="@newSortBy" asp-route-sortDirection="@direction">Bénévoles
                             @if (sortBy == "Username")
                             {
                                 <span class="@sortIcon"></span>
@@ -319,7 +319,7 @@
                             {
                                 <span class="@neutralSortIcon"></span>
                             }
-                        </div>
+                        </a>
                     </th>
                     <th></th>
                 </tr>
@@ -387,7 +387,8 @@
                         </td>
                         <td>
                             @Html.ActionLink("Consulter", "Details", new { id = item.ID }) |
-                            @Html.ActionLink("Ajouter une intervention médicale", "Create", "MedicalNotes", new { idRequest = item.ID })
+                            @Html.ActionLink("Rapport d'autonomie", "Details", "QuestionnaireAnswers", new { idRequest = item.ID }) |
+                            @Html.ActionLink("Rapport de temps", "Details", "Meetings", new { idRequest = item.ID })
                         </td>
                     </tr>
                 }

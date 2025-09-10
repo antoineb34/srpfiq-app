@@ -115,8 +115,16 @@ namespace SRPFIQ_MVC.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [HttpPost]
+        public async Task<ActionResult> CloseRequest(int id, RequestViewModel request)
+        {
+            await _requestService.CloseRequestAsync(id, request);
+            var url = Url.Action("Details", "Request", new { id = id });
+            return Redirect(url);
+        }
+
         // GET: Request/Delete/5
-        public async Task<IActionResult> Delete(int id)
+        public async Task<ActionResult> Delete(int id)
         {
             var request = await _requestService.GetByIdAsync(id);
             if (request == null) return NotFound();

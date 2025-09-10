@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
+using SRPFIQ_ApplicationCore.DTO.CloseRequest;
 using SRPFIQ_ApplicationCore.DTO.Requests;
 using SRPFIQ_ApplicationCore.Interfaces.Requests;
 using SRPFIQ_MVC.Models.Request;
@@ -104,8 +105,18 @@ namespace SRPFIQ_API.Controllers
             return NoContent();
         }
 
+        [HttpPut("Close/{id}")]
+        public async Task<ActionResult> CloseRequest(int id, CloseRequestDTO dto)
+        {
+            var updated = await _requestService.CloseRequestAsync(id, dto);
+            if (!updated)
+                return NotFound();
+
+            return NoContent();
+        }
+
         [HttpDelete("{id}")]
-        public async Task<IActionResult> Delete(int id)
+        public async Task<ActionResult> Delete(int id)
         {
             var deleted = await _requestService.DeleteAsync(id);
             if (!deleted)
