@@ -18,44 +18,59 @@ namespace SRPFIQ_MVC.Services.Requests
             _httpContextAccessor = httpContextAccessor;
         }
 
-        public async Task<PaginatedViewModel<RequestViewModel>> GetAllAsync(IFormCollection search, string mode, string sortBy, string sortDirection, int start = 0, int limit = 10)
+        public async Task<PaginatedViewModel<RequestViewModel>> GetAllAsync(string mode, string sortBy, string sortDirection, int start = 0, int limit = 10)
         {
-            if (search.Count()>0)
+            var url = $"api/requests?mode={mode}&sortBy={sortBy}&sortDirection={sortDirection}&start={start}&limit={limit}";
+            
+            var result = await _apiClient.GetAsync<PaginatedViewModel<RequestViewModel>>(url);
+
+            if (result == null)
             {
-                var lastName = search["lastName"];
-                var firstName = search["firstName"];
+                return new PaginatedViewModel<RequestViewModel>
+                {
+                    Items = Array.Empty<RequestViewModel>(),
+                    Start = start,
+                    Limit = limit,
+                    TotalCount = 0
+                };
+            }
+
+            return result;
+        }
+        public async Task<PaginatedViewModel<RequestViewModel>> GetSearchAsync(IFormCollection search, string mode, string sortBy, string sortDirection, int start = 0, int limit = 10)
+        {
+            if (search.Count() > 0)
+            {
+                var folioNumber = search["FolioNumber"];
+                var lastName = search["LastName"];
+                var firstName = search["FirstName"];
                 var evalStatus = search["evalStatus"];
                 var requestStatus = search["requestStatus"];
-                var maternalExperiences = search["maternalExperiences"];
-                var userId = search["volunteerId"];
+                var maternalExperiences = search["MaternalExperiences"];
+                var userId = search["user"];
 
                 // Ajouter dynamiquement les filtres du formulaire
-                if (!string.IsNullOrWhiteSpace(search["lastName"]))
-                    _httpContextAccessor.HttpContext.Session.SetString("lastName", lastName);
+                
+                _httpContextAccessor.HttpContext.Session.SetString("FolioNumber", folioNumber);
 
-                if (!string.IsNullOrWhiteSpace(search["firstName"]))
-                    _httpContextAccessor.HttpContext.Session.SetString("firstName", firstName);
+                _httpContextAccessor.HttpContext.Session.SetString("LastName", lastName);
 
-                if (!string.IsNullOrEmpty(search["evalStatus"]))
-                    _httpContextAccessor.HttpContext.Session.SetString("evalStatus", evalStatus);
+                _httpContextAccessor.HttpContext.Session.SetString("FirstName", firstName);
 
-                if (!string.IsNullOrEmpty(search["user"]))
-                    _httpContextAccessor.HttpContext.Session.SetString("user", userId);
+                _httpContextAccessor.HttpContext.Session.SetString("evalStatus", evalStatus);
 
-                if (!string.IsNullOrEmpty(search["requestStatus"]))
-                    _httpContextAccessor.HttpContext.Session.SetString("requestStatus", requestStatus);
+                _httpContextAccessor.HttpContext.Session.SetString("user", userId);
 
-                if (!string.IsNullOrEmpty(search["maternalExperience"]))
-                    _httpContextAccessor.HttpContext.Session.SetString("maternalExperience", maternalExperiences);
+                _httpContextAccessor.HttpContext.Session.SetString("requestStatus", requestStatus);
 
+                _httpContextAccessor.HttpContext.Session.SetString("MaternalExperiences", maternalExperiences);
             }
-            
 
             var queryParams = search?
                 .ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
 
-            var url = $"api/requests?mode={mode}&sortBy={sortBy}&sortDirection={sortDirection}&start={start}&limit={limit}";
-            
+            var url = $"api/requests/search?mode={mode}&sortBy={sortBy}&sortDirection={sortDirection}&start={start}&limit={limit}";
+
             url = QueryHelpers.AddQueryString(url, queryParams);
 
             var result = await _apiClient.GetAsync<PaginatedViewModel<RequestViewModel>>(url);

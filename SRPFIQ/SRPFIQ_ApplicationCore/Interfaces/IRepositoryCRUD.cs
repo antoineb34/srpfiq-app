@@ -16,9 +16,8 @@ namespace SRPFIQ_ApplicationCore.Interfaces
         IQueryable<T> Query<T>() where T : BaseEntity;
 
         Task<T?> GetByIdAsync(int id, params Expression<Func<T, object>>[] includes);
-
-        Task<IEnumerable<T>> GetByConditionAsync(Expression<Func<T, bool>> predicate, params Expression<Func<T, object>>[] includes);
-
+        Task<IQueryable<T>> GetByConditionAsync(Expression<Func<T, bool>> predicate, params Expression<Func<T, object>>[] includes);
+        //Task<IEnumerable<T>> GetByConditionAsync(Expression<Func<T, bool>> predicate, params Expression<Func<T, object>>[] includes);
 
         //New functionalities for the repo.
 

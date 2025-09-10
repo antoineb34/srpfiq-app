@@ -66,13 +66,13 @@ main {
 }
 
 /* Navbar Branding */
-.navbar-custom {
-  background-color: var(--brand-orange);
+.navbar-custom{
+    background-color: var(--brand-orange);
 }
 
 .navbar-custom .navbar-brand,
 .navbar-custom .nav-link {
-  color: #fff;
+    color: #fff;
 }
 
 .navbar-custom .nav-link:hover {
