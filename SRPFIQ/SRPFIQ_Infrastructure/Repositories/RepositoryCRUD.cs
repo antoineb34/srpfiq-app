@@ -108,35 +108,15 @@ namespace SRPFIQ_Infrastructure.Repositories
             return Task.FromResult(query.Where(predicate));
         }
 
-
-
-        private IQueryable<T> ApplyActiveFilter(IQueryable<T> query, bool includeInactive)
-        {
-            if (_isActivatable && !includeInactive)
-            {
-                query = query.Where(e => EF.Property<bool>(e, "Active"));
-            }
-            return query;
-        }
-
-        private static IQueryable<T> ApplyIncludes(IQueryable<T> query, Func<IQueryable<T>, IQueryable<T>>? include)
-        {
-            return include is null ? query : include(query);
-        }
-
         public async Task<T?> GetByIdAsync(
             int id,
-            bool includeInactive = false,
             bool noAsTracking = false,
             Func<IQueryable<T>, IQueryable<T>>? include = null,
             CancellationToken ct = default)
         {
-            IQueryable<T> q = ApplyActiveFilter(_dbSet, includeInactive);
-            q = ApplyIncludes(q, include);
-
-            if (noAsTracking)
-                q = q.AsNoTracking();
-
+            IQueryable<T> q = _dbSet;
+            if (include != null) q = include(q);
+            if (noAsTracking) q = q.AsNoTracking();
             return await q.FirstOrDefaultAsync(e => e.ID == id, ct);
         }
 
@@ -144,26 +124,27 @@ namespace SRPFIQ_Infrastructure.Repositories
             Expression<Func<T, bool>>? predicate = null,
             Expression<Func<T, object>>? orderBy = null,
             bool descending = false,
-            bool includeInactive = false,
-            bool AsNoTracking = false,
+            bool asNoTracking = false,
             Func<IQueryable<T>, IQueryable<T>>? include = null,
             CancellationToken ct = default)
         {
-            IQueryable<T> q = ApplyActiveFilter(_dbSet, includeInactive);
+            IQueryable<T> q = _dbSet;
 
             if (predicate != null)
                 q = q.Where(predicate);
 
-            q = ApplyIncludes(q, include);
+            if (include != null)
+                q = include(q);
 
             if (orderBy != null)
                 q = descending ? q.OrderByDescending(orderBy) : q.OrderBy(orderBy);
 
-            if (AsNoTracking)
+            if (asNoTracking)
                 q = q.AsNoTracking();
 
             return await q.ToListAsync(ct);
         }
+
 
 
         public async Task<List<T>> PaginatedListAsync<TKey>(
@@ -172,39 +153,45 @@ namespace SRPFIQ_Infrastructure.Repositories
             bool descending,
             int skip,
             int take,
-            bool includeInactive = false,
             bool noAsTracking = false,
             Func<IQueryable<T>, IQueryable<T>>? include = null,
             CancellationToken ct = default)
         {
-            IQueryable<T> q = ApplyActiveFilter(_dbSet, includeInactive);
+            IQueryable<T> q = _dbSet;
 
             if (predicate != null)
                 q = q.Where(predicate);
 
-            q = ApplyIncludes(q, include);
+            if (include != null)
+                q = include(q);
+
             q = descending ? q.OrderByDescending(orderBy) : q.OrderBy(orderBy);
 
-            if (noAsTracking)           
+            if (noAsTracking)
                 q = q.AsNoTracking();
 
             return await q.Skip(skip).Take(take).ToListAsync(ct);
         }
 
-        public async Task<bool> ExistsAsync(int id, CancellationToken ct = default)
+
+        public async Task<bool> ExistsAsync(
+            Expression<Func<T, bool>> predicate,
+            CancellationToken ct = default)
         {
-            var q = ApplyActiveFilter(_dbSet, includeInactive: false);
-            return await q.AnyAsync(e => e.ID == id, ct);
+            ArgumentNullException.ThrowIfNull(predicate);
+            return await _dbSet.AnyAsync(predicate, ct);
         }
 
-        public async Task<int> CountAsync(Expression<Func<T, bool>>? predicate = null,
-                                  bool includeInactive = false,
-                                  CancellationToken ct = default)
+
+        public async Task<int> CountAsync(
+            Expression<Func<T, bool>>? predicate = null,
+            CancellationToken ct = default)
         {
-            var q = ApplyActiveFilter(_dbSet, includeInactive);
+            IQueryable<T> q = _dbSet;
             if (predicate != null) q = q.Where(predicate);
             return await q.CountAsync(ct);
         }
+
 
         public async Task<T> AddAsync(T entity, CancellationToken ct = default)
         {

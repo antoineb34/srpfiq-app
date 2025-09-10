@@ -24,7 +24,6 @@ namespace SRPFIQ_ApplicationCore.Interfaces
         // Get by ID (supports includes)
         Task<T?> GetByIdAsync(
             int id,
-            bool includeInactive = false,
             bool NoAsTracking = false,
             Func<IQueryable<T>, IQueryable<T>>? include = null,
             CancellationToken ct = default);
@@ -34,7 +33,6 @@ namespace SRPFIQ_ApplicationCore.Interfaces
             Expression<Func<T, bool>>? predicate = null,
             Expression<Func<T, object>>? orderBy = null,
             bool descending = false,
-            bool includeInactive = false,
             bool NoAsTracking = false,
             Func<IQueryable<T>, IQueryable<T>>? include = null,
             CancellationToken ct = default);
@@ -47,14 +45,13 @@ namespace SRPFIQ_ApplicationCore.Interfaces
             int skip,
             int take,
             bool NoAsTracking = false,
-            bool includeInactive = false,
             Func<IQueryable<T>, IQueryable<T>>? include = null,
             CancellationToken ct = default);
 
-        Task<bool> ExistsAsync(int id, CancellationToken ct = default);
+        Task<bool> ExistsAsync(Expression<Func<T, bool>> predicate,
+                           CancellationToken ct = default);
 
         Task<int> CountAsync(Expression<Func<T, bool>>? predicate = null,
-                     bool includeInactive = false,
                      CancellationToken ct = default);
 
         // Commands

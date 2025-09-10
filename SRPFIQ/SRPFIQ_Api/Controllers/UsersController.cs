@@ -37,6 +37,32 @@ namespace SRPFIQ_Api.Controllers
             return CreatedAtAction(nameof(GetAll), new { id = createdUser.Id }, createdUser);
         }
 
+        [HttpPut("{id:int}")]
+        public async Task<ActionResult<UserDTO>> Update(int id, [FromBody] UserUpdateDTO dto)
+        {
+            try
+            {
+                var updated = await _userService.UpdateAsync(id, dto);
+                return Ok(updated);
+            }
+            catch (KeyNotFoundException ex) { return NotFound(ex.Message); }
+            catch (InvalidOperationException ex) { return Conflict(ex.Message); }
+            catch (ArgumentException ex) { return BadRequest(ex.Message); }
+        }
+
+        [HttpPatch("{id:int}/activate")]
+        public async Task<IActionResult> Activate(int id)
+        {
+            var ok = await _userService.ActivateAsync(id);
+            return ok ? NoContent() : NotFound();
+        }
+
+        [HttpPatch("{id:int}/deactivate")]
+        public async Task<IActionResult> Deactivate(int id)
+        {
+            var ok = await _userService.DeactivateAsync(id);
+            return ok ? NoContent() : NotFound();
+        }
 
     }
 }
