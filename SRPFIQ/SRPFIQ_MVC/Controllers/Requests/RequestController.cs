@@ -5,6 +5,7 @@ using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Interfaces.Meeting;
 using SRPFIQ_MVC.Interfaces.Requests;
 using SRPFIQ_MVC.Models.Request;
+using System.Security.Claims;
 
 namespace SRPFIQ_MVC.Controllers
 {
@@ -33,8 +34,9 @@ namespace SRPFIQ_MVC.Controllers
             HttpContext.Session.SetString("mode", mode);
             HttpContext.Session.SetString("sortBy", sortBy);
             HttpContext.Session.SetString("sortDirection", sortDirection);
-            
-            var requests = await _requestService.GetAllAsync(mode, sortBy, sortDirection, start, limit);
+            string id = User?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            var requests = await _requestService.GetAllAsync(mode, sortBy, sortDirection, id, start, limit);
             return View(requests);
         }
 
@@ -74,6 +76,7 @@ namespace SRPFIQ_MVC.Controllers
             ViewBag.MaternalExperiences = await _maternalExperiencesService.GetAllMaternalExperiencesByIdRequestAsync(id);
             ViewBag.Meetings = await _meetingService.GetAllByIdRequestAsync(id);
             ViewBag.QuestionnaireAnswer = await _questionnaireAnswerService.GetAllByIdRequestAsync(id);
+            ViewBag.Users = await _userService.GetAllAsync();
 
             if (request == null) return NotFound();
             return View(request);

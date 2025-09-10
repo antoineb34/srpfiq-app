@@ -2,6 +2,8 @@
 @using SRPFIQ_MVC.Models.Meeting
 @using SRPFIQ_MVC.Models.Pagination
 @using SRPFIQ_MVC.Models.Questionnaire
+@using SRPFIQ_MVC.Models.Users
+@using System.Security.Claims
 @model SRPFIQ_MVC.Models.Request.RequestViewModel
 
 @{
@@ -10,7 +12,10 @@
     var maternalExperiences = ViewBag.MaternalExperiences as MaternalExperiencesViewModel;
     var questionnaireAnswer = ViewBag.QuestionnaireAnswers as QuestionnaireAnswersViewModel;
     var meetings = ViewBag.Meetings as List<MeetingsViewModel>;
+    var users = ViewBag.Users as IEnumerable<UserViewModel>;
     var i = 1;
+
+    var userIdClaim  = User.FindFirst(ClaimTypes.NameIdentifier).Value;
 }
 <main class="container">
     <h1>@ViewData["Title"]</h1>
@@ -29,7 +34,7 @@
             <div class="col-sm-5">
                 @Html.DisplayNameFor(model => model.IsMonoparental)
             </div>
-            <div class="col-sm-7 bg-light border border-2">
+            <div class="col-sm-7 ">
                 @Html.DisplayFor(model => model.IsMonoparental)
             </div>
         </div>
@@ -148,12 +153,23 @@
             {
                 @foreach (var suivi in meetings)
                 {
+                    string fullName;
+                    var user = users?.FirstOrDefault(u => u.Id == suivi.IdUser);
+                    if (user.Id == int.Parse(userIdClaim))
+                    {
+                        fullName = "Vous";
+                    }
+                   else
+                   {
+                       fullName = user != null ? $"{user.FirstName} {user.LastName}" : "";
+                   }
+                            
                     <tr>
                         <td>@i</td>
                         <td>@suivi.EventDate.ToShortDateString()</td>
                         <td>@suivi.IdMeetingType</td>
                         <td>@suivi.Amount</td>
-                        <td>@suivi.IdUser</td>
+                        <td>@fullName</td>
                         <td>@Html.ActionLink("Consulter", "Edit", "Meetings", new { id = suivi.ID })</td>
                     </tr>
                     i++;
