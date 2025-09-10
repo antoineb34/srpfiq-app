@@ -249,7 +249,7 @@ namespace SRPFIQ_Infrastructure.Migrations
                     b.Property<int>("RequestsID")
                         .HasColumnType("int");
 
-                    b.Property<int>("UsersId")
+                    b.Property<int>("UsersID")
                         .HasColumnType("int");
 
                     b.HasKey("ID");
@@ -258,7 +258,7 @@ namespace SRPFIQ_Infrastructure.Migrations
 
                     b.HasIndex("RequestsID");
 
-                    b.HasIndex("UsersId");
+                    b.HasIndex("UsersID");
 
                     b.ToTable("QuestionnaireAnswersDTO");
                 });
@@ -669,6 +669,9 @@ namespace SRPFIQ_Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.Property<int>("IdMaternalExperiencesThemes")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ID")
                         .HasColumnType("int");
 
                     b.HasKey("IdMaternalExperiences", "IdMaternalExperiencesThemes");
@@ -1108,28 +1111,28 @@ namespace SRPFIQ_Infrastructure.Migrations
                         {
                             ID = 1,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 3, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Acquis Dimension"
                         },
                         new
                         {
                             ID = 2,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 3, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Besoins Maman Choix"
                         },
                         new
                         {
                             ID = 3,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 3, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Besoins Maman Liste"
                         },
                         new
                         {
                             ID = 4,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 3, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Thèmes liste"
                         });
                 });
@@ -1369,7 +1372,7 @@ namespace SRPFIQ_Infrastructure.Migrations
                         {
                             ID = 1,
                             Active = false,
-                            CreatedDate = new DateTime(2025, 9, 3, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
                             Description = "Reproduction du sondage en ligne",
                             Name = "Évaluation"
                         });
@@ -1395,7 +1398,9 @@ namespace SRPFIQ_Infrastructure.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<string>("Email")
                         .HasMaxLength(255)
@@ -1425,7 +1430,9 @@ namespace SRPFIQ_Infrastructure.Migrations
                         .HasColumnType("bit");
 
                     b.Property<DateTime>("LastModifiedDate")
-                        .HasColumnType("datetime2");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<string>("MedicalCoverage")
                         .HasMaxLength(200)
@@ -2418,7 +2425,9 @@ namespace SRPFIQ_Infrastructure.Migrations
                         .HasColumnType("bit");
 
                     b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -2436,49 +2445,49 @@ namespace SRPFIQ_Infrastructure.Migrations
                         {
                             ID = 1,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 3, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Friperie"
                         },
                         new
                         {
                             ID = 2,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 3, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Banque alimentaire"
                         },
                         new
                         {
                             ID = 3,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 3, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Épicerie communautaire"
                         },
                         new
                         {
                             ID = 4,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 3, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Ressourcerie"
                         },
                         new
                         {
                             ID = 5,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 3, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Services sociaux"
                         },
                         new
                         {
                             ID = 6,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 3, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Magasins d'articles d'occasion"
                         },
                         new
                         {
                             ID = 7,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 3, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Magasin de vêtements pour enfants"
                         });
                 });
@@ -2495,7 +2504,9 @@ namespace SRPFIQ_Infrastructure.Migrations
                         .HasColumnType("bit");
 
                     b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -2513,91 +2524,91 @@ namespace SRPFIQ_Infrastructure.Migrations
                         {
                             ID = 1,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 3, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Sainte-Foy"
                         },
                         new
                         {
                             ID = 2,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 3, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "D’Youville"
                         },
                         new
                         {
                             ID = 3,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 3, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Limoilou"
                         },
                         new
                         {
                             ID = 4,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 3, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Beauport"
                         },
                         new
                         {
                             ID = 5,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 3, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Charlesbourg"
                         },
                         new
                         {
                             ID = 6,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 3, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "St-Roch"
                         },
                         new
                         {
                             ID = 7,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 3, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "St-Sauveur"
                         },
                         new
                         {
                             ID = 8,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 3, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Les Rivières"
                         },
                         new
                         {
                             ID = 9,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 3, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Lebourgneuf"
                         },
                         new
                         {
                             ID = 10,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 3, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Saint-Sacrement"
                         },
                         new
                         {
                             ID = 11,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 3, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Les Saules"
                         },
                         new
                         {
                             ID = 12,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 3, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Loretteville"
                         },
                         new
                         {
                             ID = 13,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 3, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Val-Bélair"
                         });
                 });
@@ -2841,14 +2852,16 @@ namespace SRPFIQ_Infrastructure.Migrations
 
             modelBuilder.Entity("SRPFIQ_ApplicationCore.Entites.User", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<int>("ID")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
 
                     b.Property<bool>("Active")
-                        .HasColumnType("bit");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
 
                     b.Property<string>("FirstName")
                         .IsRequired()
@@ -2864,7 +2877,9 @@ namespace SRPFIQ_Infrastructure.Migrations
                         .HasColumnType("nvarchar(200)");
 
                     b.Property<bool>("MustChangePassword")
-                        .HasColumnType("bit");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
 
                     b.Property<string>("PasswordHash")
                         .IsRequired()
@@ -2873,14 +2888,18 @@ namespace SRPFIQ_Infrastructure.Migrations
                     b.Property<string>("UserName")
                         .IsRequired()
                         .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)");
+                        .HasColumnType("nvarchar(255)")
+                        .UseCollation("Latin1_General_100_CI_AI");
 
-                    b.HasKey("Id");
+                    b.HasKey("ID");
 
-                    b.ToTable("User");
+                    b.HasIndex("UserName")
+                        .IsUnique();
+
+                    b.ToTable("Users");
                 });
 
-            modelBuilder.Entity("SRPFIQ_ApplicationCore.Entites.UserRoles", b =>
+            modelBuilder.Entity("SRPFIQ_ApplicationCore.Entites.UserRole", b =>
                 {
                     b.Property<int>("ID")
                         .ValueGeneratedOnAdd()
@@ -2893,7 +2912,8 @@ namespace SRPFIQ_Infrastructure.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.HasKey("ID");
 
@@ -2959,27 +2979,17 @@ namespace SRPFIQ_Infrastructure.Migrations
 
             modelBuilder.Entity("UserPermissions", b =>
                 {
-                    b.Property<int>("ID")
-                        .ValueGeneratedOnAdd()
+                    b.Property<int>("IdUser")
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
+                    b.Property<int>("IdRole")
+                        .HasColumnType("int");
 
-                    b.Property<int>("UserID")
-                        .HasColumnType("int")
-                        .HasColumnName("IdUser");
+                    b.HasKey("IdUser", "IdRole");
 
-                    b.Property<int>("UserRolesID")
-                        .HasColumnType("int")
-                        .HasColumnName("IdUserRoles");
+                    b.HasIndex("IdRole");
 
-                    b.HasKey("ID");
-
-                    b.HasIndex("UserID");
-
-                    b.HasIndex("UserRolesID");
-
-                    b.ToTable("UserPermissions");
+                    b.ToTable("UserPermissions", (string)null);
                 });
 
             modelBuilder.Entity("Resources_ResourceCategories", b =>
@@ -3013,7 +3023,7 @@ namespace SRPFIQ_Infrastructure.Migrations
 
                     b.HasOne("SRPFIQ_ApplicationCore.Entites.User", "Users")
                         .WithMany()
-                        .HasForeignKey("UsersId")
+                        .HasForeignKey("UsersID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -3245,15 +3255,15 @@ namespace SRPFIQ_Infrastructure.Migrations
 
             modelBuilder.Entity("UserPermissions", b =>
                 {
-                    b.HasOne("SRPFIQ_ApplicationCore.Entites.User", null)
+                    b.HasOne("SRPFIQ_ApplicationCore.Entites.UserRole", null)
                         .WithMany()
-                        .HasForeignKey("UserID")
+                        .HasForeignKey("IdRole")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("SRPFIQ_ApplicationCore.Entites.UserRoles", null)
+                    b.HasOne("SRPFIQ_ApplicationCore.Entites.User", null)
                         .WithMany()
-                        .HasForeignKey("UserRolesID")
+                        .HasForeignKey("IdUser")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
