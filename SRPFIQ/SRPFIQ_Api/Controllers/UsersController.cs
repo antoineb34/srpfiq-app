@@ -27,12 +27,9 @@ namespace SRPFIQ_Api.Controllers
 
         // POST: api/Users
         [HttpPost]
-        public async Task<ActionResult<UserDTO>> Create([FromBody] UserCreateDTO userDto)
+        public async Task<ActionResult<UserDTO>> Create([FromBody] UserCreateDTO userDto, CancellationToken ct)
         {
-            if (!ModelState.IsValid)
-                return BadRequest(ModelState);
-
-            var createdUser = await _userService.CreateAsync(userDto);
+            var createdUser = await _userService.CreateAsync(userDto, ct);
 
             return CreatedAtAction(nameof(GetAll), new { id = createdUser.Id }, createdUser);
         }
