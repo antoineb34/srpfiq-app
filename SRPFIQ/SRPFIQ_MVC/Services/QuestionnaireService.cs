@@ -1,4 +1,5 @@
-﻿using SRPFIQ_MVC.Interfaces;
+﻿using SRPFIQ_ApplicationCore.DTO.Questionnaire;
+using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Models.Questionnaire;
 
 namespace SRPFIQ_MVC.Services
@@ -18,14 +19,27 @@ namespace SRPFIQ_MVC.Services
            return await _apiClient.PostAsync< Questionnaires, Questionnaires>("api/Questionnaires", resource);
         }
 
-        public async Task DeleteAsync(int id)
+        public async Task<bool> DeleteAsync(int id)
         {
-            var response = await _apiClient.DeleteAsync($"{_questionnaireApiUrl}/{id}");
+            try
+            {
+                await _apiClient.DeleteAsync($"api/Questionnaires/{id}");
+                return true; 
+            }
+            catch
+            {
+                return false; 
+            }
         }
 
         public async Task<List<Questionnaires>> GetAllAsync()
         {
             var response = await _apiClient.GetAsync<List<Questionnaires>>($"{_questionnaireApiUrl}");
+            return response;
+        }
+        public async Task<List<QuestionnaireDTO>> GetAllQuestionnaireDTOAsync()
+        {
+            var response = await _apiClient.GetAsync<List<QuestionnaireDTO>>($"{_questionnaireApiUrl}");
             return response;
         }
 
@@ -116,6 +130,12 @@ namespace SRPFIQ_MVC.Services
         public async Task<Questionnaires?> GetActiveQuestionnaireAsync()
         {
             return await _apiClient.GetAsync<Questionnaires>($"{_questionnaireApiUrl}active");
+        }
+
+        public async Task<bool> ActivateAsync(int id)
+        {
+            var response = await _apiClient.PostAsync<object, bool>($"{_questionnaireApiUrl.TrimEnd('/')}/{id}/activer", null);
+            return response;
         }
     }
 }

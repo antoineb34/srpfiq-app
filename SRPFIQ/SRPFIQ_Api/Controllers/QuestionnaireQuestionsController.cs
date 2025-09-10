@@ -18,7 +18,7 @@ namespace SRPFIQ_Api.Controllers
         }
 
         [HttpGet("{id}")]
-        public async Task<ActionResult<QuestionnaireQuestionDTO>> Get(int id)
+        public async Task<ActionResult<QuestionsDTO>> Get(int id)
         {
             var result = await _service.GetByIdAsync(id);
             if (result == null) return NotFound();
@@ -26,20 +26,33 @@ namespace SRPFIQ_Api.Controllers
         }
 
         [HttpGet("questionnaire/{questionnaireId}")]
-        public async Task<ActionResult<List<QuestionnaireQuestionDTO>>> GetByQuestionnaireId(int questionnaireId)
+        public async Task<ActionResult<List<QuestionsDTO>>> GetByQuestionnaireIdAsync(int questionnaireId)
         {
-            return Ok(await _service.GetByQuestionnaireIdAsync(questionnaireId));
+            return Ok(await _service.GetQuestionsByQuestionnaireIdAsync(questionnaireId));
+        }
+        [HttpPost("{id}/monter")]
+        public async Task<ActionResult> Monter(int id)
+        {
+            var result = await _service.MoveUpAsync(id);
+            return result ? Ok(true) : BadRequest("Impossible de monter la question.");
+        }
+
+        [HttpPost("{id}/descendre")]
+        public async Task<ActionResult> Descendre(int id)
+        {
+            var result = await _service.MoveDownAsync(id);
+            return result ? Ok(true) : BadRequest("Impossible de descendre la question.");
         }
 
         [HttpPost]
-        public async Task<ActionResult<QuestionnaireQuestionDTO>> Create(QuestionnaireQuestionDTO dto)
+        public async Task<ActionResult<QuestionsDTO>> Create(QuestionsDTO dto)
         {
             var created = await _service.CreateAsync(dto);
             return CreatedAtAction(nameof(Get), new { id = created.ID }, created);
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> Update(int id, QuestionnaireQuestionDTO dto)
+        public async Task<IActionResult> Update(int id, QuestionsDTO dto)
         {
             if (id != dto.ID) return BadRequest("ID mismatch.");
             var updated = await _service.UpdateAsync(dto);

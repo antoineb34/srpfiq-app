@@ -15,15 +15,28 @@ namespace SRPFIQ_MVC.Controllers
             _questionnaireService = service;
         }
         // GET: QuestionnairesController
-        public ActionResult Index()
+        public async Task<IActionResult> Index()
         {
-            return View();
+            var questionnairesDTO = await _questionnaireService.GetAllQuestionnaireDTOAsync();
+            return View(questionnairesDTO);
         }
-
-        // GET: QuestionnairesController/Details/5
-        public ActionResult Details(int id)
+        [HttpPost]
+        public async Task<IActionResult> Activer(int id)
         {
-            return View();
+            var result = await _questionnaireService.ActivateAsync(id);
+
+            return RedirectToAction(nameof(Index)); // retour à la liste
+        }
+        [HttpPost]
+        public async Task<IActionResult> Supprimer(int id)
+        {
+            // Appelle le service MVC
+            var result = await _questionnaireService.DeleteAsync(id);
+
+            if (!result)
+                return BadRequest("Impossible de supprimer : le questionnaire contient déjà des réponses.");
+
+            return RedirectToAction(nameof(Index));
         }
 
         public async Task<IActionResult> Remplir(int requestId, int page = 1)
@@ -42,63 +55,6 @@ namespace SRPFIQ_MVC.Controllers
                 return RedirectToAction("Remplir", new { requestId = model.IdRequest, page = model.PageNumber - 1 });
 
             return RedirectToAction("Confirmation");
-        }
-
-        // POST: QuestionnairesController/Create
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Create(IFormCollection collection)
-        {
-            try
-            {
-                return RedirectToAction(nameof(Index));
-            }
-            catch
-            {
-                return View();
-            }
-        }
-
-        // GET: QuestionnairesController/Edit/5
-        public ActionResult Edit(int id)
-        {
-            return View();
-        }
-
-        // POST: QuestionnairesController/Edit/5
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Edit(int id, IFormCollection collection)
-        {
-            try
-            {
-                return RedirectToAction(nameof(Index));
-            }
-            catch
-            {
-                return View();
-            }
-        }
-
-        // GET: QuestionnairesController/Delete/5
-        public ActionResult Delete(int id)
-        {
-            return View();
-        }
-
-        // POST: QuestionnairesController/Delete/5
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Delete(int id, IFormCollection collection)
-        {
-            try
-            {
-                return RedirectToAction(nameof(Index));
-            }
-            catch
-            {
-                return View();
-            }
         }
     }
 }

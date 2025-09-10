@@ -65,11 +65,6 @@
                                 <i class="fa fa-boxes me-1"></i> liste des utilisateurs
                             </a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Questionnaires" asp-action="Remplir">
-                                <i class="fa fa-boxes me-1"></i> Questionnaires test
-                            </a>
-                        </li>
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item ms-5">

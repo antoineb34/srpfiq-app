@@ -34,6 +34,7 @@ namespace SRPFIQ_MVC.Extensions
 
             services.AddScoped<IQuestionnaireService, QuestionnaireService>();
             services.AddScoped<IQuestionnaireAnswerService, QuestionnaireAnswerService>();
+            services.AddScoped<IQuestionService, QuestionService>();
 
             return services;
         }
