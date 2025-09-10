@@ -27,7 +27,7 @@ namespace SRPFIQ_ApplicationCore.Services
             var exists = await _repositoryUser.ExistsAsync(u => u.UserName.ToLower() == normalized, ct);
 
             if (exists)
-                throw new InvalidOperationException("This username is already taken.");
+                return null;
 
             var roleIds = dto.UserRoleIds.Distinct().ToList();
             var roles = await _repositoryRoles.Query()
@@ -35,7 +35,7 @@ namespace SRPFIQ_ApplicationCore.Services
                 .ToListAsync();
 
             if (roles.Count != roleIds.Count)
-                throw new KeyNotFoundException("One or more roles are invalid.");
+                return null;
 
             var user = _mapper.Map<User>(dto);
             user.PasswordHash = _passwordHasher.HashPassword(user, dto.Password);
