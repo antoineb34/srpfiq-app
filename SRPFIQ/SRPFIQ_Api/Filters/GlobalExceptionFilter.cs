@@ -27,6 +27,21 @@ namespace SRPFIQ_Api.Filters
 
             problem.Extensions["traceId"] = ctx.HttpContext.TraceIdentifier;
 
+
+            // Temporary easier for dev
+            //***************************************************
+            problem.Extensions["exception"] = new
+            {
+                type = ex.GetType().FullName,
+                message = ex.Message,
+                inner = ex.InnerException == null ? null : new
+                {
+                    type = ex.InnerException.GetType().FullName,
+                    message = ex.InnerException.Message
+                }
+            };
+            //***************************************************
+
             ctx.Result = new ObjectResult(problem) { StatusCode = status };
             ctx.ExceptionHandled = true;
         }

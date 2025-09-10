@@ -21,10 +21,11 @@ namespace SRPFIQ_ApplicationCore.Services
 
         public async Task<UserDTO> CreateAsync(UserCreateDTO dto, CancellationToken ct)
         {
-            ArgumentNullException.ThrowIfNull(dto);
+            var username = dto.UserName.Trim();
+            var normalized = username.ToLowerInvariant();
 
-            var exists = await _repositoryUser.Query()
-                .AnyAsync(u => u.UserName == dto.UserName);
+            var exists = await _repositoryUser.ExistsAsync(u => u.UserName.ToLower() == normalized, ct);
+
             if (exists)
                 throw new InvalidOperationException("This username is already taken.");
 
