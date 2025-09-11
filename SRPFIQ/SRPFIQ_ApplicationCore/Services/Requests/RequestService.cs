@@ -44,14 +44,16 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
             return true;
         }
 
-        public async Task<PaginatedResponse<RequestDTO>> GetAllAsync(string mode, string sortBy, string sortDirection, int start, int limit)
+        public async Task<PaginatedResponse<RequestDTO>> GetAllAsync(string mode, string sortBy, string sortDirection, string id, int start, int limit)
         {
+            int userId = Int32.Parse(id);
             var query = await _repositoryCRUD.GetByConditionAsync(
-                r => true,
+                r => r.Users.Any(u => u.ID == userId),
                 r => r.MaternalExperiences,
                 r => r.QuestionnaireAnswers,
                 r => r.Meetings
             );
+
             // 🔍 Ajout des filtres dynamiques
             if (mode == "terminees")
             {
@@ -287,7 +289,7 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
             var request = await _repositoryCRUD.GetByIdAsync(id);
             if (request == null) return false;
 
-            request.ClosedDate = DateTime.Now;
+            dto.ClosedDate = DateTime.Now;
 
             _mapper.Map(dto, request);
             await _repositoryCRUD.UpdateAsync(request);

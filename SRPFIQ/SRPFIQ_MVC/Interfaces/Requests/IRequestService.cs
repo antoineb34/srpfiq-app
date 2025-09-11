@@ -7,7 +7,7 @@ namespace SRPFIQ_MVC.Interfaces.Requests
 {
     public interface IRequestService
     {
-        Task<PaginatedViewModel<RequestViewModel>> GetAllAsync(string mode, string sortBy, string sortDirection, int start = 0, int limit = 10);
+        Task<PaginatedViewModel<RequestViewModel>> GetAllAsync(string mode, string sortBy, string sortDirection, string id, int start = 0, int limit = 10);
         Task<PaginatedViewModel<RequestViewModel>> GetSearchAsync(IFormCollection form, string mode, string sortBy, string sortDirection, int start = 0, int limit = 10);
         Task<RequestViewModel?> GetByIdAsync(int id);
         Task<RequestViewModel> CreateAsync(RequestViewModel request);
