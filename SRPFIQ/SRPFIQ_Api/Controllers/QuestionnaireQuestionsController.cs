@@ -58,12 +58,12 @@ namespace SRPFIQ_Api.Controllers
             var updated = await _service.UpdateAsync(dto);
             return updated ? Ok() : NotFound();
         }
-
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
-            var deleted = await _service.DeleteAsync(id);
-            return deleted ? Ok() : NotFound();
+            var result = await _service.DeleteAsync(id);
+            return result ? Ok() : BadRequest("Ce questionnaire contient déjà des réponses.");
         }
+
     }
 }

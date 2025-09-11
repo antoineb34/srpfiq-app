@@ -4,6 +4,7 @@ using SRPFIQ_MVC.Models.Questionnaire;
 using SRPFIQ_MVC.Interfaces;
 
 using System;
+using SRPFIQ_ApplicationCore.DTO.Questionnaire;
 
 namespace SRPFIQ_MVC.Controllers
 {
@@ -20,14 +21,48 @@ namespace SRPFIQ_MVC.Controllers
             var questionnairesDTO = await _questionnaireService.GetAllQuestionnaireDTOAsync();
             return View(questionnairesDTO);
         }
+        // GET: Questionnaires/Create
+        public IActionResult Create()
+        {
+            return View();
+        }
+
+        // POST: Questionnaires/Create
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(Questionnaires dto)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(dto);
+            }
+
+            try
+            {
+                var created = await _questionnaireService.CreateAsync(dto);
+
+                if (created == null)
+                {
+                    TempData["Error"] = "Impossible de créer le questionnaire.";
+                    return View(dto);
+                }
+
+                TempData["Success"] = "Questionnaire créé avec succès !";
+                return RedirectToAction("Index");
+            }
+            catch
+            {
+                TempData["Error"] = "Une erreur est survenue lors de la création du questionnaire.";
+                return View(dto);
+            }
+        }
         [HttpPost]
         public async Task<IActionResult> Activer(int id)
         {
             var result = await _questionnaireService.ActivateAsync(id);
 
-            return RedirectToAction(nameof(Index)); // retour à la liste
+            return RedirectToAction(nameof(Index)); 
         }
-        [HttpPost]
         public async Task<IActionResult> Supprimer(int id)
         {
             // Appelle le service MVC
@@ -43,18 +78,6 @@ namespace SRPFIQ_MVC.Controllers
         {
             var viewModel = await _questionnaireService.GetQuestionnairePageAsync(requestId, page);
             return View(viewModel);
-        }
-        // GET: QuestionnairesController/Create
-        public IActionResult Create(QuestionnaireViewModel model, string action)
-        {
-            _questionnaireService.SaveAnswersAsync(model);
-
-            if (action == "Suivant")
-                return RedirectToAction("Remplir", new { requestId = model.IdRequest, page = model.PageNumber + 1 });
-            if (action == "Précédent")
-                return RedirectToAction("Remplir", new { requestId = model.IdRequest, page = model.PageNumber - 1 });
-
-            return RedirectToAction("Confirmation");
         }
     }
 }

@@ -16,7 +16,7 @@ namespace SRPFIQ_MVC.Services
 
         public async Task<Questionnaires> CreateAsync(Questionnaires resource)
         {
-           return await _apiClient.PostAsync< Questionnaires, Questionnaires>("api/Questionnaires", resource);
+           return await _apiClient.PostAsync< Questionnaires, Questionnaires>($"{_questionnaireApiUrl}", resource);
         }
 
         public async Task<bool> DeleteAsync(int id)

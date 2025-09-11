@@ -10,10 +10,13 @@ namespace SRPFIQ_ApplicationCore.DTO.Questionnaire
     public class QuestionsDTO
     {
         public int ID { get; set; }
-        public string? Description { get; set; }
+        public int IdQuestionnaire { get; set; }
         public int Order { get; set; }
         public bool Active { get; set; }
         public string Name { get; set; }
+        public string Title { get; set; }
+        public string? ShortTitle { get; set; }
+        public string Instructions { get; set; }
         public MainDataType? Type { get; set; }
         public string TypeName => Type?.ToString() ?? string.Empty;
         // Pour contrôler si on peut supprimer

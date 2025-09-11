@@ -1,0 +1,51 @@
+﻿@using SRPFIQ_ApplicationCore.Entites
+@model SRPFIQ_ApplicationCore.DTO.Questionnaire.QuestionsDTO
+
+<h2>Ajouter une question</h2>
+
+<form asp-action="Create" method="post">
+    <input type="hidden" asp-for="IdQuestionnaire" />
+
+    <div class="form-group">
+        <label asp-for="Name"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Title"></label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="ShortTitle"></label>
+        <input asp-for="ShortTitle" class="form-control" />
+        <span asp-validation-for="ShortTitle" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Instructions"></label>
+        <textarea asp-for="Instructions" class="form-control"></textarea>
+        <span asp-validation-for="Instructions" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="TypeName">Type de question</label>
+        <select asp-for="TypeName" class="form-control" asp-items="Html.GetEnumSelectList<MainDataType>()"></select>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Order"></label>
+        <input asp-for="Order" class="form-control" type="number" min="0" />
+        <span asp-validation-for="Order" class="text-danger"></span>
+    </div>
+
+    <div class="form-group form-check">
+        <input asp-for="Active" class="form-check-input" />
+        <label asp-for="Active" class="form-check-label">Actif</label>
+    </div>
+
+    <button type="submit" class="btn btn-success">Ajouter</button>
+    <a asp-action="Manage" asp-route-id="@Model.IdQuestionnaire" class="btn btn-secondary">Annuler</a>
+</form>

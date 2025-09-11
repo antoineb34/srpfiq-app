@@ -7,14 +7,17 @@
 <h1 class="mb-4">Gestion Questionnaire</h1>
 
 <div class="row mb-3">
-    <div class="col-md-6">
+    <div class="col-md-4">
         <input type="text" id="searchName" class="form-control" placeholder="Rechercher par nom" onkeyup="filterTable()">
     </div>
-    <div class="col-md-6">
+    <div class="col-md-4">
         <input type="text" id="searchDescription" class="form-control" placeholder="Rechercher par description" onkeyup="filterTable()">
     </div>
 </div>
-<table>
+<p>
+    <a asp-action="Create" asp-route-questionnaireId="@ViewData["QuestionnaireId"]" class="btn btn-primary">Ajouter une question</a>
+</p>
+<table id="questionsTable">
     <thead>
         <tr>
             <th>Ordre</th>
@@ -55,7 +58,7 @@
                             <form asp-controller="Questions" asp-action="Monter" method="post" style="display:inline">
                                 <input type="hidden" name="id" value="@question.ID" />
                                 <input type="hidden" name="questionnaireId" value="@ViewData["QuestionnaireId"]" />
-                                <button type="submit" class="btn btn-sm btn-primary">Monter</button>
+                                <button type="submit" class="btn btn-sm btn-secondary">Monter</button>
                             </form>
                         }
 
@@ -65,7 +68,7 @@
                             <form asp-controller="Questions" asp-action="Descendre" method="post" style="display:inline">
                                 <input type="hidden" name="id" value="@question.ID" />
                                 <input type="hidden" name="questionnaireId" value="@ViewData["QuestionnaireId"]" />
-                                <button type="submit" class="btn btn-sm btn-primary">Descendre</button>
+                                <button type="submit" class="btn btn-sm btn-secondary">Descendre</button>
                             </form>
                         }
                         @if (question.PeutEtreSupprime)
@@ -84,3 +87,32 @@
         }
     </tbody>
 </table>
+
+<script>
+    function filterTable() {
+        // Récupère les valeurs des deux champs de recherche
+        var inputName = document.getElementById("searchName").value.toLowerCase();
+        var inputDescription = document.getElementById("searchDescription").value.toLowerCase();
+
+        // Récupère le tableau et toutes ses lignes (tbody > tr)
+        var table = document.getElementById("questionsTable");
+        var trs = table.getElementsByTagName("tr");
+
+        for (var i = 0; i < trs.length; i++) {
+            var tdName = trs[i].getElementsByTagName("td")[1]; // Colonne Nom
+            var tdDescription = trs[i].getElementsByTagName("td")[2]; // Colonne Description
+
+            if (tdName && tdDescription) {
+                var nameText = tdName.textContent.toLowerCase();
+                var descriptionText = tdDescription.textContent.toLowerCase();
+
+                // Vérifie si les deux filtres correspondent
+                if (nameText.includes(inputName) && descriptionText.includes(inputDescription)) {
+                    trs[i].style.display = "";
+                } else {
+                    trs[i].style.display = "none";
+                }
+            }
+        }
+    }
+</script>

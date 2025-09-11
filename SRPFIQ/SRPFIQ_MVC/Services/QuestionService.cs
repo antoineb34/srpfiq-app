@@ -1,5 +1,6 @@
 ﻿using SRPFIQ_ApplicationCore.DTO.Questionnaire;
 using SRPFIQ_MVC.Interfaces;
+using SRPFIQ_MVC.Models.Questionnaire;
 
 namespace SRPFIQ_MVC.Services
 {
@@ -30,5 +31,22 @@ namespace SRPFIQ_MVC.Services
             return response;
         }
 
+        public async Task<bool> DeleteAsync(int id)
+        {
+            try
+            {
+                await _apiClient.DeleteAsync($"{_questionApiUrl}{id}");
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        public async Task<QuestionsDTO> CreateAsync(QuestionsDTO resource)
+        {
+            return await _apiClient.PostAsync<QuestionsDTO, QuestionsDTO>($"{_questionApiUrl}", resource);
+        }
     }
 }

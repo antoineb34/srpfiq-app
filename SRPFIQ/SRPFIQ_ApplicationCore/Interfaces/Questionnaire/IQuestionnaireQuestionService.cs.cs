@@ -11,7 +11,7 @@ namespace SRPFIQ_ApplicationCore.Interfaces.Questionnaire
     {
         Task<List<QuestionsDTO>> GetQuestionsByQuestionnaireIdAsync(int questionnaireId);
         Task<QuestionsDTO> GetByIdAsync(int id);
-        Task<QuestionsDTO> CreateAsync(QuestionsDTO dto);
+        Task<QuestionsDTO> CreateAsync(QuestionsDTO questionAjout);
         Task<bool> UpdateAsync(QuestionsDTO dto);
         Task<bool> DeleteAsync(int id);
         Task<bool> MoveUpAsync(int id);

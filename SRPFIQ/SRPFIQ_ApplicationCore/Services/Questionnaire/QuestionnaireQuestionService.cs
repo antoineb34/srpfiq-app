@@ -24,14 +24,28 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
             _repositoryAnswerResult = questionnairesAnswerResultRepository;
         }
 
-        public Task<QuestionsDTO> CreateAsync(QuestionsDTO dto)
+        public async Task<QuestionsDTO> CreateAsync(QuestionsDTO questionAjout)
         {
-            throw new NotImplementedException();
+            var entity = _mapper.Map<QuestionnaireQuestions>(questionAjout);
+            await _repositoryQuestion.AddAsync(entity);
+            await _repositoryQuestion.SaveChangesAsync();
+
+            return _mapper.Map<QuestionsDTO>(entity);
         }
 
-        public Task<bool> DeleteAsync(int id)
+        public async Task<bool> DeleteAsync(int id)
         {
-            throw new NotImplementedException();
+            var hasAnswers = await _repositoryAnswerResult.Query()
+                                            .AnyAsync(a => a.IdQuestion == id);
+
+            if (hasAnswers) return false;
+
+            var questionnaire = await _repositoryQuestion.GetByIdAsync(id);
+            if (questionnaire == null) return false;
+
+            _repositoryQuestion.DeleteAsync(questionnaire);
+            await _repositoryQuestion.SaveChangesAsync();
+            return true;
         }
 
         public Task<QuestionsDTO> GetByIdAsync(int id)
