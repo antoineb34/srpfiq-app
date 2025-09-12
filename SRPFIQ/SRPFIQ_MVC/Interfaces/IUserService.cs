@@ -6,6 +6,7 @@ namespace SRPFIQ_MVC.Interfaces
     public interface IUserService
     {
         Task<IEnumerable<UserViewModel>> GetAllAsync();
+        Task<List<UserViewModel>> GetActualAssignedUsersAsync(string requeststatus);
         Task<UserViewModel> CreateAsync(UserCreateViewModel user);
         Task<IEnumerable<UserRolesDTO>> GetRolesAsync();
     }

@@ -29,14 +29,14 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         // GET: Request
-        public async Task<IActionResult> Index(string mode="default", string sortBy="default", string sortDirection="default", int start = 0, int limit = 10)
+        public async Task<IActionResult> Index(string requestStatus="default", string sortBy="default", string sortDirection="default", int start = 0, int limit = 10)
         {
-            HttpContext.Session.SetString("mode", mode);
+            HttpContext.Session.SetString("requestStatus", requestStatus);
             HttpContext.Session.SetString("sortBy", sortBy);
             HttpContext.Session.SetString("sortDirection", sortDirection);
             string id = User?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
-            var requests = await _requestService.GetAllAsync(mode, sortBy, sortDirection, id, start, limit);
+            var requests = await _requestService.GetAllAsync(requestStatus, sortBy, sortDirection, id, start, limit);
             return View(requests);
         }
 
@@ -45,24 +45,34 @@ namespace SRPFIQ_MVC.Controllers
         {
             HttpContext.Session.SetString("sortBy", sortBy);
             HttpContext.Session.SetString("sortDirection", sortDirection);
-            string mode = "default";
+
+            string requestStatus = string.IsNullOrEmpty(HttpContext.Session.GetString("requestStatus")) ? "default" : HttpContext.Session.GetString("requestStatus");
             
-            IFormCollection form = new FormCollection(new Dictionary<string, Microsoft.Extensions.Primitives.StringValues>());
+            IFormCollection form;
             if (Request.Method == "POST" && Request.HasFormContentType)
             {
                 form = Request.Form;
-                if (form.TryGetValue("requestStatus", out var requestStatus) && !string.IsNullOrWhiteSpace(requestStatus))
-                {
-                    mode = requestStatus;
-                }
-                HttpContext.Session.SetString("mode", mode);
+                requestStatus = form["requestStatus"];
             }
+            else
+            {
+                form = new FormCollection(new Dictionary<string, Microsoft.Extensions.Primitives.StringValues>
+                {
+                    { "requestStatus", requestStatus },
+                    { "evalStatus", "" },
+                    { "FolioNumber", "" },
+                    { "FirstName", "" },
+                    { "LastName", "" },
+                    { "MaternalExperiences", "" },
+                    { "UserId", "" }
+                });
 
-            HttpContext.Session.SetString("mode", mode);
-            
-            var requests = await _requestService.GetSearchAsync(form, mode, sortBy, sortDirection, start, limit);
+            }
+            HttpContext.Session.SetString("requestStatus", requestStatus);
+
+            var requests = await _requestService.GetSearchAsync(form, sortBy, sortDirection, start, limit);
            
-            //ViewBag.Users = await _userService.GetActualAssignedUsersAsync();
+            ViewBag.Users = await _userService.GetActualAssignedUsersAsync(requestStatus);
 
             return View(requests);
         }
