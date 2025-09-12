@@ -4,7 +4,7 @@ namespace SRPFIQ_ApplicationCore.Interfaces
 {
     public interface IUserService
     {
-        Task<IEnumerable<UserDTO>> GetAllAsync();
+        Task<IEnumerable<UserDTO>> GetAllAsync(CancellationToken ct);
         Task<UserDTO?> GetByIdAsync(int id);
         Task<UserDTO?> CreateAsync(UserCreateDTO dto, CancellationToken ct);
         Task<UserDTO> UpdateAsync(int id, UserUpdateDTO dto);

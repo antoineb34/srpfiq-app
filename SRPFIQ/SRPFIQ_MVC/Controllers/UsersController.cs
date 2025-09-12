@@ -16,25 +16,38 @@ namespace SRPFIQ_MVC.Controllers
             return View(users);
         }
 
+        // [HttpGet]
+        // public async Task<IActionResult> Create(CancellationToken ct)
+        // {
+        //     var roles = await _userService.GetRolesAsync();
+        //     var vm = new UserCreateViewModel
+        //     {
+        //         Roles = roles.Select(r => new SelectListItem { Value = r.Id.ToString(), Text = r.Name }).ToList()
+        //     };
+        //     return View(vm);
+        // }
+
         [HttpGet]
-        public async Task<IActionResult> Create()
+        public IActionResult Create()
         {
-            var roles = await _userService.GetRolesAsync();
             var vm = new UserCreateViewModel
             {
-                Roles = [.. roles.Select(r => new SelectListItem { Value = r.Id.ToString(), Text = r.Name })]
+                Roles = new List<SelectListItem> {
+            new("Administrateur","1"),
+            new("Éditeur","2"),
+            new("Lecteur","3")
+        }
             };
             return View(vm);
         }
 
+
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(UserCreateViewModel model)
+        public async Task<IActionResult> Create(UserCreateViewModel model, CancellationToken ct)
         {
             if (model.UserRoleIds is null || model.UserRoleIds.Count == 0)
-            {
                 ModelState.AddModelError(nameof(model.UserRoleIds), "Sélectionne au moins un rôle.");
-            }
 
             if (!ModelState.IsValid)
             {
@@ -63,7 +76,8 @@ namespace SRPFIQ_MVC.Controllers
                 return View(model);
             }
 
-            return RedirectToAction("Index");
+            return RedirectToAction(nameof(Index));
         }
+
     }
 }

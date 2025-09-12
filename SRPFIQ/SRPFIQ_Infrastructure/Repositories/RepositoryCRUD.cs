@@ -39,7 +39,6 @@ namespace SRPFIQ_Infrastructure.Repositories
         public async Task AddAsync(T entity)
         {
             await _dbSet.AddAsync(entity);
-            await _context.SaveChangesAsync();
         }
 
         public async Task UpdateAsync(T entity)
@@ -57,6 +56,7 @@ namespace SRPFIQ_Infrastructure.Repositories
             await _context.SaveChangesAsync();
         }
 
+        // a enlever
         public IQueryable<T> Query() => _dbSet.AsQueryable();
 
         public async Task<T?> GetByIdAsync(int id, params Expression<Func<T, object>>[] includes)
@@ -94,75 +94,10 @@ namespace SRPFIQ_Infrastructure.Repositories
             return await query.Where(predicate).ToListAsync();
         }
 
-        public async Task<T?> GetByIdAsync(
-            int id,
-            bool noAsTracking = false,
-            Func<IQueryable<T>, IQueryable<T>>? include = null,
-            CancellationToken ct = default)
+        public async Task<List<T>> ListAsync(CancellationToken ct = default)
         {
-            IQueryable<T> q = _dbSet;
-            if (include != null) q = include(q);
-            if (noAsTracking) q = q.AsNoTracking();
-            return await q.FirstOrDefaultAsync(e => e.ID == id, ct);
+            return await _dbSet.AsNoTracking().ToListAsync(ct);
         }
-
-        public async Task<List<TResult>> ListAsync<TResult>(
-        Expression<Func<T, bool>>? predicate,
-        Expression<Func<T, TResult>> selector,
-        bool asNoTracking = true,
-        CancellationToken ct = default)
-        {
-            IQueryable<T> q = _dbSet;
-            if (asNoTracking) q = q.AsNoTracking();
-            if (predicate != null) q = q.Where(predicate);
-            return await q.Select(selector).ToListAsync(ct);
-        }
-
-        public async Task<List<T>> PaginatedListAsync<TKey>(
-            Expression<Func<T, bool>>? predicate,
-            Expression<Func<T, TKey>> orderBy,
-            bool descending,
-            int skip,
-            int take,
-            bool noAsTracking = false,
-            Func<IQueryable<T>, IQueryable<T>>? include = null,
-            CancellationToken ct = default)
-        {
-            IQueryable<T> q = _dbSet;
-
-            if (predicate != null)
-                q = q.Where(predicate);
-
-            if (include != null)
-                q = include(q);
-
-            q = descending ? q.OrderByDescending(orderBy) : q.OrderBy(orderBy);
-
-            if (noAsTracking)
-                q = q.AsNoTracking();
-
-            return await q.Skip(skip).Take(take).ToListAsync(ct);
-        }
-
-
-        public async Task<bool> ExistsAsync(
-            Expression<Func<T, bool>> predicate,
-            CancellationToken ct = default)
-        {
-            ArgumentNullException.ThrowIfNull(predicate);
-            return await _dbSet.AnyAsync(predicate, ct);
-        }
-
-
-        public async Task<int> CountAsync(
-            Expression<Func<T, bool>>? predicate = null,
-            CancellationToken ct = default)
-        {
-            IQueryable<T> q = _dbSet;
-            if (predicate != null) q = q.Where(predicate);
-            return await q.CountAsync(ct);
-        }
-
 
         public async Task<T> AddAsync(T entity, CancellationToken ct = default)
         {

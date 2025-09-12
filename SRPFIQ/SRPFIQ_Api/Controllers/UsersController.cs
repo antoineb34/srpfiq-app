@@ -12,9 +12,9 @@ namespace SRPFIQ_Api.Controllers
 
         // GET: api/Users
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<UserDTO>>> GetAll()
+        public async Task<ActionResult<IEnumerable<UserDTO>>> GetAll(CancellationToken ct)
         {
-            var users = await _userService.GetAllAsync();
+            var users = await _userService.GetAllAsync(ct);
             return Ok(users);
         }
 

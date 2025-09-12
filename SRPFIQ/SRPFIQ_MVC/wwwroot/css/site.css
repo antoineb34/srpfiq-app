@@ -124,3 +124,154 @@ textarea
 {
     display:none
 }
+
+/* === Page centering & card === */
+.page-center {
+  min-height: calc(100vh - 140px);
+  /* header/footer breathing room */
+  display: grid;
+  place-items: start center;
+  padding: 24px 16px 40px;
+}
+
+.brand-card {
+  width: 100%;
+  max-width: 780px;
+  background: #fff;
+  border-radius: 20px;
+  padding: 28px 28px 26px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .10);
+  border: 1px solid #eef2ea;
+}
+
+/* === Header === */
+.brand-card__header {
+  margin-bottom: 10px;
+}
+
+.brand-title {
+  margin: 0 0 4px 0;
+  font-size: 2rem;
+  letter-spacing: -0.01em;
+  color: var(--brand-green);
+  text-decoration-thickness: 4px;
+  /* reuse brand underline */
+}
+
+.brand-sub {
+  margin: 0;
+  color: #6c7a67;
+  font-size: 0.98rem;
+}
+
+/* === Form layout === */
+.brand-form {
+  margin-top: 12px;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 16px;
+}
+
+@media (max-width: 768px) {
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.field {
+  margin-top: 14px;
+}
+
+.field__label {
+  font-weight: 700;
+  color: #304330;
+  margin-bottom: 6px;
+}
+
+.field__control {
+  height: 46px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #dfe6d8;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.field__control:focus {
+  outline: none;
+  border-color: var(--brand-light-green);
+  box-shadow: 0 0 0 4px rgba(58, 125, 0, .12);
+}
+
+.field__error {
+  color: var(--brand-orange);
+  font-size: .9rem;
+}
+
+/* === Password toggle inside input === */
+.password-wrap {
+  position: relative;
+}
+
+.password-wrap .showpass-btn {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  height: calc(100% - 12px);
+  padding: 0 12px;
+}
+
+/* === Roles (chips) === */
+.role-option {
+  position: relative;
+}
+
+.role-check {
+  display: none;
+}
+
+.role-chip-select {
+  display: inline-block;
+  padding: .28rem .7rem;
+  border-radius: 999px;
+  background: #f0f6ea;
+  color: var(--brand-green);
+  border: 1px solid #e0ecd6;
+  font-weight: 700;
+  font-size: .85rem;
+  cursor: pointer;
+  transition: transform .05s ease, box-shadow .12s ease, background .12s ease;
+}
+
+.role-chip-select:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, .06);
+}
+
+.role-check:checked+.role-chip-select {
+  background: var(--brand-green);
+  color: #fff;
+  border-color: var(--brand-green);
+}
+
+/* === Actions === */
+.actions {
+  margin-top: 22px;
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.btn.btn-primary {
+  min-width: 120px;
+}
+
+/* Subtle polish for validation alert */
+.alert.alert-warning {
+  border-radius: 12px;
+  border: 1px solid #ffe7cd;
+  background: #fff9f1;
+  color: #7a4a16;
+}
