@@ -1,10 +1,13 @@
 ﻿using System.Collections;
 using AutoMapper;
+using AutoMapper.QueryableExtensions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using SRPFIQ_ApplicationCore.DTO.Requests;
 using SRPFIQ_ApplicationCore.DTO.Users;
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_ApplicationCore.Interfaces;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace SRPFIQ_ApplicationCore.Services
 {
@@ -144,6 +147,27 @@ namespace SRPFIQ_ApplicationCore.Services
         public Task<bool> HardDeleteAsync(int id)
         {
             throw new NotImplementedException();
+        }
+
+        public async Task<List<UserDTO>> GetAllAssignedAsync(string requestStatus)
+        {
+            var query = await _repositoryUser.GetByConditionAsync(
+                u => u.Request.Any()
+                );
+
+            if (requestStatus == "terminees")
+            {
+                DateTime seuil = DateTime.Now.AddMonths(-3);
+                query = query.Where(u => u.Request.Any(r => r.ClosedDate != null && r.ClosedDate >= seuil));
+            }
+            else
+            {
+                query = query.Where(u => u.Request.Any(r => r.ClosedDate == null));
+            }
+
+            query = query.OrderBy(u => u.LastName).ThenBy(u => u.FirstName);
+
+            return _mapper.Map<List<UserDTO>>(query);
         }
     }
 }

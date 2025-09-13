@@ -5,6 +5,7 @@ namespace SRPFIQ_ApplicationCore.Interfaces
     public interface IUserService
     {
         Task<IEnumerable<UserDTO>> GetAllAsync();
+        Task<List<UserDTO>> GetAllAssignedAsync(string requestStatus);
         Task<UserDTO?> GetByIdAsync(int id);
         Task<UserDTO> CreateAsync(UserCreateDTO dto, CancellationToken ct);
         Task<UserDTO> UpdateAsync(int id, UserUpdateDTO dto);

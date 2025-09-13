@@ -1111,28 +1111,28 @@ namespace SRPFIQ_Infrastructure.Migrations
                         {
                             ID = 1,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 10, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Acquis Dimension"
                         },
                         new
                         {
                             ID = 2,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 10, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Besoins Maman Choix"
                         },
                         new
                         {
                             ID = 3,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 10, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Besoins Maman Liste"
                         },
                         new
                         {
                             ID = 4,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 10, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Thèmes liste"
                         });
                 });
@@ -1372,7 +1372,7 @@ namespace SRPFIQ_Infrastructure.Migrations
                         {
                             ID = 1,
                             Active = false,
-                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 10, 0, 0, 0, 0, DateTimeKind.Local),
                             Description = "Reproduction du sondage en ligne",
                             Name = "Évaluation"
                         });
@@ -2445,49 +2445,49 @@ namespace SRPFIQ_Infrastructure.Migrations
                         {
                             ID = 1,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 10, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Friperie"
                         },
                         new
                         {
                             ID = 2,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 10, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Banque alimentaire"
                         },
                         new
                         {
                             ID = 3,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 10, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Épicerie communautaire"
                         },
                         new
                         {
                             ID = 4,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 10, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Ressourcerie"
                         },
                         new
                         {
                             ID = 5,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 10, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Services sociaux"
                         },
                         new
                         {
                             ID = 6,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 10, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Magasins d'articles d'occasion"
                         },
                         new
                         {
                             ID = 7,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 10, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Magasin de vêtements pour enfants"
                         });
                 });
@@ -2524,91 +2524,91 @@ namespace SRPFIQ_Infrastructure.Migrations
                         {
                             ID = 1,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 10, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Sainte-Foy"
                         },
                         new
                         {
                             ID = 2,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 10, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "D’Youville"
                         },
                         new
                         {
                             ID = 3,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 10, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Limoilou"
                         },
                         new
                         {
                             ID = 4,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 10, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Beauport"
                         },
                         new
                         {
                             ID = 5,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 10, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Charlesbourg"
                         },
                         new
                         {
                             ID = 6,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 10, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "St-Roch"
                         },
                         new
                         {
                             ID = 7,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 10, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "St-Sauveur"
                         },
                         new
                         {
                             ID = 8,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 10, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Les Rivières"
                         },
                         new
                         {
                             ID = 9,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 10, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Lebourgneuf"
                         },
                         new
                         {
                             ID = 10,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 10, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Saint-Sacrement"
                         },
                         new
                         {
                             ID = 11,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 10, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Les Saules"
                         },
                         new
                         {
                             ID = 12,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 10, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Loretteville"
                         },
                         new
                         {
                             ID = 13,
                             Active = true,
-                            CreatedDate = new DateTime(2025, 9, 9, 0, 0, 0, 0, DateTimeKind.Local),
+                            CreatedDate = new DateTime(2025, 9, 10, 0, 0, 0, 0, DateTimeKind.Local),
                             Name = "Val-Bélair"
                         });
                 });
@@ -2997,13 +2997,13 @@ namespace SRPFIQ_Infrastructure.Migrations
                     b.HasOne("SRPFIQ_ApplicationCore.Entites.ResourceCategories", null)
                         .WithMany()
                         .HasForeignKey("ResourceCategoriesID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("SRPFIQ_ApplicationCore.Entites.Resources", null)
                         .WithMany()
                         .HasForeignKey("ResourcesID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
                 });
 
@@ -3012,19 +3012,19 @@ namespace SRPFIQ_Infrastructure.Migrations
                     b.HasOne("SRPFIQ_ApplicationCore.Entites.Questionnaires", "Questionnaires")
                         .WithMany()
                         .HasForeignKey("QuestionnairesID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("SRPFIQ_ApplicationCore.Entites.Request", "Requests")
                         .WithMany()
                         .HasForeignKey("RequestsID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("SRPFIQ_ApplicationCore.Entites.User", "Users")
                         .WithMany()
                         .HasForeignKey("UsersID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("Questionnaires");
@@ -3047,7 +3047,7 @@ namespace SRPFIQ_Infrastructure.Migrations
                     b.HasOne("SRPFIQ_ApplicationCore.Entites.Request", "Request")
                         .WithMany("MaternalExperiences")
                         .HasForeignKey("IdRequest")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("BirthPlaces");
@@ -3062,13 +3062,13 @@ namespace SRPFIQ_Infrastructure.Migrations
                     b.HasOne("SRPFIQ_ApplicationCore.Entites.MaternalExperiences", "MaternalExperience")
                         .WithMany("MaternalExperiences_MaternalExperiencesThemes")
                         .HasForeignKey("IdMaternalExperiences")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("SRPFIQ_ApplicationCore.Entites.MaternalExperiencesThemes", "MaternalExperiencesThemes")
                         .WithMany("MaternalExperiences_MaternalExperiencesThemes")
                         .HasForeignKey("IdMaternalExperiencesThemes")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("MaternalExperience");
@@ -3081,13 +3081,13 @@ namespace SRPFIQ_Infrastructure.Migrations
                     b.HasOne("SRPFIQ_ApplicationCore.Entites.Request", "Request")
                         .WithMany()
                         .HasForeignKey("IdRequest")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("SRPFIQ_ApplicationCore.Entites.User", "User")
                         .WithMany()
                         .HasForeignKey("IdUser")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("Request");
@@ -3100,13 +3100,13 @@ namespace SRPFIQ_Infrastructure.Migrations
                     b.HasOne("SRPFIQ_ApplicationCore.Entites.Request", "Request")
                         .WithMany("Meetings")
                         .HasForeignKey("IdRequest")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("SRPFIQ_ApplicationCore.Entites.User", "User")
                         .WithMany()
                         .HasForeignKey("IdUser")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("Request");
@@ -3119,13 +3119,13 @@ namespace SRPFIQ_Infrastructure.Migrations
                     b.HasOne("SRPFIQ_ApplicationCore.Entites.QuestionnaireQuestions", "QuestionnairesQuestions")
                         .WithMany()
                         .HasForeignKey("IdQuestion")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("SRPFIQ_ApplicationCore.DTO.QuestionnaireAnswers.QuestionnaireAnswersDTO", "QuestionnaireAnswers")
                         .WithMany()
                         .HasForeignKey("IdQuestionnaireAnswer")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("QuestionnaireAnswers");
@@ -3138,19 +3138,19 @@ namespace SRPFIQ_Infrastructure.Migrations
                     b.HasOne("SRPFIQ_ApplicationCore.Entites.Questionnaires", "Questionnaires")
                         .WithMany()
                         .HasForeignKey("IdQuestionnaire")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("SRPFIQ_ApplicationCore.Entites.Request", "Request")
                         .WithMany("QuestionnaireAnswers")
                         .HasForeignKey("IdRequest")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("SRPFIQ_ApplicationCore.Entites.User", "Users")
                         .WithMany()
                         .HasForeignKey("IdUser")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("Questionnaires");
@@ -3165,7 +3165,7 @@ namespace SRPFIQ_Infrastructure.Migrations
                     b.HasOne("SRPFIQ_ApplicationCore.Entites.QuestionnaireDataSources", "QuestionnaireDataSources")
                         .WithMany("Options")
                         .HasForeignKey("IdQuestionnaireDataSource")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("QuestionnaireDataSources");
@@ -3180,7 +3180,7 @@ namespace SRPFIQ_Infrastructure.Migrations
                     b.HasOne("SRPFIQ_ApplicationCore.Entites.Questionnaires", "Questionnaires")
                         .WithMany()
                         .HasForeignKey("IdQuestionnaire")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("Questionnaires");
@@ -3202,13 +3202,13 @@ namespace SRPFIQ_Infrastructure.Migrations
                     b.HasOne("SRPFIQ_ApplicationCore.Entites.Request", "Request")
                         .WithMany()
                         .HasForeignKey("IdRequest")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("SRPFIQ_ApplicationCore.Entites.User", "User")
                         .WithMany()
                         .HasForeignKey("IdUser")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("Request");
@@ -3221,7 +3221,7 @@ namespace SRPFIQ_Infrastructure.Migrations
                     b.HasOne("SRPFIQ_ApplicationCore.Entites.Resources", "Resource")
                         .WithMany()
                         .HasForeignKey("IdResource")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("Resource");
@@ -3232,7 +3232,7 @@ namespace SRPFIQ_Infrastructure.Migrations
                     b.HasOne("SRPFIQ_ApplicationCore.Entites.ResourceCities", "City")
                         .WithMany("Resources")
                         .HasForeignKey("IdResourceCity")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("City");
@@ -3243,13 +3243,13 @@ namespace SRPFIQ_Infrastructure.Migrations
                     b.HasOne("SRPFIQ_ApplicationCore.Entites.Request", null)
                         .WithMany()
                         .HasForeignKey("RequestID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("SRPFIQ_ApplicationCore.Entites.User", null)
                         .WithMany()
                         .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
                 });
 
@@ -3258,13 +3258,13 @@ namespace SRPFIQ_Infrastructure.Migrations
                     b.HasOne("SRPFIQ_ApplicationCore.Entites.UserRole", null)
                         .WithMany()
                         .HasForeignKey("IdRole")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("SRPFIQ_ApplicationCore.Entites.User", null)
                         .WithMany()
                         .HasForeignKey("IdUser")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
                 });
 

@@ -77,15 +77,15 @@
                 }
                 else
                 {
-                    <span>Fermée le @Model.ClosedDate </span>
+                    <span>Fermée le @Model.ClosedDate?.ToString("dd/MM/yyyy à HH:mm") </span>
                 }
             </div>
             <div class="col-sm-1">
                 @if(Model.ClosedDate==null)
                 {
-                    <form id="myForm" asp-action="CloseRequest" method="post">
+                    <form id="CloseRequestForm" asp-action="CloseRequest" method="post">
                         <input type="hidden" value="@Model.ID" name="id"/>
-                        <button type="submit" class="btn btn-outline-danger">
+                        <button type="button" class="btn btn-outline-danger" id="CloseRequestButton">
                             <span class="bi bi-folder-x"></span>
                         </button>
                     </form>
@@ -308,3 +308,10 @@
     </span>
     <hr class="my-5">
 </main>
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script src="~/js/requestDetails.js" asp-append-version="true"></script>
+}

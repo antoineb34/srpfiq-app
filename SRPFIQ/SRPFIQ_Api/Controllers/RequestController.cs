@@ -20,17 +20,17 @@ namespace SRPFIQ_API.Controllers
 
         //api/Request
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<RequestDTO>>> GetAll(string mode, string sortBy, string sortDirection, string id, int start = 0, int limit = 10)
+        public async Task<ActionResult<IEnumerable<RequestDTO>>> GetAll(string requestStatus, string sortBy, string sortDirection, string id, int start = 0, int limit = 10)
         {
-            var result = await _requestService.GetAllAsync(mode, sortBy, sortDirection, id, start, limit);
+            var result = await _requestService.GetAllAsync(requestStatus, sortBy, sortDirection, id, start, limit);
             return Ok(result);
         }
 
         //api/Request
         [HttpGet("search")]
-        public async Task<ActionResult<IEnumerable<RequestDTO>>> GetSearch(string mode, string sortBy, string sortDirection, int start = 0, int limit = 10, [FromQuery] Dictionary<string, string> search = null)
+        public async Task<ActionResult<IEnumerable<RequestDTO>>> GetSearch(string sortBy, string sortDirection, int start = 0, int limit = 10, [FromQuery] Dictionary<string, string> search = null)
         {
-            var excludedKeys = new List<string> { "mode", "sortBy", "sortDirection", "start", "limit", "requestStatus", "__RequestVerificationToken" };
+            var excludedKeys = new List<string> { "sortBy", "sortDirection", "start", "limit", "__RequestVerificationToken" };
             if (search.ContainsKey("FolioNumber") && string.IsNullOrWhiteSpace(search["FolioNumber"]))
             {
                 excludedKeys.Add("FolioNumber");
@@ -53,10 +53,6 @@ namespace SRPFIQ_API.Controllers
                 }
             }
            
-            if (search.ContainsKey("requestStatus") && string.IsNullOrWhiteSpace(search["requestStatus"]))
-            {
-                excludedKeys.Add("requestStatus");
-            }
             if (search.ContainsKey("evalStatus") && string.IsNullOrWhiteSpace(search["evalStatus"]))
             {
                 excludedKeys.Add("evalStatus");
@@ -65,15 +61,16 @@ namespace SRPFIQ_API.Controllers
             {
                 excludedKeys.Add("MaternalExperiences");
             }
-            if (search.ContainsKey("user") && string.IsNullOrWhiteSpace(search["user"]))
+            if (search.ContainsKey("UserId") && string.IsNullOrWhiteSpace(search["UserId"]))
             {
-                excludedKeys.Add("user");
+                excludedKeys.Add("UserId");
             }
+
             var filteredSearch = search?
             .Where(kvp => !excludedKeys.Contains(kvp.Key, StringComparer.OrdinalIgnoreCase))
             .ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
 
-            var result = await _requestService.GetSearchAsync(mode, sortBy, sortDirection, start, limit, filteredSearch);
+            var result = await _requestService.GetSearchAsync(sortBy, sortDirection, start, limit, filteredSearch);
             return Ok(result);
         }
 
