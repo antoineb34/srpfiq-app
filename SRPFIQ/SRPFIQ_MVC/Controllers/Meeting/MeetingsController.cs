@@ -20,7 +20,12 @@ namespace SRPFIQ_MVC.Controllers
         [HttpGet]
         public async Task<ActionResult> Index(int idRequest, int start = 0, int limit = 10)
         {
-            var paginatedMeetings = await _meetingsService.GetAllByIdRequestAsync(idRequest, start, limit);
+            var roles = User.Claims
+            .Where(c => c.Type == ClaimTypes.Role)
+            .Select(c => c.Value)
+            .ToList();
+
+            var paginatedMeetings = await _meetingsService.GetAllByIdRequestAsync(idRequest, roles, start, limit);
             return View(paginatedMeetings);
         }
 

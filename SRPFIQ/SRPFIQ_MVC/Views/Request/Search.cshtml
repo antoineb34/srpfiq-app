@@ -6,6 +6,7 @@
 @using SRPFIQ_MVC.Models.Request
 @using SRPFIQ_MVC.Models.Users
 @using System.Text.Json
+@using System.Security.Claims;
 
 @model PaginatedViewModel<SRPFIQ_MVC.Models.Request.RequestViewModel>
 
@@ -45,6 +46,11 @@
     };
 
     var users = ViewBag.Users as List<UserViewModel>;
+
+    var roles = User.Claims
+    .Where(c => c.Type == ClaimTypes.Role)
+    .Select(c => c.Value)
+    .ToList();
 }
 <main class="container">
 
@@ -99,7 +105,7 @@
             <div class="row offset-sm-1 col-sm-3 align-items-center">
                 <label class="col-sm-5">Bénévoles</label>
                 <div class="col-sm-7">
-                    <input list="userList" name="UserName" class="form-control" />
+                    <input list="userList" class="form-control" />
                     <input type="hidden" name = "UserId"/>
                     <datalist id="userList">
                         @foreach (var user in users)
@@ -224,6 +230,8 @@
                             }
                         </a>
                     </th>
+                @if(roles.Contains("3"))
+                {
                     <th>
                         @{
                             direction = sortBy != "NbChilds" ? "asc" : @newSortDirection;
@@ -241,6 +249,9 @@
                             }
                         </a>
                     </th>
+                }
+                @if(roles.Intersect(new[] { "1", "5" }).Any())
+                {
                     <th>
                         @{
                             direction = sortBy != "LastMeeting" ? "asc" : @newSortDirection;
@@ -275,6 +286,9 @@
                             }
                         </a>
                     </th>
+                }
+                @if (roles.Intersect(new[] { "1", "2", "4", "5" }).Any())
+                {
                     <th>
                         @{ 
                             direction = sortBy != "MaternalExperiences" ? "asc" : @newSortDirection;
@@ -292,6 +306,9 @@
                             }
                         </a>
                     </th>
+                }
+                @if (roles.Contains("5"))
+                {
                     <th>
                         @{ 
                             direction = sortBy != "Status" ? "asc" : @newSortDirection;
@@ -326,6 +343,7 @@
                             }
                         </a>
                     </th>
+                }
                     <th></th>
                 </tr>
             </thead>
@@ -343,9 +361,14 @@
                         <td>
                             @Html.DisplayFor(modelItem => item.EstimatedDeliveryDate)
                         </td>
+                    @if (roles.Contains("3"))
+                    {
                         <td>
                             @Html.DisplayFor(modelItem => item.NbChilds)
                         </td>
+                    }
+                    @if (roles.Intersect(new[] { "1", "5" }).Any())
+                    {
                        <td>
                             @(item.LastMeeting?.ToString("yyyy-MM-dd"))
                         </td>
@@ -364,6 +387,9 @@
                                 <span>En cours</span>
                             }
                         </td>
+                    }
+                    @if (roles.Intersect(new[] { "1", "2", "4", "5" }).Any())
+                    {
                         <td>
                             @if (item.MaternalExperiences == null || !item.MaternalExperiences.Any())
                             {
@@ -378,6 +404,9 @@
                                 <span>En cours</span>
                             }
                         </td>
+                    }
+                    @if (roles.Contains("5"))
+                    {
                         <td>
                             @if(item.ClosedDate==null)
                             {
@@ -391,13 +420,14 @@
                         <td>
                             @foreach(UserViewModel benevole in item.Users.OrderBy(u => u.LastName).ThenBy(u => u.FirstName))
                             {
-                                <span class="col-12"> @(benevole.FirstName+' '+benevole.LastName) </span>
+                                <div> @(benevole.FirstName+' '+benevole.LastName) </div>
                             }
                         </td>
+                    }
                         <td>
-                            @Html.ActionLink("Consulter", "Details", new { id = item.ID }) |
-                            @Html.ActionLink("Rapport Evaluation", "Details", "QuestionnaireAnswers", new { idRequest = item.ID }) |
-                            @Html.ActionLink("Rapport Temps", "Details", "Meetings", new { idRequest = item.ID })
+                        <div>@Html.ActionLink("Consulter", "Details", new { id = item.ID }) </div>
+                        <div>@Html.ActionLink("Rapport Évaluation", "Details", "QuestionnaireAnswers", new { idRequest = item.ID }) </div>
+                        <div>@Html.ActionLink("Rapport Temps", "Details", "Meetings", new { idRequest = item.ID })</div>
                         </td>
                     </tr>
                 }

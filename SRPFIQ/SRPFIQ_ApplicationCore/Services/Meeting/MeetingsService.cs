@@ -5,6 +5,7 @@ using SRPFIQ_ApplicationCore.DTO.UpdateMeetingsDTO;
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_ApplicationCore.Interfaces;
 using SRPFIQ_ApplicationCore.Interfaces.Meeting;
+using System.Security.Claims;
 
 namespace SRPFIQ_ApplicationCore.Services.Meeting
 {
@@ -27,7 +28,17 @@ namespace SRPFIQ_ApplicationCore.Services.Meeting
 
         public async Task<IEnumerable<MeetingsDTO>> GetAllByIdRequestAsync(int idRequest)
         {
-            var filteredMeetings = await _repositoryCRUD.GetByConditionAsync(m => m.IdRequest == idRequest);
+            var filteredMeetings = await _repositoryCRUD.GetByConditionAsync(
+                m => m.IdRequest == idRequest,
+                m => m.User,
+                m => m.User.Roles
+            );
+
+            var filtered = filteredMeetings
+                .Where(m => m.User.Roles.Any(ur => roles.Contains(ur.ID.ToString())))
+                .ToList();
+
+
             return _mapper.Map< IEnumerable<MeetingsDTO>>(filteredMeetings ?? Enumerable.Empty<Meetings>());
         }
 
