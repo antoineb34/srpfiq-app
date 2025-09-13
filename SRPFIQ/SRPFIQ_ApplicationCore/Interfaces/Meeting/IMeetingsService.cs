@@ -10,7 +10,7 @@ namespace SRPFIQ_ApplicationCore.Interfaces.Meeting
     public interface IMeetingsService
     {
         Task<IEnumerable<MeetingsDTO>> GetAllAsync();
-        Task<IEnumerable<MeetingsDTO>> GetAllByIdRequestAsync(int idRequest);
+        Task<IEnumerable<MeetingsDTO>> GetAllByIdRequestAsync(int idRequest, List<string> roles);
         Task<MeetingsDTO?> GetByIdAsync(int id);
         Task<MeetingsDTO> CreateAsync(CreateMeetingsDTO dto);
         Task<bool> UpdateAsync(int id, UpdateMeetingsDTO dto);

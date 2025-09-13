@@ -81,10 +81,14 @@ namespace SRPFIQ_MVC.Controllers
         public async Task<IActionResult> Details(int id)
         {
             var request = await _requestService.GetByIdAsync(id);
+            var roles = User.Claims
+            .Where(c => c.Type == ClaimTypes.Role)
+            .Select(c => c.Value)
+            .ToList();
 
             ViewBag.MedicalNotes = await _medicalNotesService.GetAllMedicalNotesByIdRequestAsync(id);
             ViewBag.MaternalExperiences = await _maternalExperiencesService.GetAllMaternalExperiencesByIdRequestAsync(id);
-            ViewBag.Meetings = await _meetingService.GetAllByIdRequestAsync(id);
+            ViewBag.Meetings = await _meetingService.GetAllByIdRequestAsync(id, roles);
             ViewBag.QuestionnaireAnswer = await _questionnaireAnswerService.GetAllByIdRequestAsync(id);
             ViewBag.Users = await _userService.GetAllAsync();
 

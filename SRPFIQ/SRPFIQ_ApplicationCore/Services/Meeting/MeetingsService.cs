@@ -26,20 +26,21 @@ namespace SRPFIQ_ApplicationCore.Services.Meeting
             return _mapper.Map<IEnumerable<MeetingsDTO>>(meetings);
         }
 
-        public async Task<IEnumerable<MeetingsDTO>> GetAllByIdRequestAsync(int idRequest)
+        public async Task<IEnumerable<MeetingsDTO>> GetAllByIdRequestAsync(int idRequest, List<string> roles)
         {
             var filteredMeetings = await _repositoryCRUD.GetByConditionAsync(
                 m => m.IdRequest == idRequest,
                 m => m.User,
                 m => m.User.Roles
             );
+            var filtered = filteredMeetings;
+            if (!roles.Contains("5"))
+            {
+                filtered = filteredMeetings
+                    .Where(m => m.User.Roles.Any(ur => roles.Contains(ur.ID.ToString())));
+            }
 
-            var filtered = filteredMeetings
-                .Where(m => m.User.Roles.Any(ur => roles.Contains(ur.ID.ToString())))
-                .ToList();
-
-
-            return _mapper.Map< IEnumerable<MeetingsDTO>>(filteredMeetings ?? Enumerable.Empty<Meetings>());
+            return _mapper.Map< IEnumerable<MeetingsDTO>>(filtered ?? Enumerable.Empty<Meetings>());
         }
 
         public async Task<MeetingsDTO?> GetByIdAsync(int id)
