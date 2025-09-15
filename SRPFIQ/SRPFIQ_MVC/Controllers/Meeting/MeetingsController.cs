@@ -3,6 +3,7 @@ using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_MVC.Interfaces.Meeting;
 using SRPFIQ_MVC.Models.MaternalExperiences;
 using SRPFIQ_MVC.Models.Meeting;
+using System.Data;
 using System.Security.Claims;
 
 namespace SRPFIQ_MVC.Controllers
@@ -20,7 +21,12 @@ namespace SRPFIQ_MVC.Controllers
         [HttpGet]
         public async Task<ActionResult> Index(int idRequest, int start = 0, int limit = 10)
         {
-            var paginatedMeetings = await _meetingsService.GetAllByIdRequestAsync(idRequest, start, limit);
+            var roles = User.Claims
+            .Where(c => c.Type == ClaimTypes.Role)
+            .Select(c => c.Value)
+            .ToList();
+
+            var paginatedMeetings = await _meetingsService.GetAllByIdRequestAsync(idRequest, roles, start, limit);
             return View(paginatedMeetings);
         }
 
@@ -56,7 +62,12 @@ namespace SRPFIQ_MVC.Controllers
         [HttpPost]
         public async Task<ActionResult> Create(MeetingsViewModel meeting)
         {
-            var meetings = await _meetingsService.GetAllByIdRequestAsync(meeting.IdRequest, 0, 2000);
+            var roles = User.Claims
+            .Where(c => c.Type == ClaimTypes.Role)
+            .Select(c => c.Value)
+            .ToList();
+
+            var meetings = await _meetingsService.GetAllByIdRequestAsync(meeting.IdRequest, roles, 0, 2000);
             meeting.MeetingNumber = meetings.Count() + 1;
             meeting.IdUser = Int32.Parse(User?.FindFirst(ClaimTypes.NameIdentifier)?.Value);
             if (ModelState.IsValid)

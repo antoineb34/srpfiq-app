@@ -7,6 +7,9 @@ using SRPFIQ_ApplicationCore.DTO.Requests;
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_ApplicationCore.Interfaces;
 using SRPFIQ_ApplicationCore.Interfaces.Requests;
+using System.Collections.Generic;
+using System.Globalization;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace SRPFIQ_ApplicationCore.Services.Requests
 {
@@ -61,93 +64,17 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
             }
 
             // 🔃 Tri dynamique côté SQL
-            if (!string.IsNullOrEmpty(sortBy) && sortBy != "default")
+            if (!string.IsNullOrEmpty(sortBy) && sortBy != "default" && sortBy != "LastMeeting")
             {
-                switch (sortBy)
-                {
-                    case "MaternalExperiences":
-                        query = sortDirection switch
-                        {
-                            "asc" => query
-                                .OrderBy(r => !r.MaternalExperiences.Any() ? 0 :
-                                              r.MaternalExperiences.Any(m => m.BirthDate == null) ? 1 : 2)
-                                .ThenBy(r => r.MaternalExperiences
-                                    .Select(m => m.BirthDate)
-                                    .FirstOrDefault()),
-
-                            "desc" => query
-                                .OrderByDescending(r => !r.MaternalExperiences.Any() ? 2 :
-                                                         r.MaternalExperiences.Any(m => m.BirthDate == null) ? 1 : 0)
-                                .ThenByDescending(r => r.MaternalExperiences
-                                    .Select(m => m.BirthDate)
-                                    .FirstOrDefault()),
-
-                            _ => query
-                        };
-                        break;
-
-                    case "Evaluation":
-                        query = sortDirection switch
-                        {
-                            "asc" => query.OrderBy(r => r.QuestionnaireAnswers
-                                .Select(q => (int?)q.IdStatus)
-                                .FirstOrDefault() ?? 0),
-
-                            "desc" => query.OrderByDescending(r => r.QuestionnaireAnswers
-                                .Select(q => (int?)q.IdStatus)
-                                .FirstOrDefault() ?? 0),
-
-                            _ => query
-                        };
-                        break;
-
-                    case "LastMeeting":
-                        query = query;
-                        break;
-
-                    case "Status":
-                        query = sortDirection switch
-                        {
-                            "asc" => query.OrderBy(r => string.IsNullOrEmpty(r.ClosedDate.ToString()) ? 0 : 1),
-
-                            "desc" => query.OrderByDescending(r => string.IsNullOrEmpty(r.ClosedDate.ToString()) ? 1 : 0),
-
-                            _ => query
-                        };
-                        break;
-
-                    default:
-                        if (sortDirection == "asc")
-                            query = query.OrderBy(e => EF.Property<object>(e, sortBy));
-                        else if (sortDirection == "desc")
-                            query = query.OrderByDescending(e => EF.Property<object>(e, sortBy));
-                        break;
-                }
+                query = TrierQuery(query, sortDirection, sortBy);
             }
 
             var baseQuery = query
             .ProjectTo<RequestDTO>(_mapper.ConfigurationProvider);
 
             // Compte total (avant Skip/Take)
-            var totalCount = await baseQuery.CountAsync();
-
-            // Pagination
-            var pagedItems = await baseQuery
-                .Skip(start)
-                .Take(limit)
-                .ToListAsync();
-
-            if (sortBy == "LastMeeting")
-            {
-                pagedItems = sortDirection switch
-                {
-                    "asc" => pagedItems.OrderBy(r => r.LastMeeting ?? DateTime.MinValue).ToList(),
-
-                    "desc" => pagedItems.OrderByDescending(r => r.LastMeeting ?? DateTime.MinValue).ToList(),
-
-                    _ => pagedItems
-                };
-            }
+            int totalCount = await baseQuery.CountAsync();
+            List<RequestDTO> pagedItems = await PaginerQuery(baseQuery, sortDirection, sortBy, start, limit);
 
             return new PaginatedResponse<RequestDTO>
             {
@@ -167,135 +94,13 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
                r => r.QuestionnaireAnswers,
                r => r.Meetings
            );
-            
 
-            // Appliquer les filtres dynamiques
-            foreach (var item in search)
-            {
-                var value = item.Value;
-
-                switch (item.Key)
-                {
-                    case "requestStatus" :
-                        if (value == "terminees")
-                        {
-                            DateTime seuil = DateTime.Now.AddMonths(-3);
-                            query = query.Where(r => r.ClosedDate != null && r.ClosedDate >= seuil);
-                        }
-                        else
-                        {
-                            query = query.Where(r => r.ClosedDate == null);
-                        }
-                        break;
-                    case "evalStatus":
-                        if (value == "0")
-                            query = query.Where(r => !r.QuestionnaireAnswers.Any());
-                        else
-                            query = query.Where(r => r.QuestionnaireAnswers.Any(a => a.IdStatus.ToString() == value));
-                        break;
-
-                    case "MaternalExperiences":
-                        if (value == "0")
-                            query = query.Where(r => !r.MaternalExperiences.Any());
-                        else if (value == "1")
-                            query = query.Where(r => r.MaternalExperiences.Any(m => m.BirthDate == null));
-                        else
-                            query = query.Where(r => r.MaternalExperiences.Any(m => m.BirthDate != null));
-                        break;
-
-                    case "LastName":
-                        query = query.Where(r => r.FullName.Contains(value));
-                        break;
-
-                    case "FirstName":
-                        query = query.Where(r => r.FullName.Contains(value));
-                        break;
-
-                    case "FolioNumber":
-                        query = query.Where(r => r.FolioNumber.Contains(value));
-                        break;
-                    case "UserId":
-                        query = query.Where(r => r.Users.Any(u => u.ID.ToString() == value));
-                        break;
-                    default:
-                        query = query.Where(r => EF.Property<string>(r, item.Key) == value);
-                        break;
-                }
-
-            }
+            query = FiltrerRecherche(query, search);           
 
             // Tri dynamique côté SQL
-            if (!string.IsNullOrEmpty(sortBy) && sortBy != "default")
+            if (!string.IsNullOrEmpty(sortBy) && sortBy != "default" && sortBy != "LastMeeting")
             {
-                switch (sortBy)
-                {
-                    case "MaternalExperiences":
-                        query = sortDirection switch
-                        {
-                            "asc" => query
-                                .OrderBy(r => !r.MaternalExperiences.Any() ? 0 :
-                                                r.MaternalExperiences.Any(m => m.BirthDate == null) ? 1 : 2)
-                                .ThenBy(r => r.MaternalExperiences
-                                    .Select(m => m.BirthDate)
-                                    .FirstOrDefault()),
-
-                            "desc" => query
-                                .OrderByDescending(r => !r.MaternalExperiences.Any() ? 2 :
-                                                            r.MaternalExperiences.Any(m => m.BirthDate == null) ? 1 : 0)
-                                .ThenByDescending(r => r.MaternalExperiences
-                                    .Select(m => m.BirthDate)
-                                    .FirstOrDefault()),
-
-                            _ => query
-                        };
-                        break;
-
-                    case "Evaluation":
-                        query = sortDirection switch
-                        {
-                            "asc" => query.OrderBy(r => r.QuestionnaireAnswers
-                                .Select(q => (int?)q.IdStatus)
-                                .FirstOrDefault() ?? 0),
-
-                            "desc" => query.OrderByDescending(r => r.QuestionnaireAnswers
-                                .Select(q => (int?)q.IdStatus)
-                                .FirstOrDefault() ?? 0),
-
-                            _ => query
-                        };
-                        break;
-
-                    case "LastMeeting":
-                        query = query;
-                        break;
-
-                    case "Status":
-                        query = sortDirection switch
-                        {
-                            "asc" => query.OrderBy(r => string.IsNullOrEmpty(r.ClosedDate.ToString()) ? 0 : 1),
-
-                            "desc" => query.OrderByDescending(r => string.IsNullOrEmpty(r.ClosedDate.ToString()) ? 1 : 0),
-
-                            _ => query
-                        };
-                        break;
-                    case "UserId":
-                        query = sortDirection switch
-                        {
-                            "asc" => query.OrderBy(r => r.Users.OrderBy(u => u.LastName).FirstOrDefault().LastName ?? ""),
-
-                            "desc" => query.OrderByDescending(r => r.Users.OrderBy(u => u.LastName).FirstOrDefault().LastName ?? ""),
-
-                            _ => query
-                        };
-                        break;
-                    default:
-                        if (sortDirection == "asc")
-                            query = query.OrderBy(e => EF.Property<object>(e, sortBy));
-                        else if (sortDirection == "desc")
-                            query = query.OrderByDescending(e => EF.Property<object>(e, sortBy));
-                        break;
-                }
+                query = TrierQuery(query, sortDirection, sortBy);
             }
 
             var baseQuery = query
@@ -304,23 +109,7 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
             // Compte total (avant Skip/Take)
             var totalCount = await baseQuery.CountAsync();
 
-            // Pagination
-            var pagedItems = await baseQuery
-                .Skip(start)
-                .Take(limit)
-                .ToListAsync();
-
-            if (sortBy == "LastMeeting")
-            {
-                pagedItems = sortDirection switch
-                {
-                    "asc" => pagedItems.OrderBy(r => r.LastMeeting ?? DateTime.MinValue).ToList(),
-
-                    "desc" => pagedItems.OrderByDescending(r => r.LastMeeting ?? DateTime.MinValue).ToList(),
-
-                    _ => pagedItems
-                };
-            }
+            List<RequestDTO> pagedItems = await PaginerQuery(baseQuery, sortDirection, sortBy, start, limit);
 
             return new PaginatedResponse<RequestDTO>
             {
@@ -361,12 +150,176 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
             return true;
         }
 
-        public class PaginatedViewModel<T>
+        public IQueryable<Request> FiltrerRecherche(IQueryable<Request> query, Dictionary<string, string> search)
         {
-            public IEnumerable<T> Items { get; set; }
-            public int Start { get; set; }
-            public int Limit { get; set; }
-            public int TotalCount { get; set; }
+            foreach (var item in search)
+            {
+                var value = item.Value;
+
+                switch (item.Key)
+                {
+                    case "requestStatus":
+                        if (value == "terminees")
+                        {
+                            DateTime seuil = DateTime.Now.AddMonths(-3);
+                            query = query.Where(r => r.ClosedDate != null && r.ClosedDate >= seuil);
+                        }
+                        else
+                        {
+                            query = query.Where(r => r.ClosedDate == null);
+                        }
+                        break;
+
+                    case "evalStatus":
+                        if (value == "0")
+                            query = query.Where(r => !r.QuestionnaireAnswers.Any());
+                        else
+                            query = query.Where(r => r.QuestionnaireAnswers.Any(a => a.IdStatus.ToString() == value));
+                        break;
+
+                    case "MaternalExperiences":
+                        if (value == "0")
+                            query = query.Where(r => !r.MaternalExperiences.Any());
+                        else if (value == "1")
+                            query = query.Where(r => r.MaternalExperiences.Any(m => m.BirthDate == null));
+                        else
+                            query = query.Where(r => r.MaternalExperiences.Any(m => m.BirthDate != null));
+                        break;
+
+                    case "LastName":
+                        query = query.Where(r => r.FullName.Contains(value));
+                        break;
+
+                    case "FirstName":
+                        query = query.Where(r => r.FullName.Contains(value));
+                        break;
+
+                    case "FolioNumber":
+                        query = query.Where(r => r.FolioNumber.Contains(value));
+                        break;
+
+                    case "UserId":
+                        query = query.Where(r => r.Users.Any(u => u.ID.ToString() == value));
+                        break;
+
+                    default:
+                        query = query.Where(r => EF.Property<string>(r, item.Key) == value);
+                        break;
+                }
+            }
+            return query;
         }
-    }
-}
+
+        public IQueryable<Request> TrierQuery(IQueryable<Request> query, string sortDirection, string sortBy)
+        {
+            switch (sortBy)
+            {
+                case "MaternalExperiences":
+                    query = sortDirection switch
+                    {
+                        "asc" => query
+                            .OrderBy(r => !r.MaternalExperiences.Any() ? 0 :
+                                            r.MaternalExperiences.Any(m => m.BirthDate == null) ? 1 : 2)
+                            .ThenBy(r => r.MaternalExperiences
+                                .Select(m => m.BirthDate)
+                                .FirstOrDefault()),
+
+                        "desc" => query
+                            .OrderByDescending(r => !r.MaternalExperiences.Any() ? 2 :
+                                                        r.MaternalExperiences.Any(m => m.BirthDate == null) ? 1 : 0)
+                            .ThenByDescending(r => r.MaternalExperiences
+                                .Select(m => m.BirthDate)
+                                .FirstOrDefault()),
+
+                        _ => query
+                    };
+                    break;
+
+                case "Evaluation":
+                    query = sortDirection switch
+                    {
+                        "asc" => query.OrderBy(r => r.QuestionnaireAnswers
+                            .Select(q => (int?)q.IdStatus)
+                            .FirstOrDefault() ?? 0),
+
+                        "desc" => query.OrderByDescending(r => r.QuestionnaireAnswers
+                            .Select(q => (int?)q.IdStatus)
+                            .FirstOrDefault() ?? 0),
+
+                        _ => query
+                    };
+                    break;
+
+                case "Status":
+                    query = sortDirection switch
+                    {
+                        "asc" => query.OrderBy(r => string.IsNullOrEmpty(r.ClosedDate.ToString()) ? 0 : 1),
+
+                        "desc" => query.OrderByDescending(r => string.IsNullOrEmpty(r.ClosedDate.ToString()) ? 1 : 0),
+
+                        _ => query
+                    };
+                    break;
+                case "UserId":
+                    query = sortDirection switch
+                    {
+                        "asc" => query.OrderBy(r => r.Users.OrderBy(u => u.LastName).FirstOrDefault().LastName ?? ""),
+
+                        "desc" => query.OrderByDescending(r => r.Users.OrderBy(u => u.LastName).FirstOrDefault().LastName ?? ""),
+
+                        _ => query
+                    };
+                    break;
+                default:
+                    if (sortDirection == "asc")
+                        query = query.OrderBy(e => EF.Property<object>(e, sortBy));
+                    else if (sortDirection == "desc")
+                        query = query.OrderByDescending(e => EF.Property<object>(e, sortBy));
+                    break;
+            }
+            return query;
+        }
+        public async Task<List<RequestDTO>> PaginerQuery(IQueryable<RequestDTO> baseQuery, string sortDirection, string sortBy, int start, int limit)
+        {
+            
+            List<RequestDTO> pagedItems;
+            if (sortBy != "LastMeeting")
+            {
+                pagedItems = await baseQuery
+                    .Skip(start)
+                    .Take(limit)
+                    .ToListAsync();
+            }
+            else
+            {
+                var allItems = await baseQuery.ToListAsync();
+                var sortedItems = sortDirection switch
+                {
+                    "asc" => allItems
+                        .ToList()
+                        .OrderBy(r => r.LastMeeting ?? DateTime.MinValue).ToList(),
+
+                    "desc" => allItems
+                        .ToList()
+                        .OrderByDescending(r => r.LastMeeting ?? DateTime.MinValue).ToList(),
+
+                    _ => allItems.ToList()
+                };
+
+                pagedItems = sortedItems
+                    .Skip(start)
+                    .Take(limit)
+                    .ToList();
+            }
+
+            return pagedItems;
+        }
+        public class PaginatedViewModel<T>
+                {
+                    public IEnumerable<T> Items { get; set; }
+                    public int Start { get; set; }
+                    public int Limit { get; set; }
+                    public int TotalCount { get; set; }
+                }
+            }
+        }
