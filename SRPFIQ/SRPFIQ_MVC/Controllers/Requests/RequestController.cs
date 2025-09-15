@@ -5,6 +5,7 @@ using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Interfaces.Meeting;
 using SRPFIQ_MVC.Interfaces.Requests;
 using SRPFIQ_MVC.Models.Request;
+using System.Security.Claims;
 
 namespace SRPFIQ_MVC.Controllers
 {
@@ -28,13 +29,14 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         // GET: Request
-        public async Task<IActionResult> Index(string mode="default", string sortBy="default", string sortDirection="default", int start = 0, int limit = 10)
+        public async Task<IActionResult> Index(string requestStatus="default", string sortBy="default", string sortDirection="default", int start = 0, int limit = 10)
         {
-            HttpContext.Session.SetString("mode", mode);
+            HttpContext.Session.SetString("requestStatus", requestStatus);
             HttpContext.Session.SetString("sortBy", sortBy);
             HttpContext.Session.SetString("sortDirection", sortDirection);
-            
-            var requests = await _requestService.GetAllAsync(mode, sortBy, sortDirection, start, limit);
+            string id = User?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            var requests = await _requestService.GetAllAsync(requestStatus, sortBy, sortDirection, id, start, limit);
             return View(requests);
         }
 
@@ -43,24 +45,34 @@ namespace SRPFIQ_MVC.Controllers
         {
             HttpContext.Session.SetString("sortBy", sortBy);
             HttpContext.Session.SetString("sortDirection", sortDirection);
-            string mode = "default";
+
+            string requestStatus = string.IsNullOrEmpty(HttpContext.Session.GetString("requestStatus")) ? "default" : HttpContext.Session.GetString("requestStatus");
             
-            IFormCollection form = new FormCollection(new Dictionary<string, Microsoft.Extensions.Primitives.StringValues>());
+            IFormCollection form;
             if (Request.Method == "POST" && Request.HasFormContentType)
             {
                 form = Request.Form;
-                if (form.TryGetValue("requestStatus", out var requestStatus) && !string.IsNullOrWhiteSpace(requestStatus))
-                {
-                    mode = requestStatus;
-                }
-                HttpContext.Session.SetString("mode", mode);
+                requestStatus = form["requestStatus"];
             }
+            else
+            {
+                form = new FormCollection(new Dictionary<string, Microsoft.Extensions.Primitives.StringValues>
+                {
+                    { "requestStatus", requestStatus },
+                    { "evalStatus", "" },
+                    { "FolioNumber", "" },
+                    { "FirstName", "" },
+                    { "LastName", "" },
+                    { "MaternalExperiences", "" },
+                    { "UserId", "" }
+                });
 
-            HttpContext.Session.SetString("mode", mode);
-            
-            var requests = await _requestService.GetSearchAsync(form, mode, sortBy, sortDirection, start, limit);
+            }
+            HttpContext.Session.SetString("requestStatus", requestStatus);
+
+            var requests = await _requestService.GetSearchAsync(form, sortBy, sortDirection, start, limit);
            
-            //ViewBag.Users = await _userService.GetActualAssignedUsersAsync();
+            ViewBag.Users = await _userService.GetActualAssignedUsersAsync(requestStatus);
 
             return View(requests);
         }
@@ -69,11 +81,16 @@ namespace SRPFIQ_MVC.Controllers
         public async Task<IActionResult> Details(int id)
         {
             var request = await _requestService.GetByIdAsync(id);
+            var roles = User.Claims
+            .Where(c => c.Type == ClaimTypes.Role)
+            .Select(c => c.Value)
+            .ToList();
 
             ViewBag.MedicalNotes = await _medicalNotesService.GetAllMedicalNotesByIdRequestAsync(id);
             ViewBag.MaternalExperiences = await _maternalExperiencesService.GetAllMaternalExperiencesByIdRequestAsync(id);
-            ViewBag.Meetings = await _meetingService.GetAllByIdRequestAsync(id);
+            ViewBag.Meetings = await _meetingService.GetAllByIdRequestAsync(id, roles);
             ViewBag.QuestionnaireAnswer = await _questionnaireAnswerService.GetAllByIdRequestAsync(id);
+            ViewBag.Users = await _userService.GetAllAsync();
 
             if (request == null) return NotFound();
             return View(request);

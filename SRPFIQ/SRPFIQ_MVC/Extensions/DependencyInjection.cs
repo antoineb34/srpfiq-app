@@ -30,6 +30,7 @@ namespace SRPFIQ_MVC.Extensions
             services.AddScoped<IMedicalTransferReasonsService, MedicalTransferReasonsService>();
 
             services.AddScoped<IRequestService, RequestService>();
+            services.AddScoped<IRequestNoteService, RequestNoteService>();
             services.AddScoped<IMeetingsService, MeetingsService>();
 
             services.AddScoped<IQuestionnaireService, QuestionnaireService>();

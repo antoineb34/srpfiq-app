@@ -18,6 +18,14 @@ namespace SRPFIQ_Api.Controllers
             return Ok(users);
         }
 
+        // GET: api/Users
+        [HttpGet("Assigned/{requestStatus}")]
+        public async Task<ActionResult<IEnumerable<UserDTO>>> GetActualAssignedUsersAsync(string requestStatus)
+        {
+            var users = await _userService.GetAllAssignedAsync(requestStatus);
+            return Ok(users);
+        }
+
         [HttpGet("roles")]
         public async Task<ActionResult<IEnumerable<UserRolesDTO>>> GetUserRoles()
         {
@@ -27,12 +35,9 @@ namespace SRPFIQ_Api.Controllers
 
         // POST: api/Users
         [HttpPost]
-        public async Task<ActionResult<UserDTO>> Create([FromBody] UserCreateDTO userDto)
+        public async Task<ActionResult<UserDTO>> Create([FromBody] UserCreateDTO userDto, CancellationToken ct)
         {
-            if (!ModelState.IsValid)
-                return BadRequest(ModelState);
-
-            var createdUser = await _userService.CreateAsync(userDto);
+            var createdUser = await _userService.CreateAsync(userDto, ct);
 
             return CreatedAtAction(nameof(GetAll), new { id = createdUser.Id }, createdUser);
         }

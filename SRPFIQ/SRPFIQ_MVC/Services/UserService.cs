@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using SRPFIQ_ApplicationCore.DTO.Users;
 using SRPFIQ_MVC.DTOs;
 using SRPFIQ_MVC.Interfaces;
+using SRPFIQ_MVC.Models.MaternalExperiences;
 using SRPFIQ_MVC.Models.Users;
 
 namespace SRPFIQ_MVC.Services
@@ -60,6 +61,12 @@ namespace SRPFIQ_MVC.Services
         public async Task<IEnumerable<UserRolesDTO>> GetRolesAsync()
         {
             return await _apiClient.GetAsync<IEnumerable<UserRolesDTO>>("api/Users/roles") ?? [];
+        }
+
+        public async Task<List<UserViewModel>> GetActualAssignedUsersAsync(string requestStatus)
+        {
+            var result = await _apiClient.GetAsync<List<UserViewModel>>($"api/Users/Assigned/{requestStatus}");
+            return result ?? [];
         }
     }
 }

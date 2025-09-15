@@ -1,41 +1,36 @@
 ﻿using System.Collections;
 using AutoMapper;
+using AutoMapper.QueryableExtensions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using SRPFIQ_ApplicationCore.DTO.Requests;
 using SRPFIQ_ApplicationCore.DTO.Users;
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_ApplicationCore.Interfaces;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace SRPFIQ_ApplicationCore.Services
 {
     public class UserService(
         IRepositoryCRUD<User> repositoryUser,
-        IRepositoryCRUD<UserRoles> repositoryRoles,
+        IRepositoryCRUD<UserRole> repositoryRoles,
         IPasswordHasher<User> passwordHasher,
         IMapper mapper) : IUserService
     {
         private readonly IRepositoryCRUD<User> _repositoryUser = repositoryUser;
-        private readonly IRepositoryCRUD<UserRoles> _repositoryRoles = repositoryRoles;
+        private readonly IRepositoryCRUD<UserRole> _repositoryRoles = repositoryRoles;
         private readonly IPasswordHasher<User> _passwordHasher = passwordHasher;
         private readonly IMapper _mapper = mapper;
 
-        public async Task<UserDTO> CreateAsync(UserCreateDTO dto)
+        public async Task<UserDTO> CreateAsync(UserCreateDTO dto, CancellationToken ct)
         {
-            ArgumentNullException.ThrowIfNull(dto);
+            var username = dto.UserName.Trim();
+            var normalized = username.ToLowerInvariant();
 
-            if (string.IsNullOrWhiteSpace(dto.UserName))
-                throw new ArgumentException("Username is required.", nameof(dto));
+            var exists = await _repositoryUser.ExistsAsync(u => u.UserName.ToLower() == normalized, ct);
 
-            if (string.IsNullOrWhiteSpace(dto.Password))
-                throw new ArgumentException("Password is required.", nameof(dto));
-
-            if (dto.UserRoleIds == null || dto.UserRoleIds.Count == 0)
-                throw new ArgumentException("At least one role is required.", nameof(dto));
-
-            var exists = await _repositoryUser.Query()
-                .AnyAsync(u => u.UserName == dto.UserName);
             if (exists)
-                throw new InvalidOperationException("This username is already taken.");
+                return null;
 
             var roleIds = dto.UserRoleIds.Distinct().ToList();
             var roles = await _repositoryRoles.Query()
@@ -43,11 +38,11 @@ namespace SRPFIQ_ApplicationCore.Services
                 .ToListAsync();
 
             if (roles.Count != roleIds.Count)
-                throw new KeyNotFoundException("One or more roles are invalid.");
+                return null;
 
             var user = _mapper.Map<User>(dto);
             user.PasswordHash = _passwordHasher.HashPassword(user, dto.Password);
-            user.UserRoles = roles;
+            user.Roles = roles;
 
             await _repositoryUser.AddAsync(user);
             await _repositoryUser.SaveChangesAsync();
@@ -72,7 +67,7 @@ namespace SRPFIQ_ApplicationCore.Services
                 predicate: null,
                 orderBy: u => u.ID,
                 descending: false,
-                include: q => q.Include(u => u.UserRoles)
+                include: q => q.Include(u => u.Roles)
             );
 
             return _mapper.Map<IEnumerable<UserDTO>>(users);
@@ -89,7 +84,7 @@ namespace SRPFIQ_ApplicationCore.Services
 
             var user = await _repositoryUser.GetByIdAsync(
                 id,
-                include: q => q.Include(u => u.UserRoles)
+                include: q => q.Include(u => u.Roles)
             ) ?? throw new KeyNotFoundException($"User with ID {id} not found.");
 
             if (!string.IsNullOrWhiteSpace(dto.UserName) &&
@@ -121,7 +116,7 @@ namespace SRPFIQ_ApplicationCore.Services
                 if (roles.Count != ids.Count)
                     throw new KeyNotFoundException("One or more roles are invalid.");
 
-                user.UserRoles = roles;
+                user.Roles = roles;
             }
 
             await _repositoryUser.UpdateAsync(user);
@@ -152,6 +147,27 @@ namespace SRPFIQ_ApplicationCore.Services
         public Task<bool> HardDeleteAsync(int id)
         {
             throw new NotImplementedException();
+        }
+
+        public async Task<List<UserDTO>> GetAllAssignedAsync(string requestStatus)
+        {
+            var query = await _repositoryUser.GetByConditionAsync(
+                u => u.Request.Any()
+                );
+
+            if (requestStatus == "terminees")
+            {
+                DateTime seuil = DateTime.Now.AddMonths(-3);
+                query = query.Where(u => u.Request.Any(r => r.ClosedDate != null && r.ClosedDate >= seuil));
+            }
+            else
+            {
+                query = query.Where(u => u.Request.Any(r => r.ClosedDate == null));
+            }
+
+            query = query.OrderBy(u => u.LastName).ThenBy(u => u.FirstName);
+
+            return _mapper.Map<List<UserDTO>>(query);
         }
     }
 }

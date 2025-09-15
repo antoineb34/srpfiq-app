@@ -78,21 +78,6 @@ namespace SRPFIQ_Infrastructure.Repositories
             return _context.Set<T>();
         }
 
-        //public async Task<IEnumerable<T>> GetByConditionAsync(Expression<Func<T, bool>> predicate, params Expression<Func<T, object>>[] includes)
-        //{
-        //    IQueryable<T> query = _dbSet.AsQueryable();
-
-        //    if (includes != null && includes.Length > 0)
-        //    {
-        //        foreach (var include in includes)
-        //        {
-        //            query = query.Include(include);
-        //        }
-        //    }
-
-        //    return await query.Where(predicate).ToListAsync();
-        //}
-
         public Task<IQueryable<T>> GetByConditionAsync(Expression<Func<T, bool>> predicate, params Expression<Func<T, object>>[] includes)
         {
             IQueryable<T> query = _dbSet.AsQueryable();

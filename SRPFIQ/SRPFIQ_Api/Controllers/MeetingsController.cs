@@ -28,9 +28,9 @@ namespace SPRFIQ_API.Controllers
 
         // GET: api/Meetings/byRequest
         [HttpGet("byRequest/{idRequest}")]
-        public async Task<ActionResult<IEnumerable<MeetingsDTO>>> GetAll(int idRequest)
+        public async Task<ActionResult<IEnumerable<MeetingsDTO>>> GetAll(int idRequest, [FromQuery] List<string> roles)
         {
-            var meetingsService = await _meetingsService.GetAllByIdRequestAsync(idRequest);
+            var meetingsService = await _meetingsService.GetAllByIdRequestAsync(idRequest, roles);
 
             return Ok(meetingsService);
         }

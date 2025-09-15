@@ -40,6 +40,7 @@ namespace SRPFIQ_ApplicationCore.Extensions
             services.AddScoped<IQuestionnaireQuestionService, QuestionnaireQuestionService>();
 
             services.AddScoped<IRequestService, RequestService>();
+            services.AddScoped<IRequestNoteService, RequestNoteService>();
             services.AddScoped<IMeetingsService, MeetingsService>();
             return services;
         }

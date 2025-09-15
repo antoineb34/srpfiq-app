@@ -35,12 +35,11 @@ namespace SRPFIQ_MVC.Services
             return result;
         }
 
-        public async Task<List<MeetingsViewModel>> GetAllByIdRequestAsync(int idRequest, int start = 0, int limit = 10)
+        public async Task<List<MeetingsViewModel>> GetAllByIdRequestAsync(int idRequest, List<string> listeRoles, int start = 0, int limit = 10)
         {
-            var result = await _apiClient.GetAsync<List<MeetingsViewModel>>($"api/Meetings/byRequest/{idRequest}?start={start}&limit={limit}");
+            var roles = string.Join(",", listeRoles);
+            var result = await _apiClient.GetAsync<List<MeetingsViewModel>>($"api/Meetings/byRequest/{idRequest}?roles={roles}&start={start}&limit={limit}");
             
-            
-
             return result;
         }
 
