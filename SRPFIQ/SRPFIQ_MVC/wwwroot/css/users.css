@@ -95,21 +95,6 @@
   border-bottom-left-radius: 0;
 }
 
-/* --- Roles (chips) --- */
-.roles-cell {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.role-option {
-  position: relative;
-}
-
-.role-check {
-  display: none;
-}
-
 .role-chip-select {
   display: inline-block;
   padding: .26rem .65rem;
@@ -157,13 +142,10 @@
 .roles-cell {
   display: flex;
   flex-wrap: wrap;
-  /* allows multiple rows */
-  gap: 8px;
-  align-items: center;
+  gap: 0.5rem;
 }
 
 .role-option {
   display: inline-flex;
-  /* ensures each chip sits inline */
   align-items: center;
 }

@@ -45,8 +45,8 @@
 
             <div class="field">
                 <label class="field__label d-block">Roles</label>
-                <div class="hint">Select at least one role.</div>
-                <div class="roles-cell mt-2">
+                <div class="hint">Choississez au moins un rôle.</div>
+                <div class="roles-cell mt-2 d-flex">
                     @foreach (var role in (Model?.Roles ?? Enumerable.Empty<SelectListItem>()))
                     {
                         var id = $"role_{role.Value}";

@@ -16,27 +16,13 @@ namespace SRPFIQ_MVC.Controllers
             return View(users);
         }
 
-        // [HttpGet]
-        // public async Task<IActionResult> Create(CancellationToken ct)
-        // {
-        //     var roles = await _userService.GetRolesAsync();
-        //     var vm = new UserCreateViewModel
-        //     {
-        //         Roles = roles.Select(r => new SelectListItem { Value = r.Id.ToString(), Text = r.Name }).ToList()
-        //     };
-        //     return View(vm);
-        // }
-
         [HttpGet]
-        public IActionResult Create()
+        public async Task<IActionResult> Create(CancellationToken ct)
         {
+            var roles = await _userService.GetRolesAsync();
             var vm = new UserCreateViewModel
             {
-                Roles = new List<SelectListItem> {
-            new("Administrateur","1"),
-            new("Éditeur","2"),
-            new("Lecteur","3")
-        }
+                Roles = roles.Select(r => new SelectListItem { Value = r.Id.ToString(), Text = r.Name }).ToList()
             };
             return View(vm);
         }

@@ -223,11 +223,6 @@ textarea
   padding: 0 12px;
 }
 
-/* === Roles (chips) === */
-.role-option {
-  position: relative;
-}
-
 .role-check {
   display: none;
 }
