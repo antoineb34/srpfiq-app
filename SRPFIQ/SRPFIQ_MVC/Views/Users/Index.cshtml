@@ -1,93 +1,112 @@
 @using System.Globalization
 @model IEnumerable<SRPFIQ_MVC.Models.Users.UserViewModel>
 @{
-    var frCA = CultureInfo.GetCultureInfo("fr-CA");
+    CultureInfo? frCA = CultureInfo.GetCultureInfo(name: "fr-CA");
+    ViewData[index: "Title"] = "Utilisateurs";
+
+    // status from query: active | inactive (default active)
+    string? status = Context.Request.Query[key: "status"].ToString();
+    string? current = string.Equals(status, b: "inactive", StringComparison.OrdinalIgnoreCase) ? "inactive" : "active";
 }
 
-<div class="container users-wrap py-4">
-    <header class="users-header">
-        <h1 class="users-heading">Utilisateurs</h1>
-        <div class="users-actions">
-            <a asp-action="Create" class="btn btn-primary">
-                <i class="fa fa-user-plus me-1"></i> Créer un utilisateur
+<main class="container">
+    <h1 class="mb-3">@ViewData[index: "Title"]</h1>
+
+    <div class="d-flex justify-content-end align-items-center mb-3 gap-2">
+        <div class="btn-group" role="group" aria-label="Filtrer par statut">
+            <a asp-action="Index" asp-route-status="active"
+                class="btn btn-outline-secondary @(current == "active" ? "active" : null)">
+                Actifs
+            </a>
+            <a asp-action="Index" asp-route-status="inactive"
+                class="btn btn-outline-secondary @(current == "inactive" ? "active" : null)">
+                Inactifs
             </a>
         </div>
-    </header>
 
-    <div class="card users-card border-0 shadow-sm">
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table users-table mb-0">
-                    <thead>
-                        <tr>
-                            <th>Id</th>
-                            <th>Prénom</th>
-                            <th>Nom</th>
-                            <th>Nom d’utilisateur</th>
-                            <th>Actif</th>
-                            <th>Mot de passe à changer</th>
-                            <th>Dernière connexion</th>
-                            <th>Rôles</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var user in Model)
-                        {
-                            <tr class="users-row @(user.Active ? "" : "is-inactive")">
-                                <td class="mono text-muted">@user.Id</td>
-                                <td class="fw-500">@user.FirstName</td>
-                                <td class="fw-500">@user.LastName</td>
-                                <td class="mono truncate" title="@user.UserName">@user.UserName</td>
-
-                                <td>
-                                    <span class="badge status-badge @(user.Active ? "status-ok" : "status-off")">
-                                        @(user.Active ? "Actif" : "Inactif")
-                                    </span>
-                                </td>
-
-                                <td>
-                                    <span
-                                        class="badge status-badge @(user.MustChangePassword ? "status-warn" : "status-ok")">
-                                        @(user.MustChangePassword ? "Oui" : "Non")
-                                    </span>
-                                </td>
-
-                                <td class="date-cell">
-                                    @if (user.LastLoginDate is DateTime dt)
-                                    {
-                                        <time datetime="@dt.ToString("o")">
-                                            <div>@dt.ToString("d MMMM yyyy", frCA)</div>
-                                            <div class="time-sub">@dt.ToString("H 'h' mm", frCA)</div>
-                                        </time>
-                                    }
-                                    else
-                                    {
-                                        <span class="text-muted">—</span>
-                                    }
-                                </td>
-
-                                <td class="roles-cell">
-                                    @if (user.Roles?.Any() == true)
-                                    {
-                                        foreach (var r in user.Roles)
-                                        {
-                                            <span class="role-chip" title="@r">@r</span>
-                                        }
-                                    }
-                                    else
-                                    {
-                                        <span class="text-muted">—</span>
-                                    }
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-        </div>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-person-plus me-1"></i> Créer un utilisateur
+        </a>
     </div>
-</div>
 
-@section Styles {
-    <link rel="stylesheet" href="~/css/users.css" asp-append-version="true" />
-}
+    <table class="w-100">
+        <thead>
+            <tr>
+                <th>Courriel</th>
+                <th>Nom</th>
+                <th>Rôle(s)</th>
+                <th>Dernière connexion</th>
+                <th>Actif</th>
+                <th class="text-center actions-col">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (SRPFIQ_MVC.Models.Users.UserViewModel user in Model)
+            {
+                if (current == "active" && !user.Active) { continue; }
+                if (current == "inactive" && user.Active) { continue; }
+
+                <tr>
+                    <td>
+                        @if (!string.IsNullOrWhiteSpace(user.UserName))
+                        {
+                            <a href="mailto:@user.UserName">@user.UserName</a>
+                        }
+                        else
+                        {
+
+                            <span class="text-muted">—</span>
+                        }
+                    </td>
+
+                    <td>@user.FirstName @user.LastName</td>
+
+                    <td>
+                        @if (user.Roles?.Any() == true)
+                        {
+                            @string.Join(separator: ", ", user.Roles)
+                        }
+                        else
+                        {
+
+                            <span class="text-muted">—</span>
+                        }
+                    </td>
+
+                    <td>
+                        @if (user.LastLoginDate is DateTime dt)
+                        {
+                            @dt.ToString("d MMMM yyyy, H 'h' mm", frCA)
+                        }
+                        else
+                        {
+
+                            <span class="text-muted">—</span>
+                        }
+                    </td>
+
+                    <td>@(user.Active ? "Actif" : "Inactif")</td>
+
+                    <td class="text-center actions-col">
+                        <div class="d-flex justify-content-center gap-2">
+                            <a asp-action="Edit" asp-route-id="@user.Id" class="btn btn-sm btn-info action-btn">Gérer</a>
+
+                            @if (user.Active)
+                            {
+                                <a asp-action="Deactivate" asp-route-id="@user.Id" class="btn btn-sm btn-secondary action-btn">
+                                    Désactiver
+                                </a>
+                            }
+                            else
+                            {
+                                <a asp-action="Activate" asp-route-id="@user.Id" class="btn btn-sm btn-primary action-btn">
+                                    Activer
+                                </a>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</main>
