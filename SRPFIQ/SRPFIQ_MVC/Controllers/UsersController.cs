@@ -22,7 +22,7 @@ namespace SRPFIQ_MVC.Controllers
             var roles = await _userService.GetRolesAsync();
             var vm = new UserCreateViewModel
             {
-                Roles = roles.Select(r => new SelectListItem { Value = r.Id.ToString(), Text = r.Name }).ToList()
+                Roles = [.. roles.Select(r => new SelectListItem { Value = r.Id.ToString(), Text = r.Name })]
             };
             return View(vm);
         }
@@ -38,7 +38,7 @@ namespace SRPFIQ_MVC.Controllers
             if (!ModelState.IsValid)
             {
                 var roles = await _userService.GetRolesAsync();
-                model.Roles = roles.Select(r => new SelectListItem { Value = r.Id.ToString(), Text = r.Name }).ToList();
+                model.Roles = [.. roles.Select(r => new SelectListItem { Value = r.Id.ToString(), Text = r.Name })];
                 return View(model);
             }
 

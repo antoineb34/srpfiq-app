@@ -24,14 +24,17 @@ namespace SRPFIQ_MVC.Models.Users
 
         [Display(Name = "Mot de passe")]
         [Required(ErrorMessage = "Le mot de passe est obligatoire.")]
-        [DataType(DataType.Password)]
         [StringLength(100, MinimumLength = 8,
             ErrorMessage = "Le mot de passe doit contenir au moins {2} caractères.")]
+        [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$",
+            ErrorMessage = "Le mot de passe doit contenir au moins une majuscule, une minuscule, un chiffre et un caractère spécial.")]
+        [DataType(DataType.Password)]
         public string Password { get; set; } = string.Empty;
 
         [Display(Name = "Rôles")]
         [Required(ErrorMessage = "Sélectionne au moins un rôle.")]
-        public List<int> UserRoleIds { get; set; } = [];
+        public List<int> UserRoleIds { get; set; } = new();
+
         public IEnumerable<SelectListItem> Roles { get; set; } = Enumerable.Empty<SelectListItem>();
     }
 }

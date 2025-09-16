@@ -47,10 +47,10 @@
                 <label class="field__label d-block">Roles</label>
                 <div class="hint">Choississez au moins un rôle.</div>
                 <div class="roles-cell mt-2 d-flex">
-                    @foreach (var role in (Model?.Roles ?? Enumerable.Empty<SelectListItem>()))
+                    @foreach (SelectListItem role in (Model?.Roles ?? Enumerable.Empty<SelectListItem>()))
                     {
-                        var id = $"role_{role.Value}";
-                        var isChecked = Model?.UserRoleIds?.Contains(int.Parse(role.Value)) == true ? "checked" : null;
+                        string? id = $"role_{role.Value}";
+                        string? isChecked = Model?.UserRoleIds?.Contains(int.Parse(role.Value)) == true ? "checked" : null;
 
                         <div class="role-option">
                             <input type="checkbox" id="@id" name="UserRoleIds" value="@role.Value" class="role-check"
@@ -72,15 +72,16 @@
 
 @section Scripts {
     @{
-        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+        await Html.RenderPartialAsync(partialViewName: "_ValidationScriptsPartial");
     }
-    <script>
-        function togglePassword() {
-            const input = document.getElementById('PasswordInput');
-            if (!input) return;
-            const show = input.type === 'password';
-            input.type = show ? 'text' : 'password';
-            event.currentTarget.textContent = show ? 'Hide' : 'Show';
-        }
-    </script>
+}
+<script>
+    function togglePassword() {
+        const input = document.getElementById('PasswordInput');
+        if (!input) return;
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        event.currentTarget.textContent = show ? 'Hide' : 'Show';
+    }
+</script>
 }

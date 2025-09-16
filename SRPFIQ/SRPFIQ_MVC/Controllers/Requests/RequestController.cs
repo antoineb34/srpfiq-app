@@ -5,6 +5,7 @@ using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Interfaces.Meeting;
 using SRPFIQ_MVC.Interfaces.Requests;
 using SRPFIQ_MVC.Models.Request;
+using System.Security.Claims;
 
 namespace SRPFIQ_MVC.Controllers
 {
@@ -15,41 +16,66 @@ namespace SRPFIQ_MVC.Controllers
         private readonly IMaternalExperiencesService _maternalExperiencesService;
         private readonly IMeetingsService _meetingService;
         private readonly IQuestionnaireAnswerService _questionnaireAnswerService;
+        private readonly IUserService _userService;
 
-        public RequestController(IRequestService requestService, IMedicalNoteService medicalNoteService, IMaternalExperiencesService maternalExperiencesService, IMeetingsService meetingsService, IQuestionnaireAnswerService questionnaireAnswerService)
+        public RequestController(IRequestService requestService, IMedicalNoteService medicalNoteService, IMaternalExperiencesService maternalExperiencesService, IMeetingsService meetingsService, IQuestionnaireAnswerService questionnaireAnswerService, IUserService userService)
         {
             _requestService = requestService;
             _medicalNotesService = medicalNoteService;
             _maternalExperiencesService = maternalExperiencesService;
             _meetingService = meetingsService;
             _questionnaireAnswerService = questionnaireAnswerService;
+            _userService = userService;
         }
 
         // GET: Request
-        public async Task<IActionResult> Index(string mode, string sortBy, string sortDirection, int start = 0, int limit = 10)
+        public async Task<IActionResult> Index(string requestStatus="default", string sortBy="default", string sortDirection="default", int start = 0, int limit = 10)
         {
-            HttpContext.Session.SetString("mode", mode);
-            if (sortBy != "default")
-            {
-                HttpContext.Session.SetString("sortBy", sortBy);
-                HttpContext.Session.SetString("sortDirection", sortDirection);
-            }
-            else
-            {
-                HttpContext.Session.SetString("sortBy", "default");
-                HttpContext.Session.SetString("sortDirection", "default");
-            }
+            HttpContext.Session.SetString("requestStatus", requestStatus);
+            HttpContext.Session.SetString("sortBy", sortBy);
+            HttpContext.Session.SetString("sortDirection", sortDirection);
+            string id = User?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
-            IFormCollection form = new FormCollection(new Dictionary<string, Microsoft.Extensions.Primitives.StringValues>());
-            if (Request.Method == "POST" && Request.HasFormContentType)
-            {
-                 form = Request.Form;
-            }
-
-            var requests = await _requestService.GetAllAsync(form, mode, sortBy, sortDirection, start, limit);
+            var requests = await _requestService.GetAllAsync(requestStatus, sortBy, sortDirection, id, start, limit);
             return View(requests);
         }
 
+        // GET: Request
+        public async Task<IActionResult> Search(string sortBy = "default", string sortDirection = "default", int start = 0, int limit = 10)
+        {
+            HttpContext.Session.SetString("sortBy", sortBy);
+            HttpContext.Session.SetString("sortDirection", sortDirection);
+
+            string requestStatus = string.IsNullOrEmpty(HttpContext.Session.GetString("requestStatus")) ? "default" : HttpContext.Session.GetString("requestStatus");
+            
+            IFormCollection form;
+            if (Request.Method == "POST" && Request.HasFormContentType)
+            {
+                form = Request.Form;
+                requestStatus = form["requestStatus"];
+            }
+            else
+            {
+                form = new FormCollection(new Dictionary<string, Microsoft.Extensions.Primitives.StringValues>
+                {
+                    { "requestStatus", requestStatus },
+                    { "evalStatus", "" },
+                    { "FolioNumber", "" },
+                    { "FirstName", "" },
+                    { "LastName", "" },
+                    { "MaternalExperiences", "" },
+                    { "UserId", "" }
+                });
+
+            }
+            HttpContext.Session.SetString("requestStatus", requestStatus);
+
+            var requests = await _requestService.GetSearchAsync(form, sortBy, sortDirection, start, limit);
+           
+            ViewBag.Users = await _userService.GetActualAssignedUsersAsync(requestStatus);
+
+            return View(requests);
+        }
 
         // GET: Request/Details/5
         public async Task<IActionResult> Details(int id)
@@ -60,6 +86,7 @@ namespace SRPFIQ_MVC.Controllers
             ViewBag.MaternalExperiences = await _maternalExperiencesService.GetAllMaternalExperiencesByIdRequestAsync(id);
             ViewBag.Meetings = await _meetingService.GetAllByIdRequestAsync(id);
             ViewBag.QuestionnaireAnswer = await _questionnaireAnswerService.GetAllByIdRequestAsync(id);
+            ViewBag.Users = await _userService.GetAllAsync();
 
             if (request == null) return NotFound();
             return View(request);
@@ -101,8 +128,16 @@ namespace SRPFIQ_MVC.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [HttpPost]
+        public async Task<ActionResult> CloseRequest(int id, RequestViewModel request)
+        {
+            await _requestService.CloseRequestAsync(id, request);
+            var url = Url.Action("Details", "Request", new { id = id });
+            return Redirect(url);
+        }
+
         // GET: Request/Delete/5
-        public async Task<IActionResult> Delete(int id)
+        public async Task<ActionResult> Delete(int id)
         {
             var request = await _requestService.GetByIdAsync(id);
             if (request == null) return NotFound();

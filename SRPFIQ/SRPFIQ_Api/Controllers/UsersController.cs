@@ -18,6 +18,14 @@ namespace SRPFIQ_Api.Controllers
             return Ok(users);
         }
 
+        // GET: api/Users
+        [HttpGet("Assigned/{requestStatus}")]
+        public async Task<ActionResult<IEnumerable<UserDTO>>> GetActualAssignedUsersAsync(string requestStatus)
+        {
+            var users = await _userService.GetAllAssignedAsync(requestStatus);
+            return Ok(users);
+        }
+
         [HttpGet("roles")]
         public async Task<ActionResult<IEnumerable<UserRolesDTO>>> GetUserRoles()
         {

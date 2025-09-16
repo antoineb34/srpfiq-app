@@ -1,7 +1,7 @@
 ﻿@model SRPFIQ_MVC.Models.Meeting.MeetingsViewModel
 @using SRPFIQ_MVC.Models.Meeting
 @{
-    ViewData["Title"] = "Edit";
+    ViewData["Title"] = "Suivi # "+Model.ID;
 }
 <main class="Suivi # @Model.MeetingNumber">
 
@@ -42,7 +42,7 @@
                 <div class="row offset-2 col-sm-5">
                     <label class="col-sm-5" asp-for="IdMeetingType"></label >
                     <div class="col-sm-7">
-                        <select asp-for="IdMeetingType" class="form-select"
+                        <select asp-for="IdMeetingType" class="form-select"  id="selectType"
                                 asp-items="Html.GetEnumSelectList<MeetingType>()">
                             <option value="">-- Choisissez un type de rencontre --</option>
                         </select>
@@ -51,7 +51,7 @@
                 </div>
             </div>
             <div class="row mb-4 col-sm-5">
-                <label class="col-sm-5" asp-for="Amount"></label >
+                <label class="col-sm-5" asp-for="Amount" id="labelAmount"></label>
                 <input class="col-sm-7" asp-for="Amount" />
                 <span asp-validation-for="Amount" class="text-danger"></span>
             </div>
@@ -86,4 +86,5 @@
 </main>
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script src="~/js/Meeting.js" asp-append-version="true"></script>
 }

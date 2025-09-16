@@ -3,6 +3,9 @@
 
 // Write your JavaScript code.
 
+const idSelectRequest = document.getElementById("selectRequest");
+idSelectRequest.addEventListener("change", ChargerPage);
+
 const idSelectResources = document.getElementById("selectResources");
 idSelectResources.addEventListener("change", ChargerPage);
 

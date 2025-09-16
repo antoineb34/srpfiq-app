@@ -1,4 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
+using SRPFIQ_ApplicationCore.DTO.CloseRequest;
 using SRPFIQ_ApplicationCore.DTO.Requests;
 using SRPFIQ_ApplicationCore.Interfaces.Requests;
 using SRPFIQ_MVC.Models.Request;
@@ -18,15 +20,57 @@ namespace SRPFIQ_API.Controllers
 
         //api/Request
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<RequestDTO>>> GetAll(string mode, string sortBy, string sortDirection, int start = 0, int limit = 10, [FromQuery] Dictionary<string, string> search = null)
+        public async Task<ActionResult<IEnumerable<RequestDTO>>> GetAll(string requestStatus, string sortBy, string sortDirection, string id, int start = 0, int limit = 10)
         {
-            var excludedKeys = new[] { "mode", "sortBy", "sortDirection", "start", "limit" };
+            var result = await _requestService.GetAllAsync(requestStatus, sortBy, sortDirection, id, start, limit);
+            return Ok(result);
+        }
+
+        //api/Request
+        [HttpGet("search")]
+        public async Task<ActionResult<IEnumerable<RequestDTO>>> GetSearch(string sortBy, string sortDirection, int start = 0, int limit = 10, [FromQuery] Dictionary<string, string> search = null)
+        {
+            var excludedKeys = new List<string> { "sortBy", "sortDirection", "start", "limit", "__RequestVerificationToken" };
+            if (search.ContainsKey("FolioNumber") && string.IsNullOrWhiteSpace(search["FolioNumber"]))
+            {
+                excludedKeys.Add("FolioNumber");
+            }
+
+            if (search.ContainsKey("LastName") && !string.IsNullOrWhiteSpace(search["LastName"]) && search.ContainsKey("FirstName") && !string.IsNullOrWhiteSpace(search["FirstName"]))
+            {
+                excludedKeys.Add("FirstName");
+                search["LastName"] = search["FirstName"] + ' ' + search["LastName"];
+            }
+            else
+            {
+                if (search.ContainsKey("LastName") && string.IsNullOrWhiteSpace(search["LastName"]))
+                {
+                    excludedKeys.Add("LastName");
+                }
+                if (search.ContainsKey("FirstName") && string.IsNullOrWhiteSpace(search["FirstName"]))
+                {
+                    excludedKeys.Add("FirstName");
+                }
+            }
+           
+            if (search.ContainsKey("evalStatus") && string.IsNullOrWhiteSpace(search["evalStatus"]))
+            {
+                excludedKeys.Add("evalStatus");
+            }
+            if (search.ContainsKey("MaternalExperiences") && string.IsNullOrWhiteSpace(search["MaternalExperiences"]))
+            {
+                excludedKeys.Add("MaternalExperiences");
+            }
+            if (search.ContainsKey("UserId") && string.IsNullOrWhiteSpace(search["UserId"]))
+            {
+                excludedKeys.Add("UserId");
+            }
 
             var filteredSearch = search?
-                .Where(kvp => !excludedKeys.Contains(kvp.Key, StringComparer.OrdinalIgnoreCase))
-                .ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
+            .Where(kvp => !excludedKeys.Contains(kvp.Key, StringComparer.OrdinalIgnoreCase))
+            .ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
 
-            var result = await _requestService.GetAllAsync(mode, sortBy, sortDirection, start, limit, filteredSearch);
+            var result = await _requestService.GetSearchAsync(sortBy, sortDirection, start, limit, filteredSearch);
             return Ok(result);
         }
 
@@ -58,8 +102,18 @@ namespace SRPFIQ_API.Controllers
             return NoContent();
         }
 
+        [HttpPut("Close/{id}")]
+        public async Task<ActionResult> CloseRequest(int id, CloseRequestDTO dto)
+        {
+            var updated = await _requestService.CloseRequestAsync(id, dto);
+            if (!updated)
+                return NotFound();
+
+            return NoContent();
+        }
+
         [HttpDelete("{id}")]
-        public async Task<IActionResult> Delete(int id)
+        public async Task<ActionResult> Delete(int id)
         {
             var deleted = await _requestService.DeleteAsync(id);
             if (!deleted)
