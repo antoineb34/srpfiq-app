@@ -41,7 +41,7 @@ namespace SRPFIQ_MVC.Controllers
                 Expires = DateTime.UtcNow.AddSeconds(user.ExpiresIn)
             });
 
-            return RedirectToAction("Index", "Home");
+            return RedirectToAction("Index", "Request");
         }
 
         [HttpPost]

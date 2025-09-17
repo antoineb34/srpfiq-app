@@ -16,18 +16,19 @@ body {
   flex-direction: column;
 }
 
-
-
 main {
     flex-grow: 1;
     background-color: white;
     box-shadow: 0 .5rem 1rem rgba(0, 0, 0, 0.15);
-    padding: 1rem 3rem;
     border-radius: 1rem;
+    margin: 25px;
+    max-width: 100%;
 }
-
+.fa-folder-open, .fa-boxes, .fa-square-check {
+    color: white;
+}
 /* Navbar Branding */
-.navbar-custom{
+.navbar-custom {
     background-color: var(--brand-orange);
 }
 
@@ -80,23 +81,33 @@ h2 {
     text-decoration-thickness: 3px;
 }
 
+hr {
+    border: none;
+    border-top: 0.2rem solid var(--brand-green);
+    width: 90%;
+    margin: auto;
+    margin-bottom: 2rem;
+}
+
+.hr {
+    border: none;
+    background-color: var(--brand-light-orange);
+    width: 75%;
+    margin: 1rem auto;
+    height: 0.1rem;
+}
+
+/* Table */
+table {
+    width: 100%;
+    table-layout: auto;
+}
+
 th {
     background-color: var(--brand-orange);
     color: white;
     height: 60px;
-}
-
-th a, th a:hover {
-    width: 100%;
-    height: 100%;
-    color: inherit;
-    padding: 8px;
-    text-decoration: none;
-    justify-content: space-between
-}
-
-th a:hover {
-    text-decoration: underline;
+    white-space: normal;
 }
 
 tr:nth-child(even) {
@@ -106,30 +117,53 @@ tr:nth-child(even) {
 td, th {
     border: 1px solid black;
     text-align: center;
-    width: 1%;
+    padding: 0.5rem;
 }
 
-td {
-    padding: 5px;
+th a, th a:hover {
+    width: 100%;
+    height: 100%;
+    color: inherit;
+    padding: 0.5rem;
+    text-decoration: none;
+    justify-content: space-between
+}
+
+th a:hover {
+    text-decoration: underline;
+}
+
+/* form */
+form:not(nav form):not([id^="myForm"]):not([id="ChangeStatusRequestForm"]) {
+    padding: 20px;
+} 
+
+#searchForm {
+    border: 1px solid var(--brand-light-green);
 }
 /* Optional: Customize buttons */
 .btn-primary {
   background-color: var(--brand-green);
   border-color: var(--brand-green);
-}
-
-.btn-primary:hover {
+} .btn-primary:hover {
   background-color: #66b328;
   border-color: #64a82d;
-}
-
-.footer-custom {
+} .btn-outline-primary {
+    border-color: var(--brand-green);
+    color: var(--brand-green);
+} .btn-outline-primary:hover {
+    background-color: var(--brand-green);
+    border-color: var(--brand-green);
+} .btn-secondary {
+    background-color: var(--brand-orange);
+    border-color: var(--brand-orange);
+} .btn-secondary:hover {
+    background-color: #ff8142;
+    border-color: #ff7647;
+} .footer-custom {
   padding: 1rem 0;
   background-color: var(--brand-green);
   color: #fff;
-}
-
-.hidden
-{
+} .hidden {
     display:none
 }

@@ -19,9 +19,10 @@ namespace SRPFIQ_MVC.Services.Requests
             _httpContextAccessor = httpContextAccessor;
         }
 
-        public async Task<PaginatedViewModel<RequestViewModel>> GetAllAsync(string requestStatus, string sortBy, string sortDirection, string id, int start = 0, int limit = 10)
+        public async Task<PaginatedViewModel<RequestViewModel>> GetAllAsync(string requestStatus, string sortBy, string sortDirection, string id, List<string> listeRoles, int start = 0, int limit = 10)
         {
-            var url = $"api/requests?requestStatus={requestStatus}&sortBy={sortBy}&sortDirection={sortDirection}&id={id}&start={start}&limit={limit}";
+            var roles = string.Join(",", listeRoles);
+            var url = $"api/requests?requestStatus={requestStatus}&sortBy={sortBy}&sortDirection={sortDirection}&id={id}&roles={roles}&start={start}&limit={limit}";
             
             var result = await _apiClient.GetAsync<PaginatedViewModel<RequestViewModel>>(url);
 
@@ -88,7 +89,6 @@ namespace SRPFIQ_MVC.Services.Requests
             return result;
         }
 
-
         public async Task<RequestViewModel?> GetByIdAsync(int id)
         {
             return await _apiClient.GetAsync<RequestViewModel>($"api/requests/{id}");
@@ -109,9 +109,9 @@ namespace SRPFIQ_MVC.Services.Requests
             await _apiClient.DeleteAsync($"api/requests/{id}");
         }
 
-        public async Task<RequestViewModel> CloseRequestAsync(int id, RequestViewModel request)
+        public async Task<RequestViewModel> ChangeStatusRequestAsync(int id, RequestViewModel request)
         {
-            return await _apiClient.PutAsync<RequestViewModel, RequestViewModel>($"api/requests/Close/{id}", request);
+            return await _apiClient.PutAsync<RequestViewModel, RequestViewModel>($"api/requests/ChangeStatusRequest/{id}", request);
         }
     }
 }

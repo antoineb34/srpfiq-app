@@ -46,17 +46,16 @@
     };
 
     var users = ViewBag.Users as List<UserViewModel>;
+    var benevoleRecherche = string.IsNullOrEmpty(ViewBag.Fullname) ? "" : ViewBag.Fullname;
 
     var roles = User.Claims
     .Where(c => c.Type == ClaimTypes.Role)
     .Select(c => c.Value)
     .ToList();
 }
-<main class="container">
-
     <h1 class="mb-5">@ViewData["Title"]</h1>
 
-    <form class="p-3 border border-3 border-light mb-3" asp-action="Search" asp-route-sortBy="@sortBy" asp-route-sortDirection="@sortDirection" method="post">
+    <form id="searchForm" class="p-3 mb-3" asp-action="Search" asp-route-sortBy="@sortBy" asp-route-sortDirection="@sortDirection" method="post">
         <div class="row mb-4 d-flex">
             <div class="row col-sm-4 align-items-center">
                 <label class="col-sm-5"># dossier</label>
@@ -105,8 +104,8 @@
             <div class="row offset-sm-1 col-sm-3 align-items-center">
                 <label class="col-sm-5">Bénévoles</label>
                 <div class="col-sm-7">
-                    <input list="userList" class="form-control" />
-                    <input type="hidden" name = "UserId"/>
+                <input list="userList" class="form-control" id="userInput" value="@benevoleRecherche" />
+                    <input type="hidden" name="UserId" id="userId" value=""/>
                     <datalist id="userList">
                         @foreach (var user in users)
                         {
@@ -170,11 +169,7 @@
     </form>
 
     <!-- #region Tableau -->
-
-        <div class="d-flex justify-content-end align-items-center mb-3">
-            @Html.ActionLink("Ajouter une demande", "Create", "Request")
-        </div>
-        <table class="w-100">
+        <table>
             <thead>
                 <tr>
                     <th class="p-2">
@@ -215,11 +210,11 @@
                     </th>          
                     <th>
                         @{ 
-                             direction = sortBy != "EstimatedDeliveryDate" ? "asc" : @newSortDirection;
+                            direction = sortBy != "EstimatedDeliveryDate" ? "asc" : @newSortDirection;
                             newSortBy = sortBy == "EstimatedDeliveryDate" && newSortDirection == "default" ? "default" : "EstimatedDeliveryDate";
                         }
                         
-                        <a class="d-flex align-items-center" asp-controller="Request" asp-action="Search" asp-route-sortBy="@newSortBy" asp-route-sortDirection="@direction">@Html.DisplayNameFor(model => sample.EstimatedDeliveryDate)
+                        <a class="d-flex align-items-center" asp-controller="Request" asp-action="Search" asp-route-sortBy="@newSortBy" asp-route-sortDirection="@direction">DPA
                             @if (sortBy == "EstimatedDeliveryDate")
                             {
                                 <span class="@sortIcon"></span>
@@ -418,21 +413,33 @@
                             }
                         </td>
                         <td>
-                            @foreach(UserViewModel benevole in item.Users.OrderBy(u => u.LastName).ThenBy(u => u.FirstName))
+                            @{
+                                var sortedUsers = item.Users.OrderBy(u => u.LastName).ThenBy(u => u.FirstName).ToList();
+                                var lastUser = sortedUsers.Last();
+                            }
+                            @foreach(UserViewModel benevole in sortedUsers)
                             {
                                 <div> @(benevole.FirstName+' '+benevole.LastName) </div>
+                                if (benevole != lastUser)
+                                {
+                                    <div class="hr"></div>
+                                }
                             }
                         </td>
                     }
                         <td>
-                        <div>@Html.ActionLink("Consulter", "Details", new { id = item.ID }) </div>
-                        <div>@Html.ActionLink("Rapport Évaluation", "Details", "QuestionnaireAnswers", new { idRequest = item.ID }) </div>
-                        <div>@Html.ActionLink("Rapport Temps", "Details", "Meetings", new { idRequest = item.ID })</div>
+                            <span>@Html.ActionLink("Consulter", "Details", new { id = item.ID }) </span> |
+                            <span>@Html.ActionLink("Rapport Évaluation", "Details", "QuestionnaireAnswers", new { idRequest = item.ID }) </span>
+                            <span @* class="text-nowrap" *@>@Html.ActionLink("Rapport Temps", "Details", "Meetings", new { idRequest = item.ID })</span>
                         </td>
                     </tr>
                 }
             </tbody>
         </table>
     <!-- #endregion -->
-
-</main>
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script src="~/js/Search.js" asp-append-version="true"></script>
+}

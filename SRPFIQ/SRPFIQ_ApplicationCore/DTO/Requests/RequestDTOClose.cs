@@ -2,9 +2,9 @@
 using SRPFIQ_ApplicationCore.DTO.Users;
 
 
-namespace SRPFIQ_ApplicationCore.DTO.CloseRequest
+namespace SRPFIQ_ApplicationCore.DTO.ChangeStatusRequest
 {
-    public class CloseRequestDTO
+    public class ChangeStatusRequestDTO
     {
         public int ID { get; set; }
 

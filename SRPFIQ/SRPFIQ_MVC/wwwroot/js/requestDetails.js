@@ -1,9 +1,11 @@
-﻿const closeRequestForm = document.getElementById("CloseRequestForm");
-const closeRequestButton = document.getElementById("CloseRequestButton");
+﻿const ChangeStatusRequestForm = document.getElementById("ChangeStatusRequestForm");
+const ChangeStatusRequestButton = document.getElementById("ChangeStatusRequestButton");
 
-closeRequestButton.addEventListener("click", function () {
-    const userConfirmed = confirm("Souhaitez-vous clôturer cette demande ?");
+ChangeStatusRequestButton.addEventListener("click", function () {
+    const userConfirmed = ChangeStatusRequestButton.value == "close"
+        ? confirm("Souhaitez-vous clôturer cette demande ?")
+        : confirm("Souhaitez-vous réouvrir cette demande ?");
     if (userConfirmed) {
-        closeRequestForm.submit();
+        ChangeStatusRequestForm.submit();
     }
 });

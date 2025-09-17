@@ -1,9 +1,12 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using SRPFIQ_ApplicationCore.DTO;
 using SRPFIQ_ApplicationCore.DTO.CreateMeetingsDTO;
+using SRPFIQ_ApplicationCore.DTO.MeetingStats;
 using SRPFIQ_ApplicationCore.DTO.UpdateMeetingsDTO;
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_ApplicationCore.Interfaces.Meeting;
+using SRPFIQ_MVC.Models.Meeting;
+using System.Data;
 
 namespace SPRFIQ_API.Controllers
 {
@@ -26,13 +29,22 @@ namespace SPRFIQ_API.Controllers
             return Ok(result);
         }
 
-        // GET: api/Meetings/byRequest
+        // GET: api/Meetings/byRequest/5
         [HttpGet("byRequest/{idRequest}")]
         public async Task<ActionResult<IEnumerable<MeetingsDTO>>> GetAll(int idRequest, [FromQuery] List<string> roles)
         {
             var meetingsService = await _meetingsService.GetAllByIdRequestAsync(idRequest, roles);
 
             return Ok(meetingsService);
+        }
+
+        // GET: api/Meetings/byRequest/5/byRole/2
+        [HttpGet("byRequest/{idRequest}/byRole/{role}")]
+        public async Task<ActionResult<MeetingsStatsDTO>> GetAll(int idRequest, int role)
+        {
+            var stats = await _meetingsService.GetAllByIdRequestByRoleAsync(idRequest, role);
+
+            return Ok(stats);
         }
 
         // GET: api/Meetings/5

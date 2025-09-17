@@ -1,15 +1,14 @@
 ﻿using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using Microsoft.EntityFrameworkCore;
-using SRPFIQ_ApplicationCore.DTO.CloseRequest;
+using SRPFIQ_ApplicationCore.DTO.ChangeStatusRequest;
 using SRPFIQ_ApplicationCore.DTO.Pagination;
 using SRPFIQ_ApplicationCore.DTO.Requests;
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_ApplicationCore.Interfaces;
 using SRPFIQ_ApplicationCore.Interfaces.Requests;
-using System.Collections.Generic;
-using System.Globalization;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
+using System.Data;
+using System.Linq.Expressions;
 
 namespace SRPFIQ_ApplicationCore.Services.Requests
 {
@@ -42,11 +41,21 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
             return true;
         }
 
-        public async Task<PaginatedResponse<RequestDTO>> GetAllAsync(string requestStatus, string sortBy, string sortDirection, string id, int start, int limit)
+        public async Task<PaginatedResponse<RequestDTO>> GetAllAsync(string requestStatus, string sortBy, string sortDirection, string id, List<string> roles, int start, int limit)
         {
             int userId = Int32.Parse(id);
+            Expression<Func<Request, bool>> condition;
+            if (roles.Contains("5"))
+            {
+                condition = r => true;
+            }
+            else
+            {
+                condition = r => r.Users.Any(u => u.ID == userId);
+            }
+
             var query = await _repositoryCRUD.GetByConditionAsync(
-                r => r.Users.Any(u => u.ID == userId),
+                condition,
                 r => r.MaternalExperiences,
                 r => r.QuestionnaireAnswers,
                 r => r.Meetings
@@ -137,12 +146,12 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
             return true;
         }
 
-        public async Task<bool>CloseRequestAsync(int id, CloseRequestDTO dto)
+        public async Task<bool>ChangeStatusRequestAsync(int id, ChangeStatusRequestDTO dto, string idUser)
         {
             var request = await _repositoryCRUD.GetByIdAsync(id);
             if (request == null) return false;
 
-            dto.ClosedDate = DateTime.Now;
+            request.IdUserClosedBy = dto.ClosedDate == null ? null : Int32.Parse(idUser);
 
             _mapper.Map(dto, request);
             await _repositoryCRUD.UpdateAsync(request);
@@ -315,11 +324,11 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
             return pagedItems;
         }
         public class PaginatedViewModel<T>
-                {
-                    public IEnumerable<T> Items { get; set; }
-                    public int Start { get; set; }
-                    public int Limit { get; set; }
-                    public int TotalCount { get; set; }
-                }
-            }
+        {
+            public IEnumerable<T> Items { get; set; }
+            public int Start { get; set; }
+            public int Limit { get; set; }
+            public int TotalCount { get; set; }
         }
+    }
+}
