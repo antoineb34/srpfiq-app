@@ -12,22 +12,70 @@ namespace SRPFIQ_Api.Controllers
 
         // GET: api/Users
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<UserDTO>>> GetAll()
+        public async Task<ActionResult<IEnumerable<UserDTO>>> GetAll(CancellationToken ct)
         {
-            var users = await _userService.GetAllAsync();
+            var users = await _userService.GetAllAsync(ct);
             return Ok(users);
+        }
+
+        [HttpGet("{id:int}")]
+        public async Task<ActionResult<UserDTO>> GetById(int id)
+        {
+            var user = await _userService.GetByIdAsync(id);
+            if (user is null) return NotFound();
+            return Ok(user);
+        }
+
+        // GET: api/Users
+        [HttpGet("Assigned/{requestStatus}")]
+        public async Task<ActionResult<IEnumerable<UserDTO>>> GetActualAssignedUsersAsync(string requestStatus)
+        {
+            var users = await _userService.GetAllAssignedAsync(requestStatus);
+            return Ok(users);
+        }
+
+        [HttpGet("roles")]
+        public async Task<ActionResult<IEnumerable<UserRolesDTO>>> GetUserRoles()
+        {
+            var roles = await _userService.GetUserRoles();
+            return Ok(roles);
         }
 
         // POST: api/Users
         [HttpPost]
-        public async Task<ActionResult<UserDTO>> Create([FromBody] UserCreateDTO userDto)
+        public async Task<ActionResult<UserDTO>> Create([FromBody] UserCreateDTO userDto, CancellationToken ct)
         {
-            if (!ModelState.IsValid)
-                return BadRequest(ModelState);
-
-            var createdUser = await _userService.CreateAsync(userDto);
+            var createdUser = await _userService.CreateAsync(userDto, ct);
 
             return CreatedAtAction(nameof(GetAll), new { id = createdUser.Id }, createdUser);
         }
+
+        [HttpPut("{id:int}")]
+        public async Task<ActionResult<UserDTO>> Update(int id, [FromBody] UserUpdateDTO dto)
+        {
+            try
+            {
+                var updated = await _userService.UpdateAsync(id, dto);
+                return Ok(updated);
+            }
+            catch (KeyNotFoundException ex) { return NotFound(ex.Message); }
+            catch (InvalidOperationException ex) { return Conflict(ex.Message); }
+            catch (ArgumentException ex) { return BadRequest(ex.Message); }
+        }
+
+        [HttpPatch("{id:int}/activate")]
+        public async Task<IActionResult> Activate(int id)
+        {
+            var ok = await _userService.ActivateAsync(id);
+            return ok ? NoContent() : NotFound();
+        }
+
+        [HttpPatch("{id:int}/deactivate")]
+        public async Task<IActionResult> Deactivate(int id)
+        {
+            var ok = await _userService.DeactivateAsync(id);
+            return ok ? NoContent() : NotFound();
+        }
+
     }
 }

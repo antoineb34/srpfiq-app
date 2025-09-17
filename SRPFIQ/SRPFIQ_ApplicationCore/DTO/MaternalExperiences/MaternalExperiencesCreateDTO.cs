@@ -1,4 +1,6 @@
-﻿using System;
+﻿using SRPFIQ_ApplicationCore.DTO.MaternalExperiencesThemesDTO;
+using SRPFIQ_ApplicationCore.Entites;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
@@ -6,7 +8,6 @@ using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using SRPFIQ_ApplicationCore.Entites;
 namespace SRPFIQ_ApplicationCore.DTO.CreateMaternalExperiencesDTO
 {
     public class CreateMaternalExperiencesDTO
@@ -15,8 +16,8 @@ namespace SRPFIQ_ApplicationCore.DTO.CreateMaternalExperiencesDTO
         public DateTime? BirthDate { get; set; }
         public int? SizeAtBirthDays { get; set; }
         public int? SizeAtBirthWeeks { get; set; }
-        public string BabyName { get; set; }
-        public string BabyGender { get; set; }
+        public string? BabyName { get; set; }
+        public string? BabyGender { get; set; }
         public int? IdBirthPlace { get; set; }
         public string? BirthPlaceOther { get; set; }
         public bool IsNaturalDelivery { get; set; } = false;
@@ -38,5 +39,7 @@ namespace SRPFIQ_ApplicationCore.DTO.CreateMaternalExperiencesDTO
         public string? BreastFeedingNotes { get; set; }
         public DateTime CreatedDate { get; set; }
         public DateTime LastModifiedDate { get; set; }
+        public ICollection<TablePivotMaternalExperiencesThemesDTO>? MaternalExperiencesThemes { get; set; }
+
     }
 }

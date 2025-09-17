@@ -6,7 +6,8 @@ namespace SRPFIQ_MVC.Interfaces.Requests
 {
     public interface IRequestNoteService
     {
-        Task<PaginatedViewModel<RequestNoteViewModel>> GetAllAsync(int start = 0, int limit = 10);
+        Task<PaginatedViewModel<RequestNoteViewModel>> GetAllAsync(int idRequest, List<string> roles, int start = 0, int limit = 10);
+        Task<int> GetNotesCountAsync(int idRequest, List<string> roles);
         Task<RequestNoteViewModel?> GetByIdAsync(int id);
         Task<RequestNoteViewModel> CreateAsync(RequestNoteViewModel note);
         Task<RequestNoteViewModel> UpdateAsync(int id, RequestNoteViewModel note);

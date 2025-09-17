@@ -7,8 +7,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using SRPFIQ_ApplicationCore.DTO.Users;
+using SRPFIQ_ApplicationCore.DTO.Requests;
 
-namespace SRPFIQ_ApplicationCore.DTO.Requests
+namespace SRPFIQ_ApplicationCore.DTO.RequestNote
 {
     public class RequestNoteDTO
     {
@@ -16,11 +17,11 @@ namespace SRPFIQ_ApplicationCore.DTO.Requests
 
         public int IdRequest { get; set; }
 
-        public RequestDTO Request { get; set; }
+        public RequestDTO? Request { get; set; }
 
         public int IdUser { get; set; }
 
-        public UserDTO User { get; set; }
+        public UserDTO? User { get; set; }
 
         public string Note { get; set; }
 

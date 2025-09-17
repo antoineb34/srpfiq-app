@@ -1,12 +1,16 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System.Linq.Expressions;
+using Microsoft.EntityFrameworkCore;
+using SRPFIQ_ApplicationCore.DTO;
+using SRPFIQ_ApplicationCore.DTO.QuestionnaireAnswers;
 using SRPFIQ_ApplicationCore.Entites;
+using SRPFIQ_ApplicationCore.Interfaces;
 
 namespace SRPFIQ_Infrastructure.Data
 {
     public class SRPFIQContext(DbContextOptions<SRPFIQContext> options) : DbContext(options)
     {
-        public DbSet<User> User { get; set; }
-        public DbSet<UserRoles> UserRoles { get; set; }
+        public DbSet<User> Users { get; set; }
+        public DbSet<UserRole> UserRoles { get; set; }
         public DbSet<Resources> Resources { get; set; }
         public DbSet<ResourceCategories> ResourceCategories { get; set; }
         public DbSet<ResourceBusinessHours> ResourceBuinessHours { get; set; }
@@ -22,44 +26,91 @@ namespace SRPFIQ_Infrastructure.Data
         public DbSet<Meetings> Meetings { get; set; }
         public DbSet<MaternalExperiences> MaternalExperiences { get; set; }
         public DbSet<MaternalExperiencesThemes> MaternalExperiencesThemes { get; set; }
+        public DbSet<MaternalExperiences_MaternalExperiencesThemes> MaternalExperiences_MaternalExperiencesThemes { get; set; }
+
         public DbSet<MedicalNotes> MedicalNotes { get; set; }
         public DbSet<MedicalTransferReasons> MedicalTransferReasons { get; set; }
         public DbSet<BirthPlaces> BirthPlaces { get; set; }
 
+        public override int SaveChanges()
+        {
+            StampAuditFields();
+            return base.SaveChanges();
+        }
+
+        public override Task<int> SaveChangesAsync(CancellationToken ct = default)
+        {
+            StampAuditFields();
+            return base.SaveChangesAsync(ct);
+        }
+
+        private void StampAuditFields()
+        {
+            var now = DateTime.UtcNow;
+
+            foreach (var e in ChangeTracker.Entries<IHasCreated>())
+                if (e.State == EntityState.Added)
+                    e.Entity.CreatedDate = e.Entity.CreatedDate == default ? now : e.Entity.CreatedDate;
+
+            foreach (var e in ChangeTracker.Entries<IHasLastModified>())
+                if (e.State is EntityState.Added or EntityState.Modified)
+                    e.Entity.LastModifiedDate = now;
+        }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+
+            foreach (var et in modelBuilder.Model.GetEntityTypes())
+            {
+                var clr = et.ClrType;
+
+                if (typeof(IHasCreated).IsAssignableFrom(clr))
+                    modelBuilder.Entity(clr)
+                        .Property<DateTime>(nameof(IHasCreated.CreatedDate))
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("SYSUTCDATETIME()")
+                        .ValueGeneratedOnAdd();
+
+                if (typeof(IHasLastModified).IsAssignableFrom(clr))
+                    modelBuilder.Entity(clr)
+                        .Property<DateTime>(nameof(IHasLastModified.LastModifiedDate))
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("SYSUTCDATETIME()")
+                        .ValueGeneratedOnAdd();
+            }
+
             modelBuilder.Entity<MaternalExperiencesThemes>().HasData(
                 new MaternalExperiencesThemes { ID = 1, Code = "A1", Name = "Grossesse(s) antérieure(s)", IsPrenatal = true },
-            new MaternalExperiencesThemes { ID = 2, Code = "B2", Name = "Rôle de l'accompagnante", IsPrenatal = true },
-            new MaternalExperiencesThemes { ID = 3, Code = "C3", Name = "Plan de naissance", IsPrenatal = true },
-            new MaternalExperiencesThemes { ID = 4, Code = "D4", Name = "Droits des parents", IsPrenatal = true },
-            new MaternalExperiencesThemes { ID = 5, Code = "E5", Name = "Santé physique et mentale", IsPrenatal = true },
-            new MaternalExperiencesThemes { ID = 6, Code = "F6", Name = "Situation familiale", IsPrenatal = true },
-            new MaternalExperiencesThemes { ID = 7, Code = "G7", Name = "Sexualité", IsPrenatal = true },
-            new MaternalExperiencesThemes { ID = 8, Code = "H8", Name = "Ressources pré et postnatales", IsPrenatal = true },
-            new MaternalExperiencesThemes { ID = 9, Code = "I9", Name = "Interventions médicales", IsPrenatal = true },
-            new MaternalExperiencesThemes { ID = 10, Code = "A1", Name = "Bilan", IsPrenatal = false },
-            new MaternalExperiencesThemes { ID = 11, Code = "B2", Name = "Santé physique et mentale", IsPrenatal = false },
-            new MaternalExperiencesThemes { ID = 12, Code = "C3", Name = "Situation familiale", IsPrenatal = false },
-            new MaternalExperiencesThemes { ID = 13, Code = "D4", Name = "Sexualité", IsPrenatal = false },
-            new MaternalExperiencesThemes { ID = 14, Code = "E5", Name = "Ressources postnatales et références", IsPrenatal = false },
-            new MaternalExperiencesThemes { ID = 15, Code = "F6", Name = "Interventions médicales", IsPrenatal = false },
-            new MaternalExperiencesThemes { ID = 16, Code = "G7", Name = "Soins du bébé", IsPrenatal = false },
-            new MaternalExperiencesThemes { ID = 17, Code = "H8", Name = "Fratrie", IsPrenatal = false },
-            new MaternalExperiencesThemes { ID = 18, Code = "I9", Name = "Adaptation à la venue de bébé", IsPrenatal = false },
-            new MaternalExperiencesThemes { ID = 19, Code = "J10", Name = "Allaitement", IsPrenatal = false },
-            new MaternalExperiencesThemes { ID = 20, Code = "K11", Name = "Lien avec autres intervenants", IsPrenatal = false },
-            new MaternalExperiencesThemes { ID = 21, Code = "L12", Name = "Deuil", IsPrenatal = false },
-            new MaternalExperiencesThemes { ID = 22, Code = "J10", Name = "Déclenchement naturel", IsPrenatal = true },
-            new MaternalExperiencesThemes { ID = 23, Code = "K11", Name = "Gestion de la douleur", IsPrenatal = true },
-            new MaternalExperiencesThemes { ID = 24, Code = "L12", Name = "AVAC", IsPrenatal = true },
-            new MaternalExperiencesThemes { ID = 25, Code = "M13", Name = "Césarienne", IsPrenatal = true },
-            new MaternalExperiencesThemes { ID = 26, Code = "N14", Name = "Soins du bébé", IsPrenatal = true },
-            new MaternalExperiencesThemes { ID = 27, Code = "O15", Name = "Adaptation à la venue de bébé", IsPrenatal = true },
-            new MaternalExperiencesThemes { ID = 28, Code = "P16", Name = "Allaitement", IsPrenatal = true },
-            new MaternalExperiencesThemes { ID = 29, Code = "Q17", Name = "Lien avec autres intervenants", IsPrenatal = true }
-        );
+                new MaternalExperiencesThemes { ID = 2, Code = "B2", Name = "Rôle de l'accompagnante", IsPrenatal = true },
+                new MaternalExperiencesThemes { ID = 3, Code = "C3", Name = "Plan de naissance", IsPrenatal = true },
+                new MaternalExperiencesThemes { ID = 4, Code = "D4", Name = "Droits des parents", IsPrenatal = true },
+                new MaternalExperiencesThemes { ID = 5, Code = "E5", Name = "Santé physique et mentale", IsPrenatal = true },
+                new MaternalExperiencesThemes { ID = 6, Code = "F6", Name = "Situation familiale", IsPrenatal = true },
+                new MaternalExperiencesThemes { ID = 7, Code = "G7", Name = "Sexualité", IsPrenatal = true },
+                new MaternalExperiencesThemes { ID = 8, Code = "H8", Name = "Ressources pré et postnatales", IsPrenatal = true },
+                new MaternalExperiencesThemes { ID = 9, Code = "I9", Name = "Interventions médicales", IsPrenatal = true },
+                new MaternalExperiencesThemes { ID = 10, Code = "A1", Name = "Bilan", IsPrenatal = false },
+                new MaternalExperiencesThemes { ID = 11, Code = "B2", Name = "Santé physique et mentale", IsPrenatal = false },
+                new MaternalExperiencesThemes { ID = 12, Code = "C3", Name = "Situation familiale", IsPrenatal = false },
+                new MaternalExperiencesThemes { ID = 13, Code = "D4", Name = "Sexualité", IsPrenatal = false },
+                new MaternalExperiencesThemes { ID = 14, Code = "E5", Name = "Ressources postnatales et références", IsPrenatal = false },
+                new MaternalExperiencesThemes { ID = 15, Code = "F6", Name = "Interventions médicales", IsPrenatal = false },
+                new MaternalExperiencesThemes { ID = 16, Code = "G7", Name = "Soins du bébé", IsPrenatal = false },
+                new MaternalExperiencesThemes { ID = 17, Code = "H8", Name = "Fratrie", IsPrenatal = false },
+                new MaternalExperiencesThemes { ID = 18, Code = "I9", Name = "Adaptation à la venue de bébé", IsPrenatal = false },
+                new MaternalExperiencesThemes { ID = 19, Code = "J10", Name = "Allaitement", IsPrenatal = false },
+                new MaternalExperiencesThemes { ID = 20, Code = "K11", Name = "Lien avec autres intervenants", IsPrenatal = false },
+                new MaternalExperiencesThemes { ID = 21, Code = "L12", Name = "Deuil", IsPrenatal = false },
+                new MaternalExperiencesThemes { ID = 22, Code = "J10", Name = "Déclenchement naturel", IsPrenatal = true },
+                new MaternalExperiencesThemes { ID = 23, Code = "K11", Name = "Gestion de la douleur", IsPrenatal = true },
+                new MaternalExperiencesThemes { ID = 24, Code = "L12", Name = "AVAC", IsPrenatal = true },
+                new MaternalExperiencesThemes { ID = 25, Code = "M13", Name = "Césarienne", IsPrenatal = true },
+                new MaternalExperiencesThemes { ID = 26, Code = "N14", Name = "Soins du bébé", IsPrenatal = true },
+                new MaternalExperiencesThemes { ID = 27, Code = "O15", Name = "Adaptation à la venue de bébé", IsPrenatal = true },
+                new MaternalExperiencesThemes { ID = 28, Code = "P16", Name = "Allaitement", IsPrenatal = true },
+                new MaternalExperiencesThemes { ID = 29, Code = "Q17", Name = "Lien avec autres intervenants", IsPrenatal = true }
+            );
 
             modelBuilder.Entity<BirthPlaces>().HasData(
                   new BirthPlaces { ID = 1, Name = "CHUL", Active = true },
@@ -334,36 +385,141 @@ namespace SRPFIQ_Infrastructure.Data
                 new QuestionnaireQuestions { ID = 11, IdQuestionnaire = 1, Active = true, Order = 11, Name = "Influence ", Title = "Prête à avoir une influence – future maman-relais ? ", ShortTitle = "Influence ", Instructions = "Dimension POUVOIR (Conscience critique et capacité d’influence collective) ", IdMainDataType = 2, IdMainDataSource = 1 }
                 );
 
-            modelBuilder.Entity<UserRoles>().HasData(
-                new UserRoles { ID = 1, Name = "Maman-Relais", Active = true, },
-                new UserRoles { ID = 2, Name = "Doulas", Active = true, },
-                new UserRoles { ID = 3, Name = "Gardienne", Active = true, },
-                new UserRoles { ID = 4, Name = "Navigatrice numérique", Active = true, },
-                new UserRoles { ID = 5, Name = "Super Maman-Relais", Active = true, }
+            modelBuilder.Entity<UserRole>().HasData(
+                new UserRole { ID = 1, Name = "Maman-Relais", Active = true, },
+                new UserRole { ID = 2, Name = "Doulas", Active = true, },
+                new UserRole { ID = 3, Name = "Gardienne", Active = true, },
+                new UserRole { ID = 4, Name = "Navigatrice numérique", Active = true, },
+                new UserRole { ID = 5, Name = "Super Maman-Relais", Active = true, }
                 );
 
+
+            // Hard coded request temporary
+            modelBuilder.Entity<Request>().HasData(
+                new Request
+                {
+                    ID = 1,
+                    FolioNumber = "FOL-0001",
+                    FullName = "Alice Tremblay",
+                    MedicalCoverage = "RAMQ",
+                    ReceivedRequestAt = new DateTime(2025, 8, 1, 14, 30, 0, DateTimeKind.Utc),
+                    PhoneNumber = "514-555-0101",
+                    Email = "alice.tremblay@example.com",
+                    Address = "123 Rue Fictive, Montréal, QC",
+                    ZipCode = "H2X 1A4",
+                    EstimatedDeliveryDate = new DateTime(2026, 3, 15, 0, 0, 0, DateTimeKind.Utc),
+                    NbPregnancy = "2",
+                    IsMonoparental = false,
+                    SpokenLanguage = "français",
+                    ImmigrationStatus = "Résident permanent",
+                    NbChilds = 1,
+                    ChildsAge = "4",
+                    CreatedDate = new DateTime(2025, 8, 1, 14, 31, 0, DateTimeKind.Utc),
+                    LastModifiedDate = new DateTime(2025, 8, 1, 14, 31, 0, DateTimeKind.Utc)
+                },
+                new Request
+                {
+                    ID = 2,
+                    FolioNumber = "FOL-0002",
+                    FullName = "Bob Lavoie",
+                    MedicalCoverage = "Privée",
+                    ReceivedRequestAt = new DateTime(2025, 8, 12, 13, 5, 0, DateTimeKind.Utc),
+                    PhoneNumber = "418-555-0199",
+                    Email = "bob.lavoie@example.com",
+                    Address = "456 Avenue Bidon, Laval, QC",
+                    ZipCode = "H7N 2B1",
+                    EstimatedDeliveryDate = new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Utc),
+                    NbPregnancy = "1",
+                    IsMonoparental = true,
+                    SpokenLanguage = "français, anglais",
+                    ImmigrationStatus = "Citoyen canadien",
+                    NbChilds = 2,
+                    ChildsAge = "2, 6",
+                    CreatedDate = new DateTime(2025, 8, 12, 13, 6, 0, DateTimeKind.Utc),
+                    LastModifiedDate = new DateTime(2025, 8, 12, 13, 6, 0, DateTimeKind.Utc)
+                },
+                new Request
+                {
+                    ID = 3,
+                    FolioNumber = "FOL-0003",
+                    FullName = "Chantal Nguyen",
+                    MedicalCoverage = null,
+                    ReceivedRequestAt = new DateTime(2025, 8, 20, 9, 45, 0, DateTimeKind.Utc),
+                    PhoneNumber = null,
+                    Email = "chantal.nguyen@example.com",
+                    Address = "789 Boulevard Test, Québec, QC",
+                    ZipCode = "G1K 3A4",
+                    EstimatedDeliveryDate = null,
+                    NbPregnancy = "1",
+                    IsMonoparental = false,
+                    SpokenLanguage = "français",
+                    ImmigrationStatus = "Travailleur temporaire",
+                    NbChilds = null,
+                    ChildsAge = null,
+                    CreatedDate = new DateTime(2025, 8, 20, 9, 46, 0, DateTimeKind.Utc),
+                    LastModifiedDate = new DateTime(2025, 8, 20, 9, 46, 0, DateTimeKind.Utc)
+                }
+            );
+
             modelBuilder.Entity<MaternalExperiences>()
-                .HasMany(t => t.MaternalExperiencesThemes)
-                .WithMany(m => m.MaternalExperiences)
-                .UsingEntity<Dictionary<string, object>>(
-                    "MaternalExperiences_MaternalExperiencesThemes", j =>
-                    {
-                        j.Property<int>("ID").UseIdentityColumn();
-                        j.Property<int>("MaternalExperiencesID").HasColumnName("IdMaternalExperiences");
-                        j.Property<int>("MaternalExperiencesThemesID").HasColumnName("IdMaternalExperiencesThemes");
-                    }
-                    );
+                .HasOne(me => me.Request)
+                .WithMany(r => r.MaternalExperiences)
+                .HasForeignKey(me => me.IdRequest);
+
+            modelBuilder.Entity<QuestionnaireAnswers>()
+                .HasOne(qa => qa.Request)
+                .WithMany(r => r.QuestionnaireAnswers)
+                .HasForeignKey(qa => qa.IdRequest);
+
+            modelBuilder.Entity<Meetings>()
+                .HasOne(m => m.Request)
+                .WithMany(r => r.Meetings)
+                .HasForeignKey(m => m.IdRequest);
+
+            modelBuilder.Entity<MaternalExperiences_MaternalExperiencesThemes>()
+                .HasKey(x => new { x.IdMaternalExperiences, x.IdMaternalExperiencesThemes });
+
+            modelBuilder.Entity<MaternalExperiences_MaternalExperiencesThemes>()
+                .HasOne(x => x.MaternalExperience)
+                .WithMany(x => x.MaternalExperiences_MaternalExperiencesThemes)
+                .HasForeignKey(x => x.IdMaternalExperiences);
+
+            modelBuilder.Entity<MaternalExperiences_MaternalExperiencesThemes>()
+                .HasOne(x => x.MaternalExperiencesThemes)
+                .WithMany(x => x.MaternalExperiences_MaternalExperiencesThemes)
+                .HasForeignKey(x => x.IdMaternalExperiencesThemes);
+
+            modelBuilder.Entity<User>(e =>
+            {
+                e.Property(u => u.FirstName).IsRequired().HasMaxLength(200);
+                e.Property(u => u.LastName).IsRequired().HasMaxLength(200);
+                e.Property(u => u.UserName).IsRequired().HasMaxLength(255)
+                    .UseCollation("Latin1_General_100_CI_AI");
+                e.HasIndex(u => u.UserName).IsUnique();
+                e.Property(u => u.PasswordHash).IsRequired();
+                e.Property(u => u.MustChangePassword).HasDefaultValue(true);
+                e.Property(u => u.Active).HasDefaultValue(true);
+            });
+
+            modelBuilder.Entity<UserRole>(e =>
+            {
+                e.Property(r => r.Name).IsRequired().HasMaxLength(200);
+            });
+
+
             modelBuilder.Entity<User>()
-                .HasMany(r => r.UserRoles)
-                .WithMany(u => u.User)
+                .HasMany(u => u.Roles)
+                .WithMany(r => r.User)
                 .UsingEntity<Dictionary<string, object>>(
-                    "UserPermissions", j =>
+                    "UserPermissions",
+                    j => j.HasOne<UserRole>().WithMany().HasForeignKey("IdRole").OnDelete(DeleteBehavior.Cascade),
+                    j => j.HasOne<User>().WithMany().HasForeignKey("IdUser").OnDelete(DeleteBehavior.Cascade),
+                    j =>
                     {
-                        j.Property<int>("ID").UseIdentityColumn();
-                        j.Property<int>("UserID").HasColumnName("IdUser");
-                        j.Property<int>("UserRolesID").HasColumnName("IdUserRoles");
-                    }
-                );
+                        j.ToTable("UserPermissions");
+                        j.HasKey("IdUser", "IdRole");
+                    });
+
 
             modelBuilder.Entity<User>()
                 .HasMany(r => r.Request)

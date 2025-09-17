@@ -9,11 +9,8 @@ using System.Threading.Tasks;
 
 namespace SRPFIQ_ApplicationCore.Entites
 {
-    public class MaternalExperiences
+    public class MaternalExperiences : BaseEntity
     {
-        [Key]
-        public int ID {  get; set; }
-
         [Description("Identifiant de la demande.")]
         public int IdRequest { get; set; }
 
@@ -31,11 +28,11 @@ namespace SRPFIQ_ApplicationCore.Entites
 
         [MaxLength(100)]
         [Description("Nom du bébé.")]
-        public string BabyName { get; set; }
+        public string? BabyName { get; set; }
 
         [MaxLength(1)]
         [Description("Sexe du bébé.")]
-        public string BabyGender  { get; set; }
+        public string? BabyGender  { get; set; }
 
         [Description("Identifiant du lieu d’accouchement.")]
         public int? IdBirthPlace { get; set; }
@@ -108,8 +105,8 @@ namespace SRPFIQ_ApplicationCore.Entites
         [Description("Date de dernière modification système.")]
         public DateTime LastModifiedDate { get; set; }
 
-        [Description("Liste des thèmes d, expériences maternelles.")]
-        public ICollection<MaternalExperiencesThemes>? MaternalExperiencesThemes { get; set; }
+        [Description("Liste des thèmes d'expériences maternelles.")]
+        public ICollection<MaternalExperiences_MaternalExperiencesThemes> MaternalExperiences_MaternalExperiencesThemes { get; set; }
 
     }
 }

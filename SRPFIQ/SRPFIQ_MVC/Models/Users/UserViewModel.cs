@@ -9,6 +9,6 @@ namespace SRPFIQ_MVC.Models.Users
         public bool Active { get; set; }
         public bool MustChangePassword { get; set; }
         public DateTime? LastLoginDate { get; set; }
-        public List<UserRoleViewModel> UserRoles { get; set; } = new();
+        public List<string> Roles { get; set; } = [];
     }
 }

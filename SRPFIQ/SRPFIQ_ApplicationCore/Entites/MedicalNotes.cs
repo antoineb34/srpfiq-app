@@ -9,11 +9,8 @@ using System.Threading.Tasks;
 
 namespace SRPFIQ_ApplicationCore.Entites
 {
-    public class MedicalNotes
+    public class MedicalNotes : BaseEntity
     {
-        [Key]
-        public int ID {  get; set; }
-
         [Description("Identifiant de la demande")]
         public int IdRequest { get; set; }
         [ForeignKey(nameof(IdRequest))]

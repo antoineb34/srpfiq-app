@@ -1,0 +1,42 @@
+﻿@using SRPFIQ_MVC.Models.Pagination
+
+@model PaginatedViewModel<SRPFIQ_MVC.Models.Requests.RequestNoteViewModel>
+
+@{
+    ViewData["Title"] = "Liste des notes";
+    var idRequest = ViewBag.Idrequest;
+}
+
+    <h1>@ViewData["Title"]</h1>
+
+    <div class="d-flex justify-content-end mb-3">
+        @Html.ActionLink("Ajouter une note", "CreateCleaner", "RequestNote", new { idRequest = idRequest })
+    </div>
+    <table class="w-100">
+        <thead>
+            <tr>
+                <th>
+                    @Html.DisplayNameFor(model => model.Items.First().Note)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.Items.First().LastModifiedDate)
+                </th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Items) {
+                <tr>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.Note)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.LastModifiedDate)
+                    </td>
+                    <td>
+                        @Html.ActionLink("Modifier", "Edit", new { id=item.ID })
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>

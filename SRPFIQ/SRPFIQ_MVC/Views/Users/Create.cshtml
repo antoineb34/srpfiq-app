@@ -1,47 +1,87 @@
 @model SRPFIQ_MVC.Models.Users.UserCreateViewModel
 
-<h1>Create User</h1>
+<div class="page-center">
+    <div class="brand-card">
+        <div class="brand-card__header">
+            <h1 class="brand-title">Création d'un utilisateur</h1>
+        </div>
 
-<form asp-action="Create" method="post">
-    <div class="mb-3">
-        <label asp-for="FirstName" class="form-label"></label>
-        <input asp-for="FirstName" class="form-control" />
-        <span asp-validation-for="FirstName" class="text-danger"></span>
+        <form asp-action="Create" method="post" class="brand-form" novalidate>
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly" class="alert alert-warning" role="alert"></div>
+
+            <div class="grid-2">
+                <div class="field">
+                    <label asp-for="FirstName" class="field__label"></label>
+                    <input asp-for="FirstName" class="form-control field__control" />
+                    <span asp-validation-for="FirstName" class="field__error"></span>
+                </div>
+
+                <div class="field">
+                    <label asp-for="LastName" class="field__label"></label>
+                    <input asp-for="LastName" class="form-control field__control" />
+                    <span asp-validation-for="LastName" class="field__error"></span>
+                </div>
+            </div>
+
+            <div class="field">
+                <label asp-for="UserName" class="field__label"></label>
+                <input asp-for="UserName" class="form-control field__control mono" type="email" autocomplete="email"
+                    inputmode="email" />
+                <span asp-validation-for="UserName" class="field__error"></span>
+            </div>
+
+            <div class="field">
+                <label asp-for="Password" class="field__label"></label>
+                <div class="input-group field__group">
+                    <input asp-for="Password" type="password" class="form-control field__control" id="PasswordInput"
+                        autocomplete="new-password" />
+                    <button type="button" class="btn btn-outline-secondary" onclick="togglePassword()">Afficher</button>
+                </div>
+                <span asp-validation-for="Password" class="field__error"></span>
+            </div>
+
+
+            <div class="field">
+                <label class="field__label d-block">Roles</label>
+                <div class="hint">Choississez au moins un rôle.</div>
+                <div class="roles-cell mt-2 d-flex">
+                    @foreach (SelectListItem role in (Model?.Roles ?? Enumerable.Empty<SelectListItem>()))
+                    {
+                        string? id = $"role_{role.Value}";
+                        string? isChecked = Model?.UserRoleIds?.Contains(int.Parse(role.Value)) == true ? "checked" : null;
+
+                        <div class="role-option">
+                            <input type="checkbox" id="@id" name="UserRoleIds" value="@role.Value" class="role-check"
+                                @isChecked />
+                            <label for="@id" class="role-chip role-chip-select">@role.Text</label>
+                        </div>
+                    }
+                </div>
+                <span asp-validation-for="UserRoleIds" class="field__error"></span>
+            </div>
+
+            <div class="actions">
+                <button type="submit" class="btn btn-primary btn-lg">Create</button>
+                <a asp-action="Index" class="btn btn-outline-secondary btn-lg">Cancel</a>
+            </div>
+        </form>
     </div>
-
-    <div class="mb-3">
-        <label asp-for="LastName" class="form-label"></label>
-        <input asp-for="LastName" class="form-control" />
-        <span asp-validation-for="LastName" class="text-danger"></span>
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="UserName" class="form-label"></label>
-        <input asp-for="UserName" class="form-control" />
-        <span asp-validation-for="UserName" class="text-danger"></span>
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="Password" class="form-label"></label>
-        <input asp-for="Password" class="form-control" type="password" />
-        <span asp-validation-for="Password" class="text-danger"></span>
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="Active" class="form-label"></label>
-        <input asp-for="Active" class="form-check-input" type="checkbox" />
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="MustChangePassword" class="form-label"></label>
-        <input asp-for="MustChangePassword" class="form-check-input" type="checkbox" />
-    </div>
-
-    <button type="submit" class="btn btn-primary">Create</button>
-</form>
+</div>
 
 @section Scripts {
     @{
-        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+        await Html.RenderPartialAsync(partialViewName: "_ValidationScriptsPartial");
     }
+}
+<script>
+    function togglePassword() {
+        const input = document.getElementById('PasswordInput');
+        if (!input) return;
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        event.currentTarget.textContent = show ? 'Hide' : 'Show';
+    }
+</script>
 }

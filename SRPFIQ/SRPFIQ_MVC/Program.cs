@@ -1,5 +1,7 @@
+using System.IdentityModel.Tokens.Jwt;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using SRPFIQ_MVC.Extensions;
 using SRPFIQ_MVC.Interfaces;
@@ -17,6 +19,15 @@ var MyAllowSpecificOrigins = "_myAllowSpecificOrigins";
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+// Ajouter le service de session
+builder.Services.AddDistributedMemoryCache(); // nécessaire pour stocker la session
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(30); // durée de vie de la session
+    options.Cookie.HttpOnly = true;                // sécurité
+    options.Cookie.IsEssential = true;             // requis pour GDPR
+});
 builder.Services.AddExternalApiServices(apiBaseUrl, clientName);
 
 // Add HttpContextAccessor for ApiClientService
@@ -32,7 +43,6 @@ builder.Services.AddCors(options =>
                                 .AllowAnyMethod();
                       });
 });
-builder.Services.AddHttpClient<IQuestionnaireService, QuestionnaireService>(client => client.BaseAddress = new Uri(builder.Configuration.GetValue<string>("APIUrl")));
 
 
 builder.Services.AddAuthentication("Bearer")
@@ -79,10 +89,18 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
+// activer session
+app.UseSession();
+
 app.UseCors(MyAllowSpecificOrigins);
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.MapControllerRoute(
+    name: "requestDetail",
+    pattern: "Request/Details/{idRequest}",
+    defaults: new { controller = "Request", action = "Detail" });
 
 app.MapControllerRoute(
     name: "default",

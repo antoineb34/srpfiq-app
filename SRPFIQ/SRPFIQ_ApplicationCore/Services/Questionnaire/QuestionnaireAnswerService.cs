@@ -1,44 +1,71 @@
-﻿using SRPFIQ_ApplicationCore.Entites;
+﻿using AutoMapper;
+using SRPFIQ_ApplicationCore.DTO.QuestionnaireAnswers;
+using SRPFIQ_ApplicationCore.DTO.CreateQuestionnaireAnswers;
+using SRPFIQ_ApplicationCore.DTO.UpdateQuestionnaireAnswers;
+using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_ApplicationCore.Interfaces;
-using SRPFIQ_ApplicationCore.Interfaces.Questionnaire;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace SRPFIQ_ApplicationCore.Services.Questionnaire
 {
     public class QuestionnaireAnswerService : IQuestionnaireAnswerService
     {
-        private readonly IRepositoryCRUD<QuestionnaireAnswers> _answersRepository;
+        private readonly IRepositoryCRUD<QuestionnaireAnswers> _repositoryCRUD;
+        private readonly IMapper _mapper;
 
-        public QuestionnaireAnswerService(IRepositoryCRUD<QuestionnaireAnswers> questionnaireAnswers)
+        public QuestionnaireAnswerService(IRepositoryCRUD<QuestionnaireAnswers> repository, IMapper mapper)
         {
-            _answersRepository = questionnaireAnswers;
+            _repositoryCRUD = repository;
+            _mapper = mapper;
         }
-        public async Task<QuestionnaireAnswers> GetAnswersByRequestIdAsync(int requestId)
+        public async Task<QuestionnaireAnswersDTO> CreateAsync(CreateQuestionnaireAnswersDTO dto)
         {
-            var allAnswers = await _answersRepository.GetAllAsync();
-            return allAnswers.FirstOrDefault(a => a.IdRequest == requestId);
-        }
+            var questionnaireAnswer = _mapper.Map<QuestionnaireAnswers>(dto);
+            await _repositoryCRUD.AddAsync(questionnaireAnswer);
+            await _repositoryCRUD.SaveChangesAsync();
 
-        public Task<bool> SaveAnswerAsync(int answerId, List<QuestionnaireAnswerResults> results)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task<QuestionnaireAnswers> StartQuestionnaireAsync(int requestId, int questionnaireId)
-        {
-            throw new NotImplementedException();
+            return _mapper.Map<QuestionnaireAnswersDTO>(questionnaireAnswer);
         }
 
-        public Task<bool> SubmitAsync(int answerId)
+        public async Task<bool> DeleteAsync(int id)
         {
-            throw new NotImplementedException();
+            var questionnaireAnswer = await _repositoryCRUD.GetByIdAsync(id);
+            if (questionnaireAnswer == null)
+                return false;
+
+            await _repositoryCRUD.DeleteAsync(questionnaireAnswer);
+            await _repositoryCRUD.SaveChangesAsync();
+
+            return true;
+        }
+
+        public async Task<QuestionnaireAnswersDTO> GetByIdRequestAsync(int idRequest)
+        {
+            var filteredQuestionnaireAnswers = await _repositoryCRUD.GetByConditionAsync(m => m.IdRequest == idRequest);
+            var firstFilteredQuestionnaireAnswers = filteredQuestionnaireAnswers.FirstOrDefault(); ;
+            return _mapper.Map<QuestionnaireAnswersDTO>(firstFilteredQuestionnaireAnswers);
+        }
+
+        public async Task<QuestionnaireAnswersDTO?> GetByIdAsync(int id)
+        {
+            var questionnaireAnswer = await _repositoryCRUD.GetByIdAsync(id);
+            if (questionnaireAnswer == null)
+                return null;
+
+            return _mapper.Map<QuestionnaireAnswersDTO>(questionnaireAnswer);
+        }
+
+        public async Task<bool> UpdateAsync(int id, UpdateQuestionnaireAnswersDTO dto)
+        {
+            var questionnaireAnswer = await _repositoryCRUD.GetByIdAsync(id);
+            if (questionnaireAnswer == null)
+                return false;
+
+            _mapper.Map(dto, questionnaireAnswer);
+            await _repositoryCRUD.UpdateAsync(questionnaireAnswer);
+
+            await _repositoryCRUD.SaveChangesAsync();
+
+            return true;
         }
     }
 }
-
-//bool hasAnswers = await _answersRepository
-//    .AnyAsync(a => a.QuestionnaireId == id);

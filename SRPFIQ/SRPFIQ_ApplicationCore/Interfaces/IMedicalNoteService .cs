@@ -6,7 +6,7 @@ namespace SRPFIQ_ApplicationCore.Interfaces
 {
     public interface IMedicalNotesService
     {
-        Task<IEnumerable<MedicalNotesDTO>> GetAllAsync();
+        Task<IEnumerable<MedicalNotesDTO>> GetAllByIdRequestAsync(int idRequest);
         Task<MedicalNotesDTO?> GetByIdAsync(int id);
         Task<MedicalNotesDTO> CreateAsync(CreateMedicalNotesDTO MedicalNotes);
         Task<bool> UpdateAsync(int id, UpdateMedicalNotesDTO MedicalNotes);
