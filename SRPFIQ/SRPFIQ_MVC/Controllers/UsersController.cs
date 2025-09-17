@@ -65,5 +65,22 @@ namespace SRPFIQ_MVC.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Activate(int id, string? status, CancellationToken ct)
+        {
+            var ok = await _userService.ActivateAsync(id);
+            TempData["Toast"] = ok ? "Utilisateur activé." : "Échec de l’activation.";
+            return RedirectToAction(nameof(Index), new { status });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Deactivate(int id, string? status, CancellationToken ct)
+        {
+            var ok = await _userService.DeactivateAsync(id);
+            TempData["Toast"] = ok ? "Utilisateur désactivé." : "Échec de la désactivation.";
+            return RedirectToAction(nameof(Index), new { status });
+        }
     }
 }

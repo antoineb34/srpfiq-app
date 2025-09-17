@@ -157,5 +157,45 @@ namespace SRPFIQ_MVC.Services
                 return false;
             }
         }
+
+        public async Task<TResponse?> PatchAsync<TRequest, TResponse>(string url, TRequest data)
+        {
+            try
+            {
+                var client = CreateClient();
+
+                var json = JsonSerializer.Serialize(data, JsonOpts);
+                Console.WriteLine($"PATCH {url}\nPayload:\n{json}");
+
+                using var req = new HttpRequestMessage(new HttpMethod("PATCH"), url)
+                {
+                    Content = new StringContent(json, Encoding.UTF8, "application/json")
+                };
+
+                var response = await client.SendAsync(req);
+                var body = await response.Content.ReadAsStringAsync();
+
+                Console.WriteLine($"PATCH {url} -> {(int)response.StatusCode} {response.ReasonPhrase}");
+                if (!string.IsNullOrWhiteSpace(body)) Console.WriteLine($"Response body:\n{body}");
+
+                response.EnsureSuccessStatusCode();
+
+                return string.IsNullOrWhiteSpace(body)
+                    ? default
+                    : JsonSerializer.Deserialize<TResponse>(body, JsonOpts)
+                      ?? throw new InvalidOperationException($"PATCH to '{url}' returned null content.");
+            }
+            catch (HttpRequestException ex)
+            {
+                Console.WriteLine($"Erreur HTTP (PATCH {url}) : {ex.Message}");
+                return default;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Erreur inattendue (PATCH {url}) : {ex.Message}");
+                return default;
+            }
+        }
+
     }
 }

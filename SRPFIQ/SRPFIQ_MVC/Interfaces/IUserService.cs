@@ -9,5 +9,7 @@ namespace SRPFIQ_MVC.Interfaces
         Task<List<UserViewModel>> GetActualAssignedUsersAsync(string requeststatus);
         Task<UserViewModel> CreateAsync(UserCreateViewModel user);
         Task<IEnumerable<UserRolesDTO>> GetRolesAsync();
+        Task<bool> ActivateAsync(int id);
+        Task<bool> DeactivateAsync(int id);
     }
 }

@@ -92,22 +92,29 @@
 
                     <td class="text-center actions-col">
                         <div class="d-flex justify-content-center gap-2">
-                            <a asp-action="Edit" asp-route-id="@user.Id" class="btn btn-sm btn-info action-btn">Gérer</a>
+                            <form asp-action="Edit" asp-route-id="@user.Id" method="get" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-info action-btn">Gérer</button>
+                            </form>
 
                             @if (user.Active)
                             {
-                                <a asp-action="Deactivate" asp-route-id="@user.Id" class="btn btn-sm btn-secondary action-btn">
-                                    Désactiver
-                                </a>
+                                <form asp-action="Deactivate" asp-route-id="@user.Id" asp-route-status="@current" method="post"
+                                    class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-secondary action-btn">Désactiver</button>
+                                </form>
                             }
                             else
                             {
-                                <a asp-action="Activate" asp-route-id="@user.Id" class="btn btn-sm btn-primary action-btn">
-                                    Activer
-                                </a>
+                                <form asp-action="Activate" asp-route-id="@user.Id" asp-route-status="@current" method="post"
+                                    class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-primary action-btn">Activer</button>
+                                </form>
                             }
                         </div>
                     </td>
+
                 </tr>
             }
         </tbody>

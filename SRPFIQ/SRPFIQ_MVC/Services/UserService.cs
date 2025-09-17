@@ -68,5 +68,18 @@ namespace SRPFIQ_MVC.Services
             var result = await _apiClient.GetAsync<List<UserViewModel>>($"api/Users/Assigned/{requestStatus}");
             return result ?? [];
         }
+
+        public async Task<bool> ActivateAsync(int id)
+        {
+            bool? ok = await _apiClient.PatchAsync<object, bool?>($"api/Users/{id}/activate", new { });
+            return ok ?? false;
+        }
+
+        public async Task<bool> DeactivateAsync(int id)
+        {
+            bool? ok = await _apiClient.PatchAsync<object, bool?>($"api/Users/{id}/deactivate", new { });
+            return ok ?? false;
+        }
+
     }
 }
