@@ -2,7 +2,7 @@
 @model IEnumerable<SRPFIQ_MVC.Models.Users.UserViewModel>
 @{
     CultureInfo? frCA = CultureInfo.GetCultureInfo(name: "fr-CA");
-    ViewData[index: "Title"] = "Utilisateurs";
+    ViewData[index: "Title"] = "Liste d'utilisateurs";
     string? status = Context.Request.Query[key: "status"].ToString();
     string? current = string.Equals(status, b: "inactive", StringComparison.OrdinalIgnoreCase) ? "inactive" : "active";
     string? msg = TempData[key: "Toast.Message"] as string;
@@ -86,7 +86,7 @@
 
 
 
-                    <td>
+                    <td style="white-space: nowrap;">
                         @if (user.LastLoginDate is DateTime dt)
                         {
                             @dt.ToString("d MMMM yyyy, H 'h' mm", frCA)

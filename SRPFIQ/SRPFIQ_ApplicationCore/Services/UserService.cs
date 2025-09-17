@@ -60,8 +60,30 @@ namespace SRPFIQ_ApplicationCore.Services
 
         public async Task<UserDTO> UpdateAsync(int id, UserUpdateDTO dto)
         {
-            throw new NotImplementedException();
+            var user = await _repositoryUser.GetByIdAsyncWithTracking(id, u => u.Roles) ?? throw new KeyNotFoundException($"User with id {id} not found.");
+            _mapper.Map(dto, user);
+
+            if (!string.IsNullOrWhiteSpace(dto.Password))
+            {
+                user.PasswordHash = _passwordHasher.HashPassword(user, dto.Password);
+            }
+
+            if (dto.UserRoleIds is not null)
+            {
+                var roleIds = dto.UserRoleIds.Distinct().ToList();
+                var roles = await _repositoryRoles.GetByConditionAsync(
+                    r => r.Active && roleIds.Contains(r.ID)
+                );
+
+                user.Roles = await roles.ToListAsync();
+            }
+
+            await _repositoryUser.UpdateAsync(user);
+            await _repositoryUser.SaveChangesAsync();
+
+            return _mapper.Map<UserDTO>(user);
         }
+
 
         public async Task<bool> ActivateAsync(int id)
         {
