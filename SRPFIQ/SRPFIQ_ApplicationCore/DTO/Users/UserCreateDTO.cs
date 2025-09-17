@@ -14,8 +14,8 @@ namespace SRPFIQ_ApplicationCore.DTO.Users
         [EmailAddress(ErrorMessage = "Le nom d’utilisateur doit être un courriel valide.")]
         public string UserName { get; set; } = null!;
 
-        [Required, StringLength(100, MinimumLength = 12,
-            ErrorMessage = "Le mot de passe doit contenir au moins 12 caractères.")]
+        [Required, StringLength(100, MinimumLength = 8,
+            ErrorMessage = "Le mot de passe doit contenir au moins 8 caractères.")]
         [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$",
             ErrorMessage = "Le mot de passe doit contenir une majuscule, une minuscule, un chiffre et un caractère spécial.")]
         public string Password { get; set; } = null!;
