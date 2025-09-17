@@ -33,15 +33,16 @@ namespace SRPFIQ_Api.Controllers
             return Ok(questionnaire);
         }
 
-        [HttpPut("activate/{id}")]
-        public async Task<ActionResult> Activate(int id)
+        [HttpPost("{id}/activer")]
+        public async Task<IActionResult> Activer(int id)
         {
             var result = await _questionnaireService.ActivateAsync(id);
             if (!result)
-                return NotFound($"Aucun questionnaire trouvé avec l'ID {id}.");
+                return NotFound("Questionnaire introuvable");
 
             return Ok();
         }
+
 
         // POST api/<QuestionnairesController>
         [HttpPost]

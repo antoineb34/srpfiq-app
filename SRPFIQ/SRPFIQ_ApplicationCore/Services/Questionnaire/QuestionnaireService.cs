@@ -35,9 +35,30 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
 
             return _mapper.Map<QuestionnaireDTO>(entity);
         }
-        public Task<bool> ActivateAsync(int id)
+        public async Task<bool> ActivateAsync(int id)
         {
-            throw new NotImplementedException();
+            // Récupérer le questionnaire à activer
+            var questionnaireToActivate = await _repositoryCRUD.GetByIdAsync(id);
+            if (questionnaireToActivate == null)
+                return false; 
+
+            // Désactiver l'ancien questionnaire actif (s'il y en a un)
+            var allQuestionnaires = await _repositoryCRUD.GetAllAsync();
+            var actif = allQuestionnaires.FirstOrDefault(q => q.Active && q.ID != id);
+            if (actif != null)
+            {
+                actif.Active = false;
+                await _repositoryCRUD.UpdateAsync(actif);
+            }
+
+            // Activer le questionnaire sélectionné
+            questionnaireToActivate.Active = true;
+            await _repositoryCRUD.UpdateAsync(questionnaireToActivate);
+
+            // Sauvegarder les changements
+            await _repositoryCRUD.SaveChangesAsync();
+
+            return true;
         }
 
         public async Task<bool> DeleteAsync(int id)
@@ -46,8 +67,11 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
             if (answer != null) return false;
 
             var questionnaire = await _repositoryCRUD.GetByIdAsync(id);
-            if (questionnaire == null) return false;
+            if (questionnaire == null)
+                return false;
 
+            // Supprime le questionnaire
+            await _repositoryCRUD.DeleteAsync(questionnaire);
             await _repositoryCRUD.SaveChangesAsync();
             return true;
         }
@@ -68,8 +92,18 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
             {
                 return new List<QuestionnaireDTO>();
             }
+            var result = new List<QuestionnaireDTO>();
 
-            return questionnaires.Select(_mapper.Map<QuestionnaireDTO>).ToList();
+            foreach (var q in questionnaires)
+            {
+                var dto = _mapper.Map<QuestionnaireDTO>(q);
+                var hasAnswers = await _repositoryAnswers.ExistsAsync(a => a.IdQuestionnaire == q.ID);
+                dto.PeutEtreSupprime = !hasAnswers;
+
+                result.Add(dto);
+            }
+
+            return result;
         }
 
         public async Task<QuestionnaireDTO> GetByIdAsync(int id)
