@@ -25,7 +25,7 @@ namespace SRPFIQ_MVC.Services
                 MustChangePassword = u.MustChangePassword,
                 LastLoginDate = u.LastLoginDate,
 
-                Roles = [..(u.Roles ?? Enumerable.Empty<UserRolesDTO>())
+                Roles = [..(u.UserRoles ?? Enumerable.Empty<UserRolesDTO>())
                     .Where(r => r.Active)
                     .Select(r => r.Name)
                     .Where(n => !string.IsNullOrWhiteSpace(n))
