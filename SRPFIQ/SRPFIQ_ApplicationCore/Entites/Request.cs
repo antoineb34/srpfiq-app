@@ -76,6 +76,5 @@ namespace SRPFIQ_ApplicationCore.Entites
         public ICollection<MaternalExperiences> MaternalExperiences { get; set; }
         public ICollection<Meetings>? Meetings { get; set; } = new List<Meetings>();
         public ICollection<QuestionnaireAnswers>? QuestionnaireAnswers { get; set; }
-
     }
 }

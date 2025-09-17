@@ -9,8 +9,8 @@ namespace SRPFIQ_Infrastructure.Data
 {
     public class SRPFIQContext(DbContextOptions<SRPFIQContext> options) : DbContext(options)
     {
-        public DbSet<User> User { get; set; }
-        public DbSet<UserRoles> UserRoles { get; set; }
+        public DbSet<User> Users { get; set; }
+        public DbSet<UserRole> UserRoles { get; set; }
         public DbSet<Resources> Resources { get; set; }
         public DbSet<ResourceCategories> ResourceCategories { get; set; }
         public DbSet<ResourceBusinessHours> ResourceBuinessHours { get; set; }
@@ -385,12 +385,12 @@ namespace SRPFIQ_Infrastructure.Data
                 new QuestionnaireQuestions { ID = 11, IdQuestionnaire = 1, Active = true, Order = 11, Name = "Influence ", Title = "Prête à avoir une influence – future maman-relais ? ", ShortTitle = "Influence ", Instructions = "Dimension POUVOIR (Conscience critique et capacité d’influence collective) ", IdMainDataType = 2, IdMainDataSource = 1 }
                 );
 
-            modelBuilder.Entity<UserRoles>().HasData(
-                new UserRoles { ID = 1, Name = "Maman-Relais", Active = true, },
-                new UserRoles { ID = 2, Name = "Doulas", Active = true, },
-                new UserRoles { ID = 3, Name = "Gardienne", Active = true, },
-                new UserRoles { ID = 4, Name = "Navigatrice numérique", Active = true, },
-                new UserRoles { ID = 5, Name = "Super Maman-Relais", Active = true, }
+            modelBuilder.Entity<UserRole>().HasData(
+                new UserRole { ID = 1, Name = "Maman-Relais", Active = true, },
+                new UserRole { ID = 2, Name = "Doulas", Active = true, },
+                new UserRole { ID = 3, Name = "Gardienne", Active = true, },
+                new UserRole { ID = 4, Name = "Navigatrice numérique", Active = true, },
+                new UserRole { ID = 5, Name = "Super Maman-Relais", Active = true, }
                 );
 
 
@@ -489,17 +489,37 @@ namespace SRPFIQ_Infrastructure.Data
                 .WithMany(x => x.MaternalExperiences_MaternalExperiencesThemes)
                 .HasForeignKey(x => x.IdMaternalExperiencesThemes);
 
+            modelBuilder.Entity<User>(e =>
+            {
+                e.Property(u => u.FirstName).IsRequired().HasMaxLength(200);
+                e.Property(u => u.LastName).IsRequired().HasMaxLength(200);
+                e.Property(u => u.UserName).IsRequired().HasMaxLength(255)
+                    .UseCollation("Latin1_General_100_CI_AI");
+                e.HasIndex(u => u.UserName).IsUnique();
+                e.Property(u => u.PasswordHash).IsRequired();
+                e.Property(u => u.MustChangePassword).HasDefaultValue(true);
+                e.Property(u => u.Active).HasDefaultValue(true);
+            });
+
+            modelBuilder.Entity<UserRole>(e =>
+            {
+                e.Property(r => r.Name).IsRequired().HasMaxLength(200);
+            });
+
+
             modelBuilder.Entity<User>()
-                .HasMany(r => r.UserRoles)
-                .WithMany(u => u.User)
+                .HasMany(u => u.Roles)
+                .WithMany(r => r.User)
                 .UsingEntity<Dictionary<string, object>>(
-                    "UserPermissions", j =>
+                    "UserPermissions",
+                    j => j.HasOne<UserRole>().WithMany().HasForeignKey("IdRole").OnDelete(DeleteBehavior.Cascade),
+                    j => j.HasOne<User>().WithMany().HasForeignKey("IdUser").OnDelete(DeleteBehavior.Cascade),
+                    j =>
                     {
-                        j.Property<int>("ID").UseIdentityColumn();
-                        j.Property<int>("UserID").HasColumnName("IdUser");
-                        j.Property<int>("UserRolesID").HasColumnName("IdUserRoles");
-                    }
-                );
+                        j.ToTable("UserPermissions");
+                        j.HasKey("IdUser", "IdRole");
+                    });
+
 
             modelBuilder.Entity<User>()
                 .HasMany(r => r.Request)

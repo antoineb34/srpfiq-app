@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using SRPFIQ_ApplicationCore.DTO.Users;
 using SRPFIQ_MVC.DTOs;
 using SRPFIQ_MVC.Interfaces;
+using SRPFIQ_MVC.Models.MaternalExperiences;
 using SRPFIQ_MVC.Models.Users;
 
 namespace SRPFIQ_MVC.Services
@@ -24,7 +25,7 @@ namespace SRPFIQ_MVC.Services
                 MustChangePassword = u.MustChangePassword,
                 LastLoginDate = u.LastLoginDate,
 
-                Roles = [..(u.UserRoles ?? Enumerable.Empty<UserRolesDTO>())
+                Roles = [..(u.Roles ?? Enumerable.Empty<UserRolesDTO>())
                     .Where(r => r.Active)
                     .Select(r => r.Name)
                     .Where(n => !string.IsNullOrWhiteSpace(n))
@@ -54,12 +55,51 @@ namespace SRPFIQ_MVC.Services
                 UserRoleIds = vm.UserRoleIds
             };
 
-            return await _apiClient.PostAsync<CreateUserDTO, UserViewModel>("api/Users", req);
+            var created = await _apiClient.PostAsync<CreateUserDTO, UserResponseDTO>("api/Users", req)
+                          ?? throw new InvalidOperationException("Empty response.");
+
+            return new UserViewModel
+            {
+                Id = created.Id,
+                FirstName = created.FirstName,
+                LastName = created.LastName,
+                UserName = created.UserName,
+                Active = created.Active,
+                MustChangePassword = created.MustChangePassword,
+                LastLoginDate = created.LastLoginDate,
+                Roles = [.. created.Roles
+                    .Select(r => r.Name)
+                    .Where(n => !string.IsNullOrWhiteSpace(n))
+                    .Distinct()]
+
+            };
         }
 
         public async Task<IEnumerable<UserRolesDTO>> GetRolesAsync()
         {
             return await _apiClient.GetAsync<IEnumerable<UserRolesDTO>>("api/Users/roles") ?? [];
         }
+
+        public async Task<List<UserViewModel>> GetActualAssignedUsersAsync(string requestStatus)
+        {
+            var result = await _apiClient.GetAsync<List<UserViewModel>>($"api/Users/Assigned/{requestStatus}");
+            return result ?? [];
+        }
+
+        public async Task<bool> ActivateAsync(int id)
+            => await _apiClient.PatchAsync<object, bool>($"api/Users/{id}/activate", new { });
+
+        public async Task<bool> DeactivateAsync(int id)
+            => await _apiClient.PatchAsync<object, bool>($"api/Users/{id}/deactivate", new { });
+
+        public async Task<UserDTO> GetById(int id)
+        {
+            var user = await _apiClient.GetAsync<UserDTO>($"api/Users/{id}");
+            if (user is null)
+                throw new KeyNotFoundException($"User with id {id} was not found.");
+
+            return user;
+        }
+
     }
 }

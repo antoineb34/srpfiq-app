@@ -13,13 +13,12 @@ namespace SRPFIQ_ApplicationCore.MappingProfiles
             CreateMap<User, UserDTO>();
 
             // Map CreateDTO → Entity
-            CreateMap<UserCreateDTO, User>()
-                .ForMember(dest => dest.UserRoles, opt => opt.Ignore());
+            CreateMap<UserCreateDTO, User>();
 
             // Map UserLoginDTO to User entity for authentication
             CreateMap<User, UserLoginResponseDTO>();
 
-            CreateMap<UserRoles, UserRolesDTO>();
+            CreateMap<UserRole, UserRolesDTO>();
         }
     }
 }
