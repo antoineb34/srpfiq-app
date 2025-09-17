@@ -138,5 +138,18 @@ namespace SRPFIQ_Infrastructure.Repositories
             _dbSet.Remove(entity);
             await _context.SaveChangesAsync(ct);
         }
+
+        public async Task<T?> GetByIdAsyncWithTracking(int id, params Expression<Func<T, object>>[] includes)
+        {
+            IQueryable<T> query = _dbSet;
+
+            if (includes is not null && includes.Length > 0)
+            {
+                foreach (var include in includes)
+                    query = query.Include(include);
+            }
+
+            return await query.FirstOrDefaultAsync(e => EF.Property<int>(e, "ID") == id);
+        }
     }
 }

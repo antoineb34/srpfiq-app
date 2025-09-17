@@ -28,6 +28,74 @@ namespace SRPFIQ_MVC.Controllers
             return View(vm);
         }
 
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id, CancellationToken ct)
+        {
+            var user = await _userService.GetById(id);
+            if (user is null) return NotFound();
+
+            var roles = await _userService.GetRolesAsync();
+
+            var vm = new UserEditViewModel
+            {
+                Id = user.Id,
+                FirstName = user.FirstName,
+                LastName = user.LastName,
+                UserName = user.UserName,
+                IsActive = user.Active,
+
+                UserRoleIds = user.Roles?.Select(r => r.Id).ToList() ?? [],
+
+                Roles = roles.Select(r => new SelectListItem
+                {
+                    Value = r.Id.ToString(),
+                    Text = r.Name
+                })
+            };
+
+            return View(vm);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, UserEditViewModel vm, CancellationToken ct)
+        {
+            if (id != vm.Id) return BadRequest();
+
+            if (vm.UserRoleIds is null || vm.UserRoleIds.Count == 0)
+                ModelState.AddModelError(nameof(vm.UserRoleIds), "Sélectionne au moins un rôle.");
+
+            if (!ModelState.IsValid)
+            {
+                var allRoles = await _userService.GetRolesAsync();
+                vm.Roles = allRoles.Select(r => new SelectListItem { Value = r.Id.ToString(), Text = r.Name });
+                return View(vm);
+            }
+
+            try
+            {
+                var updated = await _userService.UpdateAsync(id, vm);
+                TempData["Toast.Message"] = $"Utilisateur « {updated.UserName} » mis à jour.";
+                TempData["Toast.Type"] = "success";
+            }
+            catch (KeyNotFoundException)
+            {
+                TempData["Toast.Message"] = $"Utilisateur #{id} introuvable.";
+                TempData["Toast.Type"] = "danger";
+                return RedirectToAction(nameof(Index));
+            }
+            catch (Exception)
+            {
+                TempData["Toast.Message"] = "Erreur lors de la mise à jour.";
+                TempData["Toast.Type"] = "danger";
+
+                var allRoles = await _userService.GetRolesAsync();
+                vm.Roles = allRoles.Select(r => new SelectListItem { Value = r.Id.ToString(), Text = r.Name });
+                return View(vm);
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
 
         [HttpPost]
         [ValidateAntiForgeryToken]

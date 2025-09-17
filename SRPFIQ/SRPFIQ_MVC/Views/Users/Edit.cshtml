@@ -1,0 +1,76 @@
+@model SRPFIQ_MVC.Models.Users.UserEditViewModel
+
+<div class="page-center">
+    <div class="brand-card">
+        <div class="brand-card__header">
+            <h1 class="brand-title">Gérer l’utilisateur</h1>
+        </div>
+
+        <form asp-action="Edit" asp-route-id="@Model.Id" method="post" class="brand-form" novalidate>
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+
+            <div asp-validation-summary="ModelOnly" class="alert alert-warning" role="alert"></div>
+
+            <div class="grid-2">
+                <div class="field">
+                    <label asp-for="FirstName" class="field__label"></label>
+                    <input asp-for="FirstName" class="form-control field__control" />
+                    <span asp-validation-for="FirstName" class="field__error"></span>
+                </div>
+
+                <div class="field">
+                    <label asp-for="LastName" class="field__label"></label>
+                    <input asp-for="LastName" class="form-control field__control" />
+                    <span asp-validation-for="LastName" class="field__error"></span>
+                </div>
+            </div>
+
+            <div class="field">
+                <label asp-for="UserName" class="field__label"></label>
+                <input asp-for="UserName" class="form-control field__control mono" type="email" autocomplete="email"
+                    inputmode="email" />
+                <span asp-validation-for="UserName" class="field__error"></span>
+            </div>
+
+            <div class="field">
+                <label class="field__label d-block">Statut</label>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" asp-for="IsActive" id="IsActiveSwitch">
+                    <label class="form-check-label" for="IsActiveSwitch">Actif</label>
+                </div>
+            </div>
+
+            <div class="field">
+                <label class="field__label d-block">Rôles</label>
+                <div class="hint">Choisissez au moins un rôle.</div>
+
+                <div class="roles-cell mt-2 d-flex flex-wrap gap-2">
+                    @foreach (var role in (Model?.Roles ?? Enumerable.Empty<SelectListItem>()))
+                    {
+                        var id = $"role_{role.Value}";
+                        var isChecked = Model?.UserRoleIds?.Contains(int.Parse(role.Value)) == true ? "checked" : null;
+
+                        <div class="role-option">
+                            <input type="checkbox" id="@id" name="UserRoleIds" value="@role.Value" class="role-check"
+                                @isChecked />
+                            <label for="@id" class="role-chip role-chip-select">@role.Text</label>
+                        </div>
+                    }
+                </div>
+                <span asp-validation-for="UserRoleIds" class="field__error"></span>
+            </div>
+
+            <div class="actions">
+                <button type="submit" class="btn btn-primary btn-lg">Enregistrer</button>
+                <a asp-action="Index" class="btn btn-outline-secondary btn-lg">Annuler</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync(partialViewName: "_ValidationScriptsPartial");
+    }
+}

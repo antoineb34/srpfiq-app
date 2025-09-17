@@ -94,12 +94,51 @@ namespace SRPFIQ_MVC.Services
 
         public async Task<UserDTO> GetById(int id)
         {
-            var user = await _apiClient.GetAsync<UserDTO>($"api/Users/{id}");
-            if (user is null)
-                throw new KeyNotFoundException($"User with id {id} was not found.");
-
+            var user = await _apiClient.GetAsync<UserDTO>($"api/Users/{id}") ?? throw new KeyNotFoundException($"User with id {id} was not found.");
             return user;
         }
+
+        public async Task<UserViewModel> UpdateAsync(int id, UserEditViewModel vm)
+        {
+            if (string.IsNullOrWhiteSpace(vm.FirstName) ||
+                string.IsNullOrWhiteSpace(vm.LastName) ||
+                string.IsNullOrWhiteSpace(vm.UserName) ||
+                vm.UserRoleIds is null || vm.UserRoleIds.Count == 0)
+            {
+                throw new ArgumentException("All required fields must be filled and at least one role assigned.");
+            }
+
+            var req = new UserUpdateDTO
+            {
+                FirstName = vm.FirstName,
+                LastName = vm.LastName,
+                UserName = vm.UserName,
+                UserRoleIds = vm.UserRoleIds,
+                Active = vm.IsActive,
+                MustChangePassword = vm.MustChangePassword
+            };
+
+            var updated = await _apiClient.PutAsync<UserUpdateDTO, UserResponseDTO>($"api/Users/{id}", req)
+                          ?? throw new InvalidOperationException("Empty response from API when updating user.");
+
+            return new UserViewModel
+            {
+                Id = updated.Id,
+                FirstName = updated.FirstName,
+                LastName = updated.LastName,
+                UserName = updated.UserName,
+                Active = updated.Active,
+                MustChangePassword = updated.MustChangePassword,
+                LastLoginDate = updated.LastLoginDate,
+                Roles = [.. (updated.Roles ?? Enumerable.Empty<UserRolesDTO>())
+                    .Where(r => r.Active)
+                    .Select(r => r.Name)
+                    .Where(n => !string.IsNullOrWhiteSpace(n))
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .OrderBy(n => n)]
+            };
+        }
+
 
     }
 }

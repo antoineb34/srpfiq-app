@@ -12,5 +12,6 @@ namespace SRPFIQ_MVC.Interfaces
         Task<IEnumerable<UserRolesDTO>> GetRolesAsync();
         Task<bool> ActivateAsync(int id);
         Task<bool> DeactivateAsync(int id);
+        Task<UserViewModel> UpdateAsync(int id, UserEditViewModel user);
     }
 }
