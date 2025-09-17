@@ -336,7 +336,7 @@ namespace SRPFIQ_Infrastructure.Data
 
 
             modelBuilder.Entity<Questionnaires>().HasData(
-                new Questionnaires { ID = 1, Name = "Évaluation", Description = "Reproduction du sondage en ligne", Active = false, CreatedDate = DateTime.Now.Date }
+                new Questionnaires { ID = 1, Name = "Évaluation", Description = "Reproduction du sondage en ligne", Active = true, CreatedDate = DateTime.Now.Date }
                 );
 
             modelBuilder.Entity<QuestionnaireDataSources>().HasData(
@@ -393,6 +393,12 @@ namespace SRPFIQ_Infrastructure.Data
                 new UserRole { ID = 5, Name = "Super Maman-Relais", Active = true, }
                 );
 
+            modelBuilder.Entity<User>().HasData(
+                new User { ID = 1, UserName = "Maman-Relais@srpfiq.ca", Active = true, FirstName = "Marie", LastName = "MacMamaRelais", PasswordHash = "AQAAAAIAAYagAAAAEPGvFARqxgrA4iVcPgGq5V7matiP9oqG6zE2bWJkHjT14NbdkRXFAlj42RgthLKpiw==" },
+                new User { ID = 2, UserName = "Doulas@srpfiq.ca", Active = true, FirstName = "Magdalena", LastName = "Doulasovitch", PasswordHash = "AQAAAAIAAYagAAAAEPGvFARqxgrA4iVcPgGq5V7matiP9oqG6zE2bWJkHjT14NbdkRXFAlj42RgthLKpiw==" },
+                new User { ID = 3, UserName = "Gardienne@srpfiq.ca", Active = true, FirstName = "Émilie", LastName = "Gardienolly", PasswordHash = "AQAAAAIAAYagAAAAEPGvFARqxgrA4iVcPgGq5V7matiP9oqG6zE2bWJkHjT14NbdkRXFAlj42RgthLKpiw==" },
+                new User { ID = 4, UserName = "Super-Maman-Relais@srpfiq.ca", Active = true, FirstName = "Amber", LastName = "Sup Mama", PasswordHash = "AQAAAAIAAYagAAAAEPGvFARqxgrA4iVcPgGq5V7matiP9oqG6zE2bWJkHjT14NbdkRXFAlj42RgthLKpiw==" }
+                );
 
             // Hard coded request temporary
             modelBuilder.Entity<Request>().HasData(
@@ -421,7 +427,7 @@ namespace SRPFIQ_Infrastructure.Data
                 {
                     ID = 2,
                     FolioNumber = "FOL-0002",
-                    FullName = "Bob Lavoie",
+                    FullName = "Magalie Lavoie",
                     MedicalCoverage = "Privée",
                     ReceivedRequestAt = new DateTime(2025, 8, 12, 13, 5, 0, DateTimeKind.Utc),
                     PhoneNumber = "418-555-0199",
@@ -518,8 +524,14 @@ namespace SRPFIQ_Infrastructure.Data
                     {
                         j.ToTable("UserPermissions");
                         j.HasKey("IdUser", "IdRole");
-                    });
 
+                        j.HasData(
+                            new { IdUser = 1, IdRole = 1 },
+                            new { IdUser = 2, IdRole = 2 },
+                            new { IdUser = 3, IdRole = 3 },
+                            new { IdUser = 4, IdRole = 4 }
+                        );
+                    });
 
             modelBuilder.Entity<User>()
                 .HasMany(r => r.Request)
@@ -530,6 +542,14 @@ namespace SRPFIQ_Infrastructure.Data
                         j.Property<int>("ID").UseIdentityColumn();
                         j.Property<int>("UserID").HasColumnName("IdUser");
                         j.Property<int>("RequestID").HasColumnName("IdRequest");
+
+                        j.HasData(
+                            new { ID = 1, RequestID = 1, UserID = 1 },
+                            new { ID = 2, RequestID = 1, UserID = 2 },
+                            new { ID = 3, RequestID = 1, UserID = 3 },
+                            new { ID = 4, RequestID = 1, UserID = 4 }
+                        );
+
                     }
                 );
             modelBuilder.Entity<Request>()
