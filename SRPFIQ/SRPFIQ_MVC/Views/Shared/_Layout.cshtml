@@ -38,6 +38,21 @@
                     aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
+                
+                @if (User.Identity?.IsAuthenticated == false)
+                {
+                    <a class="navbar-brand fw-bold">
+                        <i class="fa fa-seedling me-2"></i> SRPFIQ
+                    </a>
+                }
+                else
+                {
+                    <a class="navbar-brand fw-bold" asp-controller="Request" asp-action="Index">
+                        <i class="fa fa-seedling me-2"></i> SRPFIQ
+                    </a>
+                    <div class="collapse navbar-collapse" id="navbarNav">
+                        <ul class="navbar-nav ms-auto">
+                            @if(roles.Contains("5"))
                             {
                                 <!--MENU CONNECTÉ-->
                                 <li class="nav-item d-flex align-items-center">
