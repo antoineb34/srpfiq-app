@@ -29,5 +29,7 @@ namespace SRPFIQ_ApplicationCore.Interfaces
         Task HardDeleteAsync(T entity, CancellationToken ct = default);
         Task<List<T>> ListAsync(CancellationToken ct = default);
 
+        Task<bool> ExistsAsync(Expression<Func<T, bool>> predicate, CancellationToken ct = default);
+
     }
 }

@@ -139,6 +139,14 @@ namespace SRPFIQ_Infrastructure.Repositories
             await _context.SaveChangesAsync(ct);
         }
 
+        public async Task<bool> ExistsAsync(
+            Expression<Func<T, bool>> predicate,
+            CancellationToken ct = default)
+        {
+            ArgumentNullException.ThrowIfNull(predicate);
+            return await _dbSet.AnyAsync(predicate, ct);
+        }
+
         public async Task<T?> GetByIdAsyncWithTracking(int id, params Expression<Func<T, object>>[] includes)
         {
             IQueryable<T> query = _dbSet;
