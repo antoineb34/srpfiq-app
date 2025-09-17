@@ -18,6 +18,14 @@ namespace SRPFIQ_Api.Controllers
             return Ok(users);
         }
 
+        [HttpGet("{id:int}")]
+        public async Task<ActionResult<UserDTO>> GetById(int id)
+        {
+            var user = await _userService.GetByIdAsync(id);
+            if (user is null) return NotFound();
+            return Ok(user);
+        }
+
         // GET: api/Users
         [HttpGet("Assigned/{requestStatus}")]
         public async Task<ActionResult<IEnumerable<UserDTO>>> GetActualAssignedUsersAsync(string requestStatus)

@@ -3,8 +3,6 @@
 @{
     CultureInfo? frCA = CultureInfo.GetCultureInfo(name: "fr-CA");
     ViewData[index: "Title"] = "Utilisateurs";
-
-    // status from query: active | inactive (default active)
     string? status = Context.Request.Query[key: "status"].ToString();
     string? current = string.Equals(status, b: "inactive", StringComparison.OrdinalIgnoreCase) ? "inactive" : "active";
 }
@@ -64,7 +62,10 @@
                     <td>
                         @if (user.Roles?.Any() == true)
                         {
-                            @string.Join(separator: ", ", user.Roles)
+                            foreach (string name in user.Roles)
+                            {
+                                <label class="role-chip-select" title="@name">@name</label>
+                            }
                         }
                         else
                         {
@@ -72,6 +73,8 @@
                             <span class="text-muted">—</span>
                         }
                     </td>
+
+
 
                     <td>
                         @if (user.LastLoginDate is DateTime dt)

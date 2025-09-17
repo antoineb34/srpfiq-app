@@ -7,7 +7,6 @@ using SRPFIQ_ApplicationCore.DTO.Requests;
 using SRPFIQ_ApplicationCore.DTO.Users;
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_ApplicationCore.Interfaces;
-using SRPFIQ_ApplicationCore.Exceptions;
 using System.Net.Http.Headers;
 
 namespace SRPFIQ_ApplicationCore.Services
@@ -25,8 +24,13 @@ namespace SRPFIQ_ApplicationCore.Services
 
         public async Task<UserDTO?> CreateAsync(UserCreateDTO dto, CancellationToken ct)
         {
+            var roleIds = dto.UserRoleIds?.Distinct().ToList() ?? [];
+
+            var roles = await _repositoryRoles.GetByConditionAsync(predicate: r => r.Active && roleIds.Contains(r.ID));
+
             var user = _mapper.Map<User>(dto);
             user.PasswordHash = _passwordHasher.HashPassword(user, dto.Password);
+            user.Roles = await roles.ToListAsync(cancellationToken: ct);
 
             await _repositoryUser.AddAsync(user, ct);
 
@@ -46,14 +50,12 @@ namespace SRPFIQ_ApplicationCore.Services
 
         public async Task<IEnumerable<UserDTO>> GetAllAsync(CancellationToken ct)
         {
-            var users = await _repositoryUser.ListAsync(ct);
+            var users = await _repositoryUser.GetAllAsync(
+                q => q.Include(u => u.Roles),
+                asNoTracking: false
+            );
 
             return _mapper.Map<IEnumerable<UserDTO>>(users);
-        }
-
-        public Task<UserDTO?> GetByIdAsync(int id)
-        {
-            throw new NotImplementedException();
         }
 
         public async Task<UserDTO> UpdateAsync(int id, UserUpdateDTO dto)
@@ -109,6 +111,13 @@ namespace SRPFIQ_ApplicationCore.Services
         public Task<IEnumerable<UserDTO>> GetAllAsync()
         {
             throw new NotImplementedException();
+        }
+
+        public async Task<UserDTO?> GetByIdAsync(int id)
+        {
+            var user = await _repositoryUser.GetByIdAsync(id, u => u.Roles);
+
+            return _mapper.Map<UserDTO>(user);
         }
     }
 }
