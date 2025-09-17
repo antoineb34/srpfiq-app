@@ -44,7 +44,7 @@ namespace SRPFIQ_MVC.Controllers
                 UserName = user.UserName,
                 IsActive = user.Active,
 
-                UserRoleIds = user.Roles?.Select(r => r.Id).ToList() ?? [],
+                UserRoleIds = user.UserRoles?.Select(r => r.Id).ToList() ?? [],
 
                 Roles = roles.Select(r => new SelectListItem
                 {
