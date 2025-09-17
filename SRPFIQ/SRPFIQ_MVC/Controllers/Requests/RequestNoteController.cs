@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_MVC.Interfaces.Requests;
 using SRPFIQ_MVC.Models.Requests;
+using System.Security.Claims;
 
 namespace SRPFIQ_MVC.Controllers
 {
@@ -14,10 +16,30 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         // GET: RequestNote
-        public async Task<IActionResult> Index(int start = 0, int limit = 10)
+        public async Task<IActionResult> Index(int idRequest, int start = 0, int limit = 10)
         {
-            var notes = await _requestNoteService.GetAllAsync(start, limit);
-            return View(notes);
+            var roles = User.Claims
+            .Where(c => c.Type == ClaimTypes.Role)
+            .Select(c => c.Value)
+            .ToList();
+
+            ViewBag.IdRequest = idRequest;
+            var requestNotes = await _requestNoteService.GetAllAsync(idRequest, roles, start, limit);
+
+            return View(requestNotes);
+        }
+
+        // GET: RequestNote
+        public async Task<int> NotesCount(int idRequest)
+        {
+            var roles = User.Claims
+            .Where(c => c.Type == ClaimTypes.Role)
+            .Select(c => c.Value)
+            .ToList();
+
+            var requestNotesCount = await _requestNoteService.GetNotesCountAsync(idRequest, roles);
+
+            return requestNotesCount;
         }
 
         // GET: RequestNote/Details/5
@@ -28,40 +50,56 @@ namespace SRPFIQ_MVC.Controllers
             return View(note);
         }
 
-        // GET: RequestNote/Create
-        public IActionResult Create()
+        public async Task<ActionResult> CreateCleaner(int idRequest)
         {
-            return View();
+            HttpContext.Session.SetInt32("IdRequest", idRequest);
+            return RedirectToAction("Create");
+        }
+
+        [HttpGet]
+        public async Task<ActionResult> Create()
+        {
+            var idRequest = HttpContext.Session.GetInt32("IdRequest") ?? 0;
+            var requestNote = new RequestNoteViewModel { IdRequest = idRequest };
+
+            return View("Create", requestNote);
         }
 
         // POST: RequestNote/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(RequestNoteViewModel note)
+        public async Task<IActionResult> Create(RequestNoteViewModel requestNote)
         {
-            if (!ModelState.IsValid) return View(note);
+            requestNote.IdUser = Int32.Parse(User?.FindFirst(ClaimTypes.NameIdentifier)?.Value);
+            if (!ModelState.IsValid) return View(requestNote);
 
-            await _requestNoteService.CreateAsync(note);
-            return RedirectToAction(nameof(Index));
+            await _requestNoteService.CreateAsync(requestNote);
+            return RedirectToAction(actionName: "Index", controllerName: "RequestNote", routeValues: new { idRequest = requestNote.IdRequest }, fragment: "Notes");
         }
 
         // GET: RequestNote/Edit/5
         public async Task<IActionResult> Edit(int id)
         {
-            var note = await _requestNoteService.GetByIdAsync(id);
-            if (note == null) return NotFound();
-            return View(note);
+            var requestNote = await _requestNoteService.GetByIdAsync(id);
+            if (requestNote == null) return NotFound();
+
+            return View(requestNote);
         }
 
         // POST: RequestNote/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, RequestNoteViewModel note)
+        public async Task<IActionResult> Edit(int id, RequestNoteViewModel requestNote)
         {
-            if (!ModelState.IsValid) return View(note);
+            if (id != requestNote.ID) return BadRequest();
 
-            await _requestNoteService.UpdateAsync(id, note);
-            return RedirectToAction(nameof(Index));
+            if (ModelState.IsValid)
+            {
+                await _requestNoteService.UpdateAsync(id, requestNote);
+                return RedirectToAction(nameof(Edit));
+            }
+
+            return View(requestNote);
         }
 
         // GET: RequestNote/Delete/5

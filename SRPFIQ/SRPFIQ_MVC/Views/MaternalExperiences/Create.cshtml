@@ -3,7 +3,6 @@
 @{
     ViewData["Title"] = "Ajout d'une expérience maternelle";
 }
-<main class="container">
 
     <h1>@ViewData["Title"]</h1>
 
@@ -251,13 +250,11 @@
                     <input asp-for="LastModifiedDate" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" />
                 <span asp-validation-for="LastModifiedDate" class="text-danger"></span>
             </div>
-            <div class="offset-md-10">
-                <input type="submit" value="Sauvegarder" class="btn btn-outline-success" />
+            <div class="offset-md-11">
+                <input type="submit" value="Sauvegarder" class="btn btn-outline-primary" />
             </div>
         </form>
     </div>
-
-</main>
 
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}

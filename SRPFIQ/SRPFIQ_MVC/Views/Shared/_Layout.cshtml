@@ -33,30 +33,23 @@
     <header>
         <nav class="navbar navbar-expand-lg navbar-custom">
             <div class="container-fluid">
-                <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">
-                    <i class="fa fa-seedling me-2"></i> SRPFIQ
-                </a>
+                
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
                     aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-
-                <div class="collapse navbar-collapse" id="navbarNav">
-                    <ul class="navbar-nav ms-auto">
-                        
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            if (roles.Contains("5"))
                             {
                                 <!--MENU CONNECTÉ-->
-                                <li class="nav-item">
+                                <li class="nav-item d-flex align-items-center">
+                                    <i class="fa fa-folder-open me-1"></i>
                                     <select id="selectRequest" class="form-select">
                                         <option disabled selected>Demandes</option>
                                         <option value="/Request/Index">Mes demandes</option>
                                         <option value="/Request/Search">Recherche</option>
                                     </select>
                                 </li>
-                                <li class="nav-item mx-5">
+                                <li class="nav-item mx-5 d-flex align-items-center">
+                                    <i class="fa fa-boxes me-1"></i>
                                     <select id="selectResources" class="form-select">
                                         <option disabled selected>Ressources</option>
                                         <option value="/Resources/Index">Liste des ressources</option>
@@ -64,7 +57,8 @@
                                         <option value="/Resources/Quartiers">Quartiers</option>
                                     </select>
                                 </li>
-                                <li id="selectQuestionnaires" class="nav-item">
+                                <li id="selectQuestionnaires" class="nav-item d-flex align-items-center">
+                                    <i class="fa fa-square-check me-1"></i>
                                     <select class="form-select">
                                         <option disabled selected>Questionnaires</option>
                                         <option value="/Questionnaires/Index">Liste des questionnaires</option>
@@ -73,7 +67,7 @@
                                 </li>
                                 <li class="nav-item mx-5">
                                     <a class="nav-link" asp-controller="Users" asp-action="Index">
-                                        <i class="fa fa-boxes me-1"></i> liste des utilisateurs
+                                        <i class="fa fa-user me-1"></i> liste des utilisateurs
                                     </a>
                                 </li>
                             }
@@ -81,12 +75,13 @@
                             {
                                 <li class="nav-item">
                                     <a class="nav-link" asp-controller="Request" asp-action="Index">
-                                        <i class="fa fa-sign-in-alt me-1"></i> Mes demandes
+                                        <i class="fa fa-folder-open me-1"></i>
+                                Mes demandes
                                     </a>
                                 </li>
                                 <li class="nav-item">
                                     <a class="nav-link" asp-controller="Resources" asp-action="Index">
-                                        <i class="fa fa-sign-in-alt me-1"></i> Liste des ressources
+                                        <i class="fa fa-boxes me-1"></i> Liste des ressources
                                     </a>
                                 </li>
                             }
@@ -97,27 +92,14 @@
                                     </button>
                                 </form>
                             </li>
-                        }
-                        else
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Auth" asp-action="Login">
-                                    <i class="fa fa-sign-in-alt me-1"></i> Connexion
-                                </a>
-                            </li>
-                        }
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Questionnaires" asp-action="Remplir">
-                                <i class="fa fa-boxes me-1"></i> Questionnaires test
-                            </a>
-                        </li>
-                    </ul>
-                </div>
+                        </ul>
+                    </div>
+                }
             </div>
         </nav>
     </header>
 
-    <main class="flex-grow-1">
+    <main class="flex-grow-1 container p-5">
         @RenderBody()
     </main>
 

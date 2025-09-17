@@ -1,11 +1,12 @@
 ﻿using AutoMapper;
 using SRPFIQ_ApplicationCore.DTO;
 using SRPFIQ_ApplicationCore.DTO.CreateMeetingsDTO;
+using SRPFIQ_ApplicationCore.DTO.MeetingStats;
 using SRPFIQ_ApplicationCore.DTO.UpdateMeetingsDTO;
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_ApplicationCore.Interfaces;
 using SRPFIQ_ApplicationCore.Interfaces.Meeting;
-using System.Security.Claims;
+using System.Linq;
 
 namespace SRPFIQ_ApplicationCore.Services.Meeting
 {
@@ -41,6 +42,29 @@ namespace SRPFIQ_ApplicationCore.Services.Meeting
             }
 
             return _mapper.Map< IEnumerable<MeetingsDTO>>(filtered ?? Enumerable.Empty<Meetings>());
+        }
+
+        public async Task<MeetingsStatsDTO> GetAllByIdRequestByRoleAsync(int idRequest, int role)
+        {
+            var filteredMeetings = await _repositoryCRUD.GetByConditionAsync(
+                m => m.IdRequest == idRequest,
+                m => m.User,
+                m => m.User.Roles
+            );
+
+            var filteredByRole = filteredMeetings
+                .Where(m => m.User.Roles.Any(ur => role == ur.ID));
+
+            var items= new MeetingsStatsDTO
+            {
+                IdRequest=idRequest,
+                NbMeetings = filteredByRole.Count(),
+                NbTextos = filteredByRole.Where(m => m.IdMeetingType == 2).Sum(m => m.Amount),
+                NbDureeAppel = filteredByRole.Where(m => m.IdMeetingType == 1).Sum(m => m.Amount),
+                NbDureeRDV = filteredByRole.Where(m => m.IdMeetingType == 3).Sum(m => m.Amount)
+            };
+
+            return items;
         }
 
         public async Task<MeetingsDTO?> GetByIdAsync(int id)

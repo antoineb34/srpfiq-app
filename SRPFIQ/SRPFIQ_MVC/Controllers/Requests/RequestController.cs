@@ -11,6 +11,7 @@ namespace SRPFIQ_MVC.Controllers
 {
     public class RequestController : Controller
     {
+        private readonly IRequestNoteService _requestNoteService;
         private readonly IRequestService _requestService;
         private readonly IMedicalNoteService _medicalNotesService;
         private readonly IMaternalExperiencesService _maternalExperiencesService;
@@ -18,8 +19,9 @@ namespace SRPFIQ_MVC.Controllers
         private readonly IQuestionnaireAnswerService _questionnaireAnswerService;
         private readonly IUserService _userService;
 
-        public RequestController(IRequestService requestService, IMedicalNoteService medicalNoteService, IMaternalExperiencesService maternalExperiencesService, IMeetingsService meetingsService, IQuestionnaireAnswerService questionnaireAnswerService, IUserService userService)
+        public RequestController(IRequestNoteService requestNoteService, IRequestService requestService, IMedicalNoteService medicalNoteService, IMaternalExperiencesService maternalExperiencesService, IMeetingsService meetingsService, IQuestionnaireAnswerService questionnaireAnswerService, IUserService userService)
         {
+            _requestNoteService = requestNoteService;
             _requestService = requestService;
             _medicalNotesService = medicalNoteService;
             _maternalExperiencesService = maternalExperiencesService;
@@ -36,7 +38,12 @@ namespace SRPFIQ_MVC.Controllers
             HttpContext.Session.SetString("sortDirection", sortDirection);
             string id = User?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
-            var requests = await _requestService.GetAllAsync(requestStatus, sortBy, sortDirection, id, start, limit);
+            var roles = User.Claims
+            .Where(c => c.Type == ClaimTypes.Role)
+            .Select(c => c.Value)
+            .ToList();
+
+            var requests = await _requestService.GetAllAsync(requestStatus, sortBy, sortDirection, id, roles, start, limit);
             return View(requests);
         }
 
@@ -72,8 +79,14 @@ namespace SRPFIQ_MVC.Controllers
 
             var requests = await _requestService.GetSearchAsync(form, sortBy, sortDirection, start, limit);
            
-            ViewBag.Users = await _userService.GetActualAssignedUsersAsync(requestStatus);
+            var users = await _userService.GetActualAssignedUsersAsync(requestStatus);
+            ViewBag.Users = users;
 
+            var userId = HttpContext.Session.GetString("UserId") ?? "";
+            var benevoleRecherche = !string.IsNullOrEmpty(userId) ? users.FirstOrDefault(u => u.Id.ToString() == userId) : null;
+
+            var fullname = benevoleRecherche != null ? $"{benevoleRecherche.LastName} {benevoleRecherche.FirstName}" : "";
+            ViewBag.FullName = fullname;
             return View(requests);
         }
 
@@ -91,6 +104,7 @@ namespace SRPFIQ_MVC.Controllers
             ViewBag.Meetings = await _meetingService.GetAllByIdRequestAsync(id, roles);
             ViewBag.QuestionnaireAnswer = await _questionnaireAnswerService.GetAllByIdRequestAsync(id);
             ViewBag.Users = await _userService.GetAllAsync();
+            ViewBag.NbNotes = await _requestNoteService.GetNotesCountAsync(id, roles);
 
             if (request == null) return NotFound();
             return View(request);
@@ -133,9 +147,9 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult> CloseRequest(int id, RequestViewModel request)
+        public async Task<ActionResult> ChangeStatusRequest(int id, RequestViewModel request)
         {
-            await _requestService.CloseRequestAsync(id, request);
+            await _requestService.ChangeStatusRequestAsync(id, request);
             var url = Url.Action("Details", "Request", new { id = id });
             return Redirect(url);
         }
