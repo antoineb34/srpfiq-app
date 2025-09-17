@@ -70,15 +70,18 @@ namespace SRPFIQ_MVC.Services
         }
 
         public async Task<bool> ActivateAsync(int id)
-        {
-            bool? ok = await _apiClient.PatchAsync<object, bool?>($"api/Users/{id}/activate", new { });
-            return ok ?? false;
-        }
+            => await _apiClient.PatchAsync<object, bool>($"api/Users/{id}/activate", new { });
 
         public async Task<bool> DeactivateAsync(int id)
+            => await _apiClient.PatchAsync<object, bool>($"api/Users/{id}/deactivate", new { });
+
+        public async Task<UserDTO> GetById(int id)
         {
-            bool? ok = await _apiClient.PatchAsync<object, bool?>($"api/Users/{id}/deactivate", new { });
-            return ok ?? false;
+            var user = await _apiClient.GetAsync<UserDTO>($"api/Users/{id}");
+            if (user is null)
+                throw new KeyNotFoundException($"User with id {id} was not found.");
+
+            return user;
         }
 
     }

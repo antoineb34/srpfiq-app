@@ -180,10 +180,18 @@ namespace SRPFIQ_MVC.Services
 
                 response.EnsureSuccessStatusCode();
 
-                return string.IsNullOrWhiteSpace(body)
-                    ? default
-                    : JsonSerializer.Deserialize<TResponse>(body, JsonOpts)
-                      ?? throw new InvalidOperationException($"PATCH to '{url}' returned null content.");
+                if (response.StatusCode == System.Net.HttpStatusCode.NoContent || string.IsNullOrWhiteSpace(body))
+                {
+                    if (typeof(TResponse) == typeof(bool))
+                        return (TResponse)(object)true;
+                    if (typeof(TResponse) == typeof(bool?))
+                        return (TResponse)(object)(bool?)true;
+
+                    return default;
+                }
+
+                return JsonSerializer.Deserialize<TResponse>(body, JsonOpts)
+                       ?? throw new InvalidOperationException($"PATCH to '{url}' returned null content.");
             }
             catch (HttpRequestException ex)
             {
@@ -196,6 +204,7 @@ namespace SRPFIQ_MVC.Services
                 return default;
             }
         }
+
 
     }
 }
