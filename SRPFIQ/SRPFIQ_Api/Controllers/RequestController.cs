@@ -1,9 +1,9 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore.Metadata.Internal;
-using SRPFIQ_ApplicationCore.DTO.CloseRequest;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using SRPFIQ_ApplicationCore.DTO.ChangeStatusRequest;
 using SRPFIQ_ApplicationCore.DTO.Requests;
 using SRPFIQ_ApplicationCore.Interfaces.Requests;
-using SRPFIQ_MVC.Models.Request;
+using System.Security.Claims;
 
 namespace SRPFIQ_API.Controllers
 {
@@ -20,9 +20,9 @@ namespace SRPFIQ_API.Controllers
 
         //api/Request
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<RequestDTO>>> GetAll(string requestStatus, string sortBy, string sortDirection, string id, int start = 0, int limit = 10)
+        public async Task<ActionResult<IEnumerable<RequestDTO>>> GetAll(string requestStatus, string sortBy, string sortDirection, string id, [FromQuery] List<string> roles, int start = 0, int limit = 10)
         {
-            var result = await _requestService.GetAllAsync(requestStatus, sortBy, sortDirection, id, start, limit);
+            var result = await _requestService.GetAllAsync(requestStatus, sortBy, sortDirection, id, roles, start, limit);
             return Ok(result);
         }
 
@@ -101,11 +101,13 @@ namespace SRPFIQ_API.Controllers
 
             return NoContent();
         }
-
-        [HttpPut("Close/{id}")]
-        public async Task<ActionResult> CloseRequest(int id, CloseRequestDTO dto)
+        
+        [Authorize]
+        [HttpPut("ChangeStatusRequest/{id}")]
+        public async Task<ActionResult> ChangeStatusRequest(int id, ChangeStatusRequestDTO dto)
         {
-            var updated = await _requestService.CloseRequestAsync(id, dto);
+            string? idUser = User?.FindFirst("sub")?.Value;
+            var updated = await _requestService.ChangeStatusRequestAsync(id, dto, idUser);
             if (!updated)
                 return NotFound();
 

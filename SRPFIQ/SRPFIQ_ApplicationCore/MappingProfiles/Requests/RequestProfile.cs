@@ -1,6 +1,6 @@
 ﻿using AutoMapper;
 using SRPFIQ_ApplicationCore.DTO;
-using SRPFIQ_ApplicationCore.DTO.CloseRequest;
+using SRPFIQ_ApplicationCore.DTO.ChangeStatusRequest;
 using SRPFIQ_ApplicationCore.DTO.Requests;
 using SRPFIQ_ApplicationCore.Entites;
 
@@ -30,8 +30,8 @@ namespace SRPFIQ_ApplicationCore.MappingProfiles.Requests
         
             CreateMap<RequestDTO, Request>();
 
-            CreateMap<CloseRequestDTO, Request>(); 
-            CreateMap<Request, CloseRequestDTO>();
+            CreateMap<ChangeStatusRequestDTO, Request>(); 
+            CreateMap<Request, ChangeStatusRequestDTO>();
         }
     }
 }

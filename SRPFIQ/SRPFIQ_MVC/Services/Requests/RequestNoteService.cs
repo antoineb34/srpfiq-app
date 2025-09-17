@@ -14,9 +14,10 @@ namespace SRPFIQ_MVC.Services.Requests
             _apiClient = apiClient;
         }
 
-        public async Task<PaginatedViewModel<RequestNoteViewModel>> GetAllAsync(int start = 0, int limit = 10)
+        public async Task<PaginatedViewModel<RequestNoteViewModel>> GetAllAsync(int idRequest, List<string> listeRoles, int start = 0, int limit = 10)
         {
-            var url = $"api/requestnote?start={start}&limit={limit}";
+            var roles = string.Join(",", listeRoles);
+            var url = $"api/requestNotes/byRequest/{idRequest}?roles={roles}&start={start}&limit={limit}";
 
             var result = await _apiClient.GetAsync<PaginatedViewModel<RequestNoteViewModel>>(url);
 
@@ -34,24 +35,34 @@ namespace SRPFIQ_MVC.Services.Requests
             return result;
         }
 
+        public async Task<int> GetNotesCountAsync(int idRequest, List<string> listeRoles)
+        {
+            var roles = string.Join(",", listeRoles);
+            var url = $"api/requestNotes/Count/{idRequest}?roles={roles}";
+
+            var result = await _apiClient.GetAsync<int>(url);
+
+            return result;
+        }
+
         public async Task<RequestNoteViewModel?> GetByIdAsync(int id)
         {
-            return await _apiClient.GetAsync<RequestNoteViewModel>($"api/requestnote/{id}");
+            return await _apiClient.GetAsync<RequestNoteViewModel>($"api/requestNotes/{id}");
         }
 
         public async Task<RequestNoteViewModel> CreateAsync(RequestNoteViewModel note)
         {
-            return await _apiClient.PostAsync<RequestNoteViewModel, RequestNoteViewModel>("api/requestnote", note);
+            return await _apiClient.PostAsync<RequestNoteViewModel, RequestNoteViewModel>("api/requestNotes", note);
         }
 
         public async Task<RequestNoteViewModel> UpdateAsync(int id, RequestNoteViewModel note)
         {
-            return await _apiClient.PutAsync<RequestNoteViewModel, RequestNoteViewModel>($"api/requestnote/{id}", note);
+            return await _apiClient.PutAsync<RequestNoteViewModel, RequestNoteViewModel>($"api/requestNotes/{id}", note);
         }
 
         public async Task DeleteAsync(int id)
         {
-            await _apiClient.DeleteAsync($"api/requestnote/{id}");
+            await _apiClient.DeleteAsync($"api/requestNotes/{id}");
         }
     }
 }

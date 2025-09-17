@@ -4,12 +4,10 @@
 @{
     ViewData["Title"] = "Ajout d’une note de suivi";
 }
-
-<main class="container">
-
     <h1>@ViewData["Title"]</h1>
 
     <hr class="my-5"/>
+
     <div>
         <form asp-action="Create" method="post">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
@@ -74,12 +72,10 @@
                 <span asp-validation-for="LastModifiedDate" class="text-danger"></span>
             </div>
             <div class="offset-md-11">
-                <input class="btn btn-outline-success " type="submit" value="Sauvegarder" />
+                <input class="btn btn-outline-primary" type="submit" value="Sauvegarder" />
             </div>
         </form>
     </div>
-
-</main>
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
     <script src="~/js/Meeting.js" asp-append-version="true"></script>

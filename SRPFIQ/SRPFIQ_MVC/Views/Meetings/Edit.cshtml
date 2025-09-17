@@ -1,9 +1,8 @@
 ﻿@model SRPFIQ_MVC.Models.Meeting.MeetingsViewModel
 @using SRPFIQ_MVC.Models.Meeting
 @{
-    ViewData["Title"] = "Suivi # "+Model.ID;
+    ViewData["Title"] = "Suivi # " + Model.MeetingNumber;
 }
-<main class="Suivi # @Model.MeetingNumber">
 
     <h1>@ViewData["Title"]</h1>
 
@@ -14,7 +13,7 @@
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
             <div class="form-group hidden">
                 <label class="col-sm-5" asp-for="ID"></label >
-                <input class="col-sm-7" asp-for="ID" />
+                <input class="col-sm-7" asp-for="ID"/>
                 <span asp-validation-for="ID" class="text-danger"></span>
             </div>
             <div class="form-group hidden">
@@ -79,11 +78,11 @@
             </div>
 
             <div class="offset-md-11">
-                <input class="btn btn-outline-success " type="submit" value="Sauvegarder" />
+                <input class="btn btn-outline-primary " type="submit" value="Sauvegarder" />
             </div>
         </form>
     </div>
-</main>
+
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
     <script src="~/js/Meeting.js" asp-append-version="true"></script>
