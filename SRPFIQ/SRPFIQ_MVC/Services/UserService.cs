@@ -55,7 +55,24 @@ namespace SRPFIQ_MVC.Services
                 UserRoleIds = vm.UserRoleIds
             };
 
-            return await _apiClient.PostAsync<CreateUserDTO, UserViewModel>("api/Users", req);
+            var created = await _apiClient.PostAsync<CreateUserDTO, UserResponseDTO>("api/Users", req)
+                          ?? throw new InvalidOperationException("Empty response.");
+
+            return new UserViewModel
+            {
+                Id = created.Id,
+                FirstName = created.FirstName,
+                LastName = created.LastName,
+                UserName = created.UserName,
+                Active = created.Active,
+                MustChangePassword = created.MustChangePassword,
+                LastLoginDate = created.LastLoginDate,
+                Roles = [.. created.Roles
+                    .Select(r => r.Name)
+                    .Where(n => !string.IsNullOrWhiteSpace(n))
+                    .Distinct()]
+
+            };
         }
 
         public async Task<IEnumerable<UserRolesDTO>> GetRolesAsync()
