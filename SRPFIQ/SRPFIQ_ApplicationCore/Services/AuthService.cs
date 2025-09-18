@@ -14,7 +14,7 @@ namespace SRPFIQ_ApplicationCore.Services
         public async Task<UserLoginResponseDTO?> LoginAsync(UserLoginRequestDTO loginDto)
         {
             var users = await _userRepo.GetAllAsync(
-                q => q.Include(u => u.Roles),
+                q => q.Include(u => u.UserRoles),
                 asNoTracking: false
             );
 

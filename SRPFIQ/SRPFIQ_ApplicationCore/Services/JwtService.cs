@@ -22,7 +22,7 @@ namespace SRPFIQ_ApplicationCore.Services
                 new(JwtRegisteredClaimNames.FamilyName, user.LastName ?? "")
             };
 
-            var roles = user.Roles?.Where(r => !string.IsNullOrEmpty(r?.Name)).ToList();
+            var roles = user.UserRoles?.Where(r => !string.IsNullOrEmpty(r?.Name)).ToList();
 
             if (roles == null || roles.Count == 0)
                 throw new InvalidOperationException("User must have at least one role.");

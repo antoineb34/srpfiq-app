@@ -514,7 +514,7 @@ namespace SRPFIQ_Infrastructure.Data
 
 
             modelBuilder.Entity<User>()
-                .HasMany(u => u.Roles)
+                .HasMany(u => u.UserRoles)
                 .WithMany(r => r.User)
                 .UsingEntity<Dictionary<string, object>>(
                     "UserPermissions",
