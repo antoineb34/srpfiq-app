@@ -48,13 +48,13 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
             var filteredNotes = await _repositoryCRUD.GetByConditionAsync(
                 m => m.IdRequest == idRequest,
                 m => m.User,
-                m => m.User.Roles
+                m => m.User.UserRoles
             );
             var filtered = filteredNotes;
             if (!roles.Contains("5"))
             {
                 filtered = filteredNotes
-                    .Where(m => m.User.Roles.Any(ur => roles.Contains(ur.ID.ToString())));
+                    .Where(m => m.User.UserRoles.Any(ur => roles.Contains(ur.ID.ToString())));
             }
             var paginatedItems = filtered
                 .Skip(start)
@@ -62,7 +62,7 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
                 .ToList();
 
             var dtos = _mapper.Map<List<RequestNoteDTO>>(paginatedItems);
-            
+
             int totalCount = filtered.Count();
 
             return new PaginatedResponse<RequestNoteDTO>
@@ -79,14 +79,14 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
             var filteredNotes = await _repositoryCRUD.GetByConditionAsync(
                 m => m.IdRequest == idRequest,
                 m => m.User,
-                m => m.User.Roles
+                m => m.User.UserRoles
             );
 
             var filtered = filteredNotes;
             if (!roles.Contains("5"))
             {
                 filtered = filteredNotes
-                    .Where(m => m.User.Roles.Any(ur => roles.Contains(ur.ID.ToString())));
+                    .Where(m => m.User.UserRoles.Any(ur => roles.Contains(ur.ID.ToString())));
             }
             return filtered.Count();
         }

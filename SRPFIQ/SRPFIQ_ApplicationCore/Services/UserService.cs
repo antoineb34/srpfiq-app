@@ -30,7 +30,7 @@ namespace SRPFIQ_ApplicationCore.Services
 
             var user = _mapper.Map<User>(dto);
             user.PasswordHash = _passwordHasher.HashPassword(user, dto.Password);
-            user.Roles = await roles.ToListAsync(cancellationToken: ct);
+            user.UserRoles = await roles.ToListAsync(cancellationToken: ct);
 
             await _repositoryUser.AddAsync(user, ct);
 
@@ -51,7 +51,7 @@ namespace SRPFIQ_ApplicationCore.Services
         public async Task<IEnumerable<UserDTO>> GetAllAsync(CancellationToken ct)
         {
             var users = await _repositoryUser.GetAllAsync(
-                q => q.Include(u => u.Roles),
+                q => q.Include(u => u.UserRoles),
                 asNoTracking: false
             );
 
@@ -60,7 +60,7 @@ namespace SRPFIQ_ApplicationCore.Services
 
         public async Task<UserDTO> UpdateAsync(int id, UserUpdateDTO dto)
         {
-            var user = await _repositoryUser.GetByIdAsyncWithTracking(id, u => u.Roles) ?? throw new KeyNotFoundException($"User with id {id} not found.");
+            var user = await _repositoryUser.GetByIdAsyncWithTracking(id, u => u.UserRoles) ?? throw new KeyNotFoundException($"User with id {id} not found.");
             _mapper.Map(dto, user);
 
             if (!string.IsNullOrWhiteSpace(dto.Password))
@@ -75,7 +75,7 @@ namespace SRPFIQ_ApplicationCore.Services
                     r => r.Active && roleIds.Contains(r.ID)
                 );
 
-                user.Roles = await roles.ToListAsync();
+                user.UserRoles = await roles.ToListAsync();
             }
 
             await _repositoryUser.UpdateAsync(user);
@@ -137,7 +137,7 @@ namespace SRPFIQ_ApplicationCore.Services
 
         public async Task<UserDTO?> GetByIdAsync(int id)
         {
-            var user = await _repositoryUser.GetByIdAsync(id, u => u.Roles);
+            var user = await _repositoryUser.GetByIdAsync(id, u => u.UserRoles);
 
             return _mapper.Map<UserDTO>(user);
         }

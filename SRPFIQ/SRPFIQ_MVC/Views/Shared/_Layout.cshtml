@@ -38,40 +38,69 @@
                     aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
+                
+                @if (User.Identity?.IsAuthenticated == false)
+                {
+                    <a class="navbar-brand fw-bold">
+                        <i class="fa fa-seedling me-2"></i> SRPFIQ
+                    </a>
+                }
+                else
+                {
+                    <a class="navbar-brand fw-bold" asp-controller="Request" asp-action="Index">
+                        <i class="fa fa-seedling me-2"></i> SRPFIQ
+                    </a>
+                    <div class="collapse navbar-collapse" id="navbarNav">
+                        <ul class="navbar-nav ms-auto">
+                            @if(roles.Contains("5"))
+                            {
+                                <!--MENU CONNECTÉ-->
+                                <li class="nav-item d-flex align-items-center">
+                                    <i class="fa fa-folder-open me-1"></i>
+                                    <select id="selectRequest" class="form-select">
+                                        <option disabled selected>Demandes</option>
+                                        <option value="/Request/Index">Mes demandes</option>
+                                        <option value="/Request/Search">Recherche</option>
+                                    </select>
+                                </li>
+                                <li class="nav-item mx-5 d-flex align-items-center">
+                                    <i class="fa fa-boxes me-1"></i>
+                                    <select id="selectResources" class="form-select">
+                                        <option disabled selected>Ressources</option>
+                                        <option value="/Resources/Index">Liste des ressources</option>
+                                        <option value="/Resources/Categories">Categories</option>
+                                        <option value="/Resources/Quartiers">Quartiers</option>
+                                    </select>
+                                </li>
+                                <li id="selectQuestionnaires" class="nav-item d-flex align-items-center">
+                                    <i class="fa fa-square-check me-1"></i>
+                                    <select class="form-select">
+                                        <option disabled selected>Questionnaires</option>
+                                        <option value="/Questionnaires/Index">Liste des questionnaires</option>
+                                        <option value="/Questionnaires/dataSources">Source de données</option>
+                                    </select>
+                                </li>
+                                <li class="nav-item mx-5">
+                                    <a class="nav-link" asp-controller="Users" asp-action="Index">
+                                        <i class="fa fa-user me-1"></i> liste des utilisateurs
+                                    </a>
+                                </li>
+                            }
+                            else
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Request" asp-action="Index">
+                                        <i class="fa fa-folder-open me-1"></i>
+                                Mes demandes
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Resources" asp-action="Index">
+                                        <i class="fa fa-boxes me-1"></i> Liste des ressources
+                                    </a>
+                                </li>
+                            }
 
-                <div class="collapse navbar-collapse" id="navbarNav">
-                    <ul class="navbar-nav ms-auto">
-                        
-                        <!--MENU CONNECTÉ-->
-                        <li class="nav-item">
-                            <select id="selectRequest" class="form-select">
-                                <option disabled selected>Demandes</option>
-                                <option value="/Request/Index">Mes demandes</option>
-                                <option value="/Request/Search">Recherche</option>
-                            </select>
-                        </li>
-                        <li class="nav-item mx-5">
-                            <select id="selectResources" class="form-select">
-                                <option disabled selected>Ressources</option>
-                                <option value="/Resources/Index">Liste des ressources</option>
-                                <option value="/Resources/Categories">Categories</option>
-                                <option value="/Resources/Quartiers">Quartiers</option>
-                            </select>
-                        </li>
-                        <li id="selectQuestionnaires" class="nav-item">
-                            <select class="form-select">
-                                <option disabled selected>Questionnaires</option>
-                                <option value="/Questionnaires/Index">Liste des questionnaires</option>
-                                <option value="/Questionnaires/dataSources">Source de données</option>
-                            </select>
-                        </li>
-                        <li class="nav-item mx-5">
-                            <a class="nav-link" asp-controller="Users" asp-action="Index">
-                                <i class="fa fa-boxes me-1"></i> liste des utilisateurs
-                            </a>
-                        </li>
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
                             <li class="nav-item ms-5">
                                 <form asp-controller="Auth" asp-action="Logout" method="post" class="d-inline">
                                     <button type="submit" class="nav-link btn btn-link text-decoration-none">
