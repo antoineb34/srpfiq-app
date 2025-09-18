@@ -102,12 +102,10 @@ namespace SRPFIQ_API.Controllers
             return NoContent();
         }
         
-        [Authorize]
         [HttpPut("ChangeStatusRequest/{id}")]
         public async Task<ActionResult> ChangeStatusRequest(int id, ChangeStatusRequestDTO dto)
         {
-            string? idUser = User?.FindFirst("sub")?.Value;
-            var updated = await _requestService.ChangeStatusRequestAsync(id, dto, idUser);
+            var updated = await _requestService.ChangeStatusRequestAsync(id, dto);
             if (!updated)
                 return NotFound();
 

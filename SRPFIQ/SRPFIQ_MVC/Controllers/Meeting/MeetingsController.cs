@@ -110,19 +110,19 @@ namespace SRPFIQ_MVC.Controllers
             return View(meeting);
         }
 
-        public async Task<IActionResult> RapportTemps(int idRequest)
+        public async Task<IActionResult> RapportTemps(int id)
         {
             var rolesDTO = await _usersService.GetRolesAsync();
-            var roles = rolesDTO.Select(r => new { r.Id, r.Name }).ToList();
+            var roles = rolesDTO.Select(r => new { r.Id, r.Name }).Where(r => r.Id != 3 && r.Id != 4).ToList();
 
             foreach (var role in roles)
             {
-                var stats = await _meetingsService.GetMeetingsByRoleAsync(idRequest, role.Id);
-                ViewData[$"meetings_{role.Name}"] = stats;
+                var stats = await _meetingsService.GetMeetingsByRoleAsync(id, role.Id);
+                ViewData[$"meetings_{role.Name}"] = stats; 
             }
             var model = new RapportTempsViewModel
             {
-                IdRequest = idRequest,
+                IdRequest = id,
                 Roles = roles.Select(r => r.Name).ToList()
             };
 

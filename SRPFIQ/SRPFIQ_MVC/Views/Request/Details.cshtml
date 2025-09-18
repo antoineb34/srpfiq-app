@@ -26,7 +26,7 @@
 }
     <h1>@ViewData["Title"]</h1>
     <div class="d-flex justify-content-end mb-3">
-        @Html.ActionLink($"{nbNotes} note{pluriel}", "Index", "RequestNote", new { idRequest = Model.ID })
+        @Html.ActionLink($"{nbNotes} note{pluriel}", "Index", "RequestNote", new { idRequest = Model.ID, closed= Model.ClosedDate })
     </div>
     <hr />
     @if (roles.Intersect(new[] { "1", "2", "4", "5" }).Any())
@@ -153,7 +153,7 @@
                                 <form id="ChangeStatusRequestForm" asp-action="ChangeStatusRequest" method="post">
                                     <input type="hidden" value="@Model.ID" name="id" />
                                     <input type="hidden" value="@DateTime.Now" name="ClosedDate" id="closedDate" />
-                                    <button type="button" class="btn btn-outline-danger" value="close" id="ChangeStatusRequestButton">
+                                    <button type="button" class="btn btn-danger" value="close" id="ChangeStatusRequestButton">
                                         <span class="bi bi-folder-x"></span>
                                     </button>
                                 </form>
@@ -163,7 +163,7 @@
                                 <form id="ChangeStatusRequestForm" asp-action="ChangeStatusRequest" method="post">
                                     <input type="hidden" value="@Model.ID" name="id" />
                                     <input type="hidden" value="null" name="ClosedDate" id="closedDate" />
-                                    <button type="button" class="btn btn-outline-success" value="open" id="ChangeStatusRequestButton">
+                                    <button type="button" class="btn btn-primary-light" value="open" id="ChangeStatusRequestButton">
                                         <span class="bi bi-folder"></span>
                                     </button>
                                 </form>
@@ -235,7 +235,9 @@
         @if (Model.ClosedDate == null || roles.Contains("5"))
         {
             <div class="d-flex justify-content-end mb-3">
-                @Html.ActionLink("Ajouter un suivi", "Create", "Meetings", new { idRequest = Model.ID })
+            <a asp-action="Create" asp-controller="Meetings" asp-route-id="@Model.ID" class="btn btn-primary">
+                    <i class="fa fa-clipboard-check me-1"></i> Ajouter un suivi
+                </a>
             </div>
         }
         <table id="tableRequeteDetail" class="w-100">
@@ -271,7 +273,7 @@
                             <td>@suivi.IdMeetingType</td>
                             <td>@suivi.Amount</td>
                             <td>@fullName</td>
-                        @if (suivi.IdUser == user.Id || roles.Contains("5")){
+                        @if ((Model.ClosedDate == null && suivi.IdUser == user.Id) || roles.Contains("5")){
                             <td>@Html.ActionLink("Consulter", "Edit", "Meetings", new { id = suivi.ID })</td>
                         }
                         else
@@ -348,7 +350,9 @@
         @if (Model.ClosedDate == null || roles.Contains("5"))
         {
             <div class="d-flex justify-content-end mb-3">
-                @Html.ActionLink("Ajouter une intervention", "Create", "MedicalNotes", new { idRequest = Model.ID })
+                <a asp-action="Create" asp-controller="MedicalNotes" asp-route-id="@Model.ID" class="btn btn-primary">
+                    <i class="fa fa-notes-medical me-1"></i> Ajouter une intervention
+                </a>
             </div>
         }
         <table class="w-100">
@@ -369,7 +373,14 @@
                         <td>@note.EventDateOnly</td>
                         <td>@note.EventTimeOnly</td>
                         <td>@note.Description</td>
+                        @if (Model.ClosedDate == null || roles.Contains("5"))
+                        {
                         <td>@Html.ActionLink("Consulter", "Edit", "MedicalNotes", new { id = note.ID })</td>
+                        }
+                        else
+                        {
+                            <td>@Html.ActionLink("Consulter", "Details", "MedicalNotes", new { id = note.ID })</td>
+                        }
                     </tr>
                     i++;
                 }

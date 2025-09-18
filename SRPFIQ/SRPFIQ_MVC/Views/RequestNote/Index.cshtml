@@ -1,17 +1,25 @@
 ﻿@using SRPFIQ_MVC.Models.Pagination
+@using System.Security.Claims
 
 @model PaginatedViewModel<SRPFIQ_MVC.Models.Requests.RequestNoteViewModel>
 
 @{
     ViewData["Title"] = "Liste des notes";
     var idRequest = ViewBag.Idrequest;
+    var closed = ViewBag.Closed;
+    var roles = ViewBag.Roles;
 }
 
     <h1>@ViewData["Title"]</h1>
 
-    <div class="d-flex justify-content-end mb-3">
-        @Html.ActionLink("Ajouter une note", "CreateCleaner", "RequestNote", new { idRequest = idRequest })
-    </div>
+    @if(!closed || roles.Contains("5"))
+    {
+        <div class="d-flex justify-content-end mb-3">
+            <a asp-action="CreateCleaner" asp-controller="RequestNote" asp-route-id="@idRequest" class="btn btn-primary">
+                <i class="fa fa-file-alt me-1"></i> Ajouter une note
+            </a>
+        </div>
+    }
     <table class="w-100">
         <thead>
             <tr>
@@ -33,9 +41,14 @@
                     <td>
                         @Html.DisplayFor(modelItem => item.LastModifiedDate)
                     </td>
-                    <td>
-                        @Html.ActionLink("Modifier", "Edit", new { id=item.ID })
-                    </td>
+                    @if (!closed || roles.Contains("5"))
+                    {
+                        <td>@Html.ActionLink("Consulter", "Edit", "requestNote", new { id = item.ID })</td>
+                    }
+                    else
+                    {
+                        <td>@Html.ActionLink("Consulter", "Details", "requestNote", new { id = item.ID })</td>
+                    }
                 </tr>
             }
         </tbody>

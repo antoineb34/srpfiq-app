@@ -44,18 +44,9 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
         public async Task<PaginatedResponse<RequestDTO>> GetAllAsync(string requestStatus, string sortBy, string sortDirection, string id, List<string> roles, int start, int limit)
         {
             int userId = Int32.Parse(id);
-            Expression<Func<Request, bool>> condition;
-            if (roles.Contains("5"))
-            {
-                condition = r => true;
-            }
-            else
-            {
-                condition = r => r.Users.Any(u => u.ID == userId);
-            }
-
+           
             var query = await _repositoryCRUD.GetByConditionAsync(
-                condition,
+                r => r.Users.Any(u => u.ID == userId),
                 r => r.MaternalExperiences,
                 r => r.QuestionnaireAnswers,
                 r => r.Meetings
@@ -146,12 +137,10 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
             return true;
         }
 
-        public async Task<bool>ChangeStatusRequestAsync(int id, ChangeStatusRequestDTO dto, string idUser)
+        public async Task<bool>ChangeStatusRequestAsync(int id, ChangeStatusRequestDTO dto)
         {
             var request = await _repositoryCRUD.GetByIdAsync(id);
             if (request == null) return false;
-
-            request.IdUserClosedBy = dto.ClosedDate == null ? null : Int32.Parse(idUser);
 
             _mapper.Map(dto, request);
             await _repositoryCRUD.UpdateAsync(request);
