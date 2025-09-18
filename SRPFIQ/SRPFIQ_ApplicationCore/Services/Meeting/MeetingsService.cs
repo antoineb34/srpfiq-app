@@ -32,16 +32,16 @@ namespace SRPFIQ_ApplicationCore.Services.Meeting
             var filteredMeetings = await _repositoryCRUD.GetByConditionAsync(
                 m => m.IdRequest == idRequest,
                 m => m.User,
-                m => m.User.Roles
+                m => m.User.UserRoles
             );
             var filtered = filteredMeetings;
             if (!roles.Contains("5"))
             {
                 filtered = filteredMeetings
-                    .Where(m => m.User.Roles.Any(ur => roles.Contains(ur.ID.ToString())));
+                    .Where(m => m.User.UserRoles.Any(ur => roles.Contains(ur.ID.ToString())));
             }
 
-            return _mapper.Map< IEnumerable<MeetingsDTO>>(filtered ?? Enumerable.Empty<Meetings>());
+            return _mapper.Map<IEnumerable<MeetingsDTO>>(filtered ?? Enumerable.Empty<Meetings>());
         }
 
         public async Task<MeetingsStatsDTO> GetAllByIdRequestByRoleAsync(int idRequest, int role)
@@ -49,15 +49,15 @@ namespace SRPFIQ_ApplicationCore.Services.Meeting
             var filteredMeetings = await _repositoryCRUD.GetByConditionAsync(
                 m => m.IdRequest == idRequest,
                 m => m.User,
-                m => m.User.Roles
+                m => m.User.UserRoles
             );
 
             var filteredByRole = filteredMeetings
-                .Where(m => m.User.Roles.Any(ur => role == ur.ID));
+                .Where(m => m.User.UserRoles.Any(ur => role == ur.ID));
 
-            var items= new MeetingsStatsDTO
+            var items = new MeetingsStatsDTO
             {
-                IdRequest=idRequest,
+                IdRequest = idRequest,
                 NbMeetings = filteredByRole.Count(),
                 NbTextos = filteredByRole.Where(m => m.IdMeetingType == 2).Sum(m => m.Amount),
                 NbDureeAppel = filteredByRole.Where(m => m.IdMeetingType == 1).Sum(m => m.Amount),

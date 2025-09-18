@@ -12,7 +12,7 @@ namespace SRPFIQ_ApplicationCore.Entites
         public DateTime? LastLoginDate { get; set; }
         public bool MustChangePassword { get; set; } = true;
         public bool Active { get; set; } = true;
-        public ICollection<UserRole> Roles { get; set; } = [];
+        public ICollection<UserRole> UserRoles { get; set; } = [];
         public ICollection<Request> Request { get; set; } = [];
 
     }
