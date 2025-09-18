@@ -14,7 +14,8 @@
     var meetings = ViewBag.Meetings as List<MeetingsViewModel>;
     var users = ViewBag.Users as IEnumerable<UserViewModel>;
     var nbNotes = ViewBag.NbNotes;
-    var i = 1;
+    var numMeeting = 1;
+    var numMedicalNote = 1;
     string pluriel = nbNotes > 1 ? "s" : "";
     string longueurChamps;
 
@@ -268,7 +269,7 @@
                        }
                             
                         <tr>
-                            <td>@i</td>
+                            <td>@numMeeting</td>
                             <td>@suivi.EventDate.ToShortDateString()</td>
                             <td>@suivi.IdMeetingType</td>
                             <td>@suivi.Amount</td>
@@ -281,7 +282,7 @@
                             <td>@Html.ActionLink("Consulter", "Details", "Meetings", new { id = suivi.ID })</td>
                         }
                         </tr>
-                        i++;
+                        numMeeting++;
                     }
                 }
             </tbody>
@@ -369,7 +370,7 @@
                 @foreach (var note in medicalNotes)
                 {
                         <tr>
-                        <td>@i</td>
+                        <td>@numMedicalNote</td>
                         <td>@note.EventDateOnly</td>
                         <td>@note.EventTimeOnly</td>
                         <td>@note.Description</td>
@@ -382,7 +383,7 @@
                             <td>@Html.ActionLink("Consulter", "Details", "MedicalNotes", new { id = note.ID })</td>
                         }
                     </tr>
-                    i++;
+                    numMeeting++;
                 }
             </tbody>
         </table>

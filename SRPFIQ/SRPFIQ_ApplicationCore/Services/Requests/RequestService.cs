@@ -217,17 +217,11 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
                     {
                         "asc" => query
                             .OrderBy(r => !r.MaternalExperiences.Any() ? 0 :
-                                            r.MaternalExperiences.Any(m => m.BirthDate == null) ? 1 : 2)
-                            .ThenBy(r => r.MaternalExperiences
-                                .Select(m => m.BirthDate)
-                                .FirstOrDefault()),
+                                            r.MaternalExperiences.Any(m => m.BirthDate == null) ? 1 : 2),
 
                         "desc" => query
-                            .OrderByDescending(r => !r.MaternalExperiences.Any() ? 2 :
-                                                        r.MaternalExperiences.Any(m => m.BirthDate == null) ? 1 : 0)
-                            .ThenByDescending(r => r.MaternalExperiences
-                                .Select(m => m.BirthDate)
-                                .FirstOrDefault()),
+                            .OrderByDescending(r => !r.MaternalExperiences.Any() ? 0 :
+                                                        r.MaternalExperiences.Any(m => m.BirthDate == null) ? 1 : 2),
 
                         _ => query
                     };
@@ -253,7 +247,7 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
                     {
                         "asc" => query.OrderBy(r => string.IsNullOrEmpty(r.ClosedDate.ToString()) ? 0 : 1),
 
-                        "desc" => query.OrderByDescending(r => string.IsNullOrEmpty(r.ClosedDate.ToString()) ? 1 : 0),
+                        "desc" => query.OrderByDescending(r => string.IsNullOrEmpty(r.ClosedDate.ToString()) ? 0 : 1),
 
                         _ => query
                     };
