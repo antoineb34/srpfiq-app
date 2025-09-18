@@ -1,0 +1,49 @@
+﻿@model SRPFIQ_ApplicationCore.DTO.Questionnaire.QuestionnaireDataSourceDTO
+
+@{
+    ViewData["Title"] = "Création d'une source";
+}
+
+<div class="container py-4">
+    <div class="card shadow-sm p-4 mx-auto" style="max-width:600px;">
+        <h2 class="h4 mb-4 text-center">Création d'une source de données</h2>
+        <hr />
+
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label">Nom</label>
+                <input asp-for="Name" class="form-control" placeholder="Nom de la source" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="CreatedDate" class="form-label">Date de création</label>
+                <!-- Affichage readonly -->
+                <input class="form-control" value="@Model.CreatedDate.ToString("yyyy-MM-dd HH:mm")" readonly />
+                <!-- Input caché pour le POST -->
+                <input type="hidden" asp-for="CreatedDate" />
+                <span asp-validation-for="CreatedDate" class="text-danger"></span>
+            </div>
+
+            <div class="form-check mb-3">
+                <input class="form-check-input" asp-for="Active" id="ActiveCheck" />
+                <label class="form-check-label" for="ActiveCheck">Actif</label>
+            </div>
+
+            <input type="hidden" asp-for="PeutEtreSupprime" />
+
+            <div class="d-flex justify-content-center gap-2">
+                <input type="submit" value="Ajouter" class="btn btn-primary shadow-sm" />
+                <a asp-action="Index" class="btn btn-secondary shadow-sm">Annuler</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

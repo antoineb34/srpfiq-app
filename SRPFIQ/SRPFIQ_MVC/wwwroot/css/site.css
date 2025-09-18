@@ -49,7 +49,7 @@ th a:hover
     text-decoration:underline;
 }
 tr:nth-child(even) {
-    background-color: #f2f2f2; /* Couleur de fond pour les lignes impaires */
+    background-color: #f2f2f2;  Couleur de fond pour les lignes impaires 
 }
 
 td,  th {
@@ -68,7 +68,7 @@ main {
     border-radius: 1rem;
 }
 
-/* Navbar Branding */
+ Navbar Branding 
 .navbar-custom{
     background-color: var(--brand-orange);
 }
@@ -82,7 +82,7 @@ main {
   color: var(--brand-light-green);
 }
 
-/* Footer Branding */
+ Footer Branding 
 .footer-custom {
   background-color: var(--brand-green);
   color: #fff;
@@ -93,7 +93,7 @@ main {
   text-decoration: underline;
 }
 
-/* General links */
+ General links 
 a {
   color: var(--brand-green);
 }
@@ -106,7 +106,7 @@ textarea
 {
     resize:none;
 }
-/* Optional: Customize buttons */
+ Optional: Customize buttons 
 .btn-primary {
   background-color: var(--brand-green);
   border-color: var(--brand-green);
