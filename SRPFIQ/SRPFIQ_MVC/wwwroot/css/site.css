@@ -239,10 +239,8 @@ td form button
   box-shadow: 0 18px 48px rgba(0, 0, 0, .10);
   border: 1px solid #eef2ea;
 }
-
-/* === Header === */
-.brand-card__header {
-  margin-bottom: 10px;
+tr:nth-child(even) {
+    background-color: #f2f2f2; /* Couleur de fond pour les lignes impaires */
 }
 
 .brand-title {
@@ -265,10 +263,9 @@ td form button
   margin-top: 12px;
 }
 
-.grid-2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px 16px;
+/* Navbar Branding */
+.navbar-custom{
+    background-color: var(--brand-orange);
 }
 
 @media (max-width: 768px) {
@@ -281,10 +278,10 @@ td form button
   margin-top: 14px;
 }
 
-.field__label {
-  font-weight: 700;
-  color: #304330;
-  margin-bottom: 6px;
+/* Footer Branding */
+.footer-custom {
+  background-color: var(--brand-green);
+  color: #fff;
 }
 
 .field__control {
@@ -295,10 +292,9 @@ td form button
   transition: border-color .15s ease, box-shadow .15s ease;
 }
 
-.field__control:focus {
-  outline: none;
-  border-color: var(--brand-light-green);
-  box-shadow: 0 0 0 4px rgba(58, 125, 0, .12);
+/* General links */
+a {
+  color: var(--brand-green);
 }
 
 .field__error {
@@ -340,10 +336,9 @@ td form button
   transform: translateY(-1px);
   box-shadow: 0 8px 18px rgba(0, 0, 0, .06);
 }
-
-.role-check:checked+.role-chip-select {
-  background: var(--brand-green);
-  color: #fff;
+/* Optional: Customize buttons */
+.btn-primary {
+  background-color: var(--brand-green);
   border-color: var(--brand-green);
 }
 

@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using SRPFIQ_ApplicationCore.DTO.CreateQuestionnaireAnswers;
-using SRPFIQ_ApplicationCore.DTO.UpdateQuestionnaireAnswers;
+using SRPFIQ_ApplicationCore.DTO.QuestionnaireAnswers;
 using SRPFIQ_ApplicationCore.Interfaces;
 using SRPFIQ_ApplicationCore.Interfaces.Questionnaire;
 
@@ -34,30 +33,30 @@ namespace SRPFIQ_Api.Controllers
         }
 
         // POST: QuestionnaireAnswerController/Create
-        [HttpPost]
-        public async Task<ActionResult> Create([FromBody] CreateQuestionnaireAnswersDTO questionnaireAnswerDto)
-        {
-            if (!ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
-            var createdQuestionnaireAnswer = await _questionnaireAnswersService.CreateAsync(questionnaireAnswerDto);
+        //[HttpPost]
+        //public async Task<ActionResult> Create([FromBody] QuestionnaireAnswersDTO questionnaireAnswerDto)
+        //{
+        //    if (!ModelState.IsValid)
+        //    {
+        //        return BadRequest(ModelState);
+        //    }
+        //    var createdQuestionnaireAnswer = await _questionnaireAnswersService.CreateAsync(questionnaireAnswerDto);
 
-            return CreatedAtAction(nameof(GetAll), new { id = createdQuestionnaireAnswer.ID }, createdQuestionnaireAnswer);
-        }
+        //    return CreatedAtAction(nameof(GetAll), new { id = createdQuestionnaireAnswer.ID }, createdQuestionnaireAnswer);
+        //}
 
-        // POST: QuestionnaireAnswerController/Edit/5
-        [HttpPut("{id}")]
-        public async Task<ActionResult> Edit(int id, UpdateQuestionnaireAnswersDTO questionnaireAnswer)
-        {
-            var existingMedicalNote = await _questionnaireAnswersService.GetByIdAsync(id);
+        //// POST: QuestionnaireAnswerController/Edit/5
+        //[HttpPut("{id}")]
+        //public async Task<ActionResult> Edit(int id, QuestionnaireAnswersDTO questionnaireAnswer)
+        //{
+        //    var existingMedicalNote = await _questionnaireAnswersService.GetByIdAsync(id);
 
-            if (existingMedicalNote == null)
-                return NotFound();
+        //    if (existingMedicalNote == null)
+        //        return NotFound();
 
-            await _questionnaireAnswersService.UpdateAsync(id, questionnaireAnswer);
-            return NoContent();
-        }
+        //    await _questionnaireAnswersService.UpdateAsync(id, questionnaireAnswer);
+        //    return NoContent();
+        //}
 
         // POST: QuestionnaireAnswerController/Delete/5
         [HttpDelete("{id}")]
