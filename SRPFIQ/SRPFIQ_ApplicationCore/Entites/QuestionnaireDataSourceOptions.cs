@@ -13,7 +13,7 @@ namespace SRPFIQ_ApplicationCore.Entites
     {
         [Description("Identifiant du questionnaire Data source.")]
         public int IdQuestionnaireDataSource { get; set; }
-        [Description("Si inactif, ne sera pas affichée dans le contrôle HTML. .")]
+        [Description("Si inactif, ne sera pas affichée dans le contrôle HTML.")]
         public bool Active { get; set; } = true;
         [MaxLength(100)]
         [Description("Libellée qui est affiché conjointement avec le contrôle HTML.")]

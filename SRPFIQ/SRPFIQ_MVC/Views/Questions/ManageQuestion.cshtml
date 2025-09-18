@@ -1,0 +1,72 @@
+﻿@using SRPFIQ_MVC.DTOs
+@model QuestionManageVM
+<h2>Gestion de la question</h2>
+
+<form asp-action="Manage" method="post">
+    <input type="hidden" asp-for="ID" />
+    <input type="hidden" asp-for="IdQuestionnaire" />
+
+    <div class="form-group">
+        <label asp-for="Title"></label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="ShortTitle"></label>
+        <input asp-for="ShortTitle" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Instructions"></label>
+        <textarea asp-for="Instructions" class="form-control"></textarea>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="IdMainDataType">Type de question</label>
+        <select asp-for="IdMainDataType" class="form-control" asp-items="Model.MainDataTypes"
+                onchange="toggleDataSource(this.value)">
+        </select>
+    </div>
+
+    <div class="form-group" id="mainDataSourceDiv">
+        <label asp-for="IdMainDataSource">Source de données</label>
+        <select asp-for="IdMainDataSource" class="form-control" asp-items="Model.MainDataSources"></select>
+    </div>
+
+    <div class="form-group" id="subTypeDiv" style="display:none;">
+        <label asp-for="IdSubDataType">Sous-type</label>
+        <select asp-for="IdSubDataType" class="form-control" asp-items="Model.SubDataTypes"></select>
+    </div>
+
+    <div class="form-group" id="subDataSourceDiv" style="display:none;">
+        <label asp-for="IdSubDataSource">Source de données secondaire</label>
+        <select asp-for="IdSubDataSource" class="form-control" asp-items="Model.SubDataSources"></select>
+    </div>
+
+    <div class="form-check">
+        <input asp-for="Active" class="form-check-input" />
+        <label asp-for="Active" class="form-check-label">Actif</label>
+    </div>
+
+    <button type="submit" class="btn btn-success mt-2">Enregistrer</button>
+</form>
+
+@* @section Scripts {
+    <script>
+        function toggleDataSource(mainType) {
+            mainType = parseInt(mainType);
+            var subDiv = document.getElementById('subTypeDiv');
+            var subSourceDiv = document.getElementById('subDataSourceDiv');
+
+            if(mainType === 6){ // Tableau composé
+                subDiv.style.display = '';
+                subSourceDiv.style.display = '';
+            } else {
+                subDiv.style.display = 'none';
+                subSourceDiv.style.display = 'none';
+            }
+        }
+        toggleDataSource(@(int)Model.IdMainDataType); 
+    </script>
+} *@

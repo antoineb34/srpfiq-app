@@ -19,6 +19,11 @@ namespace SRPFIQ_ApplicationCore.DTO.Questionnaire
         public string Instructions { get; set; }
         public MainDataType? Type { get; set; }
         public string TypeName => Type?.ToString() ?? string.Empty;
+        public MainDataType? IdMainDataType { get; set; }  
+        public int? IdMainDataSource { get; set; } 
+        public MainDataType? IdSubDataType { get; set; }
+        public int? IdSubDataSource { get; set; }
+
         // Pour contrôler si on peut supprimer
         public bool PeutEtreSupprime { get; set; }
     }

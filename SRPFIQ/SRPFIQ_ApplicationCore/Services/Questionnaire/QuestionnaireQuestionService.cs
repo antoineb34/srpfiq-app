@@ -4,11 +4,6 @@ using SRPFIQ_ApplicationCore.DTO.Questionnaire;
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_ApplicationCore.Interfaces;
 using SRPFIQ_ApplicationCore.Interfaces.Questionnaire;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace SRPFIQ_ApplicationCore.Services.Questionnaire
 {
@@ -16,6 +11,7 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
     {
         private readonly IRepositoryCRUD<QuestionnaireQuestions> _repositoryQuestion;
         private readonly IRepositoryCRUD<QuestionnaireAnswerResults> _repositoryAnswerResult;
+        private readonly IRepositoryCRUD<QuestionnaireDataSources> _repositoryDataSource;
         private readonly IMapper _mapper;
         public QuestionnaireQuestionService(IRepositoryCRUD<QuestionnaireQuestions> repositoryQuestion, IRepositoryCRUD<QuestionnaireAnswerResults> questionnairesAnswerResultRepository, IMapper mapper)
         {
@@ -48,9 +44,19 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
             return true;
         }
 
-        public Task<QuestionsDTO> GetByIdAsync(int id)
+        public async Task<IEnumerable<QuestionnaireDataSourceDTO>> GetActiveDataSourcesAsync()
         {
-            throw new NotImplementedException();
+            var allSources = await _repositoryDataSource.GetAllAsync();
+            // Filtre uniquement les actifs en mémoire
+            var activeEntities = allSources.Where(ds => ds.Active);
+
+            return _mapper.Map<IEnumerable<QuestionnaireDataSourceDTO>>(activeEntities);
+        }
+
+        public async Task<QuestionsDTO> GetByIdAsync(int id)
+        {
+            var entity = await _repositoryQuestion.GetByIdAsync(id);
+            return _mapper.Map<QuestionsDTO>(entity);
         }
 
         public async Task<List<QuestionsDTO>> GetQuestionsByQuestionnaireIdAsync(int questionnaireId)
@@ -117,9 +123,29 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
             return true;
         }
 
-        public Task<bool> UpdateAsync(QuestionsDTO dto)
+        public async Task<bool> UpdateAsync(QuestionsDTO dto)
         {
-            throw new NotImplementedException();
+            // Vérifier si la question existe
+            var existing = await _repositoryQuestion.GetByIdAsync(dto.ID);
+            if (existing == null) return false;
+
+            // Mettre à jour les champs
+            existing.Name = dto.Name;
+            existing.Title = dto.Title;
+            existing.ShortTitle = dto.ShortTitle;
+            existing.Instructions = dto.Instructions;
+            existing.IdMainDataType = dto.IdMainDataType.HasValue ? (int)dto.IdMainDataType.Value : existing.IdMainDataType;
+            existing.IdMainDataSource = dto.IdMainDataSource;
+            existing.IdSubDataType = (int?)dto.IdSubDataType;
+            existing.IdSubDataSource = dto.IdSubDataSource;
+            existing.Active = dto.Active;
+            existing.Order = dto.Order;
+
+            // Sauvegarder
+            await _repositoryQuestion.UpdateAsync(existing);
+            await _repositoryQuestion.SaveChangesAsync();
+
+            return true;
         }
     }
 }
