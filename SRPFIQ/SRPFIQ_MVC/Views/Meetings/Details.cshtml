@@ -1,0 +1,54 @@
+﻿@model SRPFIQ_MVC.Models.Meeting.MeetingsViewModel
+@using SRPFIQ_MVC.Models.Meeting
+
+@{
+    ViewData["Title"] = "Suivi # " + Model.MeetingNumber;
+}
+
+<h1>@ViewData["Title"]</h1>
+
+    <hr />
+    <div class="row mb-4">
+        <div class="row col-sm-5">
+            <label class="col-sm-5" asp-for="EventDate"></label>
+            <input class="col-sm-7" asp-for="EventDate" type="date"disabled />
+        </div>
+        <div class="row offset-2 col-sm-5">
+            <label class="col-sm-5" asp-for="IdMeetingType"></label>
+            <div class="col-sm-7">
+                <select asp-for="IdMeetingType" class="form-select" id="selectType"
+                        asp-items="Html.GetEnumSelectList<MeetingType>()" disabled>
+                    <option value="">-- Choisissez un type de rencontre --</option>
+                </select>
+            </div>
+        </div>
+    </div>
+    <div class="row mb-4 col-sm-5">
+        <label class="col-sm-5" asp-for="Amount" id="labelAmount"></label>
+        <input class="col-sm-7" asp-for="Amount" disabled />
+    </div>
+    <div class="row mb-4">
+        <label class="col-sm-2" asp-for="Note"></label>
+        <textarea class="col-sm-10" asp-for="Note" rows="5" disabled></textarea>
+    </div>
+
+    <div class="row mb-4">
+        <label class="col-sm-2" asp-for="Action"></label>
+        <textarea class="col-sm-10" asp-for="Action" rows="5" disabled></textarea>
+    </div>
+    <div class="row mb-4">
+        <label class="col-sm-2" asp-for="Delay"></label>
+        <textarea class="col-sm-10" asp-for="Delay" rows="5" disabled></textarea>
+    </div>
+
+    <div class="form-group hidden">
+        <label class="col-sm-5" asp-for="LastModifiedDate"></label>
+        <input class="col-sm-7" asp-for="LastModifiedDate" value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" disabled />
+    </div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script src="~/js/Meeting.js" asp-append-version="true"></script>
+}

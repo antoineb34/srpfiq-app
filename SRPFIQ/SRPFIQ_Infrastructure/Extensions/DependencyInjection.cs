@@ -10,11 +10,9 @@ namespace SRPFIQ_Infrastructure.Extensions
     {
         public static IServiceCollection AddInfrastructure(this IServiceCollection services, string connectionString)
         {
-            // Register your DbContext
             services.AddDbContext<SRPFIQContext>(options =>
                 options.UseSqlServer(connectionString));
 
-            // Register generic repository
             services.AddScoped(typeof(IRepositoryCRUD<>), typeof(RepositoryCRUD<>));
 
             return services;

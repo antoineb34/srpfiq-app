@@ -3,7 +3,6 @@
 @{
     ViewData["Title"] = "Mise à jour de la demande # " + @Model.ID;
 }
-<main class="container bg-white shadow p-4 mt-3 rounded-3">
     <h1>@ViewData["Title"]</h1>
     <hr />
     <div>
@@ -125,7 +124,6 @@
     <div>
         <a asp-action="Index">Back to List</a>
     </div>
-</main>
 
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}

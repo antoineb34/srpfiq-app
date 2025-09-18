@@ -3,6 +3,8 @@ using SRPFIQ_MVC.Models.Meeting;
 using SRPFIQ_MVC.Models.Pagination;
 using System.Text.Json;
 using SRPFIQ_MVC.Interfaces;
+using Microsoft.AspNetCore.Mvc;
+using SRPFIQ_ApplicationCore.DTO.MeetingStats;
 
 namespace SRPFIQ_MVC.Services
 {
@@ -35,11 +37,17 @@ namespace SRPFIQ_MVC.Services
             return result;
         }
 
-        public async Task<List<MeetingsViewModel>> GetAllByIdRequestAsync(int idRequest, int start = 0, int limit = 10)
+        public async Task<List<MeetingsViewModel>> GetAllByIdRequestAsync(int idRequest, List<string> listeRoles, int start = 0, int limit = 10)
         {
-            var result = await _apiClient.GetAsync<List<MeetingsViewModel>>($"api/Meetings/byRequest/{idRequest}?start={start}&limit={limit}");
+            var roles = string.Join(",", listeRoles);
+            var result = await _apiClient.GetAsync<List<MeetingsViewModel>>($"api/Meetings/byRequest/{idRequest}?roles={roles}&start={start}&limit={limit}");
             
-            
+            return result;
+        }
+
+        public async Task<RapportTempsViewModel> GetMeetingsByRoleAsync(int idRequest, int role)
+        {
+            var result = await _apiClient.GetAsync<RapportTempsViewModel>($"api/Meetings/byRequest/{idRequest}/byRole/{role}");
 
             return result;
         }

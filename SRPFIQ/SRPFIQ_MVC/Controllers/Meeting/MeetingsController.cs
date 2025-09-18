@@ -1,25 +1,36 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using SRPFIQ_ApplicationCore.DTO.MeetingStats;
 using SRPFIQ_ApplicationCore.Entites;
+using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Interfaces.Meeting;
 using SRPFIQ_MVC.Models.MaternalExperiences;
 using SRPFIQ_MVC.Models.Meeting;
+using System.Data;
+using System.Security.Claims;
 
 namespace SRPFIQ_MVC.Controllers
 {
     public class MeetingsController : Controller
     {
         private readonly IMeetingsService _meetingsService;
+        private readonly IUserService _usersService;
 
-        public MeetingsController(IMeetingsService meetingsService)
+        public MeetingsController(IMeetingsService meetingsService, IUserService userService)
         {
             _meetingsService = meetingsService ?? throw new ArgumentNullException(nameof(meetingsService));
+            _usersService = userService ?? throw new ArgumentNullException(nameof(meetingsService));
         }
 
         // GET: Meetings
         [HttpGet]
         public async Task<ActionResult> Index(int idRequest, int start = 0, int limit = 10)
         {
-            var paginatedMeetings = await _meetingsService.GetAllByIdRequestAsync(idRequest, start, limit);
+            var roles = User.Claims
+            .Where(c => c.Type == ClaimTypes.Role)
+            .Select(c => c.Value)
+            .ToList();
+
+            var paginatedMeetings = await _meetingsService.GetAllByIdRequestAsync(idRequest, roles, start, limit);
             return View(paginatedMeetings);
         }
 
@@ -55,9 +66,15 @@ namespace SRPFIQ_MVC.Controllers
         [HttpPost]
         public async Task<ActionResult> Create(MeetingsViewModel meeting)
         {
-            var meetings = await _meetingsService.GetAllByIdRequestAsync(meeting.IdRequest, 0, 2000);
+            var roles = User.Claims
+            .Where(c => c.Type == ClaimTypes.Role)
+            .Select(c => c.Value)
+            .ToList();
+
+            var meetings = await _meetingsService.GetAllByIdRequestAsync(meeting.IdRequest, roles, 0, 9999);
             meeting.MeetingNumber = meetings.Count() + 1;
-            meeting.IdUser = 1;
+            meeting.IdUser = Int32.Parse(User?.FindFirst(ClaimTypes.NameIdentifier)?.Value);
+
             if (ModelState.IsValid)
             {
                 await _meetingsService.CreateAsync(meeting);
@@ -72,18 +89,17 @@ namespace SRPFIQ_MVC.Controllers
         public async Task<IActionResult> Edit(int id)
         {
             var meeting = await _meetingsService.GetByIdAsync(id);
-            if (meeting == null)
-                return NotFound();
+            if (meeting == null) return NotFound();
 
             return View(meeting);
         }
 
         // POST: Meetings/Edit/5
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, MeetingsViewModel meeting)
         {
-            if (id != meeting.ID)
-                return BadRequest();
+            if (id != meeting.ID) return BadRequest();
 
             if (ModelState.IsValid)
             {
@@ -92,6 +108,25 @@ namespace SRPFIQ_MVC.Controllers
             }
 
             return View(meeting);
+        }
+
+        public async Task<IActionResult> RapportTemps(int idRequest)
+        {
+            var rolesDTO = await _usersService.GetRolesAsync();
+            var roles = rolesDTO.Select(r => new { r.Id, r.Name }).ToList();
+
+            foreach (var role in roles)
+            {
+                var stats = await _meetingsService.GetMeetingsByRoleAsync(idRequest, role.Id);
+                ViewData[$"meetings_{role.Name}"] = stats;
+            }
+            var model = new RapportTempsViewModel
+            {
+                IdRequest = idRequest,
+                Roles = roles.Select(r => r.Name).ToList()
+            };
+
+            return View(model);
         }
 
         // GET: Meetings/Delete/5

@@ -1,4 +1,11 @@
-﻿<!DOCTYPE html>
+﻿@using System.Security.Claims;
+@{
+    var roles = User.Claims
+    .Where(c => c.Type == ClaimTypes.Role)
+    .Select(c => c.Value)
+    .ToList();
+}
+<!DOCTYPE html>
 <html lang="fr">
 
 <head>
@@ -26,9 +33,7 @@
     <header>
         <nav class="navbar navbar-expand-lg navbar-custom">
             <div class="container-fluid">
-                <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">
-                    <i class="fa fa-seedling me-2"></i> SRPFIQ
-                </a>
+                
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
                     aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
@@ -57,7 +62,7 @@
                             <select class="form-select">
                                 <option disabled selected>Questionnaires</option>
                                 <option value="/Questionnaires/Index">Liste des questionnaires</option>
-                                <option value="/QuestionnaireDataSource/Index">Source de données</option>
+                                <option value="/Questionnaires/dataSources">Source de données</option>
                             </select>
                         </li>
                         <li class="nav-item mx-5">
@@ -74,22 +79,14 @@
                                     </button>
                                 </form>
                             </li>
-                        }
-                        else
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Auth" asp-action="Login">
-                                    <i class="fa fa-sign-in-alt me-1"></i> Connexion
-                                </a>
-                            </li>
-                        }
-                    </ul>
-                </div>
+                        </ul>
+                    </div>
+                }
             </div>
         </nav>
     </header>
 
-    <main class="flex-grow-1 container">
+    <main class="flex-grow-1">
         @RenderBody()
     </main>
 

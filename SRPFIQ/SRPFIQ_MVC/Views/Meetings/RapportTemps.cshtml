@@ -1,0 +1,52 @@
+﻿@using System.Security.Claims
+@using SRPFIQ_ApplicationCore.DTO.MeetingStats
+@using SRPFIQ_MVC.Models.Meeting
+@model RapportTempsViewModel
+
+@{
+    ViewData["Title"] = $"Rapport - Sommaire du temps pour demande # {Model.IdRequest}";
+    var roles = Model.Roles;
+    var i = 0;
+}
+
+<h1 class="mb-5">@ViewData["Title"]</h1>
+
+<div>
+    @foreach(var role in roles)
+    {       
+        var stats = ViewData[$"meetings_" + role] as RapportTempsViewModel;
+
+        if (stats.NbMeetings != 0)
+        {
+            if (i != 0)
+            {
+                <hr class="my-5" />
+            }
+
+            <h2 class="mb-3">@role</h2>
+            <div class="row">
+                <div class="col-sm-6">
+                    <div class="row d-flex align-items-center mb-4">
+                        <div class="col-sm-4">Nombre de réunions</div>
+                        <div class="bg-light border border-2 col-sm-2">@stats.NbMeetings</div>
+                    </div>
+                    <div class="row d-flex align-items-center">
+                        <div class="col-sm-4">Nombre de textos</div>
+                        <div class="bg-light border border-2 col-sm-2">@stats.NbTextos</div>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="row d-flex align-items-center mb-4">
+                        <div class="col-sm-4">Durée des appels (min)</div>
+                        <div class="bg-light border border-2 col-sm-2">@stats.NbDureeAppel</div>
+                    </div>
+                    <div class="row d-flex align-items-center">
+                        <div class="col-sm-4">Durée des RDV (min)</div>
+                        <div class="bg-light border border-2 col-sm-2">@stats.NbDureeRDV</div>
+                    </div>
+                </div>
+            </div>
+        }
+        i++;
+    }
+</div>

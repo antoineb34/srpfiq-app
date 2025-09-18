@@ -19,9 +19,10 @@ namespace SRPFIQ_MVC.Services.Requests
             _httpContextAccessor = httpContextAccessor;
         }
 
-        public async Task<PaginatedViewModel<RequestViewModel>> GetAllAsync(string mode, string sortBy, string sortDirection, int start = 0, int limit = 10)
+        public async Task<PaginatedViewModel<RequestViewModel>> GetAllAsync(string requestStatus, string sortBy, string sortDirection, string id, List<string> listeRoles, int start = 0, int limit = 10)
         {
-            var url = $"api/requests?mode={mode}&sortBy={sortBy}&sortDirection={sortDirection}&start={start}&limit={limit}";
+            var roles = string.Join(",", listeRoles);
+            var url = $"api/requests?requestStatus={requestStatus}&sortBy={sortBy}&sortDirection={sortDirection}&id={id}&roles={roles}&start={start}&limit={limit}";
             
             var result = await _apiClient.GetAsync<PaginatedViewModel<RequestViewModel>>(url);
 
@@ -38,7 +39,7 @@ namespace SRPFIQ_MVC.Services.Requests
 
             return result;
         }
-        public async Task<PaginatedViewModel<RequestViewModel>> GetSearchAsync(IFormCollection search, string mode, string sortBy, string sortDirection, int start = 0, int limit = 10)
+        public async Task<PaginatedViewModel<RequestViewModel>> GetSearchAsync(IFormCollection search, string sortBy, string sortDirection, int start = 0, int limit = 10)
         {
             if (search.Count() > 0)
             {
@@ -48,7 +49,7 @@ namespace SRPFIQ_MVC.Services.Requests
                 var evalStatus = search["evalStatus"];
                 var requestStatus = search["requestStatus"];
                 var maternalExperiences = search["MaternalExperiences"];
-                var userId = search["user"];
+                var userId = search["UserId"];
 
                 // Ajouter dynamiquement les filtres du formulaire
                 
@@ -60,9 +61,7 @@ namespace SRPFIQ_MVC.Services.Requests
 
                 _httpContextAccessor.HttpContext.Session.SetString("evalStatus", evalStatus);
 
-                _httpContextAccessor.HttpContext.Session.SetString("user", userId);
-
-                _httpContextAccessor.HttpContext.Session.SetString("requestStatus", requestStatus);
+                _httpContextAccessor.HttpContext.Session.SetString("UserId", userId);
 
                 _httpContextAccessor.HttpContext.Session.SetString("MaternalExperiences", maternalExperiences);
             }
@@ -70,7 +69,7 @@ namespace SRPFIQ_MVC.Services.Requests
             var queryParams = search?
                 .ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
 
-            var url = $"api/requests/search?mode={mode}&sortBy={sortBy}&sortDirection={sortDirection}&start={start}&limit={limit}";
+            var url = $"api/requests/search?sortBy={sortBy}&sortDirection={sortDirection}&start={start}&limit={limit}";
 
             url = QueryHelpers.AddQueryString(url, queryParams);
 
@@ -89,7 +88,6 @@ namespace SRPFIQ_MVC.Services.Requests
 
             return result;
         }
-
 
         public async Task<RequestViewModel?> GetByIdAsync(int id)
         {
@@ -111,9 +109,9 @@ namespace SRPFIQ_MVC.Services.Requests
             await _apiClient.DeleteAsync($"api/requests/{id}");
         }
 
-        public async Task<RequestViewModel> CloseRequestAsync(int id, RequestViewModel request)
+        public async Task<RequestViewModel> ChangeStatusRequestAsync(int id, RequestViewModel request)
         {
-            return await _apiClient.PutAsync<RequestViewModel, RequestViewModel>($"api/requests/Close/{id}", request);
+            return await _apiClient.PutAsync<RequestViewModel, RequestViewModel>($"api/requests/ChangeStatusRequest/{id}", request);
         }
     }
 }

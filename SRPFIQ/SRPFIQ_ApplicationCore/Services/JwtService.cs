@@ -22,14 +22,14 @@ namespace SRPFIQ_ApplicationCore.Services
                 new(JwtRegisteredClaimNames.FamilyName, user.LastName ?? "")
             };
 
-            var roles = user.UserRoles?.Where(r => !string.IsNullOrEmpty(r?.Name)).ToList();
+            var roles = user.Roles?.Where(r => !string.IsNullOrEmpty(r?.Name)).ToList();
 
             if (roles == null || roles.Count == 0)
                 throw new InvalidOperationException("User must have at least one role.");
 
             foreach (var role in roles)
             {
-                claims.Add(new Claim(ClaimTypes.Role, role.Name));
+                claims.Add(new Claim(ClaimTypes.Role, role.ID.ToString()));
             }
 
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Jwt:Key"]!));
@@ -39,7 +39,7 @@ namespace SRPFIQ_ApplicationCore.Services
                 issuer: _config["Jwt:Issuer"],
                 audience: _config["Jwt:Audience"],
                 claims: claims,
-                expires: DateTime.UtcNow.AddHours(1),
+                expires: DateTime.UtcNow.AddHours(8),
                 signingCredentials: creds
             );
 
