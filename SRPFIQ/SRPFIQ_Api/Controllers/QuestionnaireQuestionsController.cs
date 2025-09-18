@@ -64,6 +64,12 @@ namespace SRPFIQ_Api.Controllers
             var result = await _service.DeleteAsync(id);
             return result ? Ok() : BadRequest("Ce questionnaire contient déjà des réponses.");
         }
+        [HttpGet("GetActiveDataSources")]
+        public async Task<ActionResult<IEnumerable<QuestionnaireDataSourceDTO>>> GetActiveDataSources()
+        {
+            var sources = await _service.GetActiveDataSourcesAsync();
+            return Ok(sources);
+        }
 
     }
 }

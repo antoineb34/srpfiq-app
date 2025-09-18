@@ -16,5 +16,7 @@ namespace SRPFIQ_ApplicationCore.Interfaces.Questionnaire
         Task<bool> DeleteAsync(int id);
         Task<bool> MoveUpAsync(int id);
         Task<bool> MoveDownAsync(int id);
+        Task<IEnumerable<QuestionnaireDataSourceDTO>> GetActiveDataSourcesAsync();
+
     }
 }
