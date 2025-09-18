@@ -100,11 +100,10 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
             if (id <= 0)
                 throw new ArgumentException("L'ID de la source doit être supérieur à 0.", nameof(id));
 
-            // On récupère toutes les options qui appartiennent à la DataSource
-            var options = await _optionsRepository
-                .ListAsync(o => o.IdQuestionnaireDataSource == id);
+            var options = await _optionsRepository.ListAsync();
 
-            return options.ToList();
+            // Filtrer en mémoire
+            return options.Where(o => o.IdQuestionnaireDataSource == id).ToList();
         }
 
         public async Task<QuestionnaireDataSourceDTO> SaveAsync(QuestionnaireDataSourceDTO dto)
