@@ -14,7 +14,8 @@
     var meetings = ViewBag.Meetings as List<MeetingsViewModel>;
     var users = ViewBag.Users as IEnumerable<UserViewModel>;
     var nbNotes = ViewBag.NbNotes;
-    var i = 1;
+    var numMeeting = 1;
+    var numMedicalNote = 1;
     string pluriel = nbNotes > 1 ? "s" : "";
     string longueurChamps;
 
@@ -25,11 +26,17 @@
     .ToList();
 }
     <h1>@ViewData["Title"]</h1>
-    <div class="d-flex justify-content-end mb-3">
-        @Html.ActionLink($"{nbNotes} note{pluriel}", "Index", "RequestNote", new { idRequest = Model.ID })
+    <div class="d-flex justify-content-between mb-3">
+        <a asp-action="Index" class="btn btn-primary d-flex align-items-center">
+            <i class="fa fa-long-arrow-alt-left me-2"></i>
+            <span class="d-none d-sm-inline">Retour</span>
+        </a>
+        <a asp-action="Index" asp-controller="RequestNote" asp-route-idRequest="@Model.ID" asp-route-closed="@Model.ClosedDate" class="btn btn-primary d-flex align-items-center">
+            <i class="fa fa-file-alt me-2"></i>@($"{nbNotes} note{pluriel}")
+        </a>
     </div>
     <hr />
-    @if (roles.Intersect(new[] { "1", "2", "4", "5" }).Any())
+    @if (roles.Intersect(new[] { "1", "2", "5" }).Any())
     {
         <section class="row mx-5">
             <div class="col-5">
@@ -153,7 +160,7 @@
                                 <form id="ChangeStatusRequestForm" asp-action="ChangeStatusRequest" method="post">
                                     <input type="hidden" value="@Model.ID" name="id" />
                                     <input type="hidden" value="@DateTime.Now" name="ClosedDate" id="closedDate" />
-                                    <button type="button" class="btn btn-outline-danger" value="close" id="ChangeStatusRequestButton">
+                                    <button type="button" class="btn btn-danger" value="close" id="ChangeStatusRequestButton">
                                         <span class="bi bi-folder-x"></span>
                                     </button>
                                 </form>
@@ -163,7 +170,7 @@
                                 <form id="ChangeStatusRequestForm" asp-action="ChangeStatusRequest" method="post">
                                     <input type="hidden" value="@Model.ID" name="id" />
                                     <input type="hidden" value="null" name="ClosedDate" id="closedDate" />
-                                    <button type="button" class="btn btn-outline-success" value="open" id="ChangeStatusRequestButton">
+                                    <button type="button" class="btn btn-primary-light" value="open" id="ChangeStatusRequestButton">
                                         <span class="bi bi-folder"></span>
                                     </button>
                                 </form>
@@ -229,13 +236,15 @@
 
     <hr class="my-5">
 
-    @if (roles.Intersect(new[] { "1", "2", "4", "5" }).Any())
+    @if (roles.Intersect(new[] { "1", "2", "5" }).Any())
     {
         <h2 id="meetings">Suivis</h2>
         @if (Model.ClosedDate == null || roles.Contains("5"))
         {
             <div class="d-flex justify-content-end mb-3">
-                @Html.ActionLink("Ajouter un suivi", "Create", "Meetings", new { idRequest = Model.ID })
+                <a asp-action="Create" asp-controller="Meetings" asp-route-idRequest="@Model.ID" class="btn btn-primary">
+                    <i class="fa fa-clipboard-check me-1"></i> Ajouter un suivi
+                </a>
             </div>
         }
         <table id="tableRequeteDetail" class="w-100">
@@ -266,12 +275,12 @@
                        }
                             
                         <tr>
-                            <td>@i</td>
+                            <td>@numMeeting</td>
                             <td>@suivi.EventDate.ToShortDateString()</td>
                             <td>@suivi.IdMeetingType</td>
                             <td>@suivi.Amount</td>
                             <td>@fullName</td>
-                        @if (suivi.IdUser == user.Id || roles.Contains("5")){
+                        @if ((Model.ClosedDate == null && suivi.IdUser == user.Id) || roles.Contains("5")){
                             <td>@Html.ActionLink("Consulter", "Edit", "Meetings", new { id = suivi.ID })</td>
                         }
                         else
@@ -279,7 +288,7 @@
                             <td>@Html.ActionLink("Consulter", "Details", "Meetings", new { id = suivi.ID })</td>
                         }
                         </tr>
-                        i++;
+                        numMeeting++;
                     }
                 }
             </tbody>
@@ -313,7 +322,7 @@
                 @if (questionnaireAnswer == null)
                 {
                     <form id="myFormQuestionnaireAnswer" asp-action="Remplir" asp-controller="Questionnaires" asp-route-id="@Model.ID" method="get">
-                                <button type="submit" class="btn btn-primary">
+                    <button type="submit" class="btn btn-outline-primary">
                             <span class="bi bi-plus"> </span>
                         </button>
                     </form>
@@ -321,7 +330,7 @@
                 else if (questionnaireAnswer?.IdStatus != null)
                 {
                     <form id="myFormQuestionnaireAnswer" class="d-inline-block" asp-action="Edit" asp-controller="Questionnaires" asp-route-id="@questionnaireAnswer.ID" method="get">
-                        <button type="submit" class="btn btn-primary">
+                        <button type="submit" class="btn btn-outline-primary">
                             <span class="bi bi-arrow-repeat"> </span>
                         </button>
                     </form>
@@ -329,7 +338,7 @@
                 else
                 {
                     <form id="myFormQuestionnaireAnswer" class="d-inline-block" asp-action="Edit" asp-controller="Questionnaires" asp-route-id="@questionnaireAnswer.ID" method="get">
-                        <button type="submit" class="btn  btn-primary">
+                        <button type="submit" class="btn btn-outline-primary">
                             <span class="bi bi-arrow-repeat"> </span>
                         </button>
                     </form>
@@ -344,11 +353,13 @@
     }
     @if (roles.Intersect(new[] { "2", "5" }).Any())
     {
-    <h2 id="interventions">Interventions médicales</h2>
+        <h2 id="interventions">Interventions médicales</h2>
         @if (Model.ClosedDate == null || roles.Contains("5"))
         {
             <div class="d-flex justify-content-end mb-3">
-                @Html.ActionLink("Ajouter une intervention", "Create", "MedicalNotes", new { idRequest = Model.ID })
+                <a asp-action="Create" asp-controller="MedicalNotes" asp-route-idRequest="@Model.ID" class="btn btn-primary">
+                    <i class="fa fa-notes-medical me-1"></i> Ajouter une intervention
+                </a>
             </div>
         }
         <table class="w-100">
@@ -365,20 +376,27 @@
                 @foreach (var note in medicalNotes)
                 {
                         <tr>
-                        <td>@i</td>
+                        <td>@numMedicalNote</td>
                         <td>@note.EventDateOnly</td>
                         <td>@note.EventTimeOnly</td>
                         <td>@note.Description</td>
+                        @if (Model.ClosedDate == null || roles.Contains("5"))
+                        {
                         <td>@Html.ActionLink("Consulter", "Edit", "MedicalNotes", new { id = note.ID })</td>
+                        }
+                        else
+                        {
+                            <td>@Html.ActionLink("Consulter", "Details", "MedicalNotes", new { id = note.ID })</td>
+                        }
                     </tr>
-                    i++;
+                    numMeeting++;
                 }
             </tbody>
         </table>
 
         <hr class="my-5">
     }
-    @if (roles.Intersect(new[] { "1", "2", "4", "5" }).Any())
+    @if (roles.Intersect(new[] { "1", "2", "5" }).Any())
     {
         <div class="d-flex gap-3">
             <h2 id="maternalExperiences">
@@ -409,7 +427,7 @@
                 else if (maternalExperiences?.BirthDate != null)
                 {
                     <form id="myFormMaternalExperiences" class="d-inline-block" asp-action="Edit" asp-controller="MaternalExperiences" asp-route-id="@maternalExperiences.ID" method="get">
-                        <button type="submit" class="btn btn-primary">
+                        <button type="submit" class="btn btn-outline-primary">
                             <span class="bi bi-arrow-repeat"> </span>
                         </button>
                     </form>
@@ -417,7 +435,7 @@
                 else
                 {
                     <form id="myFormMaternalExperiences" class="d-inline-block" asp-action="Edit" asp-controller="MaternalExperiences" asp-route-id="@maternalExperiences.ID" method="get">
-                        <button type="submit" class="btn btn-primary">
+                        <button type="submit" class="btn btn-outline-primary">
                             <span class="bi bi-arrow-repeat"> </span>
                         </button>
                     </form>

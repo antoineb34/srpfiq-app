@@ -46,25 +46,39 @@ namespace SRPFIQ_ApplicationCore.Services.Meeting
 
         public async Task<MeetingsStatsDTO> GetAllByIdRequestByRoleAsync(int idRequest, int role)
         {
-            var filteredMeetings = await _repositoryCRUD.GetByConditionAsync(
+            var filteredMeetings = (await _repositoryCRUD.GetByConditionAsync(
                 m => m.IdRequest == idRequest,
                 m => m.User,
                 m => m.User.UserRoles
-            );
+            )).ToList();
 
-            var filteredByRole = filteredMeetings
-                .Where(m => m.User.UserRoles.Any(ur => role == ur.ID));
+            var meetingsForRole = filteredMeetings.Where(meeting =>
+            {
+                var roleIds = meeting.User.UserRoles.Select(r => r.ID).ToList();
 
-            var items = new MeetingsStatsDTO
+                if (roleIds.Contains(5))
+                    return role == 5;
+
+                if (roleIds.Contains(1))
+                    return role == 1;
+
+                if (roleIds.Contains(2))
+                    return role == 2;
+
+                return false;
+            }).ToList();
+
+
+            var stats = new MeetingsStatsDTO
             {
                 IdRequest = idRequest,
-                NbMeetings = filteredByRole.Count(),
-                NbTextos = filteredByRole.Where(m => m.IdMeetingType == 2).Sum(m => m.Amount),
-                NbDureeAppel = filteredByRole.Where(m => m.IdMeetingType == 1).Sum(m => m.Amount),
-                NbDureeRDV = filteredByRole.Where(m => m.IdMeetingType == 3).Sum(m => m.Amount)
+                NbMeetings = meetingsForRole.Count(),
+                NbTextos = meetingsForRole.Where(m => m.IdMeetingType == 2).Sum(m => m.Amount),
+                NbDureeAppel = meetingsForRole.Where(m => m.IdMeetingType == 1).Sum(m => m.Amount),
+                NbDureeRDV = meetingsForRole.Where(m => m.IdMeetingType == 3).Sum(m => m.Amount)
             };
 
-            return items;
+            return stats;
         }
 
         public async Task<MeetingsDTO?> GetByIdAsync(int id)

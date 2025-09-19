@@ -27,18 +27,24 @@
     .Where(c => c.Type == ClaimTypes.Role)
     .Select(c => c.Value)
     .ToList();
+
+    string? status = Context.Request.Query[key: "requestStatus"].ToString();
+    string? current = string.Equals(status, b: "terminees", StringComparison.OrdinalIgnoreCase) ? "terminees" : "default";
 }
 
     <h1>@ViewData["Title"]</h1>
-    <div class="d-flex justify-content-end align-items-center mb-3">
-        @if (requestStatus == "default") 
-        {
-        <a asp-controller="Request" asp-action="Index" asp-route-requestStatus="terminees" asp-route-sortBy="@sortBy" asp-route-sortDirection="@sortDirection">Afficher les demandes clôturées</a>
-        }
-        else
-        {
-        <a asp-controller="Request" asp-action="Index" asp-route-requestStatus="default" asp-route-sortBy="@sortBy" asp-route-sortDirection="@sortDirection">Afficher les demandes en cours</a>
-        }
+
+    <div class="d-flex justify-content-end align-items-center mb-3 gap-2">
+        <div class="btn-group" role="group" aria-label="Filtrer par statut">
+            <a asp-controller="Request" asp-action="Index" asp-route-requestStatus="default" asp-route-sortBy="@sortBy" asp-route-sortDirection="@sortDirection"
+               class="btn btn-outline-secondary @(current == "default" ? "active" : null)">
+                En cours
+            </a>
+            <a asp-controller="Request" asp-action="Index" asp-route-requestStatus="terminees" asp-route-sortBy="@sortBy" asp-route-sortDirection="@sortDirection"
+               class="btn btn-outline-secondary @(current == "terminees" ? "active" : null)">
+                Terminée
+            </a>
+        </div>
     </div>
     <table class="w-100">
         <thead>
@@ -290,25 +296,52 @@
                         }
                     </td>
                 }
-                    <td>
-                        @Html.ActionLink("Consulter", "Details", new { id = item.ID })
-                        @if(roles.Contains("1") && requestStatus=="default")
-                        {
-                            <span class="mb-3">|</span> @Html.ActionLink("Ajouter un suivi", "Create", "Meetings", new { idRequest = item.ID })
+                <td>
+                    <div class="row align-items-stretch">
+                        @{
+                            var tailleColBoutonConsultation = roles.Contains("5") ? "4" 
+                            : requestStatus == "default" ? "6" : "12";
                         }
-                        @if (roles.Contains("2") && requestStatus == "default")
-                        {
-                            <span>|</span> @Html.ActionLink("Ajouter une intervention médicale", "Create", "MedicalNotes", new { idRequest = item.ID })
-                        }
+                        <div class="col-md-@tailleColBoutonConsultation">
+                            <form class="h-100" asp-action="Details" asp-route-id="@item.ID" method="get">
+                                <button type="submit" class="btn btn-primary btn-sm">Consulter</button>
+                            </form>
+                        </div>
                         @if (roles.Contains("5"))
                         {
-                            <div class="hr"></div>
-                            <span class="mb-3">@Html.ActionLink("Rapport Évaluation", "Details", "QuestionnaireAnswers", new { idRequest = item.ID }) </span>
-                            <div class="hr"></div>
-                            <div>@Html.ActionLink("Rapport Temps", "RapportTemps", "Meetings", new { idRequest = item.ID })</div>
+                            <div class="col-md-4">
+                                <form class="h-100" asp-controller="QuestionnaireAnswers" asp-action="Details" asp-route-idRequest="@item.ID" method="get">
+                                    <button type="submit" class="btn btn-secondary-light btn-sm">Rapport Évaluation</button>
+                                </form>
+                            </div>
+                            <div class="col-md-4">
+                                @if (item.LastMeeting != null)
+                                {
+                                    <form class="h-100" asp-controller="Meetings" asp-action="RapportTemps" asp-route-id="@item.ID" method="get">
+                                        <button type="submit" class="btn btn-secondary-alternative btn-sm">Rapport Temps</button>
+                                    </form>
+                                }
+                            </div>
                         }
-                    </td>
-                </tr>
+                        else if(roles.Contains("1") && requestStatus=="default")
+                        {
+                            <div class="col-md-6">
+                                <form asp-controller="Meetings" asp-action="Create" asp-route-idRequest="@item.ID" method="get">
+                                    <button type="submit" class="btn btn-secondary-light btn-sm">Ajouter un suivi</button>
+                                </form>
+                            </div>
+                        }
+                        else if (roles.Contains("2") && requestStatus == "default" )
+                        {
+                            <div class="col-md-6">
+                                <form asp-controller="MedicalNotes" asp-action="Create" asp-route-idRequest="@item.ID" method="get">
+                                    <button type="submit" class="btn btn-secondary-light btn-sm">Ajouter une intervention médicale</button>
+                                </form>
+                            </div>
+                        }
+                       </div>
+                </td>
+            </tr>
             }
         </tbody>
     </table>

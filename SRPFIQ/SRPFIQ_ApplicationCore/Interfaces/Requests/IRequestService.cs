@@ -12,6 +12,6 @@ namespace SRPFIQ_ApplicationCore.Interfaces.Requests
         Task<RequestDTO> CreateAsync(RequestDTO dto);
         Task<bool> UpdateAsync(int id, RequestDTO dto);
         Task<bool> DeleteAsync(int id);
-        Task<bool> ChangeStatusRequestAsync(int id, ChangeStatusRequestDTO dto, string idUser);
+        Task<bool> ChangeStatusRequestAsync(int id, ChangeStatusRequestDTO dto);
     }
 }

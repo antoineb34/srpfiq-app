@@ -9,7 +9,6 @@
     string? type = (TempData[key: "Toast.Type"] as string) ?? "success";
 }
 
-<main class="container">
     <h1 class="mb-3">@ViewData[index: "Title"]</h1>
 
     @if (!string.IsNullOrWhiteSpace(msg))
@@ -103,7 +102,7 @@
                     <td class="text-center actions-col">
                         <div class="d-flex justify-content-center gap-2">
                             <form asp-action="Edit" asp-route-id="@user.Id" method="get" class="d-inline">
-                                <button type="submit" class="btn btn-sm btn-info action-btn">Gérer</button>
+                                <button type="submit" class="btn btn-sm btn-primary action-btn">Gérer</button>
                             </form>
 
                             @if (user.Active)
@@ -112,7 +111,7 @@
                                     class="d-inline">
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="userName" value="@user.UserName" />
-                                    <button type="submit" class="btn btn-sm btn-secondary action-btn">Désactiver</button>
+                                    <button type="submit" class="btn btn-sm btn-secondary-light action-btn">Désactiver</button>
                                 </form>
                             }
                             else
@@ -132,4 +131,3 @@
             }
         </tbody>
     </table>
-</main>

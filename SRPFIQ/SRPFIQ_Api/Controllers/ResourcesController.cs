@@ -9,7 +9,6 @@ using Microsoft.AspNetCore.Authorization;
 namespace SRPFIQ_Api.Controllers
 {
     [ApiController]
-    [Authorize(Roles = "Maman-Relais")]
     [Route("api/[controller]")]
     public class ResourcesController(IResourcesService resourceService) : ControllerBase
     {

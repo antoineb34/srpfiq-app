@@ -16,14 +16,17 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         // GET: RequestNote
-        public async Task<IActionResult> Index(int idRequest, int start = 0, int limit = 10)
+        public async Task<IActionResult> Index(int idRequest, string closed, int start = 0, int limit = 10)
         {
             var roles = User.Claims
             .Where(c => c.Type == ClaimTypes.Role)
             .Select(c => c.Value)
             .ToList();
 
+            ViewBag.Roles = roles;
             ViewBag.IdRequest = idRequest;
+            ViewBag.Closed = closed == null ? false : true;
+            ViewBag.IdUser = User.FindFirst(ClaimTypes.NameIdentifier).Value;
             var requestNotes = await _requestNoteService.GetAllAsync(idRequest, roles, start, limit);
 
             return View(requestNotes);
