@@ -82,13 +82,13 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
                 m => m.User.UserRoles
             );
 
-            var filtered = filteredNotes;
+            var filtered = filteredNotes.Count();
             if (!roles.Contains("5"))
             {
                 filtered = filteredNotes
-                    .Where(m => m.User.UserRoles.Any(ur => roles.Contains(ur.ID.ToString())));
+                    .Where(m => m.User.UserRoles.Any(ur => roles.Contains(ur.ID.ToString()))).Count();
             }
-            return filtered.Count();
+            return filtered;
         }
 
         public async Task<RequestNoteDTO?> GetByIdAsync(int id)

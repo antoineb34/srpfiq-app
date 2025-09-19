@@ -8,40 +8,46 @@
     var idRequest = ViewBag.Idrequest;
     var closed = ViewBag.Closed;
     var roles = ViewBag.Roles;
+    var idUser = ViewBag.IdUser;
 }
 
     <h1>@ViewData["Title"]</h1>
-
-    @if(!closed || roles.Contains("5"))
-    {
-        <div class="d-flex justify-content-end mb-3">
+    <div class="d-flex justify-content-between mb-3">
+        <a asp-action="Details" asp-controller="Request" asp-route-id="@idRequest" class="btn btn-primary d-flex align-items-center">
+            <i class="fa fa-long-arrow-alt-left me-2"></i>
+            <span class="d-none d-sm-inline">Retour</span>
+        </a>
+        @if(!closed || roles.Contains("5"))
+        {
             <a asp-action="CreateCleaner" asp-controller="RequestNote" asp-route-id="@idRequest" class="btn btn-primary">
-                <i class="fa fa-file-alt me-1"></i> Ajouter une note
+                <i class="fa fa-pen me-1"></i> Ajouter une note
             </a>
-        </div>
-    }
+        }
+    </div>
     <table class="w-100">
         <thead>
             <tr>
                 <th>
-                    @Html.DisplayNameFor(model => model.Items.First().Note)
+                    Nom du rédacteur
                 </th>
                 <th>
-                    @Html.DisplayNameFor(model => model.Items.First().LastModifiedDate)
+                    @Html.DisplayNameFor(model => model.Items.First().Note)
                 </th>
+               
                 <th></th>
             </tr>
         </thead>
         <tbody>
             @foreach (var item in Model.Items) {
                 <tr>
+                <td>
+                    @item.User.FirstName @item.User.LastName
+                </td>
                     <td>
                         @Html.DisplayFor(modelItem => item.Note)
                     </td>
-                    <td>
-                        @Html.DisplayFor(modelItem => item.LastModifiedDate)
-                    </td>
-                    @if (!closed || roles.Contains("5"))
+                    
+                    @if ((!closed && item.IdUser == Int32.Parse(idUser)) || roles.Contains("5"))
                     {
                         <td>@Html.ActionLink("Consulter", "Edit", "requestNote", new { id = item.ID })</td>
                     }

@@ -19,16 +19,22 @@ namespace SRPFIQ_API.Controllers
         }
 
         [HttpGet("byRequest/{idRequest}")]
-        public async Task<ActionResult<PaginatedResponse<RequestNoteDTO>>> GetAll(int idRequest, [FromQuery] List<string> roles, [FromQuery] int start = 0, [FromQuery] int limit = 10)
+        public async Task<ActionResult<PaginatedResponse<RequestNoteDTO>>> GetAll(int idRequest, [FromQuery] string roles, [FromQuery] int start = 0, [FromQuery] int limit = 10)
         {
-            var result = await _requestNoteService.GetAllAsync(idRequest, roles, start, limit);
+            var roleList = roles.Split(',', StringSplitOptions.RemoveEmptyEntries)
+                .Select(r => r.Trim())
+                .ToList();
+            var result = await _requestNoteService.GetAllAsync(idRequest, roleList, start, limit);
             return Ok(result);
         }
 
         [HttpGet("Count/{idRequest}")]
-        public async Task<int> GetCount(int idRequest, [FromQuery] List<string> roles)
+        public async Task<int> GetCount(int idRequest, [FromQuery] string roles)
         {
-            var result = await _requestNoteService.GetCountAsync(idRequest, roles);
+            var roleList = roles.Split(',', StringSplitOptions.RemoveEmptyEntries)
+                .Select(r => r.Trim())
+                .ToList();
+            var result = await _requestNoteService.GetCountAsync(idRequest, roleList);
             return result;
         }
 
