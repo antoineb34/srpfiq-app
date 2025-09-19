@@ -1,0 +1,44 @@
+﻿@model SRPFIQ_MVC.Models.Resources.ResourceCreateViewModel
+
+<h1>Gestion Ressource</h1>
+
+<form asp-action="Create" method="post">
+    <div>
+        <label asp-for="Name"></label>
+        <input asp-for="Name" />
+    </div>
+
+    <div>
+        <label asp-for="PhoneNumber"></label>
+        <input asp-for="PhoneNumber" />
+    </div>
+
+    <div>
+        <label asp-for="IdResourceCity">Ville</label>
+        <input asp-for="IdResourceCity" />
+    </div>
+
+    <div>
+        <label asp-for="Address"></label>
+        <input asp-for="Address" />
+    </div>
+
+    <div>
+        <label asp-for="BusNearby"></label>
+        <input asp-for="BusNearby" />
+    </div>
+
+    <div>
+        <label>Catégories</label>
+        @foreach (var cat in ViewBag.Categories as List<SRPFIQ_MVC.Models.Resources.ResourceCategoriesViewModel>)
+        {
+            <div>
+                <input type="checkbox" name="ResourceCategoryIds" value="@cat.ID" />
+                <label>@cat.Name</label>
+            </div>
+        }
+    </div>
+
+    <button type="submit">Créer</button>
+</form>
+
