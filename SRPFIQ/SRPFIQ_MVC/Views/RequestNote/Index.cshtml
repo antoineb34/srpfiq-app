@@ -11,19 +11,24 @@
     var idUser = ViewBag.IdUser;
 }
 
-    <h1>@ViewData["Title"]</h1>
-    <div class="d-flex justify-content-between mb-3">
-        <a asp-action="Details" asp-controller="Request" asp-route-id="@idRequest" class="btn btn-primary d-flex align-items-center">
-            <i class="fa fa-long-arrow-alt-left me-2"></i>
-            <span class="d-none d-sm-inline">Retour</span>
-        </a>
-        @if(!closed || roles.Contains("5"))
-        {
-            <a asp-action="CreateCleaner" asp-controller="RequestNote" asp-route-id="@idRequest" class="btn btn-primary">
+<div class="position-relative mb-5">
+    <a asp-action="Details" asp-controller="Request" asp-route-id="@idRequest"
+       class="btn btn-primary d-flex align-items-center position-absolute start-0 top-50 translate-middle-y">
+        <i class="fa fa-long-arrow-alt-left me-2"></i>
+        <span class="d-none d-sm-inline">Retour</span>
+    </a>
+    <h1 class="text-center m-0">@ViewData["Title"]</h1>
+</div>
+<hr />
+
+    @if (!closed || roles.Contains("5"))
+    {
+        <div class="d-flex justify-content-end mb-3">
+            <a asp-action="CreateCleaner" asp-controller="RequestNote" asp-route-idRequest="@idRequest" class="btn btn-primary">
                 <i class="fa fa-pen me-1"></i> Ajouter une note
             </a>
-        }
-    </div>
+        </div>
+    }
     <table class="w-100">
         <thead>
             <tr>

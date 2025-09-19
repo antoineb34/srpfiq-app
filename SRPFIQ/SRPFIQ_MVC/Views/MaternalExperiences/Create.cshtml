@@ -224,7 +224,7 @@
                         <ul id="donneesPreNatal" class="bg-white p-3 border border-dark"></ul>
                     </div>
                     <div class="col-2">
-                        <button type="button" class="btn btn-success shadow rounded-pill" id="boutonAjoutPreNatal"><span class="bi bi-plus"></span></button>
+                        <button type="button" class="btn btn-secondary-light shadow rounded-pill" id="boutonAjoutPreNatal"><span class="bi bi-plus"></span></button>
                     </div>
                 </div>
                 <div class="form-group col-md-6 row">
@@ -242,7 +242,7 @@
                         <ul id="donneesPostNatal" class="bg-white p-3 border border-dark"></ul>
                     </div>
                     <div class="col-2">
-                        <button type="button" class="btn btn-success shadow rounded-pill" id="boutonAjoutPostNatal"><span class="bi bi-plus"></span></button>
+                        <button type="button" class="btn btn-secondary-light shadow rounded-pill" id="boutonAjoutPostNatal"><span class="bi bi-plus"></span></button>
                     </div>
                 </div>
             </div>
@@ -256,8 +256,13 @@
                     <input asp-for="LastModifiedDate" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" />
                 <span asp-validation-for="LastModifiedDate" class="text-danger"></span>
             </div>
-            <div class="offset-md-11">
-                <input type="submit" value="Sauvegarder" class="btn btn-outline-primary" />
+            <div class="row mb-5">
+                <div class="form-group col-md-6 row"></div>
+                <div class="form-group col-md-6 row">
+                    <div class="col-md-5 offset-md-5">
+                        <input type="submit" value="Sauvegarder" class="btn btn-primary w-100" />
+                    </div>
+                </div>
             </div>
         </form>
     </div>

@@ -4,10 +4,13 @@
     ViewData["Title"] = "Ajout d'une note";
 }
 
-<h1>@ViewData["Title"]</h1>
-
-<div class="offset-md-11">
-    <a asp-action="Index">Retour</a>
+<div class="position-relative mb-5">
+    <a asp-action="Index" asp-route-idRequest="@Model.IdRequest"
+       class="btn btn-primary d-flex align-items-center position-absolute start-0 top-50 translate-middle-y">
+        <i class="fa fa-long-arrow-alt-left me-2"></i>
+        <span class="d-none d-sm-inline">Retour</span>
+    </a>
+    <h1 class="text-center m-0">@ViewData["Title"]</h1>
 </div>
 
 <div>
