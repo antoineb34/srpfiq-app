@@ -16,6 +16,7 @@ namespace SRPFIQ_ApplicationCore.Interfaces.Questionnaire
         Task<QuestionnaireDataSourceDTO> CreateAsync(QuestionnaireDataSourceDTO questionnaireDataSourceAjout);
         Task<QuestionnaireDataSourceDTO> GetByIdAsync(int id);
         Task<bool> DesactiveAsync(int id);
+        Task<bool> ActiveAsync(int id);
         Task<List<QuestionnaireDataSourceOptions>> GetOptionsByDataSourceIdAsync(int id);
         Task<QuestionnaireDataSourceDTO> SaveAsync(QuestionnaireDataSourceDTO dto);
     }

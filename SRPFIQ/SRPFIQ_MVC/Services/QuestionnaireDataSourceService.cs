@@ -34,6 +34,13 @@ namespace SRPFIQ_MVC.Services
         {
             return await _apiClient.GetAsync<QuestionnaireDataSourceDTO>($"{_questionDataSourceApiUrl}{id}");
         }
+        public async Task<bool> ActiverAsync(int id)
+        {
+            var response = await _apiClient.PutAsync<object, bool>(
+                $"{_questionDataSourceApiUrl}{id}/activer", null);
+
+            return response;
+        }
         public async Task<bool> DesactiverAsync(int id)
         {
             var response = await _apiClient.PutAsync<object, bool>(
@@ -41,7 +48,6 @@ namespace SRPFIQ_MVC.Services
 
             return response;
         }
-
         public async Task<List<QuestionnaireDataSourceOptions>> GetOptionsByDataSourceIdAsync(int id)
         {
             var response = await _apiClient.GetAsync<List<QuestionnaireDataSourceOptions>>($"{_questionDataSourceApiUrl}{id}/options");
@@ -64,6 +70,11 @@ namespace SRPFIQ_MVC.Services
         {
             return await _apiClient.PutAsync<object, bool>(
                 $"{_questionDataSourceApiUrl}options/{optionId}/desactiver", null);
+        }
+        public async Task<bool> ActiverOptionAsync(int optionId)
+        {
+            return await _apiClient.PutAsync<object, bool>(
+                $"{_questionDataSourceApiUrl}options/{optionId}/activer", null);
         }
 
         public async Task<QuestionnaireDataSourceDTO> SaveAsync(QuestionnaireDataSourceDTO dto)

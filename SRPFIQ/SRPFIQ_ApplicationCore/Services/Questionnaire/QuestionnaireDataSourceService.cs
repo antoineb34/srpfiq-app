@@ -26,6 +26,23 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
             _mapper = mapper;
             _optionsRepository = optionsRepository;
         }
+
+        public async Task<bool> ActiveAsync(int id)
+        {
+            var questionnaire = await _repositoryDataSource.GetByIdAsync(id);
+            if (questionnaire == null)
+                return false;
+
+            // Activer le questionnaire data source sélectionné
+            questionnaire.Active = true;
+            await _repositoryDataSource.UpdateAsync(questionnaire);
+
+            // Sauvegarder les changements
+            await _repositoryDataSource.SaveChangesAsync();
+
+            return true;
+        }
+
         public async Task<bool> CanDeleteAsync(int id)
         {
             var used = await _repositoryQuestion.ExistsAsync(q => q.IdMainDataSource == id || q.IdSubDataSource == id);
@@ -54,7 +71,6 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
 
         public async Task<bool> DesactiveAsync(int id)
         {
-            // Récupérer le questionnaire à activer
             var questionnaire = await _repositoryDataSource.GetByIdAsync(id);
             if (questionnaire == null)
                 return false;

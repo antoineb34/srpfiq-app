@@ -1,72 +1,67 @@
 ﻿@using SRPFIQ_MVC.DTOs
 @model QuestionManageVM
-<h2>Gestion de la question</h2>
 
-<form asp-action="Manage" method="post">
-    <input type="hidden" asp-for="ID" />
-    <input type="hidden" asp-for="IdQuestionnaire" />
+<div class="container py-4">
+    <h2>Gestion question</h2>
+    <form asp-action="ManageQuestion" method="post">
+        <div class="row">
+            <div class="col-md-6">
+                <label>Nom</label>
+                <input asp-for="Nom" class="form-control"/>
 
-    <div class="form-group">
-        <label asp-for="Title"></label>
-        <input asp-for="Title" class="form-control" />
-        <span asp-validation-for="Title" class="text-danger"></span>
-    </div>
+                <label>TitreCourt</label>
+                <input asp-for="TitreCourt" class="form-control"/>
 
-    <div class="form-group">
-        <label asp-for="ShortTitle"></label>
-        <input asp-for="ShortTitle" class="form-control" />
-    </div>
+                <label>Type</label>
+                <select asp-for="Type" class="form-control" id="TypeSelect">
+                    <option value="Texte">Texte</option>
+                    <option value="Liste">Liste déroulante</option>
+                    <option value="Radio">Bouton radio</option>
+                    <option value="Checkbox">Case à cocher</option>
+                    <option value="MultiListe">Liste déroulante multiples</option>
+                    <option value="Tableau">Tableau composé</option>
+                </select>
 
-    <div class="form-group">
-        <label asp-for="Instructions"></label>
-        <textarea asp-for="Instructions" class="form-control"></textarea>
-    </div>
+                <div id="SousTypeDiv" style="display:none;">
+                    <label>Sous-Type</label>
+                    <select asp-for="SousType" class="form-control">
+                        <option value="Radio">Bouton radio</option>
+                        <option value="Checkbox">Case à cocher</option>
+                    </select>
+                </div>
+            </div>
 
-    <div class="form-group">
-        <label asp-for="IdMainDataType">Type de question</label>
-        <select asp-for="IdMainDataType" class="form-control" asp-items="Model.MainDataTypes"
-                onchange="toggleDataSource(this.value)">
-        </select>
-    </div>
+            <div class="col-md-6">
+                <label>Titre</label>
+                <input asp-for="Titre" class="form-control"/>
 
-    <div class="form-group" id="mainDataSourceDiv">
-        <label asp-for="IdMainDataSource">Source de données</label>
-        <select asp-for="IdMainDataSource" class="form-control" asp-items="Model.MainDataSources"></select>
-    </div>
+                <label>Instructions</label>
+                <textarea asp-for="Instructions" class="form-control"></textarea>
 
-    <div class="form-group" id="subTypeDiv" style="display:none;">
-        <label asp-for="IdSubDataType">Sous-type</label>
-        <select asp-for="IdSubDataType" class="form-control" asp-items="Model.SubDataTypes"></select>
-    </div>
+                <div id="DataSourceDiv" style="display:none;">
+                    <label>Source de données</label>
+                    <select asp-for="DataSourceId" asp-items="Model.DataSources" class="form-control"></select>
+                </div>
+            </div>
+        </div>
 
-    <div class="form-group" id="subDataSourceDiv" style="display:none;">
-        <label asp-for="IdSubDataSource">Source de données secondaire</label>
-        <select asp-for="IdSubDataSource" class="form-control" asp-items="Model.SubDataSources"></select>
-    </div>
+        <button type="submit" class="btn btn-primary mt-3">Sauvegarder</button>
+    </form>
+</div>
 
-    <div class="form-check">
-        <input asp-for="Active" class="form-check-input" />
-        <label asp-for="Active" class="form-check-label">Actif</label>
-    </div>
+@section Scripts {
+<script>
+    function toggleFields() {
+        const type = document.getElementById("TypeSelect").value;
+        document.getElementById("DataSourceDiv").style.display =
+            ["Liste","Radio","Checkbox","MultiListe","Tableau"].includes(type) ? "block" : "none";
 
-    <button type="submit" class="btn btn-success mt-2">Enregistrer</button>
-</form>
+        document.getElementById("SousTypeDiv").style.display =
+            type === "Tableau" ? "block" : "none";
+    }
 
-@* @section Scripts {
-    <script>
-        function toggleDataSource(mainType) {
-            mainType = parseInt(mainType);
-            var subDiv = document.getElementById('subTypeDiv');
-            var subSourceDiv = document.getElementById('subDataSourceDiv');
+    document.getElementById("TypeSelect").addEventListener("change", toggleFields);
+    toggleFields();
+</script>
+}
 
-            if(mainType === 6){ // Tableau composé
-                subDiv.style.display = '';
-                subSourceDiv.style.display = '';
-            } else {
-                subDiv.style.display = 'none';
-                subSourceDiv.style.display = 'none';
-            }
-        }
-        toggleDataSource(@(int)Model.IdMainDataType); 
-    </script>
-} *@
