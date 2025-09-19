@@ -242,7 +242,7 @@
         @if (Model.ClosedDate == null || roles.Contains("5"))
         {
             <div class="d-flex justify-content-end mb-3">
-                <a asp-action="Create" asp-controller="Meetings" asp-route-id="@Model.ID" class="btn btn-primary">
+                <a asp-action="Create" asp-controller="Meetings" asp-route-idRequest="@Model.ID" class="btn btn-primary">
                     <i class="fa fa-clipboard-check me-1"></i> Ajouter un suivi
                 </a>
             </div>
@@ -357,7 +357,7 @@
         @if (Model.ClosedDate == null || roles.Contains("5"))
         {
             <div class="d-flex justify-content-end mb-3">
-                <a asp-action="Create" asp-controller="MedicalNotes" asp-route-id="@Model.ID" class="btn btn-primary">
+                <a asp-action="Create" asp-controller="MedicalNotes" asp-route-idRequest="@Model.ID" class="btn btn-primary">
                     <i class="fa fa-notes-medical me-1"></i> Ajouter une intervention
                 </a>
             </div>
@@ -427,7 +427,7 @@
                 else if (maternalExperiences?.BirthDate != null)
                 {
                     <form id="myFormMaternalExperiences" class="d-inline-block" asp-action="Edit" asp-controller="MaternalExperiences" asp-route-id="@maternalExperiences.ID" method="get">
-                        <button type="submit" class="btn btn-primary">
+                        <button type="submit" class="btn btn-outline-primary">
                             <span class="bi bi-arrow-repeat"> </span>
                         </button>
                     </form>
@@ -435,7 +435,7 @@
                 else
                 {
                     <form id="myFormMaternalExperiences" class="d-inline-block" asp-action="Edit" asp-controller="MaternalExperiences" asp-route-id="@maternalExperiences.ID" method="get">
-                        <button type="submit" class="btn btn-primary">
+                        <button type="submit" class="btn btn-outline-primary">
                             <span class="bi bi-arrow-repeat"> </span>
                         </button>
                     </form>

@@ -3,15 +3,17 @@
 
 @{
     ViewData["Title"] = "Ajout d’une note de suivi";
+    var idRequest = Context.Session.GetInt32("IdRequest");
 }
-    <h1>@ViewData["Title"]</h1>
-    <div class="d-flex justify-content-between mb-3">
-        <a asp-action="Details" asp-controller="Request" asp-route-id="IdRequest" class="btn btn-primary d-flex align-items-center">
+    <div class="position-relative mb-5">
+        <a asp-action="Details" asp-controller="Request" asp-route-id="@Model.IdRequest"
+           class="btn btn-primary d-flex align-items-center position-absolute start-0 top-50 translate-middle-y">
             <i class="fa fa-long-arrow-alt-left me-2"></i>
             <span class="d-none d-sm-inline">Retour</span>
         </a>
+        <h1 class="text-center m-0">@ViewData["Title"]</h1>
     </div>
-    <hr class="my-5"/>
+    <hr/>
 
     <div>
         <form asp-action="Create" method="post">
