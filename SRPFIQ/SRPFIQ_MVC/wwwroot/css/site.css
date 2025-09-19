@@ -335,6 +335,13 @@ a {
   transform: translateY(-1px);
   box-shadow: 0 8px 18px rgba(0, 0, 0, .06);
 }
+
+.role-check:checked+.role-chip-select {
+  background: var(--brand-green);
+  color: #fff;
+  border-color: var(--brand-green);
+}
+
 /* Optional: Customize buttons */
 .btn-primary {
   background-color: var(--brand-green);
