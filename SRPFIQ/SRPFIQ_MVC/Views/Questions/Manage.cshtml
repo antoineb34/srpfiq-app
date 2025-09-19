@@ -59,7 +59,7 @@
 
                                 @if (i > 0)
                                 {
-                                    <form asp-controller="Questions" asp-action="Monter" method="post" class="d-inline">
+                                    <form asp-controller="Questions" asp-action="Monter" method="post">
                                         <input type="hidden" name="id" value="@question.ID" />
                                         <input type="hidden" name="questionnaireId" value="@ViewData["QuestionnaireId"]" />
                                         <button type="submit" class="btn btn-sm btn-outline-secondary me-1">Monter</button>
@@ -68,7 +68,7 @@
 
                                 @if (i < questions.Count - 1)
                                 {
-                                    <form asp-controller="Questions" asp-action="Descendre" method="post" class="d-inline">
+                                    <form asp-controller="Questions" asp-action="Descendre" method="post" >
                                         <input type="hidden" name="id" value="@question.ID" />
                                         <input type="hidden" name="questionnaireId" value="@ViewData["QuestionnaireId"]" />
                                         <button type="submit" class="btn btn-sm btn-outline-secondary me-1">Descendre</button>

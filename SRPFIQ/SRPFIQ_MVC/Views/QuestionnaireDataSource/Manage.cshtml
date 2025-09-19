@@ -49,6 +49,12 @@
                                             <button type="submit" class="btn btn-outline-danger btn-sm">Désactiver</button>
                                         </form> 
                                     }
+                                    else
+                                    {
+                                        <form asp-controller="QuestionnaireDataSource" asp-action="ActiverOption" asp-route-id="@option.ID" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">Activer</button>
+                                        </form>
+                                    }
                                 </td>
                             </tr>
                         }

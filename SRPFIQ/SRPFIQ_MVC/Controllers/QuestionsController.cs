@@ -12,9 +12,12 @@ namespace SRPFIQ_MVC.Controllers
     public class QuestionsController : Controller
     {
         private readonly IQuestionService _questionService;
-        public QuestionsController( IQuestionService questionService)
+        private readonly IQuestionnaireDataSource _dataSourceService;
+
+        public QuestionsController( IQuestionService questionService, IQuestionnaireDataSource dataSourceService)
         {
             _questionService = questionService;
+            _dataSourceService = dataSourceService;
         }
         // GET: Questions/Create?questionnaireId=1
         public IActionResult Create(int questionnaireId)
@@ -93,90 +96,42 @@ namespace SRPFIQ_MVC.Controllers
             return RedirectToAction("Index", "Questionnaires");
         }
         // GET: Questions/ManageQuestion/5
-        public async Task<IActionResult> ManageQuestion(int id)
+        public async Task<IActionResult> ManageQuestion()
         {
-            if (id <= 0)
-                return BadRequest("ID de question invalide.");
-
-            var question = await _questionService.GetByIdAsync(id);
-            if (question == null)
-                return NotFound();
-
-            var vm = new QuestionManageVM
-            {
-                ID = question.ID,
-                IdQuestionnaire = question.IdQuestionnaire,
-                Title = question.Title,
-                ShortTitle = question.ShortTitle,
-                Instructions = question.Instructions,
-                IdMainDataType = (Models.Questionnaire.MainDataType)question.IdMainDataType,
-                IdSubDataType = question.IdSubDataType.HasValue
-                    ? (Models.Questionnaire.MainDataType?)question.IdSubDataType.Value
-                    : null,
-                IdMainDataSource = question.IdMainDataSource,
-                IdSubDataSource = question.IdSubDataSource,
-                Active = question.Active,
-
-                // MainDataTypes pour le dropdown Type principal
-                MainDataTypes = Enum.GetValues(typeof(Models.Questionnaire.MainDataType))
-                                    .Cast<Models.Questionnaire.MainDataType>()
-                                    .Select(e => new SelectListItem
-                                    {
-                                        Value = ((int)e).ToString(),
-                                        Text = e.ToString(),
-                                        //Selected = ((int)e) == question.IdMainDataType
-                                    })
-                                    .ToList(),
-
-                // SubDataTypes pour le dropdown Sous-type (Tableau composé)
-                SubDataTypes = new List<SelectListItem>
-        {
-            //new SelectListItem { Value = "2", Text = "Radio Bouton", Selected = question.IdSubDataType == 2 },
-            //new SelectListItem { Value = "3", Text = "Case à cocher", Selected = question.IdSubDataType == 3 }
+            var model = new QuestionManageVM();
+            model.DataSources = await GetDataSourcesAsync();
+            return View(model);
         }
-            };
-
-            // Récupération des sources de données actives et mapping vers SelectListItem
-            var dataSources = await _questionService.GetActiveDataSourcesAsync();
-            vm.MainDataSources = dataSources
-                .Select(ds => new SelectListItem
-                {
-                    Value = ds.ID.ToString(),
-                    Text = ds.Name,
-                    Selected = ds.ID == question.IdMainDataSource
-                })
-                .ToList();
-
-            vm.SubDataSources = dataSources
-                .Select(ds => new SelectListItem
-                {
-                    Value = ds.ID.ToString(),
-                    Text = ds.Name,
-                    Selected = ds.ID == question.IdSubDataSource
-                })
-                .ToList();
-
-            return View(vm);
-        }
-
-
         // POST: Questions/ManageQuestion
         [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ManageQuestion(QuestionManageVM vm)
+        public async Task<IActionResult> ManageQuestion(QuestionManageVM model)
         {
-            if (!ModelState.IsValid)
-                return View(vm);
+            if (string.IsNullOrWhiteSpace(model.TitreCourt))
+                model.TitreCourt = model.Titre;
 
-            var updated = await _questionService.UpdateAsync(vm);
-            if (!updated)
+            if (!ModelState.IsValid)
             {
-                TempData["Error"] = "Impossible de mettre à jour la question.";
-                return View(vm);
+                model.DataSources = await GetDataSourcesAsync(model.DataSourceId);
+                return View(model);
             }
 
-            TempData["Success"] = "Question mise à jour avec succès !";
-            return RedirectToAction("Manage", new { id = vm.ID });
+            await _questionService.UpdateAsync(model);
+            return RedirectToAction("Index");
+        }
+
+        private async Task<List<SelectListItem>> GetDataSourcesAsync(int? currentId = null)
+        {
+            var dataSources = await _dataSourceService.GetAllQuestionnaireDataSource();
+
+            return dataSources
+                .Where(ds => ds.Active || ds.ID == currentId)
+                .Select(ds => new SelectListItem
+                {
+                    Value = ds.ID.ToString(),
+                    Text = ds.Name + (ds.Active ? "" : " (inactif)"),
+                    Selected = currentId.HasValue && ds.ID == currentId
+                })
+                .ToList();
         }
 
     }

@@ -10,6 +10,7 @@ namespace SRPFIQ_ApplicationCore.Interfaces.Questionnaire
     public interface IQuestionnaireDataSourceOption
     {
         Task<bool> DesactiverOptionAsync(int optionId);
+        Task<bool> ActiverOptionAsync(int optionId);
         Task<QuestionnaireDataSourceOptions> AddOptionAsync(int dataSourceId, string displayName);
     }
 }

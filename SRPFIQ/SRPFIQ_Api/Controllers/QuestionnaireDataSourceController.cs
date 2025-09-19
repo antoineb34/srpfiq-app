@@ -53,7 +53,16 @@ namespace SRPFIQ_Api.Controllers
 
             return Ok();
         }
+        // PUT api/<QuestionnaireDataSourceController>/5
+        [HttpPut("{id}/activer")]
+        public async Task<IActionResult> Activer(int id)
+        {
+            var result = await _serviceQuestionnaireDataSource.ActiveAsync(id);
+            if (!result)
+                return NotFound("Source de données introuvable");
 
+            return Ok();
+        }
 
         // DELETE api/<QuestionnaireDataSourceController>/5
         [HttpDelete("{id}")]
@@ -110,6 +119,16 @@ namespace SRPFIQ_Api.Controllers
         public async Task<ActionResult<bool>> DesactiverOption(int optionId)
         {
             var result = await _option.DesactiverOptionAsync(optionId);
+
+            if (!result)
+                return NotFound($"Option avec ID {optionId} introuvable");
+
+            return Ok(true);
+        }
+        [HttpPut("options/{optionId}/activer")]
+        public async Task<ActionResult<bool>> ActiverOption(int optionId)
+        {
+            var result = await _option.ActiverOptionAsync(optionId);
 
             if (!result)
                 return NotFound($"Option avec ID {optionId} introuvable");

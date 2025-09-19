@@ -20,6 +20,23 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
             _repositoryDataSource = repositoryDataSource;
         }
 
+        public async Task<bool> ActiverOptionAsync(int optionId)
+        {
+            if (optionId <= 0)
+                throw new ArgumentException("L'ID de l'option doit être valide.", nameof(optionId));
+
+            var option = await _optionsRepository.GetByIdAsync(optionId);
+            if (option == null)
+                return false;
+
+            option.Active = true;
+
+            await _optionsRepository.UpdateAsync(option);
+            await _optionsRepository.SaveChangesAsync();
+
+            return true;
+        }
+
         public async Task<QuestionnaireDataSourceOptions> AddOptionAsync(int dataSourceId, string displayName)
         {
             if (dataSourceId <= 0)
