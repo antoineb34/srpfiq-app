@@ -40,7 +40,6 @@ namespace SRPFIQ_ApplicationCore.Services
 
                 resource.ResourceCategories = categories;
             }
-            // Charger les catégories existantes par leurs IDs
 
 
             await _resourcesRepository.AddAsync(resource);

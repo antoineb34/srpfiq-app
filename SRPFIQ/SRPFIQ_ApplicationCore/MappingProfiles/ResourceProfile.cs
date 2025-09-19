@@ -11,8 +11,8 @@ namespace SRPFIQ_ApplicationCore.MappingProfiles
         {
             // DTO -> Entité
             CreateMap<ResourcesDTO, Resources>()
-                .ForMember(dest => dest.City, opt => opt.Ignore()) // on gère City manuellement
-                .ForMember(dest => dest.ResourceCategories, opt => opt.Ignore()); // on gère les catégories manuellement
+                .ForMember(dest => dest.City, opt => opt.Ignore())
+                .ForMember(dest => dest.ResourceCategories, opt => opt.Ignore());
 
             // Entité -> DTO
             CreateMap<Resources, ResourcesDTO>()

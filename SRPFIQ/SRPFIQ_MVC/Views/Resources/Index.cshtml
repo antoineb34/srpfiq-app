@@ -1,63 +1,70 @@
 ﻿@model SRPFIQ_MVC.Models.Pagination.PaginatedViewModel<SRPFIQ_MVC.Models.Resources.ResourceViewModel>
 
 @{
-    ViewData["Title"] = "View";
+    ViewData["Title"] = "Ressources";
 }
 
-<h1>View</h1>
+<h1>Ressources</h1>
 
 <p>
-    <a asp-action="Create">Create New</a>
+    <a asp-action="Create" class="btn btn-primary">Créer une nouvelle ressource</a>
 </p>
-<table>
+
+<table style="width:100%; border-collapse:collapse; text-align:left;">
     <thead>
-        <tr>
-            <th>@Html.DisplayNameFor(model => model.Items.FirstOrDefault()!.ID)</th>
-            <th>@Html.DisplayNameFor(model => model.Items.FirstOrDefault()!.Name)</th>
-            <th>@Html.DisplayNameFor(model => model.Items.FirstOrDefault()!.PhoneNumber)</th>
-            <th>@Html.DisplayNameFor(model => model.Items.FirstOrDefault()!.IdResourceCity)</th>
-            <th>@Html.DisplayNameFor(model => model.Items.FirstOrDefault()!.Address)</th>
-            <th>@Html.DisplayNameFor(model => model.Items.FirstOrDefault()!.BusNearby)</th>
-            <th></th>
+        <tr style="background-color:#f2f2f2; font-weight:bold;">
+            <th style="border:1px solid #ccc; padding:6px;">Nom</th>
+            <th style="border:1px solid #ccc; padding:6px;">Service</th>
+            <th style="border:1px solid #ccc; padding:6px;"># de téléphone</th>
+            <th style="border:1px solid #ccc; padding:6px;">Quartier</th>
+            <th style="border:1px solid #ccc; padding:6px;">Adresse</th>
+            <th style="border:1px solid #ccc; padding:6px;">Autobus</th>
+            <th style="border:1px solid #ccc; padding:6px;"></th>
         </tr>
     </thead>
 
     <tbody>
-@foreach (var item in Model.Items) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.ID)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Name)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.PhoneNumber)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.IdResourceCity)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Address)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.BusNearby)
-            </td>
-            <td>
-                @Html.ActionLink("Edit", "Edit", new { /* id=item.PrimaryKey */ }) |
-                @Html.ActionLink("Details", "Details", new { /* id=item.PrimaryKey */ }) |
-                @Html.ActionLink("Delete", "Delete", new { /* id=item.PrimaryKey */ })
-            </td>
-        </tr>
-}
+        @foreach (var item in Model.Items)
+        {
+            <tr>
+                <td style="border:1px solid #ccc; padding:6px;">@item.Name</td>
+                <td style="border:1px solid #ccc; padding:6px;">
+                    @if (item.ResourceCategories != null && item.ResourceCategories.Any())
+                    {
+                        @string.Join(", ", item.ResourceCategories.Select(c => c.Name))
+                    }
+                    else
+                    {
+                        <span>Aucun</span>
+                    }
+                </td>
+                <td style="border:1px solid #ccc; padding:6px;">@item.PhoneNumber</td>
+                <td style="border:1px solid #ccc; padding:6px;">@item.City?.Name</td>
+                <td style="border:1px solid #ccc; padding:6px;">@item.Address</td>
+                <td style="border:1px solid #ccc; padding:6px;">
+                    @if (!string.IsNullOrWhiteSpace(item.BusNearby))
+                    {
+                        foreach (var bus in item.BusNearby.Split(';', StringSplitOptions.RemoveEmptyEntries))
+                        {
+                            <div>@bus.Trim()</div>
+                        }
+                    }
+                </td>
+                <td style="border:1px solid #ccc; padding:6px; text-align:center;">
+                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">
+                        Gestion
+                    </a>
+                </td>
+            </tr>
+        }
     </tbody>
 </table>
 
-<div>
+<div style="margin-top:10px;">
     <span>Page @Model.CurrentPage of @Model.TotalPages</span>
 </div>
 
-<div>
+<div style="margin-top:5px;">
     @if (Model.HasPreviousPage)
     {
         <a href="?start=@((Model.CurrentPage - 2) * Model.Limit)&limit=@Model.Limit">Previous</a>
@@ -65,9 +72,7 @@
 
     @if (Model.HasNextPage)
     {
-        <a href="?start=@(Model.CurrentPage * Model.Limit)&limit=@Model.Limit">Next</a>
+        <a href="?start=@(Model.CurrentPage* Model.Limit)&limit=@Model.Limit">Next</a>
     }
 </div>
-
-
 

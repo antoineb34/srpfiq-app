@@ -1,44 +1,64 @@
 ﻿@model SRPFIQ_MVC.Models.Resources.ResourceCreateViewModel
 
-<h1>Gestion Ressource</h1>
+@{
+    ViewData["Title"] = "Créer une ressource";
+}
 
-<form asp-action="Create" method="post">
-    <div>
-        <label asp-for="Name"></label>
-        <input asp-for="Name" />
+<h1>Créer une ressource</h1>
+
+<form asp-action="Create" method="post" style="max-width:600px; margin:0 auto; background:#f9f9f9; padding:20px; border-radius:10px; border:1px solid #ddd;">
+    <div style="margin-bottom:15px;">
+        <label asp-for="Name" style="display:block; font-weight:bold; margin-bottom:5px;"></label>
+        <input asp-for="Name" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:5px;" />
+        <span asp-validation-for="Name" style="color:red; font-size:0.9em;"></span>
     </div>
 
-    <div>
-        <label asp-for="PhoneNumber"></label>
-        <input asp-for="PhoneNumber" />
+    <div style="margin-bottom:15px;">
+        <label asp-for="PhoneNumber" style="display:block; font-weight:bold; margin-bottom:5px;"></label>
+        <input asp-for="PhoneNumber" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:5px;" />
+        <span asp-validation-for="PhoneNumber" style="color:red; font-size:0.9em;"></span>
     </div>
 
-    <div>
-        <label asp-for="IdResourceCity">Ville</label>
-        <input asp-for="IdResourceCity" />
+    <div style="margin-bottom:15px;">
+        <label asp-for="IdResourceCity" style="display:block; font-weight:bold; margin-bottom:5px;">Ville (ID)</label>
+        <input asp-for="IdResourceCity" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:5px;" />
+        <span asp-validation-for="IdResourceCity" style="color:red; font-size:0.9em;"></span>
     </div>
 
-    <div>
-        <label asp-for="Address"></label>
-        <input asp-for="Address" />
+    <div style="margin-bottom:15px;">
+        <label asp-for="Address" style="display:block; font-weight:bold; margin-bottom:5px;"></label>
+        <input asp-for="Address" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:5px;" />
+        <span asp-validation-for="Address" style="color:red; font-size:0.9em;"></span>
     </div>
 
-    <div>
-        <label asp-for="BusNearby"></label>
-        <input asp-for="BusNearby" />
+    <div style="margin-bottom:15px;">
+        <label asp-for="BusNearby" style="display:block; font-weight:bold; margin-bottom:5px;"></label>
+        <input asp-for="BusNearby" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:5px;" />
+        <span asp-validation-for="BusNearby" style="color:red; font-size:0.9em;"></span>
     </div>
 
-    <div>
-        <label>Catégories</label>
-        @foreach (var cat in ViewBag.Categories as List<SRPFIQ_MVC.Models.Resources.ResourceCategoriesViewModel>)
-        {
-            <div>
-                <input type="checkbox" name="ResourceCategoryIds" value="@cat.ID" />
-                <label>@cat.Name</label>
-            </div>
-        }
+    <div style="margin-bottom:15px;">
+        <label style="display:block; font-weight:bold; margin-bottom:5px;">Catégories</label>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px;">
+            @foreach (var cat in ViewBag.Categories as List<SRPFIQ_MVC.Models.Resources.ResourceCategoriesViewModel>)
+            {
+                <label style="display:flex; align-items:center; gap:5px; background:#fff; padding:5px; border:1px solid #ccc; border-radius:5px;">
+                    <input type="checkbox" name="ResourceCategoryIds" value="@cat.ID" />
+                    @cat.Name
+                </label>
+            }
+        </div>
     </div>
 
-    <button type="submit">Créer</button>
+    <button type="submit" style="background:#4CAF50; color:white; border:none; padding:10px 15px; border-radius:5px; cursor:pointer;">
+        Créer
+    </button>
 </form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
+
 

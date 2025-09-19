@@ -42,14 +42,9 @@ namespace SRPFIQ_MVC.Services
         }
 
         // Mettre à jour une ressource
-        public async Task<ResourceViewModel> UpdateAsync(int id, ResourceViewModel model)
+        public async Task<ResourceViewModel> UpdateAsync(int id, ResourceEditViewModel model)
         {
-            var result = await _apiClient.PutAsync<ResourceViewModel, ResourceViewModel>(
-                $"api/Resources/{id}",
-                model
-            );
-
-            return result;
+            return await _apiClient.PostAsync<ResourceEditViewModel, ResourceViewModel>("api/Resources", model);
         }
 
         // Supprimer une ressource

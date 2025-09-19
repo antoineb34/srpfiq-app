@@ -54,7 +54,7 @@ namespace SRPFIQ_MVC.Controllers
         // POST: Resources/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, ResourceViewModel model, int[] SelectedCategoryIds)
+        public async Task<IActionResult> Edit(int id, ResourceEditViewModel model, int[] SelectedCategoryIds)
         {
             if (!ModelState.IsValid)
             {
@@ -63,7 +63,6 @@ namespace SRPFIQ_MVC.Controllers
                 return View(model);
             }
 
-            // On complète les categories sélectionnées
             //model.SelectedCategoryIds = SelectedCategoryIds;
 
             await _resourcesService.UpdateAsync(id, model);
