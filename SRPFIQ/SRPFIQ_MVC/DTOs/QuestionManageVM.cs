@@ -8,23 +8,15 @@ namespace SRPFIQ_MVC.DTOs
     {
         public int ID { get; set; }
         public int IdQuestionnaire { get; set; }
-        [Required]
-        public string Title { get; set; }
-        public string ShortTitle { get; set; }
-        public string Instructions { get; set; }
+        public string Nom { get; set; } = string.Empty;
+        public string Titre { get; set; } = string.Empty;
+        public string? TitreCourt { get; set; }
+        public string Instructions { get; set; } = string.Empty;
 
-        [Required]
-        public MainDataType IdMainDataType { get; set; }
-        public MainDataType? IdSubDataType { get; set; }
+        public string Type { get; set; } = string.Empty;
+        public string? SousType { get; set; }
 
-        public int? IdMainDataSource { get; set; }
-        public int? IdSubDataSource { get; set; }
-
-        public bool Active { get; set; }
-
-        public List<SelectListItem> MainDataTypes { get; set; }
-        public List<SelectListItem> SubDataTypes { get; set; }
-        public List<SelectListItem> MainDataSources { get; set; }
-        public List<SelectListItem> SubDataSources { get; set; }
+        public int? DataSourceId { get; set; }
+        public List<SelectListItem> DataSources { get; set; } = new();
     }
 }

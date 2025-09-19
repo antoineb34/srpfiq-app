@@ -39,8 +39,14 @@
                     <a asp-action="Manage" asp-route-id="@ds.ID" class="btn btn-sm btn-outline-warning">Gérer</a>
                     @if (ds.Active)
                     {
-                        <form asp-action="Desactiver" asp-route-id="@ds.ID" method="post" style="display:inline">
+                        <form asp-action="Desactiver" asp-route-id="@ds.ID" method="post">
                             <button type="submit" class="btn btn-sm btn-outline-secondary">Désactiver</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <form asp-action="Activer" asp-route-id="@ds.ID" method="post">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">Activer</button>
                         </form>
                     }
                     @if (ds.PeutEtreSupprime)
