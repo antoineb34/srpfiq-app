@@ -1,6 +1,10 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Newtonsoft.Json.Linq;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Models.Users;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 
 namespace SRPFIQ_MVC.Controllers
 {
@@ -13,7 +17,7 @@ namespace SRPFIQ_MVC.Controllers
         {
             if (User.Identity?.IsAuthenticated == true)
             {
-                return RedirectToAction("Index", "Users");
+                return RedirectToAction("Index", "Request");
             }
 
             return View();
@@ -41,7 +45,22 @@ namespace SRPFIQ_MVC.Controllers
                 Expires = DateTime.UtcNow.AddSeconds(user.ExpiresIn)
             });
 
-            return RedirectToAction("Index", "Home");
+            var handler = new JwtSecurityTokenHandler();
+            var jwtToken = handler.ReadJwtToken(user.Token);
+            
+            var roles = jwtToken.Claims
+                .Where(c => c.Type == ClaimTypes.Role)
+                .Select(c => c.Value)
+                .ToList();
+
+            if (roles.Contains("5"))
+            {
+                return RedirectToAction("Search", "Request");
+            }
+            else
+            {
+                return RedirectToAction("Index", "Request");
+            }
         }
 
         [HttpPost]

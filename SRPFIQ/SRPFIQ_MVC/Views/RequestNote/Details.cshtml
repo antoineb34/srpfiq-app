@@ -1,0 +1,14 @@
+﻿@model SRPFIQ_MVC.Models.Requests.RequestNoteViewModel
+
+@{
+    ViewData["Title"] = "Consulter la note";
+}
+
+<h1>@ViewData["Title"]</h1>
+<hr />
+<div>
+    <div class="form-group">
+        <label asp-for="Note" class="control-label"></label>
+        <textarea asp-for="Note" class="form-control col-sm-10" rows="10" disabled></textarea>
+    </div>
+</div>

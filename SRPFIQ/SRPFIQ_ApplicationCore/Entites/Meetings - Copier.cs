@@ -8,15 +8,11 @@ using System.Threading.Tasks;
 
 namespace SRPFIQ_ApplicationCore.Entites
 {
-    public class UserRoles
+    public class MeetingsStats : BaseEntity
     {
-        [Key]
-        public int ID { get; set; }
-
-        public string Name { get; set; }
-
-        public bool Active { get; set; } = true;
-        public ICollection<User> User { get; set; }
-
+        public int NbMeetings { get; set; }
+        public int NbTextos { get; set; }
+        public int NbDureeAppel { get; set; }
+        public int NbDureeRDV { get; set; }
     }
 }

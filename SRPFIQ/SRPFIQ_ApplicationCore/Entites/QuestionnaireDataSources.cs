@@ -8,11 +8,8 @@ using System.Threading.Tasks;
 
 namespace SRPFIQ_ApplicationCore.Entites
 {
-    public class QuestionnaireDataSources
+    public class QuestionnaireDataSources : BaseEntity
     {
-        [Key]
-        [Description("Identifiant du questionnaire Data source.")]
-        public int ID { get; set; }
         [MaxLength(100)]
         [Description("Terme non unique permettant à l’utilisateur de distinguer une source de données d’une autre.")]
         public string Name { get; set; }

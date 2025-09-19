@@ -78,5 +78,10 @@ namespace SRPFIQ_ApplicationCore.Services
 
             return true;
         }
+
+        public async Task<MaternalExperiencesThemes?> GetEntityByIdAsync(int id)
+        {
+            return await _repositoryCRUD.GetByIdAsync(id);
+        }
     }
 }

@@ -1,116 +1,151 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using AutoMapper;
+using Microsoft.EntityFrameworkCore;
 using SRPFIQ_ApplicationCore.DTO.Questionnaire;
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_ApplicationCore.Interfaces;
 using SRPFIQ_ApplicationCore.Interfaces.Questionnaire;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace SRPFIQ_ApplicationCore.Services.Questionnaire
 {
     public class QuestionnaireQuestionService : IQuestionnaireQuestionService
     {
-        private readonly IRepositoryCRUD<QuestionnaireQuestions> _repository;
-
-        public QuestionnaireQuestionService(IRepositoryCRUD<QuestionnaireQuestions> repository)
+        private readonly IRepositoryCRUD<QuestionnaireQuestions> _repositoryQuestion;
+        private readonly IRepositoryCRUD<QuestionnaireAnswerResults> _repositoryAnswerResult;
+        private readonly IRepositoryCRUD<QuestionnaireDataSources> _repositoryDataSource;
+        private readonly IMapper _mapper;
+        public QuestionnaireQuestionService(IRepositoryCRUD<QuestionnaireQuestions> repositoryQuestion, IRepositoryCRUD<QuestionnaireAnswerResults> questionnairesAnswerResultRepository, IMapper mapper)
         {
-            _repository = repository;
+            _repositoryQuestion = repositoryQuestion;
+            _mapper = mapper;
+            _repositoryAnswerResult = questionnairesAnswerResultRepository;
         }
 
-        public async Task<QuestionnaireQuestionDTO> CreateAsync(QuestionnaireQuestionDTO dto)
+        public async Task<QuestionsDTO> CreateAsync(QuestionsDTO questionAjout)
         {
-            var entity = FromDto(dto);
-            await _repository.AddAsync(entity);
-            await _repository.SaveChangesAsync();
-            return ToDto(entity);
+            var entity = _mapper.Map<QuestionnaireQuestions>(questionAjout);
+            await _repositoryQuestion.AddAsync(entity);
+            await _repositoryQuestion.SaveChangesAsync();
+
+            return _mapper.Map<QuestionsDTO>(entity);
         }
 
         public async Task<bool> DeleteAsync(int id)
         {
-            var entity = await _repository.GetByIdAsync(id);
-            if (entity == null) return false;
-            await _repository.DeleteAsync(entity);
-            await _repository.SaveChangesAsync();
+            var hasAnswers = await _repositoryAnswerResult.Query()
+                                            .AnyAsync(a => a.IdQuestion == id);
+
+            if (hasAnswers) return false;
+
+            var questionnaire = await _repositoryQuestion.GetByIdAsync(id);
+            if (questionnaire == null) return false;
+
+            _repositoryQuestion.DeleteAsync(questionnaire);
+            await _repositoryQuestion.SaveChangesAsync();
             return true;
         }
 
-        public async Task<QuestionnaireQuestionDTO> GetByIdAsync(int id)
+        public async Task<IEnumerable<QuestionnaireDataSourceDTO>> GetActiveDataSourcesAsync()
         {
-            var entity = await _repository.GetByIdAsync(id);
-            return entity == null ? null : ToDto(entity);
+            var allSources = await _repositoryDataSource.GetAllAsync();
+            // Filtre uniquement les actifs en mémoire
+            var activeEntities = allSources.Where(ds => ds.Active);
+
+            return _mapper.Map<IEnumerable<QuestionnaireDataSourceDTO>>(activeEntities);
         }
 
-        public async Task<List<QuestionnaireQuestionDTO>> GetByQuestionnaireIdAsync(int questionnaireId)
+        public async Task<QuestionsDTO> GetByIdAsync(int id)
         {
-            var all = await _repository.GetAllAsync();
-            return all.Where(q => q.IdQuestionnaire == questionnaireId)
-                      .OrderBy(q => q.Order)
-                      .Select(ToDto)
-                      .ToList();
+            var entity = await _repositoryQuestion.GetByIdAsync(id);
+            return _mapper.Map<QuestionsDTO>(entity);
         }
 
-        public async Task<bool> UpdateAsync(QuestionnaireQuestionDTO dto)
+        public async Task<List<QuestionsDTO>> GetQuestionsByQuestionnaireIdAsync(int questionnaireId)
         {
-            var entity = await _repository.GetByIdAsync(dto.ID);
-            if (entity == null) return false;
+            var questions = await _repositoryQuestion.GetAllAsync(q => q.Where(x => x.IdQuestionnaire == questionnaireId));
 
-            entity.IdQuestionnaire = dto.IdQuestionnaire;
-            entity.Order = dto.Order;
-            entity.Active = dto.Active;
-            entity.Name = dto.Name;
-            entity.Title = dto.Title;
-            entity.ShortTitle = dto.ShortTitle;
-            entity.Instructions = dto.Instructions;
-            entity.IdMainDataType = dto.IdMainDataType;
-            entity.IdMainDataSource = dto.IdMainDataSource;
-            entity.IdSubDataType = dto.IdSubDataType;
-            entity.IdSubDataSource = dto.IdSubDataSource;
+            var result = new List<QuestionsDTO>();
 
-            await _repository.SaveChangesAsync();
-            return true;
-        }
-
-        private static QuestionnaireQuestionDTO ToDto(QuestionnaireQuestions q) => new QuestionnaireQuestionDTO
-        {
-            ID = q.ID,
-            IdQuestionnaire = q.IdQuestionnaire,
-            Order = q.Order,
-            Active = q.Active,
-            Name = q.Name,
-            Title = q.Title,
-            ShortTitle = q.ShortTitle,
-            Instructions = q.Instructions,
-            IdMainDataType = q.IdMainDataType,
-            IdMainDataSource = q.IdMainDataSource,
-            IdSubDataType = q.IdSubDataType,
-            IdSubDataSource = q.IdSubDataSource,
-            Options = q.QuestionnairesDataSources?.Options
-            .Where(o => o.Active)
-            .Select(o => new QuestionnaireDataSourceOptionDTO
+            foreach (var q in questions)
             {
-                ID = o.ID,
-                DisplayText = o.DisplayText,
-                Active = o.Active
-            }).ToList() ?? new List<QuestionnaireDataSourceOptionDTO>()
-        };
+                var dto = _mapper.Map<QuestionsDTO>(q);
 
-        private static QuestionnaireQuestions FromDto(QuestionnaireQuestionDTO dto) => new QuestionnaireQuestions
+                // Vérifie si des réponses existent pour cette question
+                var hasAnswers = await _repositoryAnswerResult.ExistsAsync(a => a.IdQuestion == q.ID);
+                dto.PeutEtreSupprime = !hasAnswers;
+
+                result.Add(dto);
+            }
+
+            return result;
+        }
+
+        public async Task<bool> MoveDownAsync(int id)
         {
-            ID = dto.ID,
-            IdQuestionnaire = dto.IdQuestionnaire,
-            Order = dto.Order,
-            Active = dto.Active,
-            Name = dto.Name,
-            Title = dto.Title,
-            ShortTitle = dto.ShortTitle,
-            Instructions = dto.Instructions,
-            IdMainDataType = dto.IdMainDataType,
-            IdMainDataSource = dto.IdMainDataSource,
-            IdSubDataType = dto.IdSubDataType,
-            IdSubDataSource = dto.IdSubDataSource
-        };
+            var question = await _repositoryQuestion.GetByIdAsync(id);
+            if (question == null) return false;
+
+            // Récupérer la question suivante
+            var next = await _repositoryQuestion.Query()
+                .Where(q => q.IdQuestionnaire == question.IdQuestionnaire && q.Order > question.Order)
+                .OrderBy(q => q.Order)
+                .FirstOrDefaultAsync();
+
+            if (next == null) return false;
+
+            // Swap des ordres
+            int temp = question.Order;
+            question.Order = next.Order;
+            next.Order = temp;
+
+            await _repositoryQuestion.SaveChangesAsync();
+            return true;
+        }
+
+        public async Task<bool> MoveUpAsync(int id)
+        {
+            var question = await _repositoryQuestion.GetByIdAsync(id);
+            if (question == null) return false;
+
+            // Récupérer la question précédente dans le même questionnaire
+            var prev = await _repositoryQuestion.Query()
+                .Where(q => q.IdQuestionnaire == question.IdQuestionnaire && q.Order < question.Order)
+                .OrderByDescending(q => q.Order)
+                .FirstOrDefaultAsync();
+
+            if (prev == null) return false;
+
+            // Swap des ordres
+            int temp = question.Order;
+            question.Order = prev.Order;
+            prev.Order = temp;
+
+            await _repositoryQuestion.SaveChangesAsync();
+            return true;
+        }
+
+        public async Task<bool> UpdateAsync(QuestionsDTO dto)
+        {
+            // Vérifier si la question existe
+            var existing = await _repositoryQuestion.GetByIdAsync(dto.ID);
+            if (existing == null) return false;
+
+            // Mettre à jour les champs
+            existing.Name = dto.Name;
+            existing.Title = dto.Title;
+            existing.ShortTitle = dto.ShortTitle;
+            existing.Instructions = dto.Instructions;
+            existing.IdMainDataType = dto.IdMainDataType.HasValue ? (int)dto.IdMainDataType.Value : existing.IdMainDataType;
+            existing.IdMainDataSource = dto.IdMainDataSource;
+            existing.IdSubDataType = (int?)dto.IdSubDataType;
+            existing.IdSubDataSource = dto.IdSubDataSource;
+            existing.Active = dto.Active;
+            existing.Order = dto.Order;
+
+            // Sauvegarder
+            await _repositoryQuestion.UpdateAsync(existing);
+            await _repositoryQuestion.SaveChangesAsync();
+
+            return true;
+        }
     }
 }

@@ -95,7 +95,7 @@ namespace SRPFIQ_Infrastructure.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     Name = table.Column<string>(type: "nvarchar(450)", nullable: false),
                     Active = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false)
+                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "SYSUTCDATETIME()")
                 },
                 constraints: table =>
                 {
@@ -110,30 +110,11 @@ namespace SRPFIQ_Infrastructure.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     Name = table.Column<string>(type: "nvarchar(450)", nullable: false),
                     Active = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false)
+                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "SYSUTCDATETIME()")
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_ResourceCities", x => x.ID);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "User",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    FirstName = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
-                    LastName = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
-                    UserName = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
-                    PasswordHash = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    LastLoginDate = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    MustChangePassword = table.Column<bool>(type: "bit", nullable: false),
-                    Active = table.Column<bool>(type: "bit", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_User", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -142,12 +123,31 @@ namespace SRPFIQ_Infrastructure.Migrations
                 {
                     ID = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Name = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
                     Active = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_UserRoles", x => x.ID);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Users",
+                columns: table => new
+                {
+                    ID = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    FirstName = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
+                    LastName = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
+                    UserName = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false, collation: "Latin1_General_100_CI_AI"),
+                    PasswordHash = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    LastLoginDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    MustChangePassword = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
+                    Active = table.Column<bool>(type: "bit", nullable: false, defaultValue: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Users", x => x.ID);
                 });
 
             migrationBuilder.CreateTable(
@@ -251,42 +251,40 @@ namespace SRPFIQ_Infrastructure.Migrations
                     ChildsAge = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
                     IdUserClosedBy = table.Column<int>(type: "int", nullable: true),
                     ClosedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    LastModifiedDate = table.Column<DateTime>(type: "datetime2", nullable: false)
+                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "SYSUTCDATETIME()"),
+                    LastModifiedDate = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "SYSUTCDATETIME()")
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Request", x => x.ID);
                     table.ForeignKey(
-                        name: "FK_Request_User_IdUserClosedBy",
+                        name: "FK_Request_Users_IdUserClosedBy",
                         column: x => x.IdUserClosedBy,
-                        principalTable: "User",
-                        principalColumn: "Id");
+                        principalTable: "Users",
+                        principalColumn: "ID");
                 });
 
             migrationBuilder.CreateTable(
                 name: "UserPermissions",
                 columns: table => new
                 {
-                    ID = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
                     IdUser = table.Column<int>(type: "int", nullable: false),
-                    IdUserRoles = table.Column<int>(type: "int", nullable: false)
+                    IdRole = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_UserPermissions", x => x.ID);
+                    table.PrimaryKey("PK_UserPermissions", x => new { x.IdUser, x.IdRole });
                     table.ForeignKey(
-                        name: "FK_UserPermissions_UserRoles_IdUserRoles",
-                        column: x => x.IdUserRoles,
+                        name: "FK_UserPermissions_UserRoles_IdRole",
+                        column: x => x.IdRole,
                         principalTable: "UserRoles",
                         principalColumn: "ID",
                         onDelete: ReferentialAction.NoAction);
                     table.ForeignKey(
-                        name: "FK_UserPermissions_User_IdUser",
+                        name: "FK_UserPermissions_Users_IdUser",
                         column: x => x.IdUser,
-                        principalTable: "User",
-                        principalColumn: "Id",
+                        principalTable: "Users",
+                        principalColumn: "ID",
                         onDelete: ReferentialAction.NoAction);
                 });
 
@@ -348,8 +346,8 @@ namespace SRPFIQ_Infrastructure.Migrations
                     BirthDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                     SizeAtBirthDays = table.Column<int>(type: "int", nullable: true),
                     SizeAtBirthWeeks = table.Column<int>(type: "int", nullable: true),
-                    BabyName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    BabyGender = table.Column<string>(type: "nvarchar(1)", maxLength: 1, nullable: false),
+                    BabyName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    BabyGender = table.Column<string>(type: "nvarchar(1)", maxLength: 1, nullable: true),
                     IdBirthPlace = table.Column<int>(type: "int", nullable: true),
                     BirthPlaceOther = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     IsNaturalDelivery = table.Column<bool>(type: "bit", nullable: false),
@@ -417,10 +415,10 @@ namespace SRPFIQ_Infrastructure.Migrations
                         principalColumn: "ID",
                         onDelete: ReferentialAction.NoAction);
                     table.ForeignKey(
-                        name: "FK_MedicalNotes_User_IdUser",
+                        name: "FK_MedicalNotes_Users_IdUser",
                         column: x => x.IdUser,
-                        principalTable: "User",
-                        principalColumn: "Id",
+                        principalTable: "Users",
+                        principalColumn: "ID",
                         onDelete: ReferentialAction.NoAction);
                 });
 
@@ -452,10 +450,10 @@ namespace SRPFIQ_Infrastructure.Migrations
                         principalColumn: "ID",
                         onDelete: ReferentialAction.NoAction);
                     table.ForeignKey(
-                        name: "FK_Meetings_User_IdUser",
+                        name: "FK_Meetings_Users_IdUser",
                         column: x => x.IdUser,
-                        principalTable: "User",
-                        principalColumn: "Id",
+                        principalTable: "Users",
+                        principalColumn: "ID",
                         onDelete: ReferentialAction.NoAction);
                 });
 
@@ -488,10 +486,49 @@ namespace SRPFIQ_Infrastructure.Migrations
                         principalColumn: "ID",
                         onDelete: ReferentialAction.NoAction);
                     table.ForeignKey(
-                        name: "FK_QuestionnaireAnswers_User_IdUser",
+                        name: "FK_QuestionnaireAnswers_Users_IdUser",
                         column: x => x.IdUser,
-                        principalTable: "User",
-                        principalColumn: "Id",
+                        principalTable: "Users",
+                        principalColumn: "ID",
+                        onDelete: ReferentialAction.NoAction);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "QuestionnaireAnswersDTO",
+                columns: table => new
+                {
+                    ID = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    IdQuestionnaire = table.Column<int>(type: "int", nullable: false),
+                    IdRequest = table.Column<int>(type: "int", nullable: false),
+                    IdUser = table.Column<int>(type: "int", nullable: false),
+                    IdStatus = table.Column<int>(type: "int", nullable: false),
+                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    LastModifiedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    QuestionnairesID = table.Column<int>(type: "int", nullable: false),
+                    RequestsID = table.Column<int>(type: "int", nullable: false),
+                    UsersID = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_QuestionnaireAnswersDTO", x => x.ID);
+                    table.ForeignKey(
+                        name: "FK_QuestionnaireAnswersDTO_Questionnaires_QuestionnairesID",
+                        column: x => x.QuestionnairesID,
+                        principalTable: "Questionnaires",
+                        principalColumn: "ID",
+                        onDelete: ReferentialAction.NoAction);
+                    table.ForeignKey(
+                        name: "FK_QuestionnaireAnswersDTO_Request_RequestsID",
+                        column: x => x.RequestsID,
+                        principalTable: "Request",
+                        principalColumn: "ID",
+                        onDelete: ReferentialAction.NoAction);
+                    table.ForeignKey(
+                        name: "FK_QuestionnaireAnswersDTO_Users_UsersID",
+                        column: x => x.UsersID,
+                        principalTable: "Users",
+                        principalColumn: "ID",
                         onDelete: ReferentialAction.NoAction);
                 });
 
@@ -517,10 +554,10 @@ namespace SRPFIQ_Infrastructure.Migrations
                         principalColumn: "ID",
                         onDelete: ReferentialAction.NoAction);
                     table.ForeignKey(
-                        name: "FK_RequestNote_User_IdUser",
+                        name: "FK_RequestNote_Users_IdUser",
                         column: x => x.IdUser,
-                        principalTable: "User",
-                        principalColumn: "Id",
+                        principalTable: "Users",
+                        principalColumn: "ID",
                         onDelete: ReferentialAction.NoAction);
                 });
 
@@ -543,10 +580,10 @@ namespace SRPFIQ_Infrastructure.Migrations
                         principalColumn: "ID",
                         onDelete: ReferentialAction.NoAction);
                     table.ForeignKey(
-                        name: "FK_UserAssignedRequests_User_IdUser",
+                        name: "FK_UserAssignedRequests_Users_IdUser",
                         column: x => x.IdUser,
-                        principalTable: "User",
-                        principalColumn: "Id",
+                        principalTable: "Users",
+                        principalColumn: "ID",
                         onDelete: ReferentialAction.NoAction);
                 });
 
@@ -554,14 +591,13 @@ namespace SRPFIQ_Infrastructure.Migrations
                 name: "MaternalExperiences_MaternalExperiencesThemes",
                 columns: table => new
                 {
-                    ID = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
                     IdMaternalExperiences = table.Column<int>(type: "int", nullable: false),
-                    IdMaternalExperiencesThemes = table.Column<int>(type: "int", nullable: false)
+                    IdMaternalExperiencesThemes = table.Column<int>(type: "int", nullable: false),
+                    ID = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_MaternalExperiences_MaternalExperiencesThemes", x => x.ID);
+                    table.PrimaryKey("PK_MaternalExperiences_MaternalExperiencesThemes", x => new { x.IdMaternalExperiences, x.IdMaternalExperiencesThemes });
                     table.ForeignKey(
                         name: "FK_MaternalExperiences_MaternalExperiencesThemes_MaternalExperiencesThemes_IdMaternalExperiencesThemes",
                         column: x => x.IdMaternalExperiencesThemes,
@@ -590,9 +626,9 @@ namespace SRPFIQ_Infrastructure.Migrations
                 {
                     table.PrimaryKey("PK_QuestionnaireAnswerResults", x => x.ID);
                     table.ForeignKey(
-                        name: "FK_QuestionnaireAnswerResults_QuestionnaireAnswers_IdQuestionnaireAnswer",
+                        name: "FK_QuestionnaireAnswerResults_QuestionnaireAnswersDTO_IdQuestionnaireAnswer",
                         column: x => x.IdQuestionnaireAnswer,
-                        principalTable: "QuestionnaireAnswers",
+                        principalTable: "QuestionnaireAnswersDTO",
                         principalColumn: "ID",
                         onDelete: ReferentialAction.NoAction);
                     table.ForeignKey(
@@ -671,29 +707,39 @@ namespace SRPFIQ_Infrastructure.Migrations
                 columns: new[] { "ID", "Active", "CreatedDate", "Name" },
                 values: new object[,]
                 {
-                    { 1, true, new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local), "Acquis Dimension" },
-                    { 2, true, new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local), "Besoins Maman Choix" },
-                    { 3, true, new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local), "Besoins Maman Liste" },
-                    { 4, true, new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local), "Thèmes liste" }
+                    { 1, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "Acquis Dimension" },
+                    { 2, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "Besoins Maman Choix" },
+                    { 3, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "Besoins Maman Liste" },
+                    { 4, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "Thèmes liste" }
                 });
 
             migrationBuilder.InsertData(
                 table: "Questionnaires",
                 columns: new[] { "ID", "Active", "CreatedDate", "Description", "Name" },
-                values: new object[] { 1, false, new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local), "Reproduction du sondage en ligne", "Évaluation" });
+                values: new object[] { 1, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "Reproduction du sondage en ligne", "Évaluation" });
+
+            migrationBuilder.InsertData(
+                table: "Request",
+                columns: new[] { "ID", "Address", "ChildsAge", "ClosedDate", "CreatedDate", "Email", "EstimatedDeliveryDate", "FolioNumber", "FullName", "IdUserClosedBy", "ImmigrationStatus", "IsMonoparental", "LastModifiedDate", "MedicalCoverage", "NbChilds", "NbPregnancy", "PhoneNumber", "ReceivedRequestAt", "SpokenLanguage", "ZipCode" },
+                values: new object[,]
+                {
+                    { 1, "123 Rue Fictive, Montréal, QC", "4", null, new DateTime(2025, 8, 1, 14, 31, 0, 0, DateTimeKind.Utc), "alice.tremblay@example.com", new DateTime(2026, 3, 15, 0, 0, 0, 0, DateTimeKind.Utc), "FOL-0001", "Alice Tremblay", null, "Résident permanent", false, new DateTime(2025, 8, 1, 14, 31, 0, 0, DateTimeKind.Utc), "RAMQ", 1, "2", "514-555-0101", new DateTime(2025, 8, 1, 14, 30, 0, 0, DateTimeKind.Utc), "français", "H2X 1A4" },
+                    { 2, "456 Avenue Bidon, Laval, QC", "2, 6", null, new DateTime(2025, 8, 12, 13, 6, 0, 0, DateTimeKind.Utc), "bob.lavoie@example.com", new DateTime(2026, 1, 10, 0, 0, 0, 0, DateTimeKind.Utc), "FOL-0002", "Magalie Lavoie", null, "Citoyen canadien", true, new DateTime(2025, 8, 12, 13, 6, 0, 0, DateTimeKind.Utc), "Privée", 2, "1", "418-555-0199", new DateTime(2025, 8, 12, 13, 5, 0, 0, DateTimeKind.Utc), "français, anglais", "H7N 2B1" },
+                    { 3, "789 Boulevard Test, Québec, QC", null, null, new DateTime(2025, 8, 20, 9, 46, 0, 0, DateTimeKind.Utc), "chantal.nguyen@example.com", null, "FOL-0003", "Chantal Nguyen", null, "Travailleur temporaire", false, new DateTime(2025, 8, 20, 9, 46, 0, 0, DateTimeKind.Utc), null, null, "1", null, new DateTime(2025, 8, 20, 9, 45, 0, 0, DateTimeKind.Utc), "français", "G1K 3A4" }
+                });
 
             migrationBuilder.InsertData(
                 table: "ResourceCategories",
                 columns: new[] { "ID", "Active", "CreatedDate", "Name" },
                 values: new object[,]
                 {
-                    { 1, true, new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local), "Friperie" },
-                    { 2, true, new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local), "Banque alimentaire" },
-                    { 3, true, new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local), "Épicerie communautaire" },
-                    { 4, true, new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local), "Ressourcerie" },
-                    { 5, true, new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local), "Services sociaux" },
-                    { 6, true, new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local), "Magasins d'articles d'occasion" },
-                    { 7, true, new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local), "Magasin de vêtements pour enfants" }
+                    { 1, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "Friperie" },
+                    { 2, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "Banque alimentaire" },
+                    { 3, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "Épicerie communautaire" },
+                    { 4, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "Ressourcerie" },
+                    { 5, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "Services sociaux" },
+                    { 6, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "Magasins d'articles d'occasion" },
+                    { 7, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "Magasin de vêtements pour enfants" }
                 });
 
             migrationBuilder.InsertData(
@@ -701,19 +747,19 @@ namespace SRPFIQ_Infrastructure.Migrations
                 columns: new[] { "ID", "Active", "CreatedDate", "Name" },
                 values: new object[,]
                 {
-                    { 1, true, new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local), "Sainte-Foy" },
-                    { 2, true, new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local), "D’Youville" },
-                    { 3, true, new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local), "Limoilou" },
-                    { 4, true, new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local), "Beauport" },
-                    { 5, true, new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local), "Charlesbourg" },
-                    { 6, true, new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local), "St-Roch" },
-                    { 7, true, new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local), "St-Sauveur" },
-                    { 8, true, new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local), "Les Rivières" },
-                    { 9, true, new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local), "Lebourgneuf" },
-                    { 10, true, new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local), "Saint-Sacrement" },
-                    { 11, true, new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local), "Les Saules" },
-                    { 12, true, new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local), "Loretteville" },
-                    { 13, true, new DateTime(2025, 7, 19, 0, 0, 0, 0, DateTimeKind.Local), "Val-Bélair" }
+                    { 1, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "Sainte-Foy" },
+                    { 2, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "D’Youville" },
+                    { 3, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "Limoilou" },
+                    { 4, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "Beauport" },
+                    { 5, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "Charlesbourg" },
+                    { 6, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "St-Roch" },
+                    { 7, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "St-Sauveur" },
+                    { 8, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "Les Rivières" },
+                    { 9, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "Lebourgneuf" },
+                    { 10, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "Saint-Sacrement" },
+                    { 11, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "Les Saules" },
+                    { 12, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "Loretteville" },
+                    { 13, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "Val-Bélair" }
                 });
 
             migrationBuilder.InsertData(
@@ -726,6 +772,17 @@ namespace SRPFIQ_Infrastructure.Migrations
                     { 3, true, "Gardienne" },
                     { 4, true, "Navigatrice numérique" },
                     { 5, true, "Super Maman-Relais" }
+                });
+
+            migrationBuilder.InsertData(
+                table: "Users",
+                columns: new[] { "ID", "Active", "FirstName", "LastLoginDate", "LastName", "MustChangePassword", "PasswordHash", "UserName" },
+                values: new object[,]
+                {
+                    { 1, true, "Marie", null, "MacMamaRelais", true, "AQAAAAIAAYagAAAAEPGvFARqxgrA4iVcPgGq5V7matiP9oqG6zE2bWJkHjT14NbdkRXFAlj42RgthLKpiw==", "Maman-Relais@srpfiq.ca" },
+                    { 2, true, "Magdalena", null, "Doulasovitch", true, "AQAAAAIAAYagAAAAEPGvFARqxgrA4iVcPgGq5V7matiP9oqG6zE2bWJkHjT14NbdkRXFAlj42RgthLKpiw==", "Doulas@srpfiq.ca" },
+                    { 3, true, "Émilie", null, "Gardienolly", true, "AQAAAAIAAYagAAAAEPGvFARqxgrA4iVcPgGq5V7matiP9oqG6zE2bWJkHjT14NbdkRXFAlj42RgthLKpiw==", "Gardienne@srpfiq.ca" },
+                    { 4, true, "Amber", null, "Sup Mama", true, "AQAAAAIAAYagAAAAEPGvFARqxgrA4iVcPgGq5V7matiP9oqG6zE2bWJkHjT14NbdkRXFAlj42RgthLKpiw==", "Super-Maman-Relais@srpfiq.ca" }
                 });
 
             migrationBuilder.InsertData(
@@ -966,11 +1023,6 @@ namespace SRPFIQ_Infrastructure.Migrations
                 column: "IdRequest");
 
             migrationBuilder.CreateIndex(
-                name: "IX_MaternalExperiences_MaternalExperiencesThemes_IdMaternalExperiences",
-                table: "MaternalExperiences_MaternalExperiencesThemes",
-                column: "IdMaternalExperiences");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_MaternalExperiences_MaternalExperiencesThemes_IdMaternalExperiencesThemes",
                 table: "MaternalExperiences_MaternalExperiencesThemes",
                 column: "IdMaternalExperiencesThemes");
@@ -1019,6 +1071,21 @@ namespace SRPFIQ_Infrastructure.Migrations
                 name: "IX_QuestionnaireAnswers_IdUser",
                 table: "QuestionnaireAnswers",
                 column: "IdUser");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_QuestionnaireAnswersDTO_QuestionnairesID",
+                table: "QuestionnaireAnswersDTO",
+                column: "QuestionnairesID");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_QuestionnaireAnswersDTO_RequestsID",
+                table: "QuestionnaireAnswersDTO",
+                column: "RequestsID");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_QuestionnaireAnswersDTO_UsersID",
+                table: "QuestionnaireAnswersDTO",
+                column: "UsersID");
 
             migrationBuilder.CreateIndex(
                 name: "IX_QuestionnaireDataSourceOptions_IdQuestionnaireDataSource",
@@ -1098,14 +1165,15 @@ namespace SRPFIQ_Infrastructure.Migrations
                 column: "IdUser");
 
             migrationBuilder.CreateIndex(
-                name: "IX_UserPermissions_IdUser",
+                name: "IX_UserPermissions_IdRole",
                 table: "UserPermissions",
-                column: "IdUser");
+                column: "IdRole");
 
             migrationBuilder.CreateIndex(
-                name: "IX_UserPermissions_IdUserRoles",
-                table: "UserPermissions",
-                column: "IdUserRoles");
+                name: "IX_Users_UserName",
+                table: "Users",
+                column: "UserName",
+                unique: true);
         }
 
         /// <inheritdoc />
@@ -1122,6 +1190,9 @@ namespace SRPFIQ_Infrastructure.Migrations
 
             migrationBuilder.DropTable(
                 name: "QuestionnaireAnswerResults");
+
+            migrationBuilder.DropTable(
+                name: "QuestionnaireAnswers");
 
             migrationBuilder.DropTable(
                 name: "QuestionnaireDataSourceOptions");
@@ -1148,7 +1219,7 @@ namespace SRPFIQ_Infrastructure.Migrations
                 name: "MaternalExperiences");
 
             migrationBuilder.DropTable(
-                name: "QuestionnaireAnswers");
+                name: "QuestionnaireAnswersDTO");
 
             migrationBuilder.DropTable(
                 name: "QuestionnaireQuestions");
@@ -1181,7 +1252,7 @@ namespace SRPFIQ_Infrastructure.Migrations
                 name: "ResourceCities");
 
             migrationBuilder.DropTable(
-                name: "User");
+                name: "Users");
         }
     }
 }

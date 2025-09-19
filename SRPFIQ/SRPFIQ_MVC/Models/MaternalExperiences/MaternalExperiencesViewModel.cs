@@ -19,10 +19,10 @@ namespace SRPFIQ_MVC.Models.MaternalExperiences
         public int? SizeAtBirthWeeks { get; set; }
 
         [DisplayName("Nom du bébé")]
-        public string BabyName { get; set; }
+        public string? BabyName { get; set; }
 
         [DisplayName("Sexe du bébé")]
-        public string BabyGender { get; set; }
+        public string? BabyGender { get; set; }
 
         [DisplayName("Lieu d'accouchement")]
         public int? IdBirthPlace { get; set; }
@@ -90,5 +90,7 @@ namespace SRPFIQ_MVC.Models.MaternalExperiences
         public DateTime LastModifiedDate { get; set; }
 
         public ICollection<MaternalExperiencesThemesViewModel>? MaternalExperiencesThemes { get; set; }
+        public List<int>? SelectedPreNatalThemeIDs { get; set; }
+        public List<int>? SelectedPostNatalThemeIDs { get; set; }
     }
 }

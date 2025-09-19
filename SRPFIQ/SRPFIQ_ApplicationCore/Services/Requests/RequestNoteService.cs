@@ -1,8 +1,16 @@
 ﻿using AutoMapper;
+using Microsoft.EntityFrameworkCore;
+using SRPFIQ_ApplicationCore.DTO;
+using SRPFIQ_ApplicationCore.DTO.CreateRequestNote;
+using SRPFIQ_ApplicationCore.DTO.Pagination;
+using SRPFIQ_ApplicationCore.DTO.RequestNote;
 using SRPFIQ_ApplicationCore.DTO.Requests;
+using SRPFIQ_ApplicationCore.DTO.UpdateRequestNote;
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_ApplicationCore.Interfaces;
 using SRPFIQ_ApplicationCore.Interfaces.Requests;
+using System.Data;
+using System.Linq;
 
 namespace SRPFIQ_ApplicationCore.Services.Requests
 {
@@ -17,7 +25,7 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
             _mapper = mapper;
         }
 
-        public async Task<RequestNoteDTO> CreateAsync(RequestNoteDTO dto)
+        public async Task<RequestNoteDTO> CreateAsync(CreateRequestNoteDTO dto)
         {
             var note = _mapper.Map<RequestNote>(dto);
             await _repositoryCRUD.AddAsync(note);
@@ -35,10 +43,52 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
             return true;
         }
 
-        public async Task<IEnumerable<RequestNoteDTO>> GetAllAsync()
+        public async Task<PaginatedResponse<RequestNoteDTO>> GetAllAsync(int idRequest, List<string> roles, int start, int limit)
         {
-            var notes = await _repositoryCRUD.GetAllAsync();
-            return _mapper.Map<IEnumerable<RequestNoteDTO>>(notes);
+            var filteredNotes = await _repositoryCRUD.GetByConditionAsync(
+                m => m.IdRequest == idRequest,
+                m => m.User,
+                m => m.User.UserRoles
+            );
+            var filtered = filteredNotes;
+            if (!roles.Contains("5"))
+            {
+                filtered = filteredNotes
+                    .Where(m => m.User.UserRoles.Any(ur => roles.Contains(ur.ID.ToString())));
+            }
+            var paginatedItems = filtered
+                .Skip(start)
+                .Take(limit)
+                .ToList();
+
+            var dtos = _mapper.Map<List<RequestNoteDTO>>(paginatedItems);
+
+            int totalCount = filtered.Count();
+
+            return new PaginatedResponse<RequestNoteDTO>
+            {
+                Items = dtos,
+                TotalCount = totalCount,
+                Start = start,
+                Limit = limit
+            };
+        }
+
+        public async Task<int> GetCountAsync(int idRequest, List<string> roles)
+        {
+            var filteredNotes = await _repositoryCRUD.GetByConditionAsync(
+                m => m.IdRequest == idRequest,
+                m => m.User,
+                m => m.User.UserRoles
+            );
+
+            var filtered = filteredNotes.Count();
+            if (!roles.Contains("5"))
+            {
+                filtered = filteredNotes
+                    .Where(m => m.User.UserRoles.Any(ur => roles.Contains(ur.ID.ToString()))).Count();
+            }
+            return filtered;
         }
 
         public async Task<RequestNoteDTO?> GetByIdAsync(int id)
@@ -47,7 +97,7 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
             return note == null ? null : _mapper.Map<RequestNoteDTO>(note);
         }
 
-        public async Task<bool> UpdateAsync(int id, RequestNoteDTO dto)
+        public async Task<bool> UpdateAsync(int id, UpdateRequestNoteDTO dto)
         {
             var note = await _repositoryCRUD.GetByIdAsync(id);
             if (note == null) return false;

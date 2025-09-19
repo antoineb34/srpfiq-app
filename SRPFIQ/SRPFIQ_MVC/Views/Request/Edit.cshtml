@@ -1,115 +1,118 @@
-﻿@model SRPFIQ_MVC.Models.Requests.RequestViewModel
+﻿@model SRPFIQ_MVC.Models.Request.RequestViewModel
 
 @{
-    ViewData["Title"] = "Edit";
+    ViewData["Title"] = "Mise à jour de la demande # " + @Model.ID;
 }
-
-<h1>Edit</h1>
-
-<h4>RequestViewModel</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
+    <h1>@ViewData["Title"]</h1>
+    <hr />
+    <div>
         <form asp-action="Edit">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-group">
+            <div class="form-group hidden">
                 <label asp-for="ID" class="control-label"></label>
                 <input asp-for="ID" class="form-control" />
                 <span asp-validation-for="ID" class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="FolioNumber" class="control-label"></label>
-                <input asp-for="FolioNumber" class="form-control" />
-                <span asp-validation-for="FolioNumber" class="text-danger"></span>
+            <h2 class="my-4 text-decoration-underline">Données administratives</h2>
+            <div class="row mb-4">
+                <div class="row col-sm-5">
+                    <label class="col-sm-5" asp-for="ReceivedRequestAt"></label>
+                    <input class="col-sm-7" asp-for="ReceivedRequestAt" type="date" />
+                    <span asp-validation-for="ReceivedRequestAt" class="text-danger"></span>
+                </div>
             </div>
-            <div class="form-group">
-                <label asp-for="FullName" class="control-label"></label>
-                <input asp-for="FullName" class="form-control" />
-                <span asp-validation-for="FullName" class="text-danger"></span>
+            <div class="row mb-4">
+                <div class="row col-sm-5">
+                    <label class="col-sm-5" asp-for="FolioNumber"></label>
+                    <input class="col-sm-7" asp-for="FolioNumber" />
+                    <span asp-validation-for="FolioNumber" class="text-danger"></span>
+                </div>
+                <div class="row offset-2 col-sm-5">
+                    <label class="col-sm-5" asp-for="MedicalCoverage"></label>
+                    <input class="col-sm-7" asp-for="MedicalCoverage" />
+                    <span asp-validation-for="MedicalCoverage" class="text-danger"></span>
+                </div>
             </div>
-            <div class="form-group">
-                <label asp-for="MedicalCoverage" class="control-label"></label>
-                <input asp-for="MedicalCoverage" class="form-control" />
-                <span asp-validation-for="MedicalCoverage" class="text-danger"></span>
+            <div class="row mb-4">
+                <div class="row col-sm-5">
+                    <label class="col-sm-5" asp-for="SpokenLanguage"></label>
+                    <input class="col-sm-7" asp-for="SpokenLanguage" />
+                    <span asp-validation-for="SpokenLanguage" class="text-danger"></span>
+                </div>
+                <div class="row offset-2 col-sm-5">
+                    <label class="col-sm-5" asp-for="ImmigrationStatus"></label>
+                    <input class="col-sm-7" asp-for="ImmigrationStatus" />
+                    <span asp-validation-for="ImmigrationStatus" class="text-danger"></span>
+                </div>
             </div>
-            <div class="form-group">
-                <label asp-for="ReceivedRequestAt" class="control-label"></label>
-                <input asp-for="ReceivedRequestAt" class="form-control" />
-                <span asp-validation-for="ReceivedRequestAt" class="text-danger"></span>
+
+            <h2 class="my-4 text-decoration-underline">Identité</h2>
+            <div class="row mb-4">
+                <div class="row col-sm-5">
+                    <label class="col-sm-5" asp-for="FullName"></label>
+                    <input class="col-sm-7" asp-for="FullName" />
+                    <span asp-validation-for="FullName" class="text-danger"></span>
+                </div>
+                <div class="row offset-2 col-sm-5">
+                    <label class="form-check-label">
+                        <input class="form-check-input" asp-for="IsMonoparental" /> @Html.DisplayNameFor(model => model.IsMonoparental)
+                    </label>
+                </div>
             </div>
-            <div class="form-group">
-                <label asp-for="PhoneNumber" class="control-label"></label>
-                <input asp-for="PhoneNumber" class="form-control" />
-                <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+            <div class="row mb-4">
+                <div class="row col-sm-5">
+                    <label class="col-sm-5" asp-for="PhoneNumber"></label>
+                    <input class="col-sm-7" asp-for="PhoneNumber" />
+                    <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                </div>
+                <div class="row offset-2 col-sm-5">
+                    <label class="col-sm-5" asp-for="Email"></label>
+                    <input class="col-sm-7" asp-for="Email" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
             </div>
-            <div class="form-group">
-                <label asp-for="Email" class="control-label"></label>
-                <input asp-for="Email" class="form-control" />
-                <span asp-validation-for="Email" class="text-danger"></span>
+            <div class="row mb-4">
+                <div class="row col-sm-5">
+                    <label class="col-sm-5" asp-for="Address"></label>
+                    <input class="col-sm-7" asp-for="Address" />
+                    <span asp-validation-for="Address" class="text-danger"></span>
+                </div>
+                <div class="row offset-2 col-sm-5">
+                    <label class="col-sm-5" asp-for="ZipCode"></label>
+                    <input class="col-sm-7" asp-for="ZipCode" />
+                    <span asp-validation-for="ZipCode" class="text-danger"></span>
+                </div>
             </div>
-            <div class="form-group">
-                <label asp-for="Address" class="control-label"></label>
-                <input asp-for="Address" class="form-control" />
-                <span asp-validation-for="Address" class="text-danger"></span>
+
+            <h2 class="my-4 text-decoration-underline">Grossesses et enfantements</h2>
+            <div class="row mb-4">
+                <div class="row col-sm-5">
+                    <label class="col-sm-5" asp-for="EstimatedDeliveryDate"></label>
+                    <input class="col-sm-7" asp-for="EstimatedDeliveryDate" type="date" />
+                    <span asp-validation-for="EstimatedDeliveryDate" class="text-danger"></span>
+                </div>
+                <div class="row offset-2 col-sm-5">
+                    <label class="col-sm-5" asp-for="NbPregnancy"></label>
+                    <input class="col-sm-7" asp-for="NbPregnancy" />
+                    <span asp-validation-for="NbPregnancy" class="text-danger"></span>
+                </div>
             </div>
-            <div class="form-group">
-                <label asp-for="ZipCode" class="control-label"></label>
-                <input asp-for="ZipCode" class="form-control" />
-                <span asp-validation-for="ZipCode" class="text-danger"></span>
+            <div class="row mb-4">
+                <div class="row col-sm-5">
+                    <label class="col-sm-5" asp-for="NbChilds"></label>
+                    <input class="col-sm-7" asp-for="NbChilds" />
+                    <span asp-validation-for="NbChilds" class="text-danger"></span>
+                </div>
+                <div class="row offset-2 col-sm-5">
+                    <label class="col-sm-5" asp-for="ChildsAge"></label>
+                    <input class="col-sm-7" asp-for="ChildsAge" />
+                    <span asp-validation-for="ChildsAge" class="text-danger"></span>
+                </div>
             </div>
-            <div class="form-group">
-                <label asp-for="EstimatedDeliveryDate" class="control-label"></label>
-                <input asp-for="EstimatedDeliveryDate" class="form-control" />
-                <span asp-validation-for="EstimatedDeliveryDate" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="NbPregnancy" class="control-label"></label>
-                <input asp-for="NbPregnancy" class="form-control" />
-                <span asp-validation-for="NbPregnancy" class="text-danger"></span>
-            </div>
-            <div class="form-group form-check">
-                <label class="form-check-label">
-                    <input class="form-check-input" asp-for="IsMonoparental" /> @Html.DisplayNameFor(model => model.IsMonoparental)
-                </label>
-            </div>
-            <div class="form-group">
-                <label asp-for="SpokenLanguage" class="control-label"></label>
-                <input asp-for="SpokenLanguage" class="form-control" />
-                <span asp-validation-for="SpokenLanguage" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="ImmigrationStatus" class="control-label"></label>
-                <input asp-for="ImmigrationStatus" class="form-control" />
-                <span asp-validation-for="ImmigrationStatus" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="NbChilds" class="control-label"></label>
-                <input asp-for="NbChilds" class="form-control" />
-                <span asp-validation-for="NbChilds" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="ChildsAge" class="control-label"></label>
-                <input asp-for="ChildsAge" class="form-control" />
-                <span asp-validation-for="ChildsAge" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="IdUserClosedBy" class="control-label"></label>
-                <input asp-for="IdUserClosedBy" class="form-control" />
-                <span asp-validation-for="IdUserClosedBy" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="ClosedDate" class="control-label"></label>
-                <input asp-for="ClosedDate" class="form-control" />
-                <span asp-validation-for="ClosedDate" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="CreatedDate" class="control-label"></label>
-                <input asp-for="CreatedDate" class="form-control" />
-                <span asp-validation-for="CreatedDate" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="LastModifiedDate" class="control-label"></label>
-                <input asp-for="LastModifiedDate" class="form-control" />
+
+            <div class="form-group hidden">
+                <label class="col-sm-5" asp-for="LastModifiedDate"></label>
+                <input class="col-sm-7" asp-for="LastModifiedDate" value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" />
                 <span asp-validation-for="LastModifiedDate" class="text-danger"></span>
             </div>
             <div class="form-group">
@@ -117,11 +120,10 @@
             </div>
         </form>
     </div>
-</div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
+    <div>
+        <a asp-action="Index">Back to List</a>
+    </div>
 
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}

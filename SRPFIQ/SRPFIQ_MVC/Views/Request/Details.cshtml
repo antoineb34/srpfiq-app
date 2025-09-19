@@ -1,138 +1,457 @@
-﻿@model SRPFIQ_MVC.Models.Requests.RequestViewModel
+﻿@using SRPFIQ_MVC.Models.MaternalExperiences
+@using SRPFIQ_MVC.Models.Meeting
+@using SRPFIQ_MVC.Models.Pagination
+@using SRPFIQ_MVC.Models.Questionnaire
+@using SRPFIQ_MVC.Models.Users
+@using System.Security.Claims
+@model SRPFIQ_MVC.Models.Request.RequestViewModel
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Demande # "+@Model.ID;
+    var medicalNotes = ViewBag.MedicalNotes as List<MedicalNotesViewModel>;
+    var maternalExperiences = ViewBag.MaternalExperiences as MaternalExperiencesViewModel;
+    var questionnaireAnswer = ViewBag.QuestionnaireAnswers as QuestionnaireAnswersViewModel;
+    var meetings = ViewBag.Meetings as List<MeetingsViewModel>;
+    var users = ViewBag.Users as IEnumerable<UserViewModel>;
+    var nbNotes = ViewBag.NbNotes;
+    var numMeeting = 1;
+    var numMedicalNote = 1;
+    string pluriel = nbNotes > 1 ? "s" : "";
+    string longueurChamps;
+
+    var userIdClaim  = User.FindFirst(ClaimTypes.NameIdentifier).Value;
+    var roles = User.Claims
+    .Where(c => c.Type == ClaimTypes.Role)
+    .Select(c => c.Value)
+    .ToList();
 }
-
-<h1>Details</h1>
-
-<div>
-    <h4>RequestViewModel</h4>
+    <h1>@ViewData["Title"]</h1>
+    <div class="d-flex justify-content-between mb-3">
+        <a asp-action="Index" class="btn btn-primary d-flex align-items-center">
+            <i class="fa fa-long-arrow-alt-left me-2"></i>
+            <span class="d-none d-sm-inline">Retour</span>
+        </a>
+        <a asp-action="Index" asp-controller="RequestNote" asp-route-idRequest="@Model.ID" asp-route-closed="@Model.ClosedDate" class="btn btn-primary d-flex align-items-center">
+            <i class="fa fa-file-alt me-2"></i>@($"{nbNotes} note{pluriel}")
+        </a>
+    </div>
     <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ID)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ID)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.FolioNumber)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.FolioNumber)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.FullName)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.FullName)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.MedicalCoverage)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.MedicalCoverage)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ReceivedRequestAt)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ReceivedRequestAt)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.PhoneNumber)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.PhoneNumber)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Email)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Email)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Address)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Address)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ZipCode)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ZipCode)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.EstimatedDeliveryDate)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.EstimatedDeliveryDate)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.NbPregnancy)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.NbPregnancy)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.IsMonoparental)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.IsMonoparental)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.SpokenLanguage)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.SpokenLanguage)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ImmigrationStatus)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ImmigrationStatus)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.NbChilds)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.NbChilds)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ChildsAge)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ChildsAge)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.IdUserClosedBy)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.IdUserClosedBy)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ClosedDate)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ClosedDate)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.CreatedDate)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.CreatedDate)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.LastModifiedDate)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.LastModifiedDate)
-        </dd>
-    </dl>
-</div>
-<div>
-    @Html.ActionLink("Edit", "Edit", new { /* id = Model.PrimaryKey */ }) |
-    <a asp-action="Index">Back to List</a>
-</div>
+    @if (roles.Intersect(new[] { "1", "2", "5" }).Any())
+    {
+        <section class="row mx-5">
+            <div class="col-5">
+                <div class="row mb-4">
+                    <div class="col-sm-5">
+                        @Html.DisplayNameFor(model => model.FullName)
+                    </div>
+                    <div class="col-sm-7 bg-light border border-2">
+                        @Html.DisplayFor(model => model.FullName)
+                    </div>
+                </div>
+                <div class="row mb-4">
+                    <div class="col-sm-5">
+                        @Html.DisplayNameFor(model => model.Address)
+                    </div>
+                    <div class="col-sm-7 bg-light border border-2">
+                        <div>@Html.DisplayFor(model => model.Address)</div>
+                        <div>@Html.DisplayFor(model => model.ZipCode)</div>
+                    </div>
+                </div>
+                <div class="row mb-4">
+                    <div class="col-sm-5">
+                        @Html.DisplayNameFor(model => model.PhoneNumber)
+                    </div>
+                    <div class="col-sm-7 bg-light border border-2">
+                        @Html.DisplayFor(model => model.PhoneNumber)
+                    </div>
+                </div>
+                <div class="row mb-4">
+                    <div class="col-sm-5">
+                        @Html.DisplayNameFor(model => model.SpokenLanguage)
+                    </div>
+                    <div class="col-sm-7 bg-light border border-2">
+                        @Html.DisplayFor(model => model.SpokenLanguage)
+                    </div>
+                </div>
+                <div class="row mb-4">
+                    <div class="col-sm-5">
+                        @Html.DisplayNameFor(model => model.ImmigrationStatus)
+                    </div>
+                    <div class="col-sm-7 bg-light border border-2">
+                        @Html.DisplayFor(model => model.ImmigrationStatus)
+                    </div>
+                </div>
+            </div>
+            <div class="offset-2 col-5">    
+                <div class="row mb-4">
+                    @{
+                        var texteMonoparental = Model.IsMonoparental ? "Oui" : "Non";
+                    }
+                    <div class="col-sm-5">
+                        @Html.DisplayNameFor(model => model.IsMonoparental)
+                    </div>
+                    <div class="col-sm-7 bg-light border border-2">
+                        @texteMonoparental
+                    </div>
+                </div>
+                <div class="row mb-4">
+                    <div class="col-sm-5">
+                        @Html.DisplayNameFor(model => model.EstimatedDeliveryDate)
+                    </div>
+                    <div class="col-sm-7 bg-light border border-2">
+                        @Html.DisplayFor(model => model.EstimatedDeliveryDate)
+                    </div>
+                </div>
+                <div class="row mb-4">
+                    <div class="col-sm-5">
+                        @Html.DisplayNameFor(model => model.NbPregnancy)
+                    </div>
+                    <div class="col-sm-7 bg-light border border-2">
+                        @Html.DisplayFor(model => model.NbPregnancy)e grossesse
+                    </div>
+                </div>
+                @if(roles.Contains("3"))
+                {
+                    <div class="row mb-4">
+                        <div class="col-sm-5">
+                            @Html.DisplayNameFor(model => model.NbChilds)
+                        </div>
+                        <div class="col-sm-7 bg-light border border-2">
+                            @Html.DisplayFor(model => model.NbChilds)
+                        </div>
+                    </div>
+                }
+                <div class="row mb-4">
+                    <div class="col-sm-5">
+                        @Html.DisplayNameFor(model => model.MedicalCoverage)
+                    </div>
+                    <div class="col-sm-7 bg-light border border-2">
+                        @Html.DisplayFor(model => model.MedicalCoverage)
+                    </div>
+                </div>
+                <div class="row mb-4">
+                    <div class="col-sm-5">
+                        Statut
+                    </div>
+                    @{
+                        longueurChamps = roles.Intersect(new[] { "1", "5" }).Any()
+                        ? Model.ClosedDate == null
+                            ? "5"
+                            : roles.Contains("5")
+                                ? "5"
+                                : "7"
+                        : "7";
+                    }
+                    <div class="@($"col-sm-{longueurChamps}") bg-light border border-2 d-flex align-items-center">
+                        @if (Model.ClosedDate == null)
+                        {
+                            <span>En cours </span>
+                        }
+                        else
+                        {
+                            <span>Fermée le @Model.ClosedDate?.ToString("dd/MM/yyyy à HH:mm") </span>
+                        }
+                    </div>
+                    @if (roles.Intersect(new[] { "1", "5" }).Any())
+                    {
+                        <div class="col-sm-2">
+                            @if (Model.ClosedDate == null)
+                            {
+                                <form id="ChangeStatusRequestForm" asp-action="ChangeStatusRequest" method="post">
+                                    <input type="hidden" value="@Model.ID" name="id" />
+                                    <input type="hidden" value="@DateTime.Now" name="ClosedDate" id="closedDate" />
+                                    <button type="button" class="btn btn-danger" value="close" id="ChangeStatusRequestButton">
+                                        <span class="bi bi-folder-x"></span>
+                                    </button>
+                                </form>
+                            }
+                            else if (roles.Contains("5"))
+                            {
+                                <form id="ChangeStatusRequestForm" asp-action="ChangeStatusRequest" method="post">
+                                    <input type="hidden" value="@Model.ID" name="id" />
+                                    <input type="hidden" value="null" name="ClosedDate" id="closedDate" />
+                                    <button type="button" class="btn btn-primary-light" value="open" id="ChangeStatusRequestButton">
+                                        <span class="bi bi-folder"></span>
+                                    </button>
+                                </form>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </section>   
+    }
+    else if(roles.Contains("3"))
+    {
+        <div class="row mb-4">
+            <div class="row col-sm-5">
+                <div class ="col-sm-5">
+                    @Html.DisplayNameFor(model => model.FullName)
+                </div>
+                <div class ="col-sm-7 bg-light border border-2">
+                    @Html.DisplayFor(model => model.FullName)
+                </div>
+            </div>
+            <div class="row offset-2 col-sm-5">
+                <div class="col-sm-5">
+                    @Html.DisplayNameFor(model => model.Address)
+                </div>
+                <div class="col-sm-7 bg-light border border-2">
+                    <div>@Html.DisplayFor(model => model.Address)</div>
+                    <div>@Html.DisplayFor(model => model.ZipCode)</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="row col-sm-5">
+                <div class ="col-sm-5">
+                    @Html.DisplayNameFor(model => model.NbChilds)
+                </div>
+                <div class ="col-sm-7 bg-light border border-2">
+                    @Html.DisplayFor(model => model.NbChilds)
+                </div>
+            </div>
+            <div class="row offset-2 col-sm-5">
+                <div class="col-sm-5">
+                    @Html.DisplayNameFor(model => model.PhoneNumber)
+                </div>
+                <div class="col-sm-7 bg-light border border-2">
+                    @Html.DisplayFor(model => model.PhoneNumber)
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="row col-sm-5">
+                <div class="col-sm-5">
+                    @Html.DisplayNameFor(model => model.EstimatedDeliveryDate)
+                </div>
+                <div class="col-sm-7 bg-light border border-2">
+                    @Html.DisplayFor(model => model.EstimatedDeliveryDate)
+                </div>
+            </div>
+        </div>
+    }
+
+    <hr class="my-5">
+
+    @if (roles.Intersect(new[] { "1", "2", "5" }).Any())
+    {
+        <h2 id="meetings">Suivis</h2>
+        @if (Model.ClosedDate == null || roles.Contains("5"))
+        {
+            <div class="d-flex justify-content-end mb-3">
+                <a asp-action="Create" asp-controller="Meetings" asp-route-idRequest="@Model.ID" class="btn btn-primary">
+                    <i class="fa fa-clipboard-check me-1"></i> Ajouter un suivi
+                </a>
+            </div>
+        }
+        <table id="tableRequeteDetail" class="w-100">
+            <thead class="">
+                <tr>
+                    <th class="p-2"># Suivi</th>
+                    <th>Date du suivi</th>
+                    <th>Type de suivi</th>
+                    <th>Durée (min) / nombre (texto)</th>
+                    <th>Fait par </th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (meetings != null && meetings.Any())
+                {
+                    @foreach (var suivi in meetings)
+                    {
+                        string fullName;
+                        var user = users?.FirstOrDefault(u => u.Id == suivi.IdUser);
+                        if (user.Id == int.Parse(userIdClaim))
+                        {
+                            fullName = "Vous";
+                        }
+                       else
+                       {
+                           fullName = user != null ? $"{user.FirstName} {user.LastName}" : "";
+                       }
+                            
+                        <tr>
+                            <td>@numMeeting</td>
+                            <td>@suivi.EventDate.ToShortDateString()</td>
+                            <td>@suivi.IdMeetingType</td>
+                            <td>@suivi.Amount</td>
+                            <td>@fullName</td>
+                        @if ((Model.ClosedDate == null && suivi.IdUser == user.Id) || roles.Contains("5")){
+                            <td>@Html.ActionLink("Consulter", "Edit", "Meetings", new { id = suivi.ID })</td>
+                        }
+                        else
+                        {
+                            <td>@Html.ActionLink("Consulter", "Details", "Meetings", new { id = suivi.ID })</td>
+                        }
+                        </tr>
+                        numMeeting++;
+                    }
+                }
+            </tbody>
+        </table>
+
+        <hr class="my-5">
+    }
+    @if (roles.Intersect(new[] { "1", "5" }).Any())
+    {
+        <!--Eval autonomie-->
+        <div class="d-flex gap-3">
+            <h2 id="questionnaireAnswer">
+                Évaluation d'autonomie 
+                @if (questionnaireAnswer == null)
+                {
+                    <span>(<i>À faire</i>)</span>
+                }
+                else if (questionnaireAnswer?.IdStatus != null)
+                {
+                    <span>(<i>Terminé</i>)</span>
+                }
+                else
+                {
+                    <span>
+                        (<i>En cours</i>)
+                    </span>
+                }
+            </h2>
+            @if (Model.ClosedDate == null || roles.Contains("5"))
+            {
+                @if (questionnaireAnswer == null)
+                {
+                    <form id="myFormQuestionnaireAnswer" asp-action="Remplir" asp-controller="Questionnaires" asp-route-id="@Model.ID" method="get">
+                    <button type="submit" class="btn btn-outline-primary">
+                            <span class="bi bi-plus"> </span>
+                        </button>
+                    </form>
+                }
+                else if (questionnaireAnswer?.IdStatus != null)
+                {
+                    <form id="myFormQuestionnaireAnswer" class="d-inline-block" asp-action="Edit" asp-controller="Questionnaires" asp-route-id="@questionnaireAnswer.ID" method="get">
+                        <button type="submit" class="btn btn-outline-primary">
+                            <span class="bi bi-arrow-repeat"> </span>
+                        </button>
+                    </form>
+                }
+                else
+                {
+                    <form id="myFormQuestionnaireAnswer" class="d-inline-block" asp-action="Edit" asp-controller="Questionnaires" asp-route-id="@questionnaireAnswer.ID" method="get">
+                        <button type="submit" class="btn btn-outline-primary">
+                            <span class="bi bi-arrow-repeat"> </span>
+                        </button>
+                    </form>
+                }
+            }
+        </div>
+            <span>
+            Dernière mise à jour le @(questionnaireAnswer?.LastModifiedDate.ToString("dd/MM/yyyy") ?? "N/A")
+        </span>
+    
+        <hr class="my-5">
+    }
+    @if (roles.Intersect(new[] { "2", "5" }).Any())
+    {
+        <h2 id="interventions">Interventions médicales</h2>
+        @if (Model.ClosedDate == null || roles.Contains("5"))
+        {
+            <div class="d-flex justify-content-end mb-3">
+                <a asp-action="Create" asp-controller="MedicalNotes" asp-route-idRequest="@Model.ID" class="btn btn-primary">
+                    <i class="fa fa-notes-medical me-1"></i> Ajouter une intervention
+                </a>
+            </div>
+        }
+        <table class="w-100">
+            <thead>
+                <tr>
+                    <th class="p-2"># Intervention</th>
+                    <th>Date</th>
+                    <th>Heure</th>
+                    <th>Description</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var note in medicalNotes)
+                {
+                        <tr>
+                        <td>@numMedicalNote</td>
+                        <td>@note.EventDateOnly</td>
+                        <td>@note.EventTimeOnly</td>
+                        <td>@note.Description</td>
+                        @if (Model.ClosedDate == null || roles.Contains("5"))
+                        {
+                        <td>@Html.ActionLink("Consulter", "Edit", "MedicalNotes", new { id = note.ID })</td>
+                        }
+                        else
+                        {
+                            <td>@Html.ActionLink("Consulter", "Details", "MedicalNotes", new { id = note.ID })</td>
+                        }
+                    </tr>
+                    numMeeting++;
+                }
+            </tbody>
+        </table>
+
+        <hr class="my-5">
+    }
+    @if (roles.Intersect(new[] { "1", "2", "5" }).Any())
+    {
+        <div class="d-flex gap-3">
+            <h2 id="maternalExperiences">
+                Vécu maternel
+                @if(maternalExperiences == null)
+                {
+                    <span>(<i>À faire</i>)</span>
+                }
+                else if (maternalExperiences?.BirthDate != null)
+                {
+                    <span>(<i>Terminé</i>)</span>
+                }
+                else
+                {
+                    <span>(<i>En cours</i>)</span>
+                }
+            </h2>
+            @if (Model.ClosedDate == null || roles.Contains("5"))
+            {
+                @if (maternalExperiences == null)
+                {
+                    <form id="myFormMaternalExperiences" class="d-inline-block" asp-action="Create" asp-controller="MaternalExperiences" asp-route-id="@Model.ID" method="get">
+                                <button type="submit" class="btn btn-outline-primary">
+                            <span class="bi bi-plus"> </span>
+                        </button>
+                    </form>
+                }
+                else if (maternalExperiences?.BirthDate != null)
+                {
+                    <form id="myFormMaternalExperiences" class="d-inline-block" asp-action="Edit" asp-controller="MaternalExperiences" asp-route-id="@maternalExperiences.ID" method="get">
+                        <button type="submit" class="btn btn-outline-primary">
+                            <span class="bi bi-arrow-repeat"> </span>
+                        </button>
+                    </form>
+                }
+                else
+                {
+                    <form id="myFormMaternalExperiences" class="d-inline-block" asp-action="Edit" asp-controller="MaternalExperiences" asp-route-id="@maternalExperiences.ID" method="get">
+                        <button type="submit" class="btn btn-outline-primary">
+                            <span class="bi bi-arrow-repeat"> </span>
+                        </button>
+                    </form>
+                }
+            }
+        </div>
+        <span>
+            Dernière mise à jour le @(maternalExperiences?.LastModifiedDate.ToString("dd/MM/yyyy") ?? "N/A")
+        </span>
+        <hr class="my-5">
+    }
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script src="~/js/requestDetails.js" asp-append-version="true"></script>
+}

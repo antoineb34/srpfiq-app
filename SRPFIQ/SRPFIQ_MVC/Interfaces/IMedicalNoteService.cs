@@ -4,7 +4,7 @@ namespace SRPFIQ_MVC.Interfaces
 {
     public interface IMedicalNoteService
     {
-        Task<List<MedicalNotesViewModel>> GetAllMedicalNotesAsync();
+        Task<List<MedicalNotesViewModel>> GetAllMedicalNotesByIdRequestAsync(int idRequest);
         Task<MedicalNotesViewModel?> GetMedicalNotesByIdAsync(int id);
         Task<MedicalNotesViewModel> CreateMedicalNotesAsync(MedicalNotesViewModel MedicalNotes);
         Task<MedicalNotesViewModel> UpdateMedicalNotesAsync(int id, MedicalNotesViewModel MedicalNotes);

@@ -1,41 +1,52 @@
 ﻿@model SRPFIQ_MVC.Models.MaternalExperiences.MedicalNotesViewModel
 
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "Ajout d’une intervention médicale ";
 }
-<main class="container bg-white shadow p-4 mt-3 rounded-3">
 
-    <h1>@ViewData["Title"]</h1>
+    <div class="position-relative mb-5">
+        <a asp-action="Details" asp-controller="Request" asp-route-id="@Model.IdRequest"
+            class="btn btn-primary d-flex align-items-center position-absolute start-0 top-50 translate-middle-y">
+            <i class="fa fa-long-arrow-alt-left me-2"></i>
+            <span class="d-none d-sm-inline">Retour</span>
+        </a>
+        <h1 class="text-center m-0">@ViewData["Title"]</h1>
+    </div>
+    <hr/>
 
-<hr />
-<div>
     <div>
         <form asp-action="Create" method="post">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
             
             <div class="form-group hidden">
                 <label asp-for="IdRequest" class="control-label"></label>
-                <input asp-for="IdRequest" class="form-control" value="5"/>
-                <span asp-validation-for="IdRequest" class="text-danger"></span>
+                <input asp-for="IdRequest" class="form-control"/>
             </div>
             <div class="form-group hidden">
                 <label asp-for="IdUser" class="control-label"></label>
                     <input asp-for="IdUser" class="form-control" value="1" />
                 <span asp-validation-for="IdUser" class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="EventDate" class="control-label"></label>
-                <input asp-for="EventDate" type="date" class="form-control" />
-                <span asp-validation-for="EventDate" class="text-danger"></span>
+            <div class="row mb-4">
+                <div class="row col-5">
+                    <label asp-for="EventDateOnly" class="control-label col-3">Date</label>
+                    <input asp-for="EventDateOnly" type="date" class="col-8 p-2" value="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                    <span asp-validation-for="EventDate" class="text-danger"></span>
+                </div>
+                <div class="col-5">
+                        <label asp-for="EventTimeOnly" class="control-label col-3">Heure</label>
+                        <input asp-for="EventTimeOnly" type="time" class="col-8 p-2" />
+                    <span asp-validation-for="EventDate" class="text-danger"></span>
+                </div>
             </div>
-            <div class="form-group">
+        <div class="row mb-4">
                 <label asp-for="Description" class="control-label"></label>
-                <input asp-for="Description" class="form-control" />
+                <textarea asp-for="Description" rows="10" class="form-control"></textarea>
                 <span asp-validation-for="Description" class="text-danger"></span>
             </div>
-            <div class="form-group">
+                <div class="row mb-4">
                 <label asp-for="Notes" class="control-label"></label>
-                <input asp-for="Notes" class="form-control" />
+                 <textarea asp-for="Notes" rows="10" class="form-control"></textarea>
                 <span asp-validation-for="Notes" class="text-danger"></span>
             </div>
             <div class="form-group hidden">
@@ -48,17 +59,11 @@
                 <input asp-for="LastModifiedDate" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" />
                 <span asp-validation-for="LastModifiedDate" class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
+            <div class="offset-md-11">
+                <input class="btn btn-outline-primary" type="submit" value="Sauvegarder" />
             </div>
         </form>
     </div>
-</div>
-
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
-</main>
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
 }

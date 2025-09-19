@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using AutoMapper;
+using Microsoft.EntityFrameworkCore;
 using SRPFIQ_ApplicationCore.DTO.Questionnaire;
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_ApplicationCore.Interfaces;
@@ -13,86 +14,102 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
 {
     public class QuestionnaireService : IQuestionnaireService
     {
-        private readonly IRepositoryCRUD<Questionnaires> _questionnairesRepository;
+        private readonly IRepositoryCRUD<Questionnaires> _repositoryCRUD;
+        private readonly IRepositoryCRUD<QuestionnaireAnswers> _repositoryAnswers;
+        private readonly IMapper _mapper;
         private readonly IQuestionnaireAnswerService _answerService;
 
-        public QuestionnaireService(IRepositoryCRUD<Questionnaires> questionnairesRepository, IQuestionnaireAnswerService answersRepository)
+        public QuestionnaireService(IRepositoryCRUD<Questionnaires> questionnairesRepository, IRepositoryCRUD<QuestionnaireAnswers> questionnairesAnswerRepository, IMapper mapper, IQuestionnaireAnswerService answersRepository)
         {
-            _questionnairesRepository = questionnairesRepository;
+            _repositoryCRUD = questionnairesRepository;
+            _repositoryAnswers = questionnairesAnswerRepository;
+            _mapper = mapper;
             _answerService = answersRepository;
         }
 
         public async Task<QuestionnaireDTO> CreateAsync(QuestionnaireDTO questionnaireAjout)
         {
-            var entity = FromDto(questionnaireAjout);
-            await _questionnairesRepository.AddAsync(entity);
-            return ToDto(entity);
+            var entity = _mapper.Map<Questionnaires>(questionnaireAjout);
+            await _repositoryCRUD.AddAsync(entity);
+            await _repositoryCRUD.SaveChangesAsync();
+
+            return _mapper.Map<QuestionnaireDTO>(entity);
         }
-        public Task<bool> ActivateAsync(int id)
+        public async Task<bool> ActivateAsync(int id)
         {
-            throw new NotImplementedException();
+            // Récupérer le questionnaire à activer
+            var questionnaireToActivate = await _repositoryCRUD.GetByIdAsync(id);
+            if (questionnaireToActivate == null)
+                return false; 
+
+            // Désactiver l'ancien questionnaire actif (s'il y en a un)
+            var allQuestionnaires = await _repositoryCRUD.GetAllAsync();
+            var actif = allQuestionnaires.FirstOrDefault(q => q.Active && q.ID != id);
+            if (actif != null)
+            {
+                actif.Active = false;
+                await _repositoryCRUD.UpdateAsync(actif);
+            }
+
+            // Activer le questionnaire sélectionné
+            questionnaireToActivate.Active = true;
+            await _repositoryCRUD.UpdateAsync(questionnaireToActivate);
+
+            // Sauvegarder les changements
+            await _repositoryCRUD.SaveChangesAsync();
+
+            return true;
         }
 
         public async Task<bool> DeleteAsync(int id)
         {
-            var answer = await _answerService.GetAnswersByRequestIdAsync(id);
+            var answer = await _answerService.GetByIdRequestAsync(id);
             if (answer != null) return false;
 
-            var questionnaire = await _questionnairesRepository.GetByIdAsync(id);
-            if (questionnaire == null) return false;
+            var questionnaire = await _repositoryCRUD.GetByIdAsync(id);
+            if (questionnaire == null)
+                return false;
 
-            await _questionnairesRepository.SaveChangesAsync();
+            // Supprime le questionnaire
+            await _repositoryCRUD.DeleteAsync(questionnaire);
+            await _repositoryCRUD.SaveChangesAsync();
             return true;
         }
 
         public async Task<QuestionnaireDTO> GetActiveQuestionnaireAsync()
         {
-            var all = await _questionnairesRepository.GetAllAsync();
-            var active = all.FirstOrDefault(q => q.Active);
+            var questionnaire = await _repositoryCRUD.GetByConditionAsync(q => q.Active);
+            var active = questionnaire.FirstOrDefault();
 
-            return active != null ? ToDto(active) : null;
+            return active != null ? _mapper.Map<QuestionnaireDTO>(active) : null;
         }
+
 
         public async Task<List<QuestionnaireDTO>> GetAllQuestionnaireDTOAsync()
         {
-            var questionnaires = await _questionnairesRepository.GetAllAsync();
+            var questionnaires = await _repositoryCRUD.GetAllAsync();
             if (questionnaires == null || !questionnaires.Any())
             {
                 return new List<QuestionnaireDTO>();
             }
+            var result = new List<QuestionnaireDTO>();
 
-            return questionnaires.Select(ToDto).ToList();
+            foreach (var q in questionnaires)
+            {
+                var dto = _mapper.Map<QuestionnaireDTO>(q);
+                var hasAnswers = await _repositoryAnswers.ExistsAsync(a => a.IdQuestionnaire == q.ID);
+                dto.PeutEtreSupprime = !hasAnswers;
+
+                result.Add(dto);
+            }
+
+            return result;
         }
 
         public async Task<QuestionnaireDTO> GetByIdAsync(int id)
         {
-            var entity = await _questionnairesRepository.GetByIdAsync(id);
-            if (entity == null) return null;
-            return ToDto(entity);
-        }
-
-        private static QuestionnaireDTO ToDto(Questionnaires entity)
-        {
-            return new QuestionnaireDTO
-            {
-                ID = entity.ID,
-                Name = entity.Name,
-                Description = entity.Description,
-                Active = entity.Active,
-                CreatedDate = entity.CreatedDate
-            };
-        }
-
-        private static Questionnaires FromDto(QuestionnaireDTO dto)
-        {
-            return new Questionnaires
-            {
-                ID = dto.ID,
-                Name = dto.Name,
-                Description = dto.Description,
-                Active = dto.Active,
-                CreatedDate = dto.CreatedDate
-            };
+            var entity = await _repositoryCRUD.GetByIdAsync(id);
+            return _mapper.Map<QuestionnaireDTO>(entity);
         }
     }
 }

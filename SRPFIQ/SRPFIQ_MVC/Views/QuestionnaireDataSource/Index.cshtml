@@ -1,0 +1,60 @@
+﻿@using SRPFIQ_ApplicationCore.DTO.Questionnaire
+@model IEnumerable<QuestionnaireDataSourceDTO>
+
+
+@{
+    ViewData["Title"] = "Source de données";
+}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Source de données</h1>
+    <a asp-action="Create" class="btn btn-primary shadow-sm">+ Ajouter une source</a>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>Nom</th>
+            <th>Date de création</th>
+            <th>Actif</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var ds in Model)
+        {
+            <tr>
+                <td>@ds.Name</td>
+                <td>@ds.CreatedDate.ToString("dd/MM/yyyy")</td>
+                <td>
+                    @if (ds.Active)
+                    {
+                        <span class="badge bg-success">Oui</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">Non</span>
+                    }
+                </td>
+                <td class="text-end">
+                    <a asp-action="Manage" asp-route-id="@ds.ID" class="btn btn-sm btn-outline-warning">Gérer</a>
+                    @if (ds.Active)
+                    {
+                        <form asp-action="Desactiver" asp-route-id="@ds.ID" method="post">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">Désactiver</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <form asp-action="Activer" asp-route-id="@ds.ID" method="post">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">Activer</button>
+                        </form>
+                    }
+                    @if (ds.PeutEtreSupprime)
+                    {
+                        <a asp-action="Delete" asp-route-id="@ds.ID" class="btn btn-sm btn-outline-danger">Supprimer</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
