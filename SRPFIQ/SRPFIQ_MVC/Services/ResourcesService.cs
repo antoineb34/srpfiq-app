@@ -1,6 +1,5 @@
 ﻿using System.Text.Json;
 using SRPFIQ_MVC.Interfaces;
-using SRPFIQ_MVC.Models.Resources;
 using SRPFIQ_MVC.Models.Pagination;
 
 namespace SRPFIQ_MVC.Services
@@ -12,7 +11,6 @@ namespace SRPFIQ_MVC.Services
         public async Task<PaginatedViewModel<ResourceViewModel>> GetAllAsync(int start = 0, int limit = 10)
         {
             var url = $"api/Resources?start={start}&limit={limit}";
-
             var result = await _apiClient.GetAsync<PaginatedViewModel<ResourceViewModel>>(url);
 
             if (result == null)
@@ -25,9 +23,6 @@ namespace SRPFIQ_MVC.Services
                     TotalCount = 0
                 };
             }
-
-            return result;
-        }
 
         public async Task<ResourceViewModel?> GetByIdAsync(int id)
         {

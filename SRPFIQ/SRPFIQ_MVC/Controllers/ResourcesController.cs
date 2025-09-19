@@ -1,4 +1,3 @@
-﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using SRPFIQ_MVC.Interfaces;
 
@@ -29,7 +28,6 @@ namespace SRPFIQ_MVC.Controllers
             return View();
         }
 
-        // POST: ResourcesController/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult Create(IFormCollection collection)
@@ -38,11 +36,6 @@ namespace SRPFIQ_MVC.Controllers
             {
                 return RedirectToAction(nameof(Index));
             }
-            catch
-            {
-                return View();
-            }
-        }
 
         // GET: ResourcesController/Edit/5
         public ActionResult Edit(int id)
@@ -59,11 +52,6 @@ namespace SRPFIQ_MVC.Controllers
             {
                 return RedirectToAction(nameof(Index));
             }
-            catch
-            {
-                return View();
-            }
-        }
 
         // GET: ResourcesController/Delete/5
         public ActionResult Delete(int id)
@@ -80,10 +68,5 @@ namespace SRPFIQ_MVC.Controllers
             {
                 return RedirectToAction(nameof(Index));
             }
-            catch
-            {
-                return View();
-            }
-        }
     }
 }

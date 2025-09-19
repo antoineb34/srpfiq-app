@@ -29,14 +29,12 @@ namespace SRPFIQ_ApplicationCore.Services
 
             await _repositoryCRUD.DeleteAsync(resource);
             await _repositoryCRUD.SaveChangesAsync();
-
             return true;
         }
 
         public async Task<PaginatedResponse<ResourcesDTO>> GetAllAsync(int start, int limit)
         {
             var query = _repositoryCRUD.Query().AsNoTracking();
-
             var totalCount = await query.CountAsync();
 
             var pageData = await query
