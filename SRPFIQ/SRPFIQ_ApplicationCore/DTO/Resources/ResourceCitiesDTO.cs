@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel;
+using System.Text.Json.Serialization;
 
 namespace SRPFIQ_ApplicationCore.DTO.Resources
 {
@@ -16,6 +17,7 @@ namespace SRPFIQ_ApplicationCore.DTO.Resources
         [Description("Date de la création système du quartier.")]
         public DateTime CreatedDate { get; set; }
 
+        [JsonIgnore]
         [Description("Liste de resources de la ville.")]
         public List<ResourcesDTO> Resources { get; set; }
     }
