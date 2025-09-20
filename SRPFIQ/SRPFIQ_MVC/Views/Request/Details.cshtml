@@ -14,6 +14,9 @@
     var meetings = ViewBag.Meetings as List<MeetingsViewModel>;
     var users = ViewBag.Users as IEnumerable<UserViewModel>;
     var nbNotes = ViewBag.NbNotes;
+    var requestStatus = ViewBag.RequestStatus;
+    var returnAction = ViewBag.ReturnAction;
+
     var numMeeting = 1;
     var numMedicalNote = 1;
     string pluriel = nbNotes > 1 ? "s" : "";
@@ -24,9 +27,10 @@
     .Where(c => c.Type == ClaimTypes.Role)
     .Select(c => c.Value)
     .ToList();
+
 }
 <div class="position-relative mb-5">
-    <a asp-action="Index"
+    <a asp-action="@returnAction"
        class="btn btn-primary d-flex align-items-center position-absolute start-0 top-50 translate-middle-y">
         <i class="fa fa-long-arrow-alt-left me-2"></i>
         <span class="d-none d-sm-inline">Retour</span>

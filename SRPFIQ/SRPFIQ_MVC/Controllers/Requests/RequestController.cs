@@ -91,7 +91,7 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         // GET: Request/Details/5
-        public async Task<IActionResult> Details(int id)
+        public async Task<IActionResult> Details(int id, string returnAction)
         {
             var request = await _requestService.GetByIdAsync(id);
             var roles = User.Claims
@@ -105,6 +105,7 @@ namespace SRPFIQ_MVC.Controllers
             ViewBag.QuestionnaireAnswer = await _questionnaireAnswerService.GetAllByIdRequestAsync(id);
             ViewBag.Users = await _userService.GetAllAsync();
             ViewBag.NbNotes = await _requestNoteService.GetNotesCountAsync(id, roles);
+            ViewBag.ReturnAction = returnAction;
 
             if (request == null) return NotFound();
             return View(request);
