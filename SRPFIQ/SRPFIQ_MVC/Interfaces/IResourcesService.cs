@@ -1,4 +1,6 @@
-﻿using SRPFIQ_MVC.Models.Pagination;
+﻿using SRPFIQ_ApplicationCore.DTO.Resources;
+using SRPFIQ_MVC.Models;
+using SRPFIQ_MVC.Models.Pagination;
 using SRPFIQ_MVC.Models.Resources;
 
 namespace SRPFIQ_MVC.Interfaces
@@ -7,8 +9,10 @@ namespace SRPFIQ_MVC.Interfaces
     {
         Task<PaginatedViewModel<ResourceViewModel>> GetAllAsync(int start = 0, int limit = 10);
         Task<ResourceViewModel?> GetByIdAsync(int id);
-        Task<ResourceViewModel> CreateAsync(ResourceViewModel resource);
-        Task<ResourceViewModel> UpdateAsync(int id, ResourceViewModel resource);
+        Task<ResourceViewModel> CreateAsync(ResourceCreateViewModel model);
+        Task<ResourceViewModel> UpdateAsync(int id, ResourceEditViewModel model);
         Task DeleteAsync(int id);
+        Task<List<ResourceCitiesViewModel>> GetAllCitiesAsync();
+        Task<List<ResourceCategoriesViewModel>> GetAllCategoriesAsync();
     }
 }
