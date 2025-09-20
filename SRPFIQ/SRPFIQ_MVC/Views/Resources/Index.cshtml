@@ -7,7 +7,10 @@
 <h1>Ressources</h1>
 
 <p>
-    <a asp-action="Create" class="btn btn-primary">Créer une nouvelle ressource</a>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="fa fa-plus"></i>
+        Créer une nouvelle ressource
+    </a>
 </p>
 
 <table style="width:100%; border-collapse:collapse; text-align:left;">
@@ -60,19 +63,20 @@
     </tbody>
 </table>
 
-<div style="margin-top:10px;">
-    <span>Page @Model.CurrentPage of @Model.TotalPages</span>
+<div class="text-end">
+    <div style="margin-top:10px;">
+        <span>Page @Model.CurrentPage / @Model.TotalPages</span>
+    </div>
+
+    <div style="margin-top:5px;">
+        @if (Model.HasPreviousPage)
+        {
+            <a href="?start=@((Model.CurrentPage - 2) * Model.Limit)&limit=@Model.Limit">Précédent</a>
+        }
+
+        @if (Model.HasNextPage)
+        {
+            <a href="?start=@(Model.CurrentPage* Model.Limit)&limit=@Model.Limit">Suivant</a>
+        }
+    </div>
 </div>
-
-<div style="margin-top:5px;">
-    @if (Model.HasPreviousPage)
-    {
-        <a href="?start=@((Model.CurrentPage - 2) * Model.Limit)&limit=@Model.Limit">Previous</a>
-    }
-
-    @if (Model.HasNextPage)
-    {
-        <a href="?start=@(Model.CurrentPage* Model.Limit)&limit=@Model.Limit">Next</a>
-    }
-</div>
-

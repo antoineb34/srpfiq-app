@@ -4,7 +4,9 @@
     .Where(c => c.Type == ClaimTypes.Role)
     .Select(c => c.Value)
     .ToList();
+    bool mustChangePassword = User.Claims.Any(c => c.Type == "MustChangePassword" && c.Value == "True");
 }
+
 <!DOCTYPE html>
 <html lang="fr">
 
@@ -39,7 +41,7 @@
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 
-                @if (User.Identity?.IsAuthenticated == false)
+                @if (User.Identity?.IsAuthenticated == false || mustChangePassword)
                 {
                     <a class="navbar-brand fw-bold">
                         <i class="fa fa-seedling me-2"></i> SRPFIQ
@@ -68,8 +70,8 @@
                                     <select id="selectResources" class="form-select">
                                         <option disabled selected>Ressources</option>
                                         <option value="/Resources/Index">Liste des ressources</option>
-                                        <option value="/Resources/Categories">Categories</option>
-                                        <option value="/Resources/Quartiers">Quartiers</option>
+                                        <option value="/ResourceCategories/Index">Categories</option>
+                                        <option value="/ResourceCities/Index">Quartiers</option>
                                     </select>
                                 </li>
                                 <li id="selectQuestionnaires" class="nav-item d-flex align-items-center">

@@ -37,7 +37,7 @@
     </a>
     <h1 class="text-center m-0">@ViewData["Title"]</h1>
     <a asp-action="Index" asp-controller="RequestNote" asp-route-idRequest="@Model.ID" asp-route-closed="@Model.ClosedDate" class="btn btn-primary d-flex align-items-center position-absolute end-0 top-50 translate-middle-y">
-            <i class="fa fa-file-alt me-2"></i>@($"{nbNotes} note{pluriel}")
+        <i class="fa fa-file-alt me-2"></i>@($"{nbNotes} note{pluriel}")
     </a>
 </div>
     

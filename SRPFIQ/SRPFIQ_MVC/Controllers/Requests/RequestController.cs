@@ -1,6 +1,4 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.WebUtilities;
-using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Interfaces.Meeting;
 using SRPFIQ_MVC.Interfaces.Requests;
@@ -88,6 +86,13 @@ namespace SRPFIQ_MVC.Controllers
             var fullname = benevoleRecherche != null ? $"{benevoleRecherche.LastName} {benevoleRecherche.FirstName}" : "";
             ViewBag.FullName = fullname;
             return View(requests);
+        }
+
+        [HttpPost]
+        public IActionResult ResetSearch()
+        {
+            _requestService.ResetSearch();
+            return RedirectToAction("Search");
         }
 
         // GET: Request/Details/5

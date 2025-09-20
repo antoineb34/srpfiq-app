@@ -12,7 +12,7 @@
 
 @{
     var requestStatus = Context.Session.GetString("requestStatus");
-    var requestStatusTitre = requestStatus == "default" ? "en cours" : "clôturées";
+    var requestStatusTitre = requestStatus == "default" ? "en cours" : "clôturée";
     ViewData["Title"] = "Recherche d'une demande "+requestStatusTitre;
 
     var sortBy = Context.Session.GetString("sortBy");
@@ -53,6 +53,7 @@
     .Select(c => c.Value)
     .ToList();
 }
+
     <h1 class="mb-5">@ViewData["Title"]</h1>
 
     <form id="searchForm" class="p-3 mb-3" asp-action="Search" asp-route-sortBy="@sortBy" asp-route-sortDirection="@sortDirection" method="post">
@@ -165,7 +166,12 @@
         </div>
         <div class="row d-flex">
             <div class="row col-sm-4 align-items-center"></div>
-            <div class="row offset-sm-1 col-sm-3 align-items-center"></div>
+            <div class="row offset-sm-1 col-sm-3 align-items-center">
+                <label class="col-md-5"></label>
+                <div class="col-md-7">
+                <input type="submit" value="Réinitialiser" formaction="@Url.Action("ResetSearch")" class=" btn btn-danger w-100" />
+                </div>
+            </div>
             <div class="row offset-sm-1 col-sm-3 align-items-center">
                 <label class="col-md-5"></label>
                 <div class="col-md-7">
