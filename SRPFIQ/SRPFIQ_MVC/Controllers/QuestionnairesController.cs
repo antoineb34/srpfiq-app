@@ -74,10 +74,10 @@ namespace SRPFIQ_MVC.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        public async Task<IActionResult> Remplir(int requestId, int page = 1)
-        {
-            var viewModel = await _questionnaireService.GetQuestionnairePageAsync(requestId, page);
-            return View(viewModel);
-        }
+        //public async Task<IActionResult> Remplir(int requestId, int page = 1)
+        //{
+        //    var viewModel = await _questionnaireService.GetQuestionnairePageAsync(requestId, page);
+        //    return View(viewModel);
+        //}
     }
 }
