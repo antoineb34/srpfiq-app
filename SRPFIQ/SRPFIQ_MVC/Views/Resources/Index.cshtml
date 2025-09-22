@@ -4,14 +4,14 @@
     ViewData["Title"] = "Ressources";
 }
 
-<h1>Ressources</h1>
+<h1>@ViewData["Title"]</h1>
 
-<p>
+<div class="d-flex justify-content-end mb-3">
     <a asp-action="Create" class="btn btn-primary">
         <i class="fa fa-plus"></i>
         Créer une nouvelle ressource
     </a>
-</p>
+</div>
 
 <table style="width:100%; border-collapse:collapse; text-align:left;">
     <thead>
