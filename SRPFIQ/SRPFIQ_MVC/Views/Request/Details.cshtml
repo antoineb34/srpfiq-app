@@ -32,7 +32,7 @@
 }
 
     <div class="position-relative mb-5">
-    <a asp-action="@returnAction" asp-route-requestStatus="@requestStatus" asp-route-sortBy="@sortBy" asp-route-sortDirection="@sortDirection"
+        <a asp-action="@returnAction" asp-route-requestStatus="@requestStatus" asp-route-sortBy="@sortBy" asp-route-sortDirection="@sortDirection"
            class="btn btn-primary d-flex align-items-center position-absolute start-0 top-50 translate-middle-y">
             <i class="fa fa-long-arrow-alt-left me-2"></i>
             <span class="d-none d-sm-inline">Retour</span>
@@ -390,7 +390,7 @@
                         <td>@note.Description</td>
                         @if (Model.ClosedDate == null || roles.Contains("5"))
                         {
-                        <td>@Html.ActionLink("Consulter", "Edit", "MedicalNotes", new { id = note.ID, numMedicalNote = numMedicalNote })</td>
+                            <td>@Html.ActionLink("Consulter", "Edit", "MedicalNotes", new { id = note.ID, numMedicalNote = numMedicalNote })</td>
                         }
                         else
                         {

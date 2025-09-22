@@ -14,7 +14,7 @@
             <!-- Ajouter une nouvelle option -->
             <div class="d-flex mb-3 gap-2">
                 <input type="text" class="form-control" name="newOption" placeholder="Nouvelle option" />
-                <button type="submit" formaction="@Url.Action("AddOption", new { id = Model.ID })" class="btn btn-success shadow-sm">+</button>
+                <button type="submit" formaction="@Url.Action("AddOption", new { id = Model.ID })" class="btn btn-success shadow-sm"><span class="fa fa-plus"></span></button>
             </div>
 
             <!-- Tableau des options -->
@@ -43,18 +43,20 @@
                                     }
                                 </td>
                                 <td>
-                                    @if (option.Active)
-                                    {
-                                        <form asp-controller="QuestionnaireDataSource" asp-action="DesactiverOption" asp-route-id="@option.ID" method="post" class="d-inline">
-                                            <button type="submit" class="btn btn-outline-danger btn-sm">Désactiver</button>
-                                        </form> 
-                                    }
-                                    else
-                                    {
-                                        <form asp-controller="QuestionnaireDataSource" asp-action="ActiverOption" asp-route-id="@option.ID" method="post" class="d-inline">
-                                            <button type="submit" class="btn btn-outline-danger btn-sm">Activer</button>
-                                        </form>
-                                    }
+                                    <div>
+                                        @if (option.Active)
+                                        {
+                                            <form asp-controller="QuestionnaireDataSource" asp-action="DesactiverOption" asp-route-id="@option.ID" method="post" class="d-inline">
+                                                <button type="submit" class="btn btn-secondary-alternative btn-sm">Désactiver</button>
+                                            </form> 
+                                        }
+                                        else
+                                        {
+                                            <form asp-controller="QuestionnaireDataSource" asp-action="ActiverOption" asp-route-id="@option.ID" method="post" class="d-inline">
+                                                <button type="submit" class="btn btn-primary-light btn-sm">Activer</button>
+                                            </form>
+                                        }
+                                    </div>
                                 </td>
                             </tr>
                         }

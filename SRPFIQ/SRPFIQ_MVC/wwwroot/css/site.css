@@ -108,9 +108,9 @@ tr:nth-child(even) {
 }
 
 td, th {
-    border: 1px solid black;
+    border: 1px solid #ccc;
     text-align: center;
-    padding: 0.2rem;
+    padding: 0.5rem;
 }
 
 th a, th a:hover {
