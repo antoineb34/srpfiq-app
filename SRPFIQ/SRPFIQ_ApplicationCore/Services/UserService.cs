@@ -26,7 +26,7 @@ namespace SRPFIQ_ApplicationCore.Services
         {
             var roleIds = dto.UserRoleIds?.Distinct().ToList() ?? [];
 
-            var roles = await _repositoryRoles.GetByConditionAsync(predicate: r => r.Active && roleIds.Contains(r.ID));
+            var roles = _repositoryRoles.GetByCondition(predicate: r => r.Active && roleIds.Contains(r.ID));
 
             var user = _mapper.Map<User>(dto);
             user.PasswordHash = _passwordHasher.HashPassword(user, dto.Password);
@@ -71,7 +71,7 @@ namespace SRPFIQ_ApplicationCore.Services
             if (dto.UserRoleIds is not null)
             {
                 var roleIds = dto.UserRoleIds.Distinct().ToList();
-                var roles = await _repositoryRoles.GetByConditionAsync(
+                var roles = _repositoryRoles.GetByCondition(
                     r => r.Active && roleIds.Contains(r.ID)
                 );
 
@@ -111,7 +111,7 @@ namespace SRPFIQ_ApplicationCore.Services
 
         public async Task<List<UserDTO>> GetAllAssignedAsync(string requestStatus)
         {
-            var query = await _repositoryUser.GetByConditionAsync(
+            var query = _repositoryUser.GetByCondition(
                 u => u.Request.Any()
                 );
 

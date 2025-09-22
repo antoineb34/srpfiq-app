@@ -116,7 +116,19 @@
             </div>
         </nav>
     </header>
-
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        @if (TempData["Toast.Message"] != null)
+        {
+            <div class="toast text-white align-items-center bg-@TempData["Toast.Type"] border-0" role="alert" aria-live="assertive" aria-atomic="true">
+                <div class="d-flex">
+                    <div class="toast-body">
+                        @TempData["Toast.Message"]
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Fermer"></button>
+                </div>
+            </div>
+        }
+    </div>
     <main class="flex-grow-1 offset-md-1 col-md-10 p-5">
         @RenderBody()
     </main>
@@ -131,6 +143,8 @@
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
+    <script src="~/js/Toast.js" asp-append-version="true"></script>
+
 </body>
 
 </html>

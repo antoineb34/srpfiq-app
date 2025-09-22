@@ -41,6 +41,7 @@
     };
     var optionRequestStatus = new[]
     {
+        new { Value = "", Text = "" },
         new { Value = "default", Text = "En cours" },
         new { Value = "terminees", Text = "Clôturé" },
     };
@@ -169,7 +170,7 @@
             <div class="row offset-sm-1 col-sm-3 align-items-center">
                 <label class="col-md-5"></label>
                 <div class="col-md-7">
-                <input type="submit" value="Réinitialiser" formaction="@Url.Action("ResetSearch")" class=" btn btn-danger w-100" />
+                    <input id="inputReinitialisation" type="submit" value="Réinitialiser" formaction="@Url.Action("ResetSearch")" class=" btn btn-danger w-100" />
                 </div>
             </div>
             <div class="row offset-sm-1 col-sm-3 align-items-center">
@@ -439,21 +440,21 @@
                         <td>
                             <div class="row align-items-stretch">   
                                 <div class="col-md-4">
-                                    <form class="h-100" asp-action="Details" asp-route-id="@item.ID" method="get">
-                                        <button type="submit" class="btn btn-primary btn-sm">Consulter</button>
-                                    </form>
+                                    <a asp-action="Details" asp-route-id="@item.ID" class="btn btn-primary btn-sm h-100 d-flex align-items-center justify-content-center">
+                                        Consulter
+                                    </a>
                                 </div>                            
                                 <div class="col-md-4">
-                                <form class="h-100" asp-controller="QuestionnaireAnswers" asp-action="Details" asp-route-idRequest="@item.ID" method="get">
-                                    <button type="submit" class="btn btn-secondary-light btn-sm">Rapport Évaluation</button>
-                                </form>
+                                    <a asp-controller="QuestionnaireAnswers" asp-action="Details" asp-route-idRequest="@item.ID" class="btn btn-secondary-light btn-sm h-100 d-flex align-items-center justify-content-center">
+                                        Rapport Évaluation
+                                    </a>
                                 </div>
                                 <div class="col-md-4">
                                     @if (item.LastMeeting != null)
                                     {
-                                        <form class="h-100" asp-controller="Meetings" asp-action="RapportTemps" asp-route-id="@item.ID" method="get">
-                                            <button type="submit" class="btn btn-secondary-alternative btn-sm">Rapport Temps</button>
-                                        </form>
+                                        <a asp-controller="Meetings" asp-action="RapportTemps" asp-route-id="@item.ID" class="btn btn-secondary-alternative btn-sm h-100 d-flex align-items-center justify-content-center">
+                                            Rapport Temps
+                                        </a>
                                     }
                                 </div>
                             </div>

@@ -19,7 +19,7 @@
     var sortDirection = Context.Session.GetString("sortDirection");
     var newSortDirection = sortDirection == "asc" ? "desc" : sortDirection == "desc" ? "default" : "asc";
     var sortIcon = sortDirection == "asc" ? "bi bi-arrow-up" : sortDirection == "desc" ? "bi bi-arrow-down" : @neutralSortIcon;
-    var requestStatusTitre = requestStatus == "default" ? "en cours" : "terminées";
+    var requestStatusTitre = requestStatus == "default" ? "en cours" : (requestStatus == "terminees" ? "terminées" : "");
     ViewData["Title"] = "Mes demandes "+requestStatusTitre;
     var sample = Model.Items.FirstOrDefault() ?? new RequestViewModel();
 
@@ -41,6 +41,10 @@
                 class="btn btn-outline-secondary @(requestStatus == "terminees" ? "active" : null)">
                 Terminée
             </a>
+        <a asp-controller="Request" asp-action="Index" asp-route-requestStatus="toutes" asp-route-sortBy="@sortBy" asp-route-sortDirection="@sortDirection"
+           class="btn btn-outline-secondary @(requestStatus == "toutes" ? "active" : null)">
+            Toutes
+        </a>
         </div>
     </div>
     <table class="w-100">
@@ -301,14 +305,14 @@
                         }
 
                         <div class="col-md-@tailleColBoutonConsultation ">
-                            <a asp-action="Details" asp-route-id="@item.ID" asp-route-returnAction="Index" class="btn btn-primary btn-sm h-100 d-flex align-items-center justify-content-center">
+                            <a asp-action="Details" asp-route-id="@item.ID" class="btn btn-primary btn-sm h-100 d-flex align-items-center justify-content-center">
                                 Consulter
                             </a>
                         </div>
                         @if (roles.Contains("5"))
                         {
                             <div class="col-md-4 align-items-center">
-                                <a asp-controller="QuestionnaireAnswers" asp-action="Details" asp-route-idRequest="@item.ID" asp-route-returnAction="Index" class="btn btn-secondary-light btn-sm h-100 d-flex align-items-center justify-content-center">
+                                <a asp-controller="QuestionnaireAnswers" asp-action="Details" asp-route-idRequest="@item.ID" class="btn btn-secondary-light btn-sm h-100 d-flex align-items-center justify-content-center">
                                     Rapport Évaluation
                                 </a>
                             </div>

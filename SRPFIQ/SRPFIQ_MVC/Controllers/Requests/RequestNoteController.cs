@@ -1,8 +1,10 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_MVC.Interfaces.Requests;
 using SRPFIQ_MVC.Models.Requests;
 using System.Security.Claims;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace SRPFIQ_MVC.Controllers
 {
@@ -76,7 +78,19 @@ namespace SRPFIQ_MVC.Controllers
             requestNote.IdUser = Int32.Parse(User?.FindFirst(ClaimTypes.NameIdentifier)?.Value);
             if (!ModelState.IsValid) return View(requestNote);
 
-            await _requestNoteService.CreateAsync(requestNote);
+            try
+            {
+                await _requestNoteService.CreateAsync(requestNote);
+                TempData["Toast.Message"] = "Votre note a été ajoutée.";
+                TempData["Toast.Type"] = "success";
+            }
+            catch (Exception)
+            {
+                TempData["Toast.Message"] = "Erreur ! Votre note n'a pas pu être ajoutée.";
+                TempData["Toast.Type"] = "danger";
+
+                return View(requestNote);
+            }
             return RedirectToAction(actionName: "Index", controllerName: "RequestNote", routeValues: new { idRequest = requestNote.IdRequest }, fragment: "Notes");
         }
 
@@ -84,6 +98,7 @@ namespace SRPFIQ_MVC.Controllers
         public async Task<IActionResult> Edit(int id)
         {
             var requestNote = await _requestNoteService.GetByIdAsync(id);
+
             if (requestNote == null) return NotFound();
 
             return View(requestNote);
@@ -98,7 +113,26 @@ namespace SRPFIQ_MVC.Controllers
 
             if (ModelState.IsValid)
             {
-                await _requestNoteService.UpdateAsync(id, requestNote);
+                try
+                {
+                    var updated = await _requestNoteService.UpdateAsync(id, requestNote);
+                    TempData["Toast.Message"] = $"La note # {id} a été mise à jour.";
+                    TempData["Toast.Type"] = "success";
+                }
+                catch (KeyNotFoundException)
+                {
+                    TempData["Toast.Message"] = $"La note # {id} n'a pas été trouvée.";
+                    TempData["Toast.Type"] = "danger";
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (Exception)
+                {
+                    TempData["Toast.Message"] = "Erreur lors de la mise à jour.";
+                    TempData["Toast.Type"] = "danger";
+
+                    return View(requestNote);
+                }
+
                 return RedirectToAction(nameof(Edit));
             }
 

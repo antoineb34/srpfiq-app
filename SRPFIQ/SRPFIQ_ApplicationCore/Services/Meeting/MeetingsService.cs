@@ -29,7 +29,7 @@ namespace SRPFIQ_ApplicationCore.Services.Meeting
 
         public async Task<IEnumerable<MeetingsDTO>> GetAllByIdRequestAsync(int idRequest, List<string> roles)
         {
-            var filteredMeetings = await _repositoryCRUD.GetByConditionAsync(
+            var filteredMeetings = _repositoryCRUD.GetByCondition(
                 m => m.IdRequest == idRequest,
                 m => m.User,
                 m => m.User.UserRoles
@@ -46,7 +46,7 @@ namespace SRPFIQ_ApplicationCore.Services.Meeting
 
         public async Task<MeetingsStatsDTO> GetAllByIdRequestByRoleAsync(int idRequest, int role)
         {
-            var filteredMeetings = (await _repositoryCRUD.GetByConditionAsync(
+            var filteredMeetings = (_repositoryCRUD.GetByCondition(
                 m => m.IdRequest == idRequest,
                 m => m.User,
                 m => m.User.UserRoles

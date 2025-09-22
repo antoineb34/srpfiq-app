@@ -2,7 +2,8 @@
 @model SRPFIQ_MVC.Models.MaternalExperiences.MedicalNotesViewModel
 
 @{
-    ViewData["Title"] = "Intervention médicale # "+ @Model.ID;
+    var numMedicalNote = ViewBag.NumMedicalNote;
+    ViewData["Title"] = "Intervention médicale # " + numMedicalNote;
 }
 
 <div class="position-relative mb-5">
