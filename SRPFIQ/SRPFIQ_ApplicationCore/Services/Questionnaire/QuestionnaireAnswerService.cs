@@ -38,7 +38,7 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
 
         public async Task<QuestionnaireAnswersDTO> GetByIdRequestAsync(int idRequest)
         {
-            var filteredQuestionnaireAnswers = await _repositoryCRUD.GetByConditionAsync(m => m.IdRequest == idRequest);
+            var filteredQuestionnaireAnswers = _repositoryCRUD.GetByCondition(m => m.IdRequest == idRequest);
             var firstFilteredQuestionnaireAnswers = filteredQuestionnaireAnswers.FirstOrDefault(); ;
             return _mapper.Map<QuestionnaireAnswersDTO>(firstFilteredQuestionnaireAnswers);
         }

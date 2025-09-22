@@ -113,6 +113,24 @@ namespace SRPFIQ_MVC.Services.Requests
         {
             return await _apiClient.PutAsync<RequestViewModel, RequestViewModel>($"api/requests/ChangeStatusRequest/{id}", request);
         }
+
+        public void ResetSearch()
+        {
+            _httpContextAccessor.HttpContext.Session.Remove("requestStatus");
+
+            _httpContextAccessor.HttpContext.Session.Remove("FolioNumber");
+
+            _httpContextAccessor.HttpContext.Session.Remove("LastName");
+
+            _httpContextAccessor.HttpContext.Session.Remove("FirstName");
+
+            _httpContextAccessor.HttpContext.Session.Remove("evalStatus");
+
+            _httpContextAccessor.HttpContext.Session.Remove("UserId");
+
+            _httpContextAccessor.HttpContext.Session.Remove("MaternalExperiences");
+
+        }
     }
 }
 

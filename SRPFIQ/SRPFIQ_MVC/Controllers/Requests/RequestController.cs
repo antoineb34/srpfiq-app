@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.WebUtilities;
-using SRPFIQ_ApplicationCore.Entites;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Interfaces.Meeting;
 using SRPFIQ_MVC.Interfaces.Requests;
@@ -36,6 +35,8 @@ namespace SRPFIQ_MVC.Controllers
             HttpContext.Session.SetString("requestStatus", requestStatus);
             HttpContext.Session.SetString("sortBy", sortBy);
             HttpContext.Session.SetString("sortDirection", sortDirection);
+            HttpContext.Session.SetString("returnAction", "Index");
+
             string id = User?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
             var roles = User.Claims
@@ -52,6 +53,7 @@ namespace SRPFIQ_MVC.Controllers
         {
             HttpContext.Session.SetString("sortBy", sortBy);
             HttpContext.Session.SetString("sortDirection", sortDirection);
+            HttpContext.Session.SetString("returnAction", "Search");
 
             string requestStatus = string.IsNullOrEmpty(HttpContext.Session.GetString("requestStatus")) ? "default" : HttpContext.Session.GetString("requestStatus");
             
@@ -90,6 +92,13 @@ namespace SRPFIQ_MVC.Controllers
             return View(requests);
         }
 
+        [HttpPost]
+        public IActionResult ResetSearch()
+        {
+            _requestService.ResetSearch();
+            return RedirectToAction("Search");
+        }
+
         // GET: Request/Details/5
         public async Task<IActionResult> Details(int id)
         {
@@ -105,6 +114,10 @@ namespace SRPFIQ_MVC.Controllers
             ViewBag.QuestionnaireAnswer = await _questionnaireAnswerService.GetAllByIdRequestAsync(id);
             ViewBag.Users = await _userService.GetAllAsync();
             ViewBag.NbNotes = await _requestNoteService.GetNotesCountAsync(id, roles);
+            ViewBag.ReturnAction = HttpContext.Session.GetString("returnAction");
+            ViewBag.RequestStatus = HttpContext.Session.GetString("requestStatus");
+            ViewBag.SortBy = HttpContext.Session.GetString("sortBy");
+            ViewBag.SortDirection = HttpContext.Session.GetString("sortDirection");
 
             if (request == null) return NotFound();
             return View(request);
@@ -124,6 +137,7 @@ namespace SRPFIQ_MVC.Controllers
             if (!ModelState.IsValid) return View(request);
 
             await _requestService.CreateAsync(request);
+            
             return RedirectToAction(nameof(Index), new { mode="default", sortBy= "default", sortDirection="default" });
         }
 

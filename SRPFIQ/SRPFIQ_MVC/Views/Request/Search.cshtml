@@ -12,7 +12,7 @@
 
 @{
     var requestStatus = Context.Session.GetString("requestStatus");
-    var requestStatusTitre = requestStatus == "default" ? "en cours" : "clôturées";
+    var requestStatusTitre = requestStatus == "default" ? "en cours" : "clôturée";
     ViewData["Title"] = "Recherche d'une demande "+requestStatusTitre;
 
     var sortBy = Context.Session.GetString("sortBy");
@@ -41,6 +41,7 @@
     };
     var optionRequestStatus = new[]
     {
+        new { Value = "toutes", Text = "" },
         new { Value = "default", Text = "En cours" },
         new { Value = "terminees", Text = "Clôturé" },
     };
@@ -52,7 +53,14 @@
     .Where(c => c.Type == ClaimTypes.Role)
     .Select(c => c.Value)
     .ToList();
+
+    var colSpanTdSi0Retour = 4;
+    colSpanTdSi0Retour += roles.Intersect(new[] { "1", "2", "5" }).Any() ? 1 : 0;
+    colSpanTdSi0Retour += roles.Intersect(new[] { "1", "5" }).Any() ? 2 : 0;
+    colSpanTdSi0Retour += roles.Contains("3") ? 1 : 0;
+    colSpanTdSi0Retour += roles.Contains("5") ? 2 : 0;
 }
+
     <h1 class="mb-5">@ViewData["Title"]</h1>
 
     <form id="searchForm" class="p-3 mb-3" asp-action="Search" asp-route-sortBy="@sortBy" asp-route-sortDirection="@sortDirection" method="post">
@@ -165,7 +173,12 @@
         </div>
         <div class="row d-flex">
             <div class="row col-sm-4 align-items-center"></div>
-            <div class="row offset-sm-1 col-sm-3 align-items-center"></div>
+            <div class="row offset-sm-1 col-sm-3 align-items-center">
+                <label class="col-md-5"></label>
+                <div class="col-md-7">
+                    <input id="inputReinitialisation" type="submit" value="Réinitialiser" formaction="@Url.Action("ResetSearch")" class=" btn btn-danger w-100" />
+                </div>
+            </div>
             <div class="row offset-sm-1 col-sm-3 align-items-center">
                 <label class="col-md-5"></label>
                 <div class="col-md-7">
@@ -351,111 +364,142 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach (var item in Model.Items) {
-                    <tr>
-                        <td>
-                            @Html.DisplayFor(modelItem => item.ID)
-                        </td>
+                @if (Model.Items.Count() > 0)
+                {
+                    @foreach (var item in Model.Items) 
+                    {
+                        <tr>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.ID)
+                            </td>
           
-                        <td>
-                            @Html.DisplayFor(modelItem => item.FullName)
-                        </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.FullName)
+                            </td>
            
-                        <td>
-                            @Html.DisplayFor(modelItem => item.EstimatedDeliveryDate)
-                        </td>
-                    @if (roles.Contains("3"))
-                    {
-                        <td>
-                            @Html.DisplayFor(modelItem => item.NbChilds)
-                        </td>
-                    }
-                    @if (roles.Intersect(new[] { "1", "5" }).Any())
-                    {
-                       <td>
-                            @(item.LastMeeting?.ToString("yyyy-MM-dd"))
-                        </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.EstimatedDeliveryDate)
+                            </td>
+                            @if (roles.Contains("3"))
+                            {
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.NbChilds)
+                                </td>
+                            }
+                            @if (roles.Intersect(new[] { "1", "5" }).Any())
+                            {
+                               <td>
+                                    @(item.LastMeeting?.ToString("yyyy-MM-dd"))
+                                </td>
                 
-                        <td>
-                            @if (item.QuestionnaireAnswers.FirstOrDefault() == null)
-                            {
-                                <span>À faire</span>
-                            }
-                            else if (item.IdStatus == 2)
-                            {
-                                <span>Terminé </span>
-                            }
-                            else
-                            {
-                                <span>En cours</span>
-                            }
-                        </td>
-                    }
-                    @if (roles.Intersect(new[] { "1", "2", "4", "5" }).Any())
-                    {
-                        <td>
-                            @if (item.MaternalExperiences == null || !item.MaternalExperiences.Any())
-                            {
-                                <span>À faire</span>
-                            }
-                            else if (item.BirthDate != null)
-                            {
-                                <span>Terminé </span>
-                            }
-                            else
-                            {
-                                <span>En cours</span>
-                            }
-                        </td>
-                    }
-                    @if (roles.Contains("5"))
-                    {
-                        <td>
-                            @if(item.ClosedDate==null)
-                            {
-                                <span>En cours</span>
-                            }
-                            else
-                            {
-                                <span>Clôturé</span>
-                            }
-                        </td>
-                        <td>
-                            @{
-                                var sortedUsers = item.Users.OrderBy(u => u.LastName).ThenBy(u => u.FirstName).ToList();
-                            }
-                            @foreach(UserViewModel benevole in sortedUsers)
-                            {
-                                <div class="mb-2"> @(benevole.FirstName+' '+benevole.LastName) </div>
-                            }
-                        </td>
-                    }
-                        <td>
-                            <div class="row align-items-stretch">   
-                                <div class="col-md-4">
-                                    <form class="h-100" asp-action="Details" asp-route-id="@item.ID" method="get">
-                                        <button type="submit" class="btn btn-primary btn-sm">Consulter</button>
-                                    </form>
-                                </div>                            
-                                <div class="col-md-4">
-                                <form class="h-100" asp-controller="QuestionnaireAnswers" asp-action="Details" asp-route-idRequest="@item.ID" method="get">
-                                    <button type="submit" class="btn btn-secondary-light btn-sm">Rapport Évaluation</button>
-                                </form>
-                                </div>
-                                <div class="col-md-4">
-                                    @if (item.LastMeeting != null)
+                                <td>
+                                    @if (item.QuestionnaireAnswers.FirstOrDefault() == null)
                                     {
-                                        <form class="h-100" asp-controller="Meetings" asp-action="RapportTemps" asp-route-id="@item.ID" method="get">
-                                            <button type="submit" class="btn btn-secondary-alternative btn-sm">Rapport Temps</button>
-                                        </form>
+                                        <span>À faire</span>
                                     }
-                                </div>
-                            </div>
-                        </td>
-                    </tr>
+                                    else if (item.IdStatus == 2)
+                                    {
+                                        <span>Terminé </span>
+                                    }
+                                    else
+                                    {
+                                        <span>En cours</span>
+                                    }
+                                </td>
+                            }
+                            @if (roles.Intersect(new[] { "1", "2", "4", "5" }).Any())
+                            {
+                                <td>
+                                    @if (item.MaternalExperiences == null || !item.MaternalExperiences.Any())
+                                    {
+                                        <span>À faire</span>
+                                    }
+                                    else if (item.BirthDate != null)
+                                    {
+                                        <span>Terminé </span>
+                                    }
+                                    else
+                                    {
+                                        <span>En cours</span>
+                                    }
+                                </td>
+                            }
+                            @if (roles.Contains("5"))
+                            {
+                                <td>
+                                    @if(item.ClosedDate==null)
+                                    {
+                                        <span>En cours</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Clôturé</span>
+                                    }
+                                </td>
+                                <td>
+                                    @{
+                                        var sortedUsers = item.Users.OrderBy(u => u.LastName).ThenBy(u => u.FirstName).ToList();
+                                    }
+                                    @foreach(UserViewModel benevole in sortedUsers)
+                                    {
+                                        <div class="mb-2"> @(benevole.FirstName+' '+benevole.LastName) </div>
+                                    }
+                                </td>
+                            }
+                                <td>
+                                    <div class="row align-items-stretch">   
+                                        <div class="col-md-4">
+                                            <a asp-action="Details" asp-route-id="@item.ID" class="btn btn-primary btn-sm h-100 d-flex align-items-center justify-content-center">
+                                                Consulter
+                                            </a>
+                                        </div>                            
+                                        <div class="col-md-4">
+                                            <a asp-controller="QuestionnaireAnswers" asp-action="Details" asp-route-idRequest="@item.ID" class="btn btn-secondary-light btn-sm h-100 d-flex align-items-center justify-content-center">
+                                                Rapport Évaluation
+                                            </a>
+                                        </div>
+                                        <div class="col-md-4">
+                                            @if (item.LastMeeting != null)
+                                            {
+                                                <a asp-controller="Meetings" asp-action="RapportTemps" asp-route-id="@item.ID" class="btn btn-secondary-alternative btn-sm h-100 d-flex align-items-center justify-content-center">
+                                                    Rapport Temps
+                                                </a>
+                                            }
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                }
+                else
+                {
+                <tr>
+                    <td colspan="@colSpanTdSi0Retour">Aucune demande n'a été trouvée</td>
+                </tr>
                 }
             </tbody>
         </table>
+
+        @if (Model.TotalPages > 1)
+        {
+            <div class="text-end">
+                <div style="margin-top:10px;">
+                    <span>Page @Model.CurrentPage / @Model.TotalPages</span>
+                </div>
+
+                <div style="margin-top:5px;">
+                    @if (Model.HasPreviousPage)
+                    {
+                        <a href="?start=@((Model.CurrentPage - 2) * Model.Limit)&limit=@Model.Limit">Précédent</a>
+                    }
+
+                    @if (Model.HasNextPage)
+                    {
+                        <a href="?start=@(Model.CurrentPage* Model.Limit)&limit=@Model.Limit">Suivant</a>
+                    }
+                </div>
+            </div>
+        }
     <!-- #endregion -->
 @section Scripts {
     @{

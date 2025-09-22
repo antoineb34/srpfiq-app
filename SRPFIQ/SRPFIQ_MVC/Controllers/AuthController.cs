@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json.Linq;
+using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Models.Users;
 using System.IdentityModel.Tokens.Jwt;
@@ -15,9 +16,31 @@ namespace SRPFIQ_MVC.Controllers
         [HttpGet]
         public IActionResult Login()
         {
+            var roles = User.Claims
+                .Where(c => c.Type == ClaimTypes.Role)
+                .Select(c => c.Value)
+                .ToList();
+
+            bool mustChangePassword = User.Claims.Any(c => c.Type == "MustChangePassword" && c.Value == "True");
+
             if (User.Identity?.IsAuthenticated == true)
             {
-                return RedirectToAction("Index", "Request");
+                if(!mustChangePassword)
+                {
+                    if (roles.Contains("5"))
+                    {
+                        return RedirectToAction("Search", "Request");
+                    }
+                    else
+                    {
+                        return RedirectToAction("Index", "Request");
+                    }
+                }
+                else
+                {
+                    //mettre chemin vers page changement mot de passe
+                    return RedirectToAction("Index", "Request");
+                }
             }
 
             return View();
@@ -26,6 +49,8 @@ namespace SRPFIQ_MVC.Controllers
         [HttpPost]
         public async Task<IActionResult> Login(UserLoginViewModel model)
         {
+            bool mustChangePassword = User.Claims.Any(c => c.Type == "MustChangePassword" && c.Value == "True");
+
             if (!ModelState.IsValid)
                 return View(model);
 
@@ -53,12 +78,20 @@ namespace SRPFIQ_MVC.Controllers
                 .Select(c => c.Value)
                 .ToList();
 
-            if (roles.Contains("5"))
+            if (!mustChangePassword)
             {
-                return RedirectToAction("Search", "Request");
+                if (roles.Contains("5"))
+                {
+                    return RedirectToAction("Search", "Request");
+                }
+                else
+                {
+                    return RedirectToAction("Index", "Request");
+                }
             }
             else
             {
+                //mettre chemin vers page changement mot de passe
                 return RedirectToAction("Index", "Request");
             }
         }

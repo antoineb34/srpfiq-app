@@ -79,9 +79,9 @@ namespace SRPFIQ_Infrastructure.Repositories
             return _context.Set<T>();
         }
 
-        public Task<IQueryable<T>> GetByConditionAsync(Expression<Func<T, bool>> predicate, params Expression<Func<T, object>>[] includes)
+        public IQueryable<T> GetByCondition(Expression<Func<T, bool>> predicate, params Expression<Func<T, object>>[] includes)
         {
-            IQueryable<T> query = _dbSet.AsQueryable();
+            IQueryable<T> query = _dbSet;
 
             if (includes != null && includes.Length > 0)
             {
@@ -89,9 +89,14 @@ namespace SRPFIQ_Infrastructure.Repositories
                 {
                     query = query.Include(include);
                 }
+
+                if (includes.Length > 1)
+                {
+                    query = query.AsSplitQuery();
+                }
             }
 
-            return Task.FromResult(query.Where(predicate));
+            return query.Where(predicate);
         }
 
         public async Task<List<T>> ListAsync(CancellationToken ct = default)

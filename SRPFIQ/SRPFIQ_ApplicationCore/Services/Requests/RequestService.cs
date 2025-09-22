@@ -44,8 +44,8 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
         public async Task<PaginatedResponse<RequestDTO>> GetAllAsync(string requestStatus, string sortBy, string sortDirection, string id, List<string> roles, int start, int limit)
         {
             int userId = Int32.Parse(id);
-           
-            var query = await _repositoryCRUD.GetByConditionAsync(
+
+            var query = _repositoryCRUD.GetByCondition(
                 r => r.Users.Any(u => u.ID == userId),
                 r => r.MaternalExperiences,
                 r => r.QuestionnaireAnswers,
@@ -58,12 +58,12 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
                 DateTime seuil = DateTime.Now.AddMonths(-3);
                 query = query.Where(r => r.ClosedDate != null && r.ClosedDate >= seuil);
             }
-            else
+            else if(requestStatus == "default")
             {
                 query = query.Where(r => r.ClosedDate == null);
             }
 
-            // 🔃 Tri dynamique côté SQL
+            // Tri dynamique côté SQL
             if (!string.IsNullOrEmpty(sortBy) && sortBy != "default" && sortBy != "LastMeeting")
             {
                 query = TrierQuery(query, sortDirection, sortBy);
@@ -87,7 +87,7 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
 
         public async Task<PaginatedResponse<RequestDTO>> GetSearchAsync(string sortBy, string sortDirection, int start, int limit, Dictionary<string, string> search)
         {
-            var query = await _repositoryCRUD.GetByConditionAsync(
+            var query = _repositoryCRUD.GetByCondition(
                r => true,
                r => r.Users,
                r => r.MaternalExperiences,
@@ -101,6 +101,10 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
             if (!string.IsNullOrEmpty(sortBy) && sortBy != "default" && sortBy != "LastMeeting")
             {
                 query = TrierQuery(query, sortDirection, sortBy);
+            }
+            else if(sortBy == "default")
+            {
+                query = query.OrderBy(r => r.ID);
             }
 
             var baseQuery = query
@@ -162,7 +166,7 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
                             DateTime seuil = DateTime.Now.AddMonths(-3);
                             query = query.Where(r => r.ClosedDate != null && r.ClosedDate >= seuil);
                         }
-                        else
+                        else if(value == "default")
                         {
                             query = query.Where(r => r.ClosedDate == null);
                         }
@@ -275,7 +279,15 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
         {
             
             List<RequestDTO> pagedItems;
-            if (sortBy != "LastMeeting")
+            if (sortBy == "default" )
+            {
+                pagedItems = await baseQuery
+                    .OrderBy(r => r.ID)
+                    .Skip(start)
+                    .Take(limit)
+                    .ToListAsync();
+            }
+            else if(sortBy != "LastMeeting")
             {
                 pagedItems = await baseQuery
                     .Skip(start)
