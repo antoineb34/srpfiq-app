@@ -13,41 +13,51 @@
     <thead>
         <tr>
             <th>
-                @Html.DisplayNameFor(model => model.ID)
-            </th>
-            <th>
                 @Html.DisplayNameFor(model => model.Name)
             </th>
             <th>
-                @Html.DisplayNameFor(model => model.Active)
+                @Html.DisplayNameFor(model => model.CreatedDate)
             </th>
             <th>
-                @Html.DisplayNameFor(model => model.CreatedDate)
+                @Html.DisplayNameFor(model => model.Active)
             </th>
             <th></th>
         </tr>
     </thead>
     <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.ID)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Name)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Active)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.CreatedDate)
-            </td>
-            <td>
-                @Html.ActionLink("Edit", "Edit", new { /* id=item.PrimaryKey */ }) |
-                @Html.ActionLink("Details", "Details", new { /* id=item.PrimaryKey */ }) |
-                @Html.ActionLink("Delete", "Delete", new { /* id=item.PrimaryKey */ })
-            </td>
-        </tr>
-}
+        @foreach (var item in Model) 
+        {
+            <tr>
+                <td>
+                    @Html.DisplayFor(modelItem => item.Name)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.CreatedDate)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.Active)
+                </td>
+                <td>
+                    @if (!item.Active)
+                    {
+                        <a asp-action="Details" asp-route-id="@item.ID" class="btn btn-danger btn-sm h-100 d-flex align-items-center justify-content-center">
+                            Retirer
+                        </a>
+                    }
+                    else if(item.Active)
+                    {
+                        <a asp-action="Desactiver" asp-route-id="@item.ID" class="btn btn-secondary-alternative btn-sm h-100 d-flex align-items-center justify-content-center">
+                            Désactiver
+                        </a>
+                    }
+                    else
+                    {
+                        <a asp-action="Activer" asp-route-id="@item.ID" class="btn btn-primary-light btn-sm h-100 d-flex align-items-center justify-content-center">
+                            Activer
+                        </a>
+                    }
+                </td>
+            </tr>
+        }
     </tbody>
 </table>

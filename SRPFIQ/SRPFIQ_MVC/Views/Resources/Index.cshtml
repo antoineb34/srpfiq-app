@@ -4,10 +4,10 @@
     ViewData["Title"] = "Ressources";
 }
 
-<h1>@ViewData["Title"]</h1>
+<h1 class="text-center mb-5">@ViewData["Title"]</h1>
 
-<div class="d-flex justify-content-end mb-3">
-    <a asp-action="Create" class="btn btn-primary">
+<div class="d-flex justify-content-end">
+    <a asp-action="Create" class="btn btn-primary mb-3">
         <i class="fa fa-plus"></i>
         Créer une nouvelle ressource
     </a>
@@ -16,13 +16,13 @@
 <table style="width:100%; border-collapse:collapse; text-align:left;">
     <thead>
         <tr style="background-color:#f2f2f2; font-weight:bold;">
-            <th style="border:1px solid #ccc; padding:6px;">Nom</th>
-            <th style="border:1px solid #ccc; padding:6px;">Service</th>
-            <th style="border:1px solid #ccc; padding:6px;"># de téléphone</th>
-            <th style="border:1px solid #ccc; padding:6px;">Quartier</th>
-            <th style="border:1px solid #ccc; padding:6px;">Adresse</th>
-            <th style="border:1px solid #ccc; padding:6px;">Autobus</th>
-            <th style="border:1px solid #ccc; padding:6px;"></th>
+            <th>Nom</th>
+            <th>Service</th>
+            <th># de téléphone</th>
+            <th>Quartier</th>
+            <th>Adresse</th>
+            <th>Autobus</th>
+            <th></th>
         </tr>
     </thead>
 
@@ -30,8 +30,8 @@
         @foreach (var item in Model.Items)
         {
             <tr>
-                <td style="border:1px solid #ccc; padding:6px;">@item.Name</td>
-                <td style="border:1px solid #ccc; padding:6px;">
+                <td>@item.Name</td>
+                <td>
                     @if (item.ResourceCategories != null && item.ResourceCategories.Any())
                     {
                         @string.Join(", ", item.ResourceCategories.Select(c => c.Name))
@@ -41,10 +41,10 @@
                         <span>Aucun</span>
                     }
                 </td>
-                <td style="border:1px solid #ccc; padding:6px;">@item.PhoneNumber</td>
-                <td style="border:1px solid #ccc; padding:6px;">@item.City?.Name</td>
-                <td style="border:1px solid #ccc; padding:6px;">@item.Address</td>
-                <td style="border:1px solid #ccc; padding:6px;">
+                <td>@item.PhoneNumber</td>
+                <td>@item.City?.Name</td>
+                <td>@item.Address</td>
+                <td>
                     @if (!string.IsNullOrWhiteSpace(item.BusNearby))
                     {
                         foreach (var bus in item.BusNearby.Split(';', StringSplitOptions.RemoveEmptyEntries))
