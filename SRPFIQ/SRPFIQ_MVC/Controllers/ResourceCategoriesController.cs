@@ -8,9 +8,9 @@ namespace SRPFIQ_MVC.Controllers
 {
     public class ResourceCategoriesController : Controller
     {
-        private readonly IResourcesService _resourcesService;
+        private readonly IResourceCategoriesService _resourcesService;
 
-        public ResourceCategoriesController(IResourcesService resourcesService)
+        public ResourceCategoriesController(IResourceCategoriesService resourcesService)
         {
             _resourcesService = resourcesService ?? throw new ArgumentNullException(nameof(resourcesService));
         }
@@ -18,12 +18,12 @@ namespace SRPFIQ_MVC.Controllers
         // GET: Resources
         public async Task<IActionResult> Index()
         {
-            var resources = await _resourcesService.GetAllCategoriesAsync();
+            var resources = await _resourcesService.GetAllAsync();
             return View(resources);
         }
 
         [HttpPost]
-        public async Task<IActionResult> Create(ResourceCreateViewModel model)
+        public async Task<IActionResult> Create(ResourceCategoriesViewModel model)
         {
             if (!ModelState.IsValid)
                 return RedirectToAction("Index");

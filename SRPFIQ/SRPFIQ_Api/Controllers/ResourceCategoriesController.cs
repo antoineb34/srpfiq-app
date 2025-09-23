@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using SRPFIQ_ApplicationCore.DTO.Resources;
 using SRPFIQ_ApplicationCore.Entites;
+using SRPFIQ_ApplicationCore.Interfaces;
 using SRPFIQ_Infrastructure.Data;
 
 namespace SRPFIQ_API.Controllers
@@ -10,27 +11,30 @@ namespace SRPFIQ_API.Controllers
     [ApiController]
     public class ResourceCategoriesController : ControllerBase
     {
-        private readonly SRPFIQContext _context;
+        private readonly IResourceCategoriesService _resourceCategoriesService;
 
-        public ResourceCategoriesController(SRPFIQContext context)
+        public ResourceCategoriesController(IResourceCategoriesService resourceCategories)
         {
-            _context = context;
+            _resourceCategoriesService = resourceCategories;
         }
 
         [HttpGet]
         public async Task<ActionResult<IEnumerable<ResourceCategoriesDTO>>> GetAll()
         {
-            var categories = await _context.ResourceCategories
-                .Select(c => new ResourceCategoriesDTO
-                {
-                    ID = c.ID,
-                    Name = c.Name,
-                    Active = c.Active,
-                    CreatedDate = c.CreatedDate
-                })
-                .ToListAsync();
-
+            var categories = await _resourceCategoriesService.GetAllAsync();
             return Ok(categories);
+        }
+
+        // POST: api/Resources
+        [HttpPost]
+        public async Task<ActionResult<ResourceCategoriesDTO>> Create([FromBody] ResourceCategoriesDTO resourceCategoriesDto)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
+            var createdResource = await _resourceCategoriesService.CreateAsync(resourceCategoriesDto);
+
+            return CreatedAtAction(nameof(Index), new { id = createdResource.ID }, createdResource);
         }
     }
 }
