@@ -35,93 +35,82 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
 
         public async Task<List<QuestionWithOptionsDTO>> GetQuestionnaireForUserRequestAsync(int questionnaireId, int requestId, int userId)
         {
-            // Récupérer toutes les questions du questionnaire
-            var questions = await _questionsRepository.GetByConditionAsync(q => q.IdQuestionnaire == questionnaireId);
-
             var result = new List<QuestionWithOptionsDTO>();
 
-            foreach (var question in questions)
+            try
             {
-                var questionDto = new QuestionWithOptionsDTO
-                {
-                    IdQuestion = question.ID,
-                    Titre = question.Title,
-                    Instructions = question.Instructions,
-                    IdMainDataSource = question.IdMainDataSource,
-                    Options = new List<OptionDTO>()
-                };
+                // 1. Récupérer toutes les questions
+                var questions = await _questionsRepository.GetByConditionAsync(q => q.IdQuestionnaire == questionnaireId);
+                var questionsList = questions.ToList(); // Matérialiser la liste
 
-                // Récupérer les options si IdMainDataSource existe
-                if (question.IdMainDataSource.HasValue)
-                {
-                    var options = await _dataSourceOptionsRepository.GetByConditionAsync(
-                        dso => dso.IdQuestionnaireDataSource == question.IdMainDataSource.Value);
+                if (!questionsList.Any())
+                    return result;
 
-                    questionDto.Options = options.Select(option => new OptionDTO
-                    {
-                        Id = option.ID,
-                        DisplayText = option.DisplayText,
-                        Value = option.DisplayText 
-                    }).ToList();
-                }
-
-                // Récupérer la réponse existante si elle existe
+                // 2. Récupérer toutes les réponses existantes
                 var existingAnswers = await _answersRepository.GetByConditionAsync(
                     qa => qa.IdQuestionnaire == questionnaireId &&
                           qa.IdRequest == requestId &&
                           qa.IdUser == userId);
+                var answersList = existingAnswers.ToList(); // Matérialiser la liste
 
-                var existingAnswer = existingAnswers.FirstOrDefault();
-                //questionDto.ExistingAnswer = existingAnswer?.IdStatus;
+                // 3. Récupérer tous les DataSource IDs uniques
+                var dataSourceIds = questionsList
+                    .Where(q => q.IdMainDataSource.HasValue)
+                    .Select(q => q.IdMainDataSource.Value)
+                    .Distinct()
+                    .ToList();
 
-                result.Add(questionDto);
-            }
+                // 4. Récupérer toutes les options nécessaires
+                Dictionary<int, List<QuestionnaireDataSourceOptions>> optionsByDataSource = new Dictionary<int, List<QuestionnaireDataSourceOptions>>();
 
-            return result;
-        }
-
-        public async Task<bool> SaveAnswersAsync(QuestionnaireAnswersSubmissionDTO submission)
-        {
-            try
-            {
-                foreach (var answer in submission.Answers)
+                if (dataSourceIds.Any())
                 {
-                    // Vérifier si une réponse existe déjà
-                    var existingAnswers = await _answersRepository.GetByConditionAsync(
-                        qa => qa.IdQuestionnaire == submission.QuestionnaireId &&
-                              qa.IdRequest == submission.RequestId &&
-                              qa.IdUser == submission.UserId);
-
-                    var existingAnswer = existingAnswers.FirstOrDefault();
-
-                    if (existingAnswer != null)
+                    foreach (var dataSourceId in dataSourceIds)
                     {
-                        // Mettre à jour la réponse existante
-                        //existingAnswer.Answer = answer.AnswerValue;
-                        existingAnswer.LastModifiedDate = DateTime.Now;
-                        await _answersRepository.UpdateAsync(existingAnswer);
-                    }
-                    else
-                    {
-                        // Créer une nouvelle réponse
-                        var newAnswer = new QuestionnaireAnswers
-                        {
-                            IdQuestionnaire = submission.QuestionnaireId,
-                            IdRequest = submission.RequestId,
-                            IdUser = submission.UserId,
-                            //Answer = answer.AnswerValue,
-                            LastModifiedDate = DateTime.Now
-                        };
-                        await _answersRepository.AddAsync(newAnswer);
+                        var options = await _dataSourceOptionsRepository.GetByConditionAsync(
+                            dso => dso.IdQuestionnaireDataSource == dataSourceId);
+                        optionsByDataSource[dataSourceId] = options.ToList();
                     }
                 }
 
-                await _answersRepository.SaveChangesAsync();
-                return true;
+                // 5. Construire le résultat
+                foreach (var question in questionsList)
+                {
+                    var questionDto = new QuestionWithOptionsDTO
+                    {
+                        IdQuestion = question.ID,
+                        Titre = question.Title,
+                        Instructions = question.Instructions,
+                        IdMainDataSource = question.IdMainDataSource,
+                        Options = new List<OptionDTO>()
+                    };
+
+                    // Ajouter les options
+                    if (question.IdMainDataSource.HasValue &&
+                        optionsByDataSource.ContainsKey(question.IdMainDataSource.Value))
+                    {
+                        questionDto.Options = optionsByDataSource[question.IdMainDataSource.Value]
+                            .Select(option => new OptionDTO
+                            {
+                                Id = option.ID,
+                                DisplayText = option.DisplayText,
+                                Value = option.DisplayText
+                            }).ToList();
+                    }
+
+                    // Ajouter la réponse existante
+                    var existingAnswer = answersList.FirstOrDefault(ea => ea.IdQuestionnaire == question.ID);
+                    //questionDto.ExistingAnswer = existingAnswer?.Answer;
+
+                    result.Add(questionDto);
+                }
+
+                return result;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                return false;
+                // Log l'exception complète
+                throw new Exception($"Erreur dans GetQuestionnaireForUserRequestAsync: {ex.Message}", ex);
             }
         }
     }

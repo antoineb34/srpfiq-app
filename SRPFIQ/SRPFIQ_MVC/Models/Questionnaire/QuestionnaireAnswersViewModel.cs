@@ -1,4 +1,5 @@
-﻿using System.ComponentModel;
+﻿using SRPFIQ_ApplicationCore.DTO.Questionnaire;
+using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -23,7 +24,7 @@ namespace SRPFIQ_MVC.Models.Questionnaire
         public DateTime LastModifiedDate { get; set; }
 
         [ForeignKey(nameof(IdQuestionnaire))]
-        public Questionnaires Questionnaires { get; set; }
+        public QuestionnaireDTO Questionnaires { get; set; }
 
         [ForeignKey(nameof(IdRequest))]
         public object Requests { get; set; } = null!; // Placeholder until Request model is ready

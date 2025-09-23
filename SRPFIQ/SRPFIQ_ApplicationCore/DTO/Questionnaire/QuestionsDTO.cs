@@ -26,5 +26,7 @@ namespace SRPFIQ_ApplicationCore.DTO.Questionnaire
 
         // Pour contrôler si on peut supprimer
         public bool PeutEtreSupprime { get; set; }
+        public List<QuestionnaireDataSourceOptions> Options { get; set; } = new();
+
     }
 }

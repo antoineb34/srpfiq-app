@@ -3,17 +3,18 @@ using Microsoft.AspNetCore.Mvc;
 using SRPFIQ_MVC.Models.Questionnaire;
 using SRPFIQ_MVC.Interfaces;
 
-using System;
-using SRPFIQ_ApplicationCore.DTO.Questionnaire;
-
 namespace SRPFIQ_MVC.Controllers
 {
     public class QuestionnairesController : Controller
     {
         private readonly IQuestionnaireService _questionnaireService;
-        public QuestionnairesController(IQuestionnaireService service)
+        private readonly IQuestionDisplayService _questionDisplayService;
+        private readonly IQuestionnaireDataSource _questionnaireDataSource;
+        public QuestionnairesController(IQuestionnaireService service, IQuestionDisplayService questionDisplayService, IQuestionnaireDataSource questionnaireDataSource)
         {
             _questionnaireService = service;
+            _questionDisplayService = questionDisplayService;
+            _questionnaireDataSource = questionnaireDataSource;
         }
         // GET: QuestionnairesController
         public async Task<IActionResult> Index()
@@ -30,7 +31,7 @@ namespace SRPFIQ_MVC.Controllers
         // POST: Questionnaires/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Questionnaires dto)
+        public async Task<IActionResult> Create(Models.Questionnaire.Questionnaires dto)
         {
             if (!ModelState.IsValid)
             {
@@ -73,11 +74,19 @@ namespace SRPFIQ_MVC.Controllers
 
             return RedirectToAction(nameof(Index));
         }
+        public async Task<IActionResult> Remplir()
+        {
+            var questions = await _questionnaireService.GetActiveWithQuestionsAsync();
+            if (questions == null)
+                return NotFound("Aucun questionnaire actif.");
+            // Boucle sur les questions qui ont un IdMainDataSource
+            foreach (var question in questions.Questions.Where(q => q.IdMainDataSource.HasValue))
+            {
+                question.Options = await _questionnaireDataSource
+                                       .GetOptionsByDataSourceIdAsync(question.IdMainDataSource.Value);
+            }
 
-        //public async Task<IActionResult> Remplir(int requestId, int page = 1)
-        //{
-        //    var viewModel = await _questionnaireService.GetQuestionnairePageAsync(requestId, page);
-        //    return View(viewModel);
-        //}
+            return View(questions);
+        }
     }
 }

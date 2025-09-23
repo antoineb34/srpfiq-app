@@ -36,7 +36,7 @@ namespace SRPFIQ_MVC.Services
         }
         public async Task<QuestionnaireAnswersViewModel?> GetByIdAsync(int id)
         {
-            return await _apiClient.GetAsync<QuestionnaireAnswersViewModel>($"api/QuestionnaireAnswers/{id}");
+            return await _apiClient.GetAsync<QuestionnaireAnswersViewModel>($"api/QuestionnaireAnswer/{id}");
         }
 
         public async Task<QuestionnaireAnswersViewModel> UpdateAsync(int id, QuestionnaireAnswersViewModel questionnaire)

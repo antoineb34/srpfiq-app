@@ -1,113 +1,220 @@
-﻿@* @model SRPFIQ_MVC.Models.Questionnaire.QuestionnaireViewModel
+﻿@using SRPFIQ_ApplicationCore.DTO.Questionnaire
+@using SRPFIQ_ApplicationCore.Entites
+@model QuestionnaireDTO
+
 @{
-    ViewData["Title"] = "Évaluation pour demande";
+    ViewData["Title"] = "Évaluation pour demande # " + Model?.ID;
 }
-<h1>Évaluation pour demande</h1>
-    <form asp-action="Évaluation pour demande" method="post">
-        <input type="hidden" asp-for="IdRequest" />
-        <input type="hidden" asp-for="PageNumber" />
 
-        @foreach (var question in Model.Questions)
-        {
-            <p>Type: @question.IdMainDataType</p>
-            <p>Options count: @question.Options?.Count()</p>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Évaluation pour demande # @Model?.ID</h1>
+</div>
 
-            <div class="question-block">
-                <label><strong>@question.Title</strong></label>
+<form asp-action="Remplir" method="post">
+    @foreach (var question in Model.Questions ?? Enumerable.Empty<QuestionsDTO>())
+    {
+        <div class="question-block mb-4 pb-3 border-bottom">
+            <h4>@question.Title</h4>
+            @if (question.IdMainDataType != MainDataType.MultiSelectList
+           && question.IdMainDataType != MainDataType.CompositeTable
+           && question.IdMainDataType != MainDataType.MultiTextFieldInt)
+            {
                 <p>@question.Instructions</p>
+            }
+            @{
+                // sécurité : liste d'options (vide si null)
+                var opts = question.Options;
+            }
 
-                @if (question.IdMainDataType == 2) // Radio bouton
+            @* Si IdMainDataType est nullable, on vérifie HasValue *@
+            @if (question.IdMainDataType.HasValue)
+            {
+                switch (question.IdMainDataType)
                 {
-                    foreach (var opt in question.Options)
-                    {
-                        <label>
-                            <input type="radio" name="Answers[@question.ID]" value="@opt.DisplayText"
-                            @(Model.Answers.ContainsKey(question.ID) && Model.Answers[question.ID] == opt.DisplayText ? "checked" : "") />
-                            @opt.DisplayText
-                        </label>
-                    }
-                }
-                else if (question.IdMainDataType == 3) // Checkbox
-                {
-                    foreach (var opt in question.Options)
-                    {
-                        <label>
-                            <input type="checkbox" name="Answers[@question.ID]" value="@opt.DisplayText" />
-                            @opt.DisplayText
-                        </label>
-                    }
-                }
-                else if (question.IdMainDataType == 6) 
-                {
-                    foreach (var opt in question.Options)
-                    {
-                        <table>
+                    case MainDataType.TextField: // TextField
+                        <div class="mb-2">
+                            <input type="text"
+                                   class="form-control"
+                                   id="q@question.ID"
+                                   name="Answers[@question.ID]"
+                                   placeholder="Votre réponse" />
+                        </div>
+                        break;
+
+                    case MainDataType.RadioButton: // RadioButton
+                        <fieldset>
+                            @foreach (var opt in opts)
+                            {
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input"
+                                           type="radio"
+                                           name="Answers[@question.ID]"
+                                           id="q@question.ID-opt@opt.ID"
+                                           value="@opt.DisplayText" />
+                                    <label class="form-check-label" for="q@question.ID-opt@opt.ID">
+                                        @opt.DisplayText
+                                    </label>
+                                </div>
+                            }
+                        </fieldset>
+                        break;
+
+                    case MainDataType.CheckBox: // CheckBox (plusieurs choix)
+                        <fieldset>
+                            @foreach (var opt in opts)
+                            {
+                                <div class="form-check">
+                                    <input class="form-check-input"
+                                           type="checkbox"
+                                           name="Answers[@question.ID][]"
+                                           id="q@question.ID-opt@opt.ID"
+                                           value="@opt.DisplayText" />
+                                    <label class="form-check-label" for="q@question.ID-opt@opt.ID">
+                                        @opt.DisplayText
+                                    </label>
+                                </div>
+                            }
+                        </fieldset>
+                        break;
+
+                    case MainDataType.DropdownList: // DropdownList (sélection simple)
+                        <div class="mb-2">
+                            <select class="form-select" name="Answers[@question.ID]" id="q@question.ID">
+                                <option value="">-- Sélectionner --</option>
+                                @foreach (var opt in opts)
+                                {
+                                    <option value="@opt.DisplayText">@opt.DisplayText</option>
+                                }
+                            </select>
+                        </div>
+                        break;
+
+                    case MainDataType.MultiSelectList: // MultiSelectList (sélection multiple)
+                        <div class="multi-select-dropdown mb-3">
+                            <div class="dropdown d-inline-block me-2">
+                                <button class="btn btn-outline-secondary dropdown-toggle" type="button"
+                                        id="dropdownMenuButton_@question.ID" data-bs-toggle="dropdown" aria-expanded="false">
+                                    Sélectionner des thèmes
+                                </button>
+                                <ul class="dropdown-menu p-2" aria-labelledby="dropdownMenuButton_@question.ID" style="max-height:200px; overflow-y:auto;">
+                                    @foreach (var opt in question.Options)
+                                    {
+                                        <li>
+                                            <label class="dropdown-item">
+                                                <input type="checkbox" class="form-check-input me-2"
+                                                       value="@opt.DisplayText"
+                                                       data-questionid="@question.ID" />
+                                                @opt.DisplayText
+                                            </label>
+                                        </li>
+                                    }
+                                </ul>
+                            </div>
+
+                            <!-- Bouton + pour ajouter dans le tableau -->
+                            <button type="button" class="btn btn-success" onclick="addSelected('@question.ID')">+</button>
+
+                            <!-- Tableau des sélections -->
+                            <table id="selectedTable_@question.ID">
+                                <thead>
+                                    <tr>
+                                        <th>Thèmes</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Lignes ajoutées dynamiquement -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        break;
+
+                    case MainDataType.CompositeTable: // CompositeTable
+                        @* Dropdown pour sélectionner un besoin *@
+                        <div class="input-group mb-2" style="max-width: 500px;">
+                            <select id="compositeSelect_@question.ID" class="form-select">
+                                <option value="">-- Sélectionnez un besoin --</option>
+                                @foreach (var opt in question.Options)
+                                {
+                                    <option value="@opt.DisplayText">@opt.DisplayText</option>
+                                }
+                            </select>
+                            <button type="button" class="btn btn-success" onclick="addCompositeRow('@question.ID')">+</button>
+                        </div>
+                        <table id="compositeTable_@question.ID">
                             <thead>
-                                <tr><th>Besoin</th><th>Nommé</th><th>Comblé</th></tr>
+                                <tr>
+                                    <th>Besoin</th>
+                                    <th>Nommé</th>
+                                    <th>Comblé</th>
+                                    <th>Actions</th>
+                                </tr>
                             </thead>
                             <tbody>
-                                <tr>
-                                    <td>value="@opt.DisplayText"</td>
-                                    <td><input type="checkbox" name="Answers[@question.ID]" value="@opt.DisplayText" /></td>
-                                    <td><input type="checkbox" name="BesoinsCombles" value="Isolement" /></td>
-                                </tr>
+                                @foreach (var opt in opts)
+                                {
+                                    <tr>
+                                        <td>@opt.DisplayText</td>
+                                        <td class="text-center">
+                                            <input type="checkbox"
+                                                   name="Answers[@question.ID].Nomme[]"
+                                                   value="@opt.DisplayText"
+                                                   id="q@question.ID-nom@opt.ID" />
+                                        </td>
+                                        <td class="text-center">
+                                            <input type="checkbox"
+                                                   name="Answers[@question.ID].Comble[]"
+                                                   value="@opt.DisplayText"
+                                                   id="q@question.ID-com@opt.ID" />
+                                        </td>
+                                        <td> <button>Retirer</button></td> <!-- Ceci est une simulation -->
+                                    </tr>
+                                }
                             </tbody>
                         </table>
-                    
-                    }
+                        break;
+
+                    case MainDataType.MultiTextFieldInt: // MultiTextFieldInt (plusieurs champs numériques)
+                        <div class="multi-textfield-int mb-3">
+                            <div class="input-group mb-2" style="max-width: 400px;">
+                                <input type="text" class="form-control" id="inputField_@question.ID" placeholder="Ajouter un besoin..." />
+                                <button type="button" class="btn btn-success" onclick="addNeed('@question.ID')">+</button>
+                            </div>
+
+                            <!-- Tableau des besoins -->
+                            <table id="needsTable_@question.ID">
+                                <thead>
+                                    <tr>
+                                        <th>Besoins</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Lignes ajoutées dynamiquement -->
+                                </tbody>
+                            </table>
+                        </div>
+                        break;
+
+                    default:
+                        <p class="text-muted">Type de question non géré.</p>
+                        break;
                 }
-            </div>
-        }
-        @if (Model.PageNumber == 1)
-        {
-            <hr />
-            <h3>Besoins de la maman</h3>
-            <table>
-                <thead>
-                    <tr><th>Besoin</th><th>Nommé</th><th>Comblé</th></tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>Isolement</td>
-                        <td><input type="checkbox" name="BesoinsNommes" value="Isolement" /></td>
-                        <td><input type="checkbox" name="BesoinsCombles" value="Isolement" /></td>
-                    </tr>
-                    <tr>
-                        <td>Droits</td>
-                        <td><input type="checkbox" name="BesoinsNommes" value="Droits" /></td>
-                        <td><input type="checkbox" name="BesoinsCombles" value="Droits" /></td>
-                    </tr>
-                </tbody>
-            </table>
-
-            <h3>Besoins hors mandat</h3>
-            <select name="BesoinsHorsMandat" multiple>
-                <option value="Visite de friperies">Visite de friperies</option>
-                <option value="Aide à l’épicerie">Aide à l’épicerie</option>
-            </select>
-
-            <h3>Thèmes abordés</h3>
-            <select name="ThemesAbordes" multiple>
-                <option value="Droits de la famille">Droits de la famille</option>
-            </select>
-        }
-
-    
-
-        <div class="navigation-buttons offset-10">
-            @if (Model.PageNumber > 1)
-            {
-                    <button name="action" class="btn btn-outline-warning" value="Précédent">Précédent</button>
-            }
-            @if (Model.PageNumber < Model.TotalPages)
-            {
-                <button name="action" class="btn btn-outline-warning"  value="Suivant">Suivant</button>
             }
             else
             {
-                <button name="action" class="btn btn-outline-success" value="Soumettre">Soumettre</button>
+                <p class="text-muted">Aucun type de données principal défini pour cette question.</p>
             }
         </div>
-    </form>
- *@
+    }
 
+    <div class="d-flex justify-content-between align-items-center mt-4">
+        <button type="button" class="btn btn-secondary">Précédent</button>
+        <div>
+            <span>Page 1 de 3</span>
+            <button type="button" class="btn btn-primary ms-2">Suivant</button>
+            <button type="submit" class="btn btn-success ms-2">Soumettre</button>
+        </div>
+    </div>
+</form>

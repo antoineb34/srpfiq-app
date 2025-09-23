@@ -1,0 +1,136 @@
+﻿@* @model SRPFIQ_MVC.Models.Questionnaire.QuestionnaireAnswersViewModel
+
+@{
+    ViewData["Title"] = "Rapport - Évaluation pour demande # " + Model?.IdRequest;
+}
+
+<div>
+    <h1>Rapport - Évaluation pour demande # @Model?.IdRequest </h1>
+    <hr />
+    <dl class="row">
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.ID)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.ID)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.IdQuestionnaire)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.IdQuestionnaire)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.IdRequest)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.IdRequest)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.IdUser)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.IdUser)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.IdStatus)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.IdStatus)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.CreatedDate)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.CreatedDate)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.LastModifiedDate)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.LastModifiedDate)
+        </dd>
+        <dt class="col-sm-2">Nom du questionnaire</dt>
+        <dd class="col-sm-10">@Html.DisplayFor(model => model.Questionnaires.Name)</dd>
+
+        <dt class="col-sm-2">Description</dt>
+        <dd class="col-sm-10">@Html.DisplayFor(model => model.Questionnaires.Description)</dd>
+        <dt class="col-sm-2">Questions</dt>
+        <dd class="col-sm-10">@Html.DisplayFor(model => model.Questionnaires.Questions)</dd>
+
+    </dl>
+</div>
+
+ *@
+
+            @model SRPFIQ_MVC.Models.Questionnaire.QuestionnaireAnswersViewModel
+
+@{
+    ViewData["Title"] = "Rapport - Évaluation pour demande # " + Model?.IdRequest;
+}
+
+<div class="container py-4">
+    <h1 class="mb-4">Rapport - Évaluation pour demande # @Model?.IdRequest</h1>
+
+    <!-- Informations générales -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-success text-white">
+            Informations générales
+        </div>
+        <div class="card-body">
+            <dl class="row">
+                <dt class="col-sm-3">Maman-Relais</dt>
+@*                 <dd class="col-sm-9">@Html.DisplayFor(m => m.IdUser)</dd> une simulation
+ *@                <dd class="col-sm-9">Hawa D</dd> 
+
+                <dt class="col-sm-3">Statut</dt>
+                <dd class="col-sm-9">
+                    @(
+                        Model.IdStatus == 0 ? "En cours" :
+                        Model.IdStatus == 1 ? "Terminé" :
+                        "Inconnu"
+                        )
+                </dd>
+                <dt class="col-sm-3">Date de création</dt>
+                <dd class="col-sm-9">@Html.DisplayFor(m => m.CreatedDate)</dd>
+
+                <dt class="col-sm-3">Dernière modification</dt>
+                <dd class="col-sm-9">@Html.DisplayFor(m => m.LastModifiedDate)</dd>
+            </dl>
+        </div>
+    </div>
+
+    <!-- Informations du questionnaire -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-success text-white">
+            Questionnaire
+        </div>
+        <div class="card-body">
+            <dl class="row">
+                <dt class="col-sm-3">Nom du questionnaire</dt>
+                <dd class="col-sm-9">@Html.DisplayFor(m => m.Questionnaires.Name)</dd>
+
+                <dt class="col-sm-3">Description</dt>
+                <dd class="col-sm-9">@Html.DisplayFor(m => m.Questionnaires.Description)</dd>
+            </dl>
+
+            @if (Model.Questionnaires.Questions != null && Model.Questionnaires.Questions.Any())
+            {
+                <h5 class="mt-3">Questions</h5>
+                <ul class="list-group list-group-flush">
+                    @foreach (var question in Model.Questionnaires.Questions)
+                    {
+                        <li class="list-group-item">
+                            <strong>@question.Title</strong>
+                            <p class="mb-0">@question.Instructions</p>
+                        </li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <p class="text-muted">Aucune question disponible pour ce questionnaire.</p>
+            }
+        </div>
+    </div>
+</div>

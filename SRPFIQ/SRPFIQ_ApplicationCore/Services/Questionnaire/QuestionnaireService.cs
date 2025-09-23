@@ -16,15 +16,17 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
     {
         private readonly IRepositoryCRUD<Questionnaires> _repositoryCRUD;
         private readonly IRepositoryCRUD<QuestionnaireAnswers> _repositoryAnswers;
+        private readonly IRepositoryCRUD<QuestionnaireQuestions> _questions;
         private readonly IMapper _mapper;
         private readonly IQuestionnaireAnswerService _answerService;
 
-        public QuestionnaireService(IRepositoryCRUD<Questionnaires> questionnairesRepository, IRepositoryCRUD<QuestionnaireAnswers> questionnairesAnswerRepository, IMapper mapper, IQuestionnaireAnswerService answersRepository)
+        public QuestionnaireService(IRepositoryCRUD<Questionnaires> questionnairesRepository, IRepositoryCRUD<QuestionnaireAnswers> questionnairesAnswerRepository, IMapper mapper, IQuestionnaireAnswerService answersRepository, IRepositoryCRUD<QuestionnaireQuestions> questions)
         {
             _repositoryCRUD = questionnairesRepository;
             _repositoryAnswers = questionnairesAnswerRepository;
             _mapper = mapper;
             _answerService = answersRepository;
+            _questions = questions;
         }
 
         public async Task<QuestionnaireDTO> CreateAsync(QuestionnaireDTO questionnaireAjout)
@@ -83,7 +85,17 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
 
             return active != null ? _mapper.Map<QuestionnaireDTO>(active) : null;
         }
+        public async Task<QuestionnaireDTO> GetActiveWithQuestionsAsync()
+        {
+            var questionnaire = await _repositoryCRUD.GetByConditionAsync(q => q.Active);
+            var active = questionnaire.FirstOrDefault();
+            if (active == null) return null;
+            var questions = await _questions.GetByConditionAsync(q => q.IdQuestionnaire == active.ID && q.Active);
+            var dto = _mapper.Map<QuestionnaireDTO>(active);
+            dto.Questions = _mapper.Map<List<QuestionsDTO>>(questions);
 
+            return dto;
+        }
 
         public async Task<List<QuestionnaireDTO>> GetAllQuestionnaireDTOAsync()
         {

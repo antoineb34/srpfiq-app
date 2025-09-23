@@ -45,7 +45,11 @@ namespace SRPFIQ_MVC.Services
 
         public async Task<Questionnaires?> GetByIdAsync(int id)
         {
-            return await _apiClient.GetAsync<Questionnaires>($"{_questionnaireApiUrl}/{id}");
+            return await _apiClient.GetAsync<Questionnaires>($"{_questionnaireApiUrl.TrimEnd('/')}/{id}");
+        }
+        public async Task<QuestionnaireDTO> GetByIdAsyncDTO(int id)
+        {
+            return await _apiClient.GetAsync<QuestionnaireDTO>($"{_questionnaireApiUrl.TrimEnd('/')}/{id}");
         }
 
         public async Task<Questionnaires> UpdateAsync(int id, Questionnaires resource)
@@ -63,6 +67,11 @@ namespace SRPFIQ_MVC.Services
         {
             var response = await _apiClient.PostAsync<object, bool>($"{_questionnaireApiUrl.TrimEnd('/')}/{id}/activer", null);
             return response;
+        }
+
+        public async Task<QuestionnaireDTO> GetActiveWithQuestionsAsync()
+        {
+            return await _apiClient.GetAsync<QuestionnaireDTO>($"{_questionnaireApiUrl}questionnaireActive");
         }
     }
 }

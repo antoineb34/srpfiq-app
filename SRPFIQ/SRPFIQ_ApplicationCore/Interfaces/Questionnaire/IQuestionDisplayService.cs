@@ -10,6 +10,5 @@ namespace SRPFIQ_ApplicationCore.Interfaces.Questionnaire
     public interface IQuestionDisplayService
     {
         Task<List<QuestionWithOptionsDTO>> GetQuestionnaireForUserRequestAsync(int questionnaireId, int requestId, int userId);
-        Task<bool> SaveAnswersAsync(QuestionnaireAnswersSubmissionDTO submission);
     }
 }

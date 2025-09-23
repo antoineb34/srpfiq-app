@@ -310,7 +310,7 @@
                         @if (roles.Contains("5"))
                         {
                             <div class="col-md-4">
-                                <form class="h-100" asp-controller="QuestionnaireAnswers" asp-action="Details" asp-route-idRequest="@item.ID" method="get">
+                                <form class="h-100" asp-controller="QuestionnaireAnswers" asp-action="Details" asp-route-id="@item.ID" method="get">
                                     <button type="submit" class="btn btn-secondary-light btn-sm">Rapport Évaluation</button>
                                 </form>
                             </div>
