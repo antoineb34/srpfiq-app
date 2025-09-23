@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json.Linq;
-using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Models.Users;
 using System.IdentityModel.Tokens.Jwt;
@@ -25,7 +24,7 @@ namespace SRPFIQ_MVC.Controllers
 
             if (User.Identity?.IsAuthenticated == true)
             {
-                if(!mustChangePassword)
+                if (!mustChangePassword)
                 {
                     if (roles.Contains("5"))
                     {
@@ -72,7 +71,7 @@ namespace SRPFIQ_MVC.Controllers
 
             var handler = new JwtSecurityTokenHandler();
             var jwtToken = handler.ReadJwtToken(user.Token);
-            
+
             var roles = jwtToken.Claims
                 .Where(c => c.Type == ClaimTypes.Role)
                 .Select(c => c.Value)

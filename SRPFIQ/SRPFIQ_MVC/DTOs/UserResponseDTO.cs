@@ -1,5 +1,3 @@
-using SRPFIQ_ApplicationCore.DTO.Users;
-
 namespace SRPFIQ_MVC.DTOs
 {
     public class UserResponseDTO

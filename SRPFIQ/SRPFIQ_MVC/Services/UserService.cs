@@ -1,8 +1,6 @@
 using Microsoft.AspNetCore.Mvc.Rendering;
-using SRPFIQ_ApplicationCore.DTO.Users;
 using SRPFIQ_MVC.DTOs;
 using SRPFIQ_MVC.Interfaces;
-using SRPFIQ_MVC.Models.MaternalExperiences;
 using SRPFIQ_MVC.Models.Users;
 
 namespace SRPFIQ_MVC.Services
@@ -108,17 +106,17 @@ namespace SRPFIQ_MVC.Services
                 throw new ArgumentException("All required fields must be filled and at least one role assigned.");
             }
 
-            var req = new UserUpdateDTO
+            var req = new UpdateUserDTO
             {
                 FirstName = vm.FirstName,
                 LastName = vm.LastName,
                 UserName = vm.UserName,
                 UserRoleIds = vm.UserRoleIds,
-                Active = vm.IsActive,
+                IsActive = vm.IsActive,
                 MustChangePassword = vm.MustChangePassword
             };
 
-            var updated = await _apiClient.PutAsync<UserUpdateDTO, UserResponseDTO>($"api/Users/{id}", req)
+            var updated = await _apiClient.PutAsync<UpdateUserDTO, UserResponseDTO>($"api/Users/{id}", req)
                           ?? throw new InvalidOperationException("Empty response from API when updating user.");
 
             return new UserViewModel
@@ -138,7 +136,5 @@ namespace SRPFIQ_MVC.Services
                     .OrderBy(n => n)]
             };
         }
-
-
     }
 }

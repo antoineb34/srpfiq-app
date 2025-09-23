@@ -1,4 +1,4 @@
-using SRPFIQ_ApplicationCore.DTO.Users;
+using SRPFIQ_MVC.DTOs;
 using SRPFIQ_MVC.Models.Users;
 
 namespace SRPFIQ_MVC.Interfaces
