@@ -11,7 +11,7 @@
 @model PaginatedViewModel<SRPFIQ_MVC.Models.Request.RequestViewModel>
 
 @{
-    var requestStatus = Context.Session.GetString("requestStatus");
+    var requestStatus = Context.Session.GetString("requestStatus") ?? "default";
     var sortBy = Context.Session.GetString("sortBy");
     var direction = "";
     var newSortBy = "";
@@ -19,7 +19,7 @@
     var sortDirection = Context.Session.GetString("sortDirection");
     var newSortDirection = sortDirection == "asc" ? "desc" : sortDirection == "desc" ? "default" : "asc";
     var sortIcon = sortDirection == "asc" ? "bi bi-arrow-up" : sortDirection == "desc" ? "bi bi-arrow-down" : @neutralSortIcon;
-    var requestStatusTitre = requestStatus == "default" ? "en cours" : "terminées";
+    var requestStatusTitre = requestStatus == "default" ? "en cours" : (requestStatus == "terminees" ? "terminées" : "");
     ViewData["Title"] = "Mes demandes "+requestStatusTitre;
     var sample = Model.Items.FirstOrDefault() ?? new RequestViewModel();
 
@@ -28,22 +28,29 @@
     .Select(c => c.Value)
     .ToList();
 
-    string? status = Context.Request.Query[key: "requestStatus"].ToString();
-    string? current = string.Equals(status, b: "terminees", StringComparison.OrdinalIgnoreCase) ? "terminees" : "default";
+    var colSpanTdSi0Retour = 4;
+    colSpanTdSi0Retour += roles.Intersect(new[] { "1", "2", "5" }).Any() ? 1 : 0;
+    colSpanTdSi0Retour += roles.Intersect(new[] { "1", "5" }).Any() ? 2 : 0;
+    colSpanTdSi0Retour += roles.Contains("3") ? 1 : 0 ;
+    colSpanTdSi0Retour += roles.Contains("5") ? 2 : 0;
 }
 
-    <h1>@ViewData["Title"]</h1>
+    <h1 class="mb-5">@ViewData["Title"]</h1>
 
     <div class="d-flex justify-content-end align-items-center mb-3 gap-2">
         <div class="btn-group" role="group" aria-label="Filtrer par statut">
             <a asp-controller="Request" asp-action="Index" asp-route-requestStatus="default" asp-route-sortBy="@sortBy" asp-route-sortDirection="@sortDirection"
-               class="btn btn-outline-secondary @(current == "default" ? "active" : null)">
+                class="btn btn-outline-secondary @(requestStatus == "default" ? "active" : null)">
                 En cours
             </a>
             <a asp-controller="Request" asp-action="Index" asp-route-requestStatus="terminees" asp-route-sortBy="@sortBy" asp-route-sortDirection="@sortDirection"
-               class="btn btn-outline-secondary @(current == "terminees" ? "active" : null)">
+                class="btn btn-outline-secondary @(requestStatus == "terminees" ? "active" : null)">
                 Terminée
             </a>
+        <a asp-controller="Request" asp-action="Index" asp-route-requestStatus="toutes" asp-route-sortBy="@sortBy" asp-route-sortDirection="@sortDirection"
+           class="btn btn-outline-secondary @(requestStatus == "toutes" ? "active" : null)">
+            Toutes
+        </a>
         </div>
     </div>
     <table class="w-100">
@@ -215,133 +222,164 @@
             </tr>
         </thead>
         <tbody>
-            @foreach (var item in Model.Items) {
-                <tr>
-                    <td>
-                        @Html.DisplayFor(modelItem => item.ID)
-                    </td>
+            @if(Model.Items.Count() > 0)
+            {
+                @foreach (var item in Model.Items) 
+                {
+                    <tr>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.ID)
+                        </td>
           
-                    <td>
-                        @Html.DisplayFor(modelItem => item.FullName)
-                    </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.FullName)
+                        </td>
            
-                    <td>
-                        @Html.DisplayFor(modelItem => item.EstimatedDeliveryDate)
-                    </td>
-                @if (roles.Contains("3"))
-                {
-                    <td>
-                        @Html.DisplayFor(modelItem => item.NbChilds)
-                    </td>
-                }
-                @if (roles.Intersect(new[] { "1", "5" }).Any())
-                {
-                    <td>
-                        @(item.LastMeeting?.ToString("yyyy-MM-dd"))
-                    </td>
-                    <td>
-                        @if (item.QuestionnaireAnswers.FirstOrDefault() == null)
+                        <td>
+                            @Html.DisplayFor(modelItem => item.EstimatedDeliveryDate)
+                        </td>
+                        @if (roles.Contains("3"))
                         {
-                            <span>À faire</span>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.NbChilds)
+                            </td>
                         }
-                        else if (item.IdStatus == 2)
+                        @if (roles.Intersect(new[] { "1", "5" }).Any())
                         {
-                            <span>Terminé </span>
-                        }
-                        else
-                        {
-                            <span>En cours</span>
-                        }
-                    </td>
-                }
-                @if (roles.Intersect(new[] { "1", "2", "4", "5" }).Any())
-                {
-                    <td>
-                        @if (item.MaternalExperiences == null || !item.MaternalExperiences.Any())
-                        {
-                            <span>À faire</span>
-                        }
-                        else if (item.BirthDate != null)
-                        {
-                            <span>Terminé </span>
-                        }
-                        else
-                        {
-                            <span>En cours</span>
-                        }
-                    </td>
-                }
-                @if(roles.Contains("5"))
-                {
-                    <td>
-                        @if(item.ClosedDate==null)
-                        {
-                            <span>En cours</span>
-                        }
-                        else
-                        {
-                            <span>Clôturé</span>
-                        }
-                    </td>
-                    <td>
-                        @{
-                            var sortedUsers = item.Users.OrderBy(u => u.LastName).ThenBy(u => u.FirstName).ToList();
-                            var lastUser = sortedUsers.Last();
-                        }
-
-                        @foreach (UserViewModel benevole in sortedUsers)
-                        {
-                            <div class="mb-2"> @(benevole.FirstName + ' ' + benevole.LastName) </div>
-                            
-                        }
-                    </td>
-                }
-                <td>
-                    <div class="row align-items-stretch">
-                        @{
-                            var tailleColBoutonConsultation = roles.Contains("5") ? "4" 
-                            : requestStatus == "default" ? "6" : "12";
-                        }
-                        <div class="col-md-@tailleColBoutonConsultation">
-                            <form class="h-100" asp-action="Details" asp-route-id="@item.ID" method="get">
-                                <button type="submit" class="btn btn-primary btn-sm">Consulter</button>
-                            </form>
-                        </div>
-                        @if (roles.Contains("5"))
-                        {
-                            <div class="col-md-4">
-                                <form class="h-100" asp-controller="QuestionnaireAnswers" asp-action="Details" asp-route-id="@item.ID" method="get">
-                                    <button type="submit" class="btn btn-secondary-light btn-sm">Rapport Évaluation</button>
-                                </form>
-                            </div>
-                            <div class="col-md-4">
-                                @if (item.LastMeeting != null)
+                            <td>
+                                @(item.LastMeeting?.ToString("yyyy-MM-dd"))
+                            </td>
+                            <td>
+                                @if (item.QuestionnaireAnswers.FirstOrDefault() == null)
                                 {
-                                    <form class="h-100" asp-controller="Meetings" asp-action="RapportTemps" asp-route-id="@item.ID" method="get">
-                                        <button type="submit" class="btn btn-secondary-alternative btn-sm">Rapport Temps</button>
-                                    </form>
+                                    <span>À faire</span>
                                 }
-                            </div>
+                                else if (item.IdStatus == 2)
+                                {
+                                    <span>Terminé </span>
+                                }
+                                else
+                                {
+                                    <span>En cours</span>
+                                }
+                            </td>
                         }
-                        else if(roles.Contains("1") && requestStatus=="default")
+                        @if (roles.Intersect(new[] { "1", "2", "4", "5" }).Any())
                         {
-                            <div class="col-md-6">
-                                <form asp-controller="Meetings" asp-action="Create" asp-route-idRequest="@item.ID" method="get">
-                                    <button type="submit" class="btn btn-secondary-light btn-sm">Ajouter un suivi</button>
-                                </form>
-                            </div>
+                            <td>
+                                @if (item.MaternalExperiences == null || !item.MaternalExperiences.Any())
+                                {
+                                    <span>À faire</span>
+                                }
+                                else if (item.BirthDate != null)
+                                {
+                                    <span>Terminé </span>
+                                }
+                                else
+                                {
+                                    <span>En cours</span>
+                                }
+                            </td>
                         }
-                        else if (roles.Contains("2") && requestStatus == "default" )
+                        @if(roles.Contains("5"))
                         {
-                            <div class="col-md-6">
-                                <form asp-controller="MedicalNotes" asp-action="Create" asp-route-idRequest="@item.ID" method="get">
-                                    <button type="submit" class="btn btn-secondary-light btn-sm">Ajouter une intervention médicale</button>
-                                </form>
-                            </div>
+                            <td>
+                                @if(item.ClosedDate==null)
+                                {
+                                    <span>En cours</span>
+                                }
+                                else
+                                {
+                                    <span>Clôturé</span>
+                                }
+                            </td>
+                            <td>
+                                @{
+                                    var sortedUsers = item.Users.OrderBy(u => u.LastName).ThenBy(u => u.FirstName).ToList();
+                                    var lastUser = sortedUsers.Last();
+                                }
+
+                                @foreach (UserViewModel benevole in sortedUsers)
+                                {
+                                    <div class="mb-2"> @(benevole.FirstName + ' ' + benevole.LastName) </div>
+                            
+                                }
+                            </td>
                         }
-                       </div>
-                </td>
-            </tr>
+                        <td>
+                            <div class="row align-items-stretch">
+                                @{
+                                    var tailleColBoutonConsultation = roles.Contains("5") ? "4" 
+                                    : requestStatus == "default" ? "6" : "12";
+                                }
+
+                                <div class="col-md-@tailleColBoutonConsultation ">
+                                    <a asp-action="Details" asp-route-id="@item.ID" class="btn btn-primary btn-sm h-100 d-flex align-items-center justify-content-center">
+                                        Consulter
+                                    </a>
+                                </div>
+                                @if (roles.Contains("5"))
+                                {
+                                    <div class="col-md-4 align-items-center">
+                                        <a asp-controller="QuestionnaireAnswers" asp-action="Details" asp-route-idRequest="@item.ID" class="btn btn-secondary-light btn-sm h-100 d-flex align-items-center justify-content-center">
+                                            Rapport Évaluation
+                                        </a>
+                                    </div>
+                                    <div class="col-md-4 d-flex align-items-center">
+                                        @if (item.LastMeeting != null)
+                                        {
+                                            <a asp-controller="Meetings" asp-action="RapportTemps" asp-route-id="@item.ID" class="btn btn-secondary-alternative btn-sm h-100 d-flex align-items-center justify-content-center">
+                                                Rapport Temps
+                                            </a>
+                                        }
+                                    </div>
+                                }
+                                else if(roles.Contains("1") && requestStatus=="default")
+                                {
+                                    <div class="col-md-6">
+                                        <form asp-controller="Meetings" asp-action="Create" asp-route-idRequest="@item.ID" method="get">
+                                            <button type="submit" class="btn btn-secondary-light btn-sm">Ajouter un suivi</button>
+                                        </form>
+                                    </div>
+                                }
+                                else if (roles.Contains("2") && requestStatus == "default" )
+                                {
+                                    <div class="col-md-6">
+                                        <form asp-controller="MedicalNotes" asp-action="Create" asp-route-idRequest="@item.ID" method="get">
+                                            <button type="submit" class="btn btn-secondary-light btn-sm">Ajouter une intervention médicale</button>
+                                        </form>
+                                    </div>
+                                }
+                               </div>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="@colSpanTdSi0Retour">Aucune demande n'a été trouvée</td>
+                </tr>
             }
         </tbody>
     </table>
+    @if(Model.TotalPages>1)
+    {
+        <div class="text-end">
+            <div style="margin-top:10px;">
+                <span>Page @Model.CurrentPage / @Model.TotalPages</span>
+            </div>
+
+            <div style="margin-top:5px;">
+                @if (Model.HasPreviousPage)
+                {
+                    <a href="?start=@((Model.CurrentPage - 2) * Model.Limit)&limit=@Model.Limit">Précédent</a>
+                }
+
+                @if (Model.HasNextPage)
+                {
+                    <a href="?start=@(Model.CurrentPage* Model.Limit)&limit=@Model.Limit">Suivant</a>
+                }
+            </div>
+        </div>
+    }

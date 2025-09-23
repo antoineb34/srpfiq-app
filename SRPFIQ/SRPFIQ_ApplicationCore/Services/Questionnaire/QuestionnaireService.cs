@@ -80,7 +80,7 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
 
         public async Task<QuestionnaireDTO> GetActiveQuestionnaireAsync()
         {
-            var questionnaire = await _repositoryCRUD.GetByConditionAsync(q => q.Active);
+            var questionnaire = _repositoryCRUD.GetByCondition(q => q.Active);
             var active = questionnaire.FirstOrDefault();
 
             return active != null ? _mapper.Map<QuestionnaireDTO>(active) : null;

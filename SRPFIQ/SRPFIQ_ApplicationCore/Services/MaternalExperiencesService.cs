@@ -64,7 +64,7 @@ namespace SRPFIQ_ApplicationCore.Services
 
         public async Task<MaternalExperiencesDTO> GetAllByIdRequestAsync(int idRequest)
         {
-            var filteredMaternalExperiences = await _repositoryCRUD.GetByConditionAsync(m => m.IdRequest == idRequest);
+            var filteredMaternalExperiences = _repositoryCRUD.GetByCondition(m => m.IdRequest == idRequest);
             var firstFilteredMaternalExperiences = filteredMaternalExperiences.FirstOrDefault(); ;
             return _mapper.Map<MaternalExperiencesDTO>(firstFilteredMaternalExperiences);
         }

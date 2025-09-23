@@ -77,7 +77,19 @@ namespace SRPFIQ_MVC.Controllers
 
             if (ModelState.IsValid)
             {
-                await _meetingsService.CreateAsync(meeting);
+                try
+                {
+                    await _meetingsService.CreateAsync(meeting);
+                    TempData["Toast.Message"] = "Votre note de suivi a été ajoutée.";
+                    TempData["Toast.Type"] = "success";
+                }
+                catch (Exception)
+                {
+                    TempData["Toast.Message"] = "Erreur ! Votre note de suivi n'a pas pu être ajoutée.";
+                    TempData["Toast.Type"] = "danger";
+
+                    return View(meeting);
+                }
                 HttpContext.Session.Remove("IdRequest");
                 return RedirectToAction(actionName: "Detail", controllerName: "Request", routeValues: new { idRequest = meeting.IdRequest }, fragment: "Meetings");
             }
@@ -103,7 +115,26 @@ namespace SRPFIQ_MVC.Controllers
 
             if (ModelState.IsValid)
             {
-                await _meetingsService.UpdateAsync(id, meeting);
+                try
+                {
+                    var updated = await _meetingsService.UpdateAsync(id, meeting);
+                    TempData["Toast.Message"] = $"Le suivi # {meeting.MeetingNumber} a été mise à jour.";
+                    TempData["Toast.Type"] = "success";
+                }
+                catch (KeyNotFoundException)
+                {
+                    TempData["Toast.Message"] = $"Le suivi # {meeting.MeetingNumber} n'a pas été trouvée.";
+                    TempData["Toast.Type"] = "danger";
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (Exception)
+                {
+                    TempData["Toast.Message"] = "Erreur lors de la mise à jour.";
+                    TempData["Toast.Type"] = "danger";
+
+                    return View(meeting);
+                }
+                
                 return RedirectToAction(nameof(Edit));
             }
 

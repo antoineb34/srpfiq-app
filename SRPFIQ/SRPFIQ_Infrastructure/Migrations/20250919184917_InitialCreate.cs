@@ -707,16 +707,16 @@ namespace SRPFIQ_Infrastructure.Migrations
                 columns: new[] { "ID", "Active", "CreatedDate", "Name" },
                 values: new object[,]
                 {
-                    { 1, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "Acquis Dimension" },
-                    { 2, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "Besoins Maman Choix" },
-                    { 3, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "Besoins Maman Liste" },
-                    { 4, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "Thèmes liste" }
+                    { 1, true, new DateTime(2025, 9, 19, 0, 0, 0, 0, DateTimeKind.Local), "Acquis Dimension" },
+                    { 2, true, new DateTime(2025, 9, 19, 0, 0, 0, 0, DateTimeKind.Local), "Besoins Maman Choix" },
+                    { 3, true, new DateTime(2025, 9, 19, 0, 0, 0, 0, DateTimeKind.Local), "Besoins Maman Liste" },
+                    { 4, true, new DateTime(2025, 9, 19, 0, 0, 0, 0, DateTimeKind.Local), "Thèmes liste" }
                 });
 
             migrationBuilder.InsertData(
                 table: "Questionnaires",
                 columns: new[] { "ID", "Active", "CreatedDate", "Description", "Name" },
-                values: new object[] { 1, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "Reproduction du sondage en ligne", "Évaluation" });
+                values: new object[] { 1, true, new DateTime(2025, 9, 19, 0, 0, 0, 0, DateTimeKind.Local), "Reproduction du sondage en ligne", "Évaluation" });
 
             migrationBuilder.InsertData(
                 table: "Request",
@@ -733,13 +733,13 @@ namespace SRPFIQ_Infrastructure.Migrations
                 columns: new[] { "ID", "Active", "CreatedDate", "Name" },
                 values: new object[,]
                 {
-                    { 1, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "Friperie" },
-                    { 2, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "Banque alimentaire" },
-                    { 3, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "Épicerie communautaire" },
-                    { 4, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "Ressourcerie" },
-                    { 5, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "Services sociaux" },
-                    { 6, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "Magasins d'articles d'occasion" },
-                    { 7, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "Magasin de vêtements pour enfants" }
+                    { 1, true, new DateTime(2025, 9, 19, 0, 0, 0, 0, DateTimeKind.Local), "Friperie" },
+                    { 2, true, new DateTime(2025, 9, 19, 0, 0, 0, 0, DateTimeKind.Local), "Banque alimentaire" },
+                    { 3, true, new DateTime(2025, 9, 19, 0, 0, 0, 0, DateTimeKind.Local), "Épicerie communautaire" },
+                    { 4, true, new DateTime(2025, 9, 19, 0, 0, 0, 0, DateTimeKind.Local), "Ressourcerie" },
+                    { 5, true, new DateTime(2025, 9, 19, 0, 0, 0, 0, DateTimeKind.Local), "Services sociaux" },
+                    { 6, true, new DateTime(2025, 9, 19, 0, 0, 0, 0, DateTimeKind.Local), "Magasins d'articles d'occasion" },
+                    { 7, true, new DateTime(2025, 9, 19, 0, 0, 0, 0, DateTimeKind.Local), "Magasin de vêtements pour enfants" }
                 });
 
             migrationBuilder.InsertData(
@@ -747,19 +747,19 @@ namespace SRPFIQ_Infrastructure.Migrations
                 columns: new[] { "ID", "Active", "CreatedDate", "Name" },
                 values: new object[,]
                 {
-                    { 1, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "Sainte-Foy" },
-                    { 2, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "D’Youville" },
-                    { 3, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "Limoilou" },
-                    { 4, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "Beauport" },
-                    { 5, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "Charlesbourg" },
-                    { 6, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "St-Roch" },
-                    { 7, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "St-Sauveur" },
-                    { 8, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "Les Rivières" },
-                    { 9, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "Lebourgneuf" },
-                    { 10, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "Saint-Sacrement" },
-                    { 11, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "Les Saules" },
-                    { 12, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "Loretteville" },
-                    { 13, true, new DateTime(2025, 9, 17, 0, 0, 0, 0, DateTimeKind.Local), "Val-Bélair" }
+                    { 1, true, new DateTime(2025, 9, 19, 0, 0, 0, 0, DateTimeKind.Local), "Sainte-Foy" },
+                    { 2, true, new DateTime(2025, 9, 19, 0, 0, 0, 0, DateTimeKind.Local), "D’Youville" },
+                    { 3, true, new DateTime(2025, 9, 19, 0, 0, 0, 0, DateTimeKind.Local), "Limoilou" },
+                    { 4, true, new DateTime(2025, 9, 19, 0, 0, 0, 0, DateTimeKind.Local), "Beauport" },
+                    { 5, true, new DateTime(2025, 9, 19, 0, 0, 0, 0, DateTimeKind.Local), "Charlesbourg" },
+                    { 6, true, new DateTime(2025, 9, 19, 0, 0, 0, 0, DateTimeKind.Local), "St-Roch" },
+                    { 7, true, new DateTime(2025, 9, 19, 0, 0, 0, 0, DateTimeKind.Local), "St-Sauveur" },
+                    { 8, true, new DateTime(2025, 9, 19, 0, 0, 0, 0, DateTimeKind.Local), "Les Rivières" },
+                    { 9, true, new DateTime(2025, 9, 19, 0, 0, 0, 0, DateTimeKind.Local), "Lebourgneuf" },
+                    { 10, true, new DateTime(2025, 9, 19, 0, 0, 0, 0, DateTimeKind.Local), "Saint-Sacrement" },
+                    { 11, true, new DateTime(2025, 9, 19, 0, 0, 0, 0, DateTimeKind.Local), "Les Saules" },
+                    { 12, true, new DateTime(2025, 9, 19, 0, 0, 0, 0, DateTimeKind.Local), "Loretteville" },
+                    { 13, true, new DateTime(2025, 9, 19, 0, 0, 0, 0, DateTimeKind.Local), "Val-Bélair" }
                 });
 
             migrationBuilder.InsertData(
@@ -860,6 +860,28 @@ namespace SRPFIQ_Infrastructure.Migrations
                     { 20, "3750 Boulevard Masson, Québec, G1P 1K1 ", "800", 11, "Partage communautaire : Friperie le chiffonnier", "(418) 997-0558" },
                     { 21, "277 rue Racine (Sous-sol), Québec, G2B 1E7 ", "804;70;75;72;84", 12, "Vestiaire Saint-Vincent de Paul de Saint-Ambroise", "(418) 842-1176" },
                     { 22, "3320 route de l’Aéroport, Québec, G3K 1B7 ", "77;84", 13, "Vestiaire Saint-Vincent de Paul de Val-Bélair", "(418) 843-8172" }
+                });
+
+            migrationBuilder.InsertData(
+                table: "UserAssignedRequests",
+                columns: new[] { "ID", "IdRequest", "IdUser" },
+                values: new object[,]
+                {
+                    { 1, 1, 1 },
+                    { 2, 1, 2 },
+                    { 3, 1, 3 },
+                    { 4, 1, 4 }
+                });
+
+            migrationBuilder.InsertData(
+                table: "UserPermissions",
+                columns: new[] { "IdRole", "IdUser" },
+                values: new object[,]
+                {
+                    { 1, 1 },
+                    { 2, 2 },
+                    { 3, 3 },
+                    { 4, 4 }
                 });
 
             migrationBuilder.InsertData(

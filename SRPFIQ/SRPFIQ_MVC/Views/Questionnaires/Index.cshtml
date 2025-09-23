@@ -7,7 +7,7 @@
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h1>Questionnaires</h1>
-    <a asp-action="Create" class="btn btn-primary shadow-sm">+ Ajouter</a>
+    <a asp-action="Create" class="btn btn-primary shadow-sm"><span class="fa fa-plus"></span> Ajouter</a>
 </div>
 
 <div class="table-responsive">
@@ -39,18 +39,18 @@
                     }
                 </td>
                 <td class="text-end">
-                    <a asp-controller="Questions" asp-action="Manage" asp-route-id="@item.ID" class="btn btn-sm btn-outline-warning me-1">Gérer</a>
+                    <a asp-controller="Questions" asp-action="Manage" asp-route-id="@item.ID" class="btn btn-sm btn-primary me-1">Gérer</a>
 
                     @if (!item.Active)
                         {
                             <form asp-action="Activer" asp-route-id="@item.ID" method="post" class="d-inline">
-                                <button type="submit" class="btn btn-sm btn-outline-success me-1">Activer</button>
+                                <button type="submit" class="btn btn-sm btn-primary-light me-1">Activer</button>
                             </form>
                         }
 
                     @if (item.PeutEtreSupprime)
                         {
-                            <a asp-action="Supprimer" asp-route-id="@item.ID" class="btn btn-sm btn-outline-danger">Supprimer</a>
+                            <a asp-action="Supprimer" asp-route-id="@item.ID" class="btn btn-sm btn-danger">Supprimer</a>
                         }
                </td>
             </tr>

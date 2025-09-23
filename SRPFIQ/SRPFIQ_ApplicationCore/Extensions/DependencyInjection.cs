@@ -29,6 +29,8 @@ namespace SRPFIQ_ApplicationCore.Extensions
             services.AddScoped<IMedicalTransferReasonsService, MedicalTransferReasonsService>();
 
             services.AddScoped<IResourcesService, ResourcesService>();
+            services.AddScoped<IResourceCategoriesService, ResourceCategoriesService>();
+            services.AddScoped<IResourceCitiesService, ResourceCitiesService>();
 
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<IAuthService, AuthService>();
