@@ -1,7 +1,5 @@
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using SRPFIQ_ApplicationCore.Services;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Models.Users;
 
@@ -163,5 +161,37 @@ namespace SRPFIQ_MVC.Controllers
 
             return RedirectToAction(nameof(Index), new { status });
         }
+
+        [HttpGet]
+        public async Task<IActionResult> ChangePassword(int id)
+        {
+            var user = await _userService.GetById(id);
+            if (user == null)
+                return NotFound();
+
+            var vm = new UserChangePasswordViewModel();
+            return View(vm);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ChangePassword(int id, UserChangePasswordViewModel vm)
+        {
+            if (!ModelState.IsValid)
+                return View(vm);
+
+            var result = await _userService.ChangePasswordAsync(id, vm.CurrentPassword, vm.NewPassword);
+
+            if (!result)
+            {
+                ModelState.AddModelError("", "Impossible de changer le mot de passe. Vérifie le mot de passe actuel.");
+                return View(vm);
+            }
+
+            TempData["Toast.Message"] = "Mot de passe changé avec succès.";
+            TempData["Toast.Type"] = "success";
+            return RedirectToAction(nameof(Index));
+        }
+
     }
 }

@@ -1,13 +1,13 @@
 namespace SRPFIQ_MVC.DTOs
 {
-
-    public class UpdateUserRequest
+    public class UpdateUserDTO
     {
-        public int Id { get; set; }
         public string FirstName { get; set; } = "";
         public string LastName { get; set; } = "";
         public string UserName { get; set; } = "";
         public bool IsActive { get; set; }
-        public List<int> RoleIds { get; set; } = [];
+        public List<int> UserRoleIds { get; set; } = [];
+        public bool MustChangePassword { get; set; }
+
     }
 }

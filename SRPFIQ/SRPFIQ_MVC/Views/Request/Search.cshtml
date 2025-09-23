@@ -34,7 +34,6 @@
 
     var options = new[]
     {
-        new { Value = "", Text = "" },
         new { Value = "0", Text = "À faire" },
         new { Value = "1", Text = "En cours" },
         new { Value = "2", Text = "Terminé" },
@@ -125,23 +124,16 @@
             <div class="row offset-sm-1 col-sm-3 align-items-center">
                 <label class="col-sm-5">Évaluation</label>
                 <div class="col-sm-7">
-                    <select class="form-select" name="evalStatus">
-                        @{
-                            foreach (var option in options)
-                            {
-                                if ((evalStatus?.ToString() ?? "") == option.Value)
-                                {
-                                    <text>
-                                    <option value="@option.Value" selected>@option.Text</option></text>
-                                }
-                                else
-                                {
-                                    <text>
-                                    <option value="@option.Value">@option.Text</option></text>
-                                }
-                            }
+                    @{
+                        foreach (var option in options)
+                        {
+                        var isChecked = maternalExperiences?.ToString() == option.Value;
+                        <div class="form-check">
+                            <input id="eval-@option.Value" class="form-check-input" type="checkbox" name="evalStatus" value="@option.Value" @(isChecked ? "checked" : "") />
+                            <label for="eval-@option.Value" class="form-check-label">@option.Text</label>
+                        </div>
                         }
-                    </select>
+                    }
                 </div>
             </div>
         </div>
@@ -149,25 +141,16 @@
             <div class="row col-sm-4 d-flex align-items-center">
                 <label class="col-sm-5">Vécu maternel</label>
                 <div class="col-sm-7">
-                    @addTagHelper *, None
-                    <select class="form-select" name="MaternalExperiences">
-                       @{
-                            foreach (var option in options)
-                            {
-                                if ((maternalExperiences?.ToString() ?? "") == option.Value)
-                                {
-                                    <text>
-                                    <option value="@option.Value" selected>@option.Text</option></text>
-                                }
-                                else
-                                {
-                                    <text>
-                                    <option value="@option.Value">@option.Text</option></text>
-                                }
-                            }
+                    @{
+                        foreach (var option in options)
+                        {
+                            var isChecked = maternalExperiences?.ToString() == option.Value;
+                            <div class="form-check">
+                                <input id="maternal-@option.Value" class="form-check-input" type="checkbox" name="MaternalExperiences" value="@option.Value" @(isChecked ? "checked" : "") />
+                                <label for="maternal-@option.Value" class="form-check-label">@option.Text</label>
+                            </div>
                         }
-                    </select>
-                    @addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+                    }
                 </div>
             </div>
         </div>

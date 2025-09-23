@@ -23,7 +23,7 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         // GET: MaternalExperiencesController
-        public async Task<ActionResult>Index(int idRequest)
+        public async Task<ActionResult> Index(int idRequest)
         {
             var maternalExperiencesService = await _maternalExperiencesService.GetAllMaternalExperiencesByIdRequestAsync(idRequest);
             ViewBag.BirthPlaces = await _birthPlaces.GetBirthPlacesAsync();
@@ -43,7 +43,7 @@ namespace SRPFIQ_MVC.Controllers
 
         // GET: MaternalExperiencesController/Create
         [HttpGet]
-        public async Task<ActionResult>Create(int id)
+        public async Task<ActionResult> Create(int id)
         {
             HttpContext.Session.SetInt32("IdRequest", id);
             return RedirectToAction("CreateClean");
@@ -93,7 +93,7 @@ namespace SRPFIQ_MVC.Controllers
                     }
                 }
 
-                
+
                 try
                 {
                     await _maternalExperiencesService.CreateMaternalExperiencesAsync(maternalExperience);
@@ -166,7 +166,7 @@ namespace SRPFIQ_MVC.Controllers
                         });
                     }
                 }
-                
+
                 try
                 {
                     var updated = await _maternalExperiencesService.UpdateMaternalExperiencesAsync(id, maternalExperience);
@@ -201,7 +201,7 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         // GET: MaternalExperiencesController/Delete/5
-        public async Task<ActionResult>Delete(int id)
+        public async Task<ActionResult> Delete(int id)
         {
             if (id == null)
             {
