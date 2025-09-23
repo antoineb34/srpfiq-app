@@ -76,6 +76,5 @@ namespace SRPFIQ_Api.Controllers
             var ok = await _userService.DeactivateAsync(id);
             return ok ? NoContent() : NotFound();
         }
-
     }
 }

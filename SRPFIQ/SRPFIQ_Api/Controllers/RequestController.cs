@@ -113,7 +113,7 @@ namespace SRPFIQ_API.Controllers
         }
 
         [HttpDelete("{id}")]
-        public async Task<ActionResult> Delete(int id)
+        public async Task<ActionResult> DeleteAsync(int id)
         {
             var deleted = await _requestService.DeleteAsync(id);
             if (!deleted)

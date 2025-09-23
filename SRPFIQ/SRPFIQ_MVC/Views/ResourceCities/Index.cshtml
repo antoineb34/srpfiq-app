@@ -1,14 +1,18 @@
 ﻿@model IEnumerable<SRPFIQ_MVC.Models.Resources.ResourceCitiesViewModel>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Quartiers";
 }
 
-<h1>Index</h1>
+<h1 class="mb-5">@ViewData["Title"]</h1>
 
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
+<form asp-controller="ResourceCities" asp-action="Create" method="post" class="mb-3">
+    <div class="d-flex justify-content-end align-items-center gap-2">
+        <label>Nom</label>
+        <input type="text" name="name" placeholder="Limoilou" class="form-control w-auto" />
+        <button type="submit" class="btn btn-primary rounded-circle"><span class="fa fa-plus"></span></button>
+    </div>
+</form>
 <table>
     <thead>
         <tr>

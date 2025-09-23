@@ -8,9 +8,9 @@ namespace SRPFIQ_MVC.Controllers
 {
     public class ResourceCitiesController : Controller
     {
-        private readonly IResourcesService _resourcesService;
+        private readonly IResourceCitiesService _resourcesService;
 
-        public ResourceCitiesController(IResourcesService resourcesService)
+        public ResourceCitiesController(IResourceCitiesService resourcesService)
         {
             _resourcesService = resourcesService ?? throw new ArgumentNullException(nameof(resourcesService));
         }
@@ -18,82 +18,48 @@ namespace SRPFIQ_MVC.Controllers
         // GET: Resources
         public async Task<IActionResult> Index()
         {
-            var resources = await _resourcesService.GetAllCitiesAsync();
+            var resources = await _resourcesService.GetAllAsync();
             return View(resources);
         }
 
-        // GET: Resources/Create
-        public async Task<IActionResult> Create()
-        {
-            ViewBag.Categories = await _resourcesService.GetAllCategoriesAsync();
-            return View();
-        }
-
         [HttpPost]
-        public async Task<IActionResult> Create(ResourceCreateViewModel model)
+        public async Task<IActionResult> Create(ResourceCitiesViewModel model)
         {
             if (!ModelState.IsValid)
-                return View(model);
+                RedirectToAction("Index");
 
             await _resourcesService.CreateAsync(model);
             return RedirectToAction(nameof(Index));
         }
 
-        // GET: Resources/Edit/5
-        public async Task<IActionResult> Edit(int id)
-        {
-            var resource = await _resourcesService.GetByIdAsync(id);
-            if (resource == null) return NotFound();
-
-            ViewBag.Cities = await _resourcesService.GetAllCitiesAsync();
-            ViewBag.Categories = await _resourcesService.GetAllCategoriesAsync();
-
-            return View(resource);
-        }
-
-        // POST: Resources/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, ResourceEditViewModel model, int[] SelectedCategoryIds)
+        public async Task<IActionResult> Activate(int id, string? status, string? userName)
         {
-            if (!ModelState.IsValid)
-            {
-                ViewBag.Cities = await _resourcesService.GetAllCitiesAsync();
-                ViewBag.Categories = await _resourcesService.GetAllCategoriesAsync();
-                return View(model);
-            }
+            var ok = await _resourcesService.ActivateAsync(id);
+            var who = !string.IsNullOrWhiteSpace(userName) ? userName : $"#{id}";
 
-            //model.SelectedCategoryIds = SelectedCategoryIds;
+            TempData["Toast.Message"] = ok
+                ? $"Utilisateur « {who} » activé."
+                : $"Échec de l’activation pour « {who} ».";
+            TempData["Toast.Type"] = ok ? "success" : "danger";
 
-            await _resourcesService.UpdateAsync(id, model);
-
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(Index), new { status });
         }
 
-        // GET: Resources/Details/5
-        public async Task<IActionResult> Details(int id)
-        {
-            var resource = await _resourcesService.GetByIdAsync(id);
-            if (resource == null) return NotFound();
-            return View(resource);
-        }
-
-        // GET: Resources/Delete/5
-        public async Task<IActionResult> Delete(int id)
-        {
-            var resource = await _resourcesService.GetByIdAsync(id);
-            if (resource == null) return NotFound();
-            return View(resource);
-        }
-
-        // POST: Resources/Delete/5
-        [HttpPost, ActionName("Delete")]
+        [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int id)
+        public async Task<IActionResult> Deactivate(int id, string? status, string? userName)
         {
-            await _resourcesService.DeleteAsync(id);
-            return RedirectToAction(nameof(Index));
+            var ok = await _resourcesService.DeactivateAsync(id);
+            var who = !string.IsNullOrWhiteSpace(userName) ? userName : $"#{id}";
+
+            TempData["Toast.Message"] = ok
+                ? $"Utilisateur « {who} » désactivé."
+                : $"Échec de la désactivation pour « {who} ».";
+            TempData["Toast.Type"] = ok ? "success" : "danger";
+
+            return RedirectToAction(nameof(Index), new { status });
         }
     }
 }
-

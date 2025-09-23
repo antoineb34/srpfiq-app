@@ -62,6 +62,10 @@ namespace SRPFIQ_MVC.Controllers
             {
                 form = Request.Form;
                 requestStatus = form["requestStatus"];
+                var maternalExperiences = form["MaternalExperiences"];
+                HttpContext.Session.SetString("MaternalExperiences", string.Join(",", maternalExperiences));
+                var evalStatus = form["evalStatus"];
+                HttpContext.Session.SetString("evalStatus", string.Join(",", evalStatus));
             }
             else
             {
@@ -72,10 +76,9 @@ namespace SRPFIQ_MVC.Controllers
                     { "FolioNumber", "" },
                     { "FirstName", "" },
                     { "LastName", "" },
-                    { "MaternalExperiences", "" },
+                    { "MaternalExperiences", new Microsoft.Extensions.Primitives.StringValues(Array.Empty<string>()) },
                     { "UserId", "" }
                 });
-
             }
             HttpContext.Session.SetString("requestStatus", requestStatus);
 

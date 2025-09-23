@@ -3,9 +3,13 @@
 @{
     ViewData["Title"] = "Créer une ressource";
 }
-
-<h1>Créer une ressource</h1>
-
+<div class="position-relative mb-5">
+    <a asp-action="Index" class="btn btn-primary d-flex align-items-center position-absolute start-0 top-50 translate-middle-y">
+        <i class="fa fa-long-arrow-alt-left me-2"></i>
+        <span class="d-none d-sm-inline">Retour</span>
+    </a>
+    <h1>@ViewData["Title"]</h1>
+</div>
 <form asp-action="Create" method="post" style="max-width:600px; margin:0 auto; background:#f9f9f9; padding:20px; border-radius:10px; border:1px solid #ddd;">
     <div style="margin-bottom:15px;">
         <label asp-for="Name" style="display:block; font-weight:bold; margin-bottom:5px;"></label>

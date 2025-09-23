@@ -4,7 +4,7 @@
     ViewData["Title"] = "Ressources";
 }
 
-<h1 class="text-center mb-5">@ViewData["Title"]</h1>
+<h1 class="mb-5">@ViewData["Title"]</h1>
 
 <div class="d-flex justify-content-end">
     <a asp-action="Create" class="btn btn-primary mb-3">
@@ -53,9 +53,9 @@
                         }
                     }
                 </td>
-                <td style="border:1px solid #ccc; padding:6px; text-align:center;">
-                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">
-                        Gestion
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-primary">
+                        Gérer
                     </a>
                 </td>
             </tr>
