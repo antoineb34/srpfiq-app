@@ -136,5 +136,19 @@ namespace SRPFIQ_MVC.Services
                     .OrderBy(n => n)]
             };
         }
+
+        public async Task<bool> ChangePasswordAsync(int userId, string currentPassword, string newPassword)
+        {
+            var req = new ChangePasswordRequestDTO
+            {
+                CurrentPassword = currentPassword,
+                NewPassword = newPassword
+            };
+
+            return await _apiClient.PatchAsync<ChangePasswordRequestDTO, bool>(
+                $"api/Users/{userId}/change-password", req
+            );
+        }
+
     }
 }

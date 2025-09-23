@@ -15,51 +15,35 @@ namespace SRPFIQ_MVC.Controllers
         [HttpGet]
         public IActionResult Login()
         {
-            var roles = User.Claims
-                .Where(c => c.Type == ClaimTypes.Role)
-                .Select(c => c.Value)
-                .ToList();
-
-            bool mustChangePassword = User.Claims.Any(c => c.Type == "MustChangePassword" && c.Value == "True");
-
-            if (User.Identity?.IsAuthenticated == true)
-            {
-                if (!mustChangePassword)
-                {
-                    if (roles.Contains("5"))
-                    {
-                        return RedirectToAction("Search", "Request");
-                    }
-                    else
-                    {
-                        return RedirectToAction("Index", "Request");
-                    }
-                }
-                else
-                {
-                    //mettre chemin vers page changement mot de passe
-                    return RedirectToAction("Index", "Request");
-                }
-            }
-
             return View();
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Login(UserLoginViewModel model)
         {
-            bool mustChangePassword = User.Claims.Any(c => c.Type == "MustChangePassword" && c.Value == "True");
-
             if (!ModelState.IsValid)
                 return View(model);
 
             var user = await _authService.LoginAsync(model);
-
-            if (user == null || string.IsNullOrEmpty(user.Token))
+            if (user is null || string.IsNullOrEmpty(user.Token))
             {
                 ModelState.AddModelError(string.Empty, "Invalid username or password.");
                 return View(model);
             }
+
+            var handler = new JwtSecurityTokenHandler();
+            var jwtToken = handler.ReadJwtToken(user.Token);
+
+            var userIdStr = jwtToken.Claims.FirstOrDefault(c => c.Type == "sub")?.Value;
+            if (!int.TryParse(userIdStr, out var userId))
+            {
+                ModelState.AddModelError(string.Empty, "Token invalide.");
+                return View(model);
+            }
+
+            bool mustChange = jwtToken.Claims.Any(c => c.Type == "MustChangePassword" && c.Value == "True");
+            bool isAdmin = jwtToken.Claims.Any(c => c.Type == ClaimTypes.Role && c.Value == "5");
 
             Response.Cookies.Append("JWTToken", user.Token, new CookieOptions
             {
@@ -69,30 +53,13 @@ namespace SRPFIQ_MVC.Controllers
                 Expires = DateTime.UtcNow.AddSeconds(user.ExpiresIn)
             });
 
-            var handler = new JwtSecurityTokenHandler();
-            var jwtToken = handler.ReadJwtToken(user.Token);
+            if (mustChange)
+                return RedirectToAction("ChangePassword", "Users", new { id = userId });
 
-            var roles = jwtToken.Claims
-                .Where(c => c.Type == ClaimTypes.Role)
-                .Select(c => c.Value)
-                .ToList();
+            if (isAdmin)
+                return RedirectToAction("Search", "Request");
 
-            if (!mustChangePassword)
-            {
-                if (roles.Contains("5"))
-                {
-                    return RedirectToAction("Search", "Request");
-                }
-                else
-                {
-                    return RedirectToAction("Index", "Request");
-                }
-            }
-            else
-            {
-                //mettre chemin vers page changement mot de passe
-                return RedirectToAction("Index", "Request");
-            }
+            return RedirectToAction("Index", "Request");
         }
 
         [HttpPost]
