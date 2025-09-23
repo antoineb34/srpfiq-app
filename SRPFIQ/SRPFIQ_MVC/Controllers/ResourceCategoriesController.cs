@@ -22,76 +22,13 @@ namespace SRPFIQ_MVC.Controllers
             return View(resources);
         }
 
-        // GET: Resources/Create
-        public async Task<IActionResult> Create()
-        {
-            ViewBag.Categories = await _resourcesService.GetAllCategoriesAsync();
-            return View();
-        }
-
         [HttpPost]
         public async Task<IActionResult> Create(ResourceCreateViewModel model)
         {
             if (!ModelState.IsValid)
-                return View(model);
+                return RedirectToAction("Index");
 
             await _resourcesService.CreateAsync(model);
-            return RedirectToAction(nameof(Index));
-        }
-
-        // GET: Resources/Edit/5
-        public async Task<IActionResult> Edit(int id)
-        {
-            var resource = await _resourcesService.GetByIdAsync(id);
-            if (resource == null) return NotFound();
-
-            ViewBag.Categories = await _resourcesService.GetAllCategoriesAsync();
-            ViewBag.Categories = await _resourcesService.GetAllCategoriesAsync();
-
-            return View(resource);
-        }
-
-        // POST: Resources/Edit/5
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, ResourceEditViewModel model, int[] SelectedCategoryIds)
-        {
-            if (!ModelState.IsValid)
-            {
-                ViewBag.Categories = await _resourcesService.GetAllCategoriesAsync();
-                ViewBag.Categories = await _resourcesService.GetAllCategoriesAsync();
-                return View(model);
-            }
-
-            //model.SelectedCategoryIds = SelectedCategoryIds;
-
-            await _resourcesService.UpdateAsync(id, model);
-
-            return RedirectToAction(nameof(Index));
-        }
-
-        // GET: Resources/Details/5
-        public async Task<IActionResult> Details(int id)
-        {
-            var resource = await _resourcesService.GetByIdAsync(id);
-            if (resource == null) return NotFound();
-            return View(resource);
-        }
-
-        // GET: Resources/Delete/5
-        public async Task<IActionResult> Delete(int id)
-        {
-            var resource = await _resourcesService.GetByIdAsync(id);
-            if (resource == null) return NotFound();
-            return View(resource);
-        }
-
-        // POST: Resources/Delete/5
-        [HttpPost, ActionName("Delete")]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int id)
-        {
-            await _resourcesService.DeleteAsync(id);
             return RedirectToAction(nameof(Index));
         }
     }
