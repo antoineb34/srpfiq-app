@@ -127,11 +127,11 @@
                     @{
                         foreach (var option in options)
                         {
-                        var isChecked = maternalExperiences?.ToString() == option.Value;
-                        <div class="form-check">
-                            <input id="eval-@option.Value" class="form-check-input" type="checkbox" name="evalStatus" value="@option.Value" @(isChecked ? "checked" : "") />
-                            <label for="eval-@option.Value" class="form-check-label">@option.Text</label>
-                        </div>
+                            var isChecked = evalStatus.Contains(option.Value);
+                            <div class="form-check">
+                                <input id="eval-@option.Value" class="form-check-input" type="checkbox" name="evalStatus" value="@option.Value" @(isChecked ? "checked" : "") />
+                                <label for="eval-@option.Value" class="form-check-label">@option.Text</label>
+                            </div>
                         }
                     }
                 </div>
@@ -144,7 +144,7 @@
                     @{
                         foreach (var option in options)
                         {
-                            var isChecked = maternalExperiences?.ToString() == option.Value;
+                            var isChecked = maternalExperiences.Contains(option.Value);
                             <div class="form-check">
                                 <input id="maternal-@option.Value" class="form-check-input" type="checkbox" name="MaternalExperiences" value="@option.Value" @(isChecked ? "checked" : "") />
                                 <label for="maternal-@option.Value" class="form-check-label">@option.Text</label>

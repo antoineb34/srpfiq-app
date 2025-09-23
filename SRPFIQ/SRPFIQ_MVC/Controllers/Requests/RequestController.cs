@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Interfaces.Meeting;
 using SRPFIQ_MVC.Interfaces.Requests;
@@ -63,15 +64,13 @@ namespace SRPFIQ_MVC.Controllers
                 form = Request.Form;
                 requestStatus = form["requestStatus"];
                 var maternalExperiences = form["MaternalExperiences"];
-                HttpContext.Session.SetString("MaternalExperiences", string.Join(",", maternalExperiences));
                 var evalStatus = form["evalStatus"];
-                HttpContext.Session.SetString("evalStatus", string.Join(",", evalStatus));
             }
             else
             {
                 form = new FormCollection(new Dictionary<string, Microsoft.Extensions.Primitives.StringValues>
                 {
-                    { "requestStatus", requestStatus },
+                    { "requestStatus", new Microsoft.Extensions.Primitives.StringValues(Array.Empty<string>()) },
                     { "evalStatus", "" },
                     { "FolioNumber", "" },
                     { "FirstName", "" },
