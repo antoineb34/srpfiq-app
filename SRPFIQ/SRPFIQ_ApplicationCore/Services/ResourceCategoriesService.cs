@@ -4,6 +4,8 @@ using SRPFIQ_ApplicationCore.DTO.Resources;
 using SRPFIQ_ApplicationCore.DTO.Pagination;
 using AutoMapper;
 using Microsoft.EntityFrameworkCore;
+using SRPFIQ_ApplicationCore.DTO.CreateResourceCategories;
+using SRPFIQ_ApplicationCore.DTO.Users;
 
 namespace SRPFIQ_ApplicationCore.Services
 {
@@ -19,7 +21,7 @@ namespace SRPFIQ_ApplicationCore.Services
         }
 
         // 🔹 CREATE
-        public async Task<ResourceCategoriesDTO> CreateAsync(ResourceCategoriesDTO dto)
+        public async Task<ResourceCategoriesDTO> CreateAsync(CreateResourceCategoriesDTO dto)
         {
             var resourceCities = _mapper.Map<ResourceCategories>(dto);
             await _repositoryCRUD.AddAsync(resourceCities);
@@ -34,6 +36,40 @@ namespace SRPFIQ_ApplicationCore.Services
             var resourceCities = await _repositoryCRUD.GetAllAsync();
 
             return _mapper.Map<List<ResourceCategoriesDTO>>(resourceCities);
+        }
+        public async Task<ResourceCategoriesDTO?> GetByIdAsync(int id)
+        {
+            var user = await _repositoryCRUD.GetByIdAsync(id);
+
+            return _mapper.Map<ResourceCategoriesDTO>(user);
+        }
+
+        public async Task<bool> ActivateAsync(int id)
+        {
+            var resourceCategory = await _repositoryCRUD.GetByIdAsync(id);
+            if (resourceCategory is null) return false;
+            await _repositoryCRUD.ActivateAsync(resourceCategory);
+            await _repositoryCRUD.SaveChangesAsync();
+            return true;
+        }
+
+        public async Task<bool> DeactivateAsync(int id)
+        {
+            var resourceCategory = await _repositoryCRUD.GetByIdAsync(id);
+            if (resourceCategory is null) return false;
+            await _repositoryCRUD.DeactivateAsync(resourceCategory);
+            await _repositoryCRUD.SaveChangesAsync();
+            return true;
+        }
+
+        public async Task<bool> DeleteAsync(int id)
+        {
+            var resourceCategory = await _repositoryCRUD.GetByIdAsync(id);
+            if (resourceCategory == null) return false;
+
+            await _repositoryCRUD.DeleteAsync(resourceCategory);
+            await _repositoryCRUD.SaveChangesAsync();
+            return true;
         }
     }
 }

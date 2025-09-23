@@ -35,6 +35,17 @@ namespace SRPFIQ_MVC.Services
             var categories = await _apiClient.GetAsync<List<ResourceCategoriesViewModel>>("api/ResourceCategories");
             return categories ?? new List<ResourceCategoriesViewModel>();
         }
+
+        public async Task<bool> ActivateAsync(int id)
+            => await _apiClient.PatchAsync<object, bool>($"api/ResourceCategories/{id}/activate", new { });
+
+        public async Task<bool> DeactivateAsync(int id)
+            => await _apiClient.PatchAsync<object, bool>($"api/ResourceCategories/{id}/deactivate", new { });
+
+        public async Task DeleteAsync(int id)
+        {
+            await _apiClient.DeleteAsync($"api/ResourceCategories/{id}");
+        }
     }
 }
 

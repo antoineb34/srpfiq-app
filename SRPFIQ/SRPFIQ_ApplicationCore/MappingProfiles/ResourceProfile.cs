@@ -19,14 +19,6 @@ namespace SRPFIQ_ApplicationCore.MappingProfiles
                 .ForMember(dest => dest.City, opt => opt.MapFrom(src => src.City))
                 .ForMember(dest => dest.ResourceCategories,
                     opt => opt.MapFrom(src => src.ResourceCategories));
-
-            // City
-            CreateMap<ResourceCities, ResourceCitiesDTO>();
-            CreateMap<ResourceCitiesDTO, ResourceCities>();
-
-            // Catégories
-            CreateMap<ResourceCategories, ResourceCategoriesDTO>();
-            CreateMap<ResourceCategoriesDTO, ResourceCategories>();
         }
     }
 }

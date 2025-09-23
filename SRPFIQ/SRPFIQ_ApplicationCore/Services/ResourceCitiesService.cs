@@ -2,6 +2,7 @@
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_ApplicationCore.DTO.Resources;
 using AutoMapper;
+using SRPFIQ_ApplicationCore.DTO.CreateResourceCities;
 
 namespace SRPFIQ_ApplicationCore.Services
 {
@@ -10,16 +11,14 @@ namespace SRPFIQ_ApplicationCore.Services
         private readonly IRepositoryCRUD<ResourceCities> _repositoryCRUD;
         private readonly IMapper _mapper;
 
-        public ResourceCitiesService(
-            IRepositoryCRUD<ResourceCities> citiesRepository,
-            IMapper mapper)
+        public ResourceCitiesService(IRepositoryCRUD<ResourceCities> citiesRepository, IMapper mapper)
         {
             _repositoryCRUD = citiesRepository;
             _mapper = mapper;
         }
 
         // CREATE
-        public async Task<ResourceCitiesDTO> CreateAsync(ResourceCitiesDTO dto)
+        public async Task<ResourceCitiesDTO> CreateAsync(CreateResourceCitiesDTO dto)
         {
             var resourceCities = _mapper.Map<ResourceCities>(dto);
             await _repositoryCRUD.AddAsync(resourceCities);
@@ -35,6 +34,39 @@ namespace SRPFIQ_ApplicationCore.Services
 
             return _mapper.Map<List<ResourceCitiesDTO>>(resourceCities);           
         }
+
+        public async Task<ResourceCitiesDTO?> GetByIdAsync(int id)
+        {
+            var resourceCities = await _repositoryCRUD.GetByIdAsync(id);
+
+            return _mapper.Map<ResourceCitiesDTO>(resourceCities);
+        }
+        public async Task<bool> ActivateAsync(int id)
+        {
+            var resourceCity = await _repositoryCRUD.GetByIdAsync(id);
+            if (resourceCity is null) return false;
+            await _repositoryCRUD.ActivateAsync(resourceCity);
+            await _repositoryCRUD.SaveChangesAsync();
+            return true;
+        }
+
+        public async Task<bool> DeactivateAsync(int id)
+        {
+            var resourceCity = await _repositoryCRUD.GetByIdAsync(id);
+            if (resourceCity is null) return false;
+            await _repositoryCRUD.DeactivateAsync(resourceCity);
+            await _repositoryCRUD.SaveChangesAsync();
+            return true;
+        }
+
+        public async Task<bool> DeleteAsync(int id)
+        {
+            var resourceCity = await _repositoryCRUD.GetByIdAsync(id);
+            if (resourceCity == null) return false;
+
+            await _repositoryCRUD.DeleteAsync(resourceCity);
+            await _repositoryCRUD.SaveChangesAsync();
+            return true;
+        }
     }
 }
-

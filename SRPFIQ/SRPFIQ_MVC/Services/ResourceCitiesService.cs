@@ -28,6 +28,15 @@ namespace SRPFIQ_MVC.Services
         {
             return await _apiClient.PostAsync<ResourceCitiesViewModel, ResourceCitiesViewModel>("api/ResourceCities", model);
         }
+        public async Task<bool> ActivateAsync(int id)
+            => await _apiClient.PatchAsync<object, bool>($"api/ResourceCities/{id}/activate", new { });
+
+        public async Task<bool> DeactivateAsync(int id)
+            => await _apiClient.PatchAsync<object, bool>($"api/ResourceCities/{id}/deactivate", new { });
+        public async Task DeleteAsync(int id)
+        {
+            await _apiClient.DeleteAsync($"api/ResourceCities/{id}");
+        }
     }
 }
 

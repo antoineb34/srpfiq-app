@@ -163,6 +163,5 @@ namespace SRPFIQ_MVC.Controllers
 
             return RedirectToAction(nameof(Index), new { status });
         }
-
     }
 }

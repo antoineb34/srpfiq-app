@@ -9,5 +9,9 @@ namespace SRPFIQ_MVC.Interfaces
     {
         Task<List<ResourceCategoriesViewModel>> GetAllAsync();
         Task<ResourceCategoriesViewModel> CreateAsync(ResourceCategoriesViewModel model);
+        Task<bool> ActivateAsync(int id);
+        Task<bool> DeactivateAsync(int id);
+        Task DeleteAsync(int id);
+
     }
 }
