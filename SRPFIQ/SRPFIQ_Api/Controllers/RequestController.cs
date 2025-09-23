@@ -28,40 +28,40 @@ namespace SRPFIQ_API.Controllers
 
         //api/Request
         [HttpGet("search")]
-        public async Task<ActionResult<IEnumerable<RequestDTO>>> GetSearch(string sortBy, string sortDirection, int start = 0, int limit = 10, [FromQuery] Dictionary<string, string> search = null)
+        public async Task<ActionResult<IEnumerable<RequestDTO>>> GetSearch(string sortBy, string sortDirection, int start = 0, int limit = 10, [FromQuery] Dictionary<string, string[]> search = null)
         {
             var excludedKeys = new List<string> { "sortBy", "sortDirection", "start", "limit", "__RequestVerificationToken" };
-            if (search.ContainsKey("FolioNumber") && string.IsNullOrWhiteSpace(search["FolioNumber"]))
+            if (search.ContainsKey("FolioNumber") && string.IsNullOrWhiteSpace(search["FolioNumber"][0]))
             {
                 excludedKeys.Add("FolioNumber");
             }
 
-            if (search.ContainsKey("LastName") && !string.IsNullOrWhiteSpace(search["LastName"]) && search.ContainsKey("FirstName") && !string.IsNullOrWhiteSpace(search["FirstName"]))
+            if (search.ContainsKey("LastName") && !string.IsNullOrWhiteSpace(search["LastName"][0]) && search.ContainsKey("FirstName") && !string.IsNullOrWhiteSpace(search["FirstName"][0]))
             {
                 excludedKeys.Add("FirstName");
-                search["LastName"] = search["FirstName"] + ' ' + search["LastName"];
+                search["LastName"][0] = search["FirstName"][0] + ' ' + search["LastName"][0];
             }
             else
             {
-                if (search.ContainsKey("LastName") && string.IsNullOrWhiteSpace(search["LastName"]))
+                if (search.ContainsKey("LastName") && string.IsNullOrWhiteSpace(search["LastName"][0]))
                 {
                     excludedKeys.Add("LastName");
                 }
-                if (search.ContainsKey("FirstName") && string.IsNullOrWhiteSpace(search["FirstName"]))
+                if (search.ContainsKey("FirstName") && string.IsNullOrWhiteSpace(search["FirstName"][0]))
                 {
                     excludedKeys.Add("FirstName");
                 }
             }
            
-            if (search.ContainsKey("evalStatus") && string.IsNullOrWhiteSpace(search["evalStatus"]))
+            if (search.ContainsKey("evalStatus") && string.IsNullOrWhiteSpace(search["evalStatus"][0]))
             {
                 excludedKeys.Add("evalStatus");
             }
-            if (search.ContainsKey("MaternalExperiences") && string.IsNullOrWhiteSpace(search["MaternalExperiences"]))
+            if (search.ContainsKey("MaternalExperiences") && string.IsNullOrWhiteSpace(search["MaternalExperiences"][0]))
             {
                 excludedKeys.Add("MaternalExperiences");
             }
-            if (search.ContainsKey("UserId") && string.IsNullOrWhiteSpace(search["UserId"]))
+            if (search.ContainsKey("UserId") && string.IsNullOrWhiteSpace(search["UserId"][0]))
             {
                 excludedKeys.Add("UserId");
             }
