@@ -1,4 +1,5 @@
-﻿using SRPFIQ_ApplicationCore.Entites;
+﻿using SRPFIQ_ApplicationCore.DTO.Questionnaire;
+using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_ApplicationCore.Interfaces;
 using SRPFIQ_ApplicationCore.Interfaces.Questionnaire;
 using System;
@@ -79,6 +80,17 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
             await _optionsRepository.SaveChangesAsync();
 
             return true;
+        }
+
+        public async Task<List<QuestionnaireDataSourceOptions>> GetDataSourceOptionsAsync()
+        {
+            var dataSourceOptions = await _optionsRepository.GetAllAsync();
+            if (dataSourceOptions == null || !dataSourceOptions.Any())
+            {
+                return new List<QuestionnaireDataSourceOptions>();
+            }
+            var result = new List<QuestionnaireDataSourceOptions>();
+            return result;
         }
     }
 }

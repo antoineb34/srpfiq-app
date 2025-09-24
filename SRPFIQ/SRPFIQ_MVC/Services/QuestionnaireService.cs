@@ -45,7 +45,11 @@ namespace SRPFIQ_MVC.Services
 
         public async Task<Questionnaires?> GetByIdAsync(int id)
         {
-            return await _apiClient.GetAsync<Questionnaires>($"{_questionnaireApiUrl}/{id}");
+            return await _apiClient.GetAsync<Questionnaires>($"{_questionnaireApiUrl.TrimEnd('/')}/{id}");
+        }
+        public async Task<QuestionnaireDTO> GetByIdAsyncDTO(int id)
+        {
+            return await _apiClient.GetAsync<QuestionnaireDTO>($"{_questionnaireApiUrl.TrimEnd('/')}/{id}");
         }
 
         public async Task<Questionnaires> UpdateAsync(int id, Questionnaires resource)
@@ -53,80 +57,7 @@ namespace SRPFIQ_MVC.Services
             return await _apiClient.PutAsync<Questionnaires, Questionnaires>($"{_questionnaireApiUrl}/{id}", resource);
         }
 
-        public async Task<QuestionnaireViewModel> GetQuestionnairePageAsync(int requestId, int page)
-        {
-            var questionnaire = await GetActiveQuestionnaireAsync();
-            if (questionnaire == null)
-                throw new Exception("Aucun questionnaire actif trouvé.");
-
-            var allQuestions = await _apiClient.GetAsync < List < QuestionnaireQuestions >> ($"api/QuestionnaireQuestions/questionnaire/{questionnaire.ID}");
-
-            if (allQuestions == null)
-                allQuestions = new();
-
-            // Pagination simple (1-3 questions par page selon ton design)
-            int pageSize = 3;
-            var questionsForPage = allQuestions
-                .Where(q => q.Active)
-                .OrderBy(q => q.Order)
-                .Skip((page - 1) * pageSize)
-                .Take(pageSize)
-                .ToList();
-
-            // Pour chaque question avec source de données, on doit charger les options
-            foreach (var question in questionsForPage)
-            {
-                if (question.IdMainDataSource.HasValue)
-                {
-                    var options = await _apiClient.GetAsync<List<QuestionnaireDataSourceOptions>>($"api/QuestionnaireDataSources/{question.IdMainDataSource}/options");
-                    question.Options = options?.Where(o => o.Active).ToList() ?? new();
-                }
-            }
-
-            return new QuestionnaireViewModel
-            {
-                IdRequest = requestId,
-                PageNumber = page,
-                TotalPages = 3,
-                Questions = questionsForPage
-            };
-        }
-
-        public async Task SaveAnswersAsync(QuestionnaireViewModel viewModel)
-        {
- // Création ou récupération d'une entité QuestionnaireAnswers
-    var answerMetadata = new
-    {
-        IdQuestionnaire = (await GetActiveQuestionnaireAsync())?.ID ?? 0,
-        IdRequest = viewModel.IdRequest,
-        IdUser = viewModel.IdUser,
-        IdStatus = viewModel.PageNumber == viewModel.TotalPages ? 2 : 1 // Terminé ou en cours
-    };
-
-    //var metaResponse = await _apiClient.PostAsync<QuestionnaireViewModel, QuestionnaireViewModel>("api/QuestionnaireAnswers", answerMetadata);
-
-   // var savedMeta = await metaResponse.Content.ReadFromJsonAsync<QuestionnaireAnswersViewModel>();
-  //  if (savedMeta == null)
-//throw new Exception("Impossible de sauvegarder le questionnaire.");
-
-    // Sauvegarde des réponses individuelles
-    foreach (var entry in viewModel.Answers)
-    {
-        //var result = new
-        //{
-        //    IdQuestionnaireAnswer = savedMeta.ID,
-        //    IdQuestion = entry.Key,
-        //    Value = entry.Value
-        //};
-
-        //var resultResponse = await _apiClient.PostAsync<QuestionnaireAnswersViewModel, QuestionnaireAnswersViewModel>("api/QuestionnaireAnswerResults", result);
-    }        }
-
-        public Task<int> GetTotalPagesAsync()
-        {
-            return Task.FromResult(3);
-        }
-
+       
         public async Task<Questionnaires?> GetActiveQuestionnaireAsync()
         {
             return await _apiClient.GetAsync<Questionnaires>($"{_questionnaireApiUrl}active");
@@ -136,6 +67,11 @@ namespace SRPFIQ_MVC.Services
         {
             var response = await _apiClient.PostAsync<object, bool>($"{_questionnaireApiUrl.TrimEnd('/')}/{id}/activer", null);
             return response;
+        }
+
+        public async Task<QuestionnaireDTO> GetActiveWithQuestionsAsync()
+        {
+            return await _apiClient.GetAsync<QuestionnaireDTO>($"{_questionnaireApiUrl}questionnaireActive");
         }
     }
 }
