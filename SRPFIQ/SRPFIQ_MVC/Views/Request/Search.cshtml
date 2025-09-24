@@ -429,35 +429,38 @@
                                     }
                                 </td>
                             }
-                                <td>
-                                    <div class="row align-items-stretch">   
-                                        <div class="col-md-4">
-                                            <a asp-action="Details" asp-route-id="@item.ID" class="btn btn-primary btn-sm h-100 d-flex align-items-center justify-content-center">
-                                                Consulter
-                                            </a>
-                                        </div>                            
-                                        <div class="col-md-4">
-                                            <a asp-controller="QuestionnaireAnswers" asp-action="Details" asp-route-idRequest="@item.ID" class="btn btn-secondary-light btn-sm h-100 d-flex align-items-center justify-content-center">
+                            <td>
+                                <div class="row align-items-stretch">   
+                                    <div class="col-md-4">
+                                        <a asp-action="Details" asp-route-id="@item.ID" class="btn btn-primary btn-sm h-100 d-flex align-items-center justify-content-center">
+                                            Consulter
+                                        </a>
+                                    </div>                            
+                                    <div class="col-md-4">
+                                        @if (item.QuestionnaireAnswers != null && item.QuestionnaireAnswers.Any())
+                                        {
+                                            <a asp-controller="QuestionnaireAnswers" asp-action="Details" asp-route-id="@item.QuestionnaireAnswers.First().ID" class="btn btn-secondary-light btn-sm h-100 d-flex align-items-center justify-content-center">
                                                 Rapport Évaluation
                                             </a>
-                                        </div>
-                                        <div class="col-md-4">
-                                            @if (item.LastMeeting != null)
-                                            {
-                                                <a asp-controller="Meetings" asp-action="RapportTemps" asp-route-id="@item.ID" class="btn btn-secondary-alternative btn-sm h-100 d-flex align-items-center justify-content-center">
-                                                    Rapport Temps
-                                                </a>
-                                            }
-                                        </div>
+                                        }
                                     </div>
-                                </td>
-                            </tr>
-                        }
+                                    <div class="col-md-4">
+                                        @if (item.LastMeeting != null)
+                                        {
+                                            <a asp-controller="Meetings" asp-action="RapportTemps" asp-route-id="@item.ID" class="btn btn-secondary-alternative btn-sm h-100 d-flex align-items-center justify-content-center">
+                                                Rapport Temps
+                                            </a>
+                                        }
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    }
                 }
                 else
                 {
                 <tr>
-                    <td colspan="@colSpanTdSi0Retour">Aucune demande n'a été trouvée</td>
+                    <td colspan="@colSpanTdSi0Retour">Aucune demande ne répond à vos critères</td>
                 </tr>
                 }
             </tbody>
