@@ -11,20 +11,20 @@
 
 <div class="position-relative mb-5">
     <a asp-action="Index" asp-controller="Request"
-       class="btn btn-primary d-flex align-items-center position-absolute start-0 top-50 translate-middle-y">
+        class="btn btn-primary d-flex align-items-center position-absolute start-0 top-50 translate-middle-y">
         <i class="fa fa-long-arrow-alt-left me-2"></i>
         <span class="d-none d-sm-inline">Retour</span>
     </a>
-    <h1 class="m-0">@ViewData["Title"]</h1>
+    @* <h1 class="m-0">@ViewData["Title"]</h1> *@
 </div>
 <div>
-    @foreach(var role in roles)
-    {       
+    @foreach (var role in roles)
+    {
         var stats = ViewData[$"meetings_" + role] as RapportTempsViewModel;
 
         if (stats.NbMeetings != 0)
         {
-            
+
             <hr class="my-5" />
 
             <h2 class="mb-3">@role</h2>

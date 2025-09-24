@@ -303,8 +303,8 @@ footer {
     linear-gradient(to bottom,
       rgba(248, 248, 248, 0.9),
       rgba(255, 255, 255, 0.7),
-      rgba(255, 255, 255, 0.2)),
-    url("/images/planet-map-bg.png");
+      rgba(255, 255, 255, 0.2));
+    /* url("/images/planet-map-bg.png"); */
   background-repeat:    no-repeat, no-repeat;
   background-position:  center,     center;
   background-size:      auto,       cover;
