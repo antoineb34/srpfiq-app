@@ -14,6 +14,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - SRPFIQ_MVC</title>
+
     <!-- Bootstrap CSS -->
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
 
@@ -43,7 +44,19 @@
                 @if (User.Identity?.IsAuthenticated == false || mustChangePassword)
                 {
                     <a class="navbar-brand fw-bold">
-                        <i class="fa fa-seedling me-2"></i> SRPFIQ
+                        <img src="~/images/srpfiq-logo.png" alt="SRPFIQ Logo" />
+                        <span class="brand-main">
+                            SRPFIQ
+                            <svg class="brand-underline" viewBox="0 0 397 28" preserveAspectRatio="none" aria-hidden="true"
+                                focusable="false">
+                                <path class="main"
+                                    d="M3 25C7.32 20.34 12.64 17.02 26.735 12.025C35.51 10.03 51.02 7.06 112.635 5.365C174.25 3.67 281.5 3.34 392 3"
+                                    pathLength="100"></path>
+                                <path class="flick"
+                                    d="M394 4C394 3.67 394 3.34 393.505 3.335C393.01 3.33 392.02 3.66 391.015 4.16C390.01 4.66 389.02 5.32 388 6"
+                                    pathLength="100"></path>
+                            </svg>
+                        </span>
                     </a>
                 }
                 else
@@ -51,20 +64,44 @@
                     if (roles.Contains("5"))
                     {
                         <a class="navbar-brand fw-bold" asp-controller="Request" asp-action="Search">
-                            <i class="fa fa-seedling me-2"></i> SRPFIQ
+                            <img src="~/images/srpfiq-logo.png" alt="SRPFIQ Logo" />
+                            <span class="brand-main">
+                                SRPFIQ
+                                <svg class="brand-underline" viewBox="0 0 397 28" preserveAspectRatio="none" aria-hidden="true"
+                                    focusable="false">
+                                    <path class="main"
+                                        d="M3 25C7.32 20.34 12.64 17.02 26.735 12.025C35.51 10.03 51.02 7.06 112.635 5.365C174.25 3.67 281.5 3.34 392 3"
+                                        pathLength="100"></path>
+                                    <path class="flick"
+                                        d="M394 4C394 3.67 394 3.34 393.505 3.335C393.01 3.33 392.02 3.66 391.015 4.16C390.01 4.66 389.02 5.32 388 6"
+                                        pathLength="100"></path>
+                                </svg>
+                            </span>
                         </a>
                     }
                     else
                     {
                         <a class="navbar-brand fw-bold" asp-controller="Request" asp-action="Index">
-                            <i class="fa fa-seedling me-2"></i> SRPFIQ
+                            <img src="~/images/srpfiq-logo.png" alt="SRPFIQ Logo" />
+                            <span class="brand-main">
+                                SRPFIQ
+                                <svg class="brand-underline" viewBox="0 0 397 28" preserveAspectRatio="none" aria-hidden="true"
+                                    focusable="false">
+                                    <path class="main"
+                                        d="M3 25C7.32 20.34 12.64 17.02 26.735 12.025C35.51 10.03 51.02 7.06 112.635 5.365C174.25 3.67 281.5 3.34 392 3"
+                                        pathLength="100"></path>
+                                    <path class="flick"
+                                        d="M394 4C394 3.67 394 3.34 393.505 3.335C393.01 3.33 392.02 3.66 391.015 4.16C390.01 4.66 389.02 5.32 388 6"
+                                        pathLength="100"></path>
+                                </svg>
+                            </span>
                         </a>
                     }
                     <div class="collapse navbar-collapse" id="navbarNav">
                         <ul class="navbar-nav ms-auto">
                             @if (roles.Contains("5"))
                             {
-                                <!--MENU CONNECTÉ-->
+                                <!-- MENU CONNECTÉ (admin) -->
                                 <li class="nav-item d-flex align-items-center">
                                     <i class="fa fa-folder-open me-1"></i>
                                     <select id="selectRequest" class="form-select">
@@ -139,11 +176,11 @@
             </div>
         }
     </div>
-    <main class="@(ViewData[index: "MainClass"] ?? "")">
+    <main class="@(ViewData["MainClass"] ?? "")">
         @RenderBody()
     </main>
 
-    <footer class="@(ViewData[index: "FooterClass"] ?? "")">
+    <footer class="@(ViewData["FooterClass"] ?? "")">
         &copy; 2025 - SRPFIQ_MVC - <a asp-controller="Home" asp-action="Privacy">Confidentialité</a>
     </footer>
 

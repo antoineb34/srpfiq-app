@@ -1,5 +1,6 @@
 :root {
   --brand-green: #3a7d00;
+  --brand-dark-green: #2f6200;
   --brand-gray: #414141;
   --brand-light-green: #a1da73;
   --brand-orange: #d84b1a;
@@ -8,6 +9,155 @@
   --bs-primary: var(--brand-green);
   --bs-secondary: var(--brand-orange);
   --brand-font: 'Open Sans', sans-serif;
+}
+
+header {
+  background: #fff;
+  border-bottom: 4px solid var(--brand-dark-green);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .15);
+}
+
+.navbar {
+  padding: .5rem 1rem;
+}
+
+.navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  text-decoration: none;
+  color: inherit;
+}
+
+.navbar-brand img {
+  max-height: 42px;
+}
+
+.brand-main {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-end;
+  font-family: 'Montserrat', 'Open Sans', sans-serif;
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--brand-green);
+  font-size: clamp(1.25rem, 1.1rem + 1vw, 1.8rem);
+}
+
+.brand-underline {
+  position: absolute;
+  left: 0;
+  bottom: -8px;
+  width: 100%;
+  height: 16px;
+  transform: rotate(2deg);
+  transform-origin: left bottom;
+}
+
+.brand-underline path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  stroke-width: 6;
+  stroke-linejoin: round;
+
+  stroke: none;
+  stroke-linecap: butt;
+
+  stroke-dasharray: 0 100;
+  transition: stroke-dasharray .24s ease-in-out, stroke .01s linear;
+}
+
+.brand-underline path.flick {
+  stroke-width: 5;
+}
+
+.navbar-brand:hover .brand-underline path.main,
+.navbar-brand:focus-visible .brand-underline path.main {
+  stroke: var(--brand-light-orange);
+  stroke-linecap: round;
+  stroke-dasharray: 100 0;
+}
+
+.navbar-brand:hover .brand-underline path.flick,
+.navbar-brand:focus-visible .brand-underline path.flick {
+  stroke: var(--brand-light-orange);
+  stroke-linecap: round;
+  stroke-dasharray: 100 0;
+  transition-delay: .05s;
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .brand-underline path {
+    transition: none;
+    stroke: var(--brand-light-orange);
+    stroke-linecap: round;
+    stroke-dasharray: 100 0;
+  }
+}
+
+/* Header nav look */
+header .nav-link {
+  color: var(--brand-green) !important;
+  font-weight: 600;
+  text-decoration: none;
+  padding: .4rem .25rem;
+}
+
+/* Ink wrapper around the link text */
+header .nav-link .ink {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-end;
+}
+
+/* SVG underline placement (slight clockwise tilt so it clears text) */
+header .nav-link .ink-underline {
+  position: absolute;
+  left: 0;
+  bottom: -6px;
+  width: 100%;
+  height: 14px;
+  transform: rotate(1.5deg);
+  transform-origin: left bottom;
+}
+
+/* Pen stroke (hidden at rest — no pre-glow) */
+header .nav-link .ink-underline path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  stroke-width: 5;
+  stroke-linejoin: round;
+
+  stroke: none;
+  /* nothing visible at rest */
+  stroke-linecap: butt;
+  /* avoids tiny dot when dash length is 0 */
+
+  /* grow the dash (0 -> full) to avoid right-end blip */
+  stroke-dasharray: 0 100;
+  transition:
+    stroke-dasharray .26s ease-in-out,
+    stroke .01s linear,
+    stroke-linecap .01s linear;
+}
+
+/* Hover/focus/active states: draw the line with round tips */
+header .nav-link:hover .ink-underline path,
+header .nav-link:focus-visible .ink-underline path,
+header .nav-link.active .ink-underline path {
+  stroke: var(--brand-light-orange);
+  stroke-linecap: round;
+  stroke-dasharray: 100 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  header .nav-link .ink-underline path {
+    transition: none;
+    stroke: var(--brand-light-orange);
+    stroke-linecap: round;
+    stroke-dasharray: 100 0;
+  }
 }
 
 body {
@@ -51,9 +201,11 @@ main.main-login {
 
 footer {
   text-align: center;
+  background: #fff;
+  color: #666;
+  border-top: 3px solid var(--brand-green);
+  font-size: 0.9rem;
   padding: 1rem;
-  background: var(--brand-green);
-  color: #fff;
 }
 
 main>h1 {
@@ -70,30 +222,6 @@ main>h1 {
 
 .fa-folder-open, .fa-boxes, .fa-square-check {
     color: white;
-}
-/* Navbar Branding */
-.navbar-custom {
-    background-color: var(--brand-orange);
-}
-
-.navbar-custom .navbar-brand,
-.navbar-custom .nav-link {
-    color: #fff;
-}
-
-.navbar-custom .nav-link:hover {
-  color: var(--brand-light-green);
-}
-
-/* Footer Branding */
-.footer-custom {
-  background-color: var(--brand-green);
-  color: #fff;
-}
-
-.footer-custom a {
-  color: #fff;
-  text-decoration: underline;
 }
 
 /* General links */
@@ -290,12 +418,6 @@ td form button
     color: #fff;
 }
 
-.footer-custom {
-  padding: 1rem 0;
-  background-color: var(--brand-green);
-  color: #fff;
-} 
-
 .hidden {
     display:none
 }
@@ -342,15 +464,6 @@ tr:nth-child(even) {
   margin-top: 12px;
 }
 
-/* Navbar Branding */
-.navbar-custom {
-  background: linear-gradient(to bottom,
-      rgba(255, 72, 0, 0.9),
-      rgba(255, 51, 0, 0.6),
-      rgba(168, 39, 88, 0.767)
-    );
-}
-
 @media (max-width: 768px) {
   .grid-2 {
     grid-template-columns: 1fr;
@@ -359,12 +472,6 @@ tr:nth-child(even) {
 
 .field {
   margin-top: 14px;
-}
-
-/* Footer Branding */
-.footer-custom {
-  background-color: var(--brand-green);
-  color: #fff;
 }
 
 .field__control {
