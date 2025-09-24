@@ -9,125 +9,123 @@
     string? type = (TempData[key: "Toast.Type"] as string) ?? "success";
 }
 
-    <h1 class="mb-3">@ViewData[index: "Title"]</h1>
+@if (!string.IsNullOrWhiteSpace(msg))
+{
+    <div class="alert alert-@type alert-dismissible fade show mb-3" role="alert">
+        @msg
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+    </div>
+}
 
-    @if (!string.IsNullOrWhiteSpace(msg))
-    {
-        <div class="alert alert-@type alert-dismissible fade show mb-3" role="alert">
-            @msg
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
-        </div>
-    }
-
-    <div class="d-flex justify-content-end align-items-center mb-3 gap-2">
-        <div class="btn-group" role="group" aria-label="Filtrer par statut">
-            <a asp-action="Index" asp-route-status="active"
-                class="btn btn-outline-secondary @(current == "active" ? "active" : null)">
-                Actifs
-            </a>
-            <a asp-action="Index" asp-route-status="inactive"
-                class="btn btn-outline-secondary @(current == "inactive" ? "active" : null)">
-                Inactifs
-            </a>
-        </div>
-
-        <a asp-action="Create" class="btn btn-primary">
-            <i class="bi bi-person-plus me-1"></i> Créer un utilisateur
+<div class="d-flex justify-content-end align-items-center mb-3 gap-2">
+    <div class="btn-group" role="group" aria-label="Filtrer par statut">
+        <a asp-action="Index" asp-route-status="active"
+            class="btn btn-outline-secondary @(current == "active" ? "active" : null)">
+            Actifs
+        </a>
+        <a asp-action="Index" asp-route-status="inactive"
+            class="btn btn-outline-secondary @(current == "inactive" ? "active" : null)">
+            Inactifs
         </a>
     </div>
 
-    <table class="w-100">
-        <thead>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-person-plus me-1"></i> Créer un utilisateur
+    </a>
+</div>
+
+<table class="w-100">
+    <thead>
+        <tr>
+            <th>Courriel</th>
+            <th>Nom</th>
+            <th>Rôle(s)</th>
+            <th>Dernière connexion</th>
+            <th>Actif</th>
+            <th class="text-center actions-col">Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (SRPFIQ_MVC.Models.Users.UserViewModel user in Model)
+        {
+            if (current == "active" && !user.Active) { continue; }
+            if (current == "inactive" && user.Active) { continue; }
+
             <tr>
-                <th>Courriel</th>
-                <th>Nom</th>
-                <th>Rôle(s)</th>
-                <th>Dernière connexion</th>
-                <th>Actif</th>
-                <th class="text-center actions-col">Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (SRPFIQ_MVC.Models.Users.UserViewModel user in Model)
-            {
-                if (current == "active" && !user.Active) { continue; }
-                if (current == "inactive" && user.Active) { continue; }
+                <td>
+                    @if (!string.IsNullOrWhiteSpace(user.UserName))
+                    {
+                        <a href="mailto:@user.UserName">@user.UserName</a>
+                    }
+                    else
+                    {
 
-                <tr>
-                    <td>
-                        @if (!string.IsNullOrWhiteSpace(user.UserName))
+                        <span class="text-muted">—</span>
+                    }
+                </td>
+
+                <td>@user.FirstName @user.LastName</td>
+
+                <td>
+                    @if (user.Roles?.Any() == true)
+                    {
+                        foreach (string name in user.Roles)
                         {
-                            <a href="mailto:@user.UserName">@user.UserName</a>
+                            <label class="role-chip-select" title="@name">@name</label>
                         }
-                        else
+                    }
+                    else
+                    {
+
+                        <span class="text-muted">—</span>
+                    }
+                </td>
+
+
+
+                <td style="white-space: nowrap;">
+                    @if (user.LastLoginDate is DateTime dt)
+                    {
+                        @dt.ToString("d MMMM yyyy, H 'h' mm", frCA)
+                    }
+                    else
+                    {
+
+                        <span class="text-muted">—</span>
+                    }
+                </td>
+
+                <td>@(user.Active ? "Actif" : "Inactif")</td>
+
+                <td class="text-center actions-col">
+                    <div class="d-flex justify-content-center gap-2">
+                        <form asp-action="Edit" asp-route-id="@user.Id" method="get" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-primary action-btn">Gérer</button>
+                        </form>
+
+                        @if (user.Active)
                         {
-
-                            <span class="text-muted">—</span>
-                        }
-                    </td>
-
-                    <td>@user.FirstName @user.LastName</td>
-
-                    <td>
-                        @if (user.Roles?.Any() == true)
-                        {
-                            foreach (string name in user.Roles)
-                            {
-                                <label class="role-chip-select" title="@name">@name</label>
-                            }
-                        }
-                        else
-                        {
-
-                            <span class="text-muted">—</span>
-                        }
-                    </td>
-
-
-
-                    <td style="white-space: nowrap;">
-                        @if (user.LastLoginDate is DateTime dt)
-                        {
-                            @dt.ToString("d MMMM yyyy, H 'h' mm", frCA)
-                        }
-                        else
-                        {
-
-                            <span class="text-muted">—</span>
-                        }
-                    </td>
-
-                    <td>@(user.Active ? "Actif" : "Inactif")</td>
-
-                    <td class="text-center actions-col">
-                        <div class="d-flex justify-content-center gap-2">
-                            <form asp-action="Edit" asp-route-id="@user.Id" method="get" class="d-inline">
-                                <button type="submit" class="btn btn-sm btn-primary action-btn">Gérer</button>
+                            <form asp-action="Deactivate" asp-route-id="@user.Id" asp-route-status="@current" method="post"
+                                class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="userName" value="@user.UserName" />
+                                <button type="submit" class="btn btn-sm btn-outline-secondary action-btn">Désactiver</button>
                             </form>
-
-                            @if (user.Active)
-                            {
-                                <form asp-action="Deactivate" asp-route-id="@user.Id" asp-route-status="@current" method="post"
-                                    class="d-inline">
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="userName" value="@user.UserName" />
-                                    <button type="submit" class="btn btn-sm btn-secondary-light action-btn">Désactiver</button>
-                                </form>
-                            }
-                            else
-                            {
-                                <form asp-action="Activate" asp-route-id="@user.Id" asp-route-status="@current" method="post"
-                                    class="d-inline">
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="userName" value="@user.UserName" />
-                                    <button type="submit" class="btn btn-sm btn-primary action-btn">Activer</button>
-                                </form>
-                            }
-                        </div>
-                    </td>
+                        }
+                        else
+                        {
+                            <form asp-action="Activate" asp-route-id="@user.Id" asp-route-status="@current" method="post"
+                                class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="userName" value="@user.UserName" />
+                                <button type="submit" class="btn btn-sm btn-primary action-btn">Activer</button>
+                            </form>
+                        }
+                    </div>
+                </td>
 
 
-                </tr>
-            }
-        </tbody>
-    </table>
+            </tr>
+        }
+    </tbody>
+</table>

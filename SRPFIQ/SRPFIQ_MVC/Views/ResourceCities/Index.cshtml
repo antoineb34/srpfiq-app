@@ -4,8 +4,6 @@
     ViewData["Title"] = "Quartiers";
 }
 
-<h1 class="mb-5">@ViewData["Title"]</h1>
-
 <form asp-controller="ResourceCities" asp-action="Create" method="post" class="mb-3">
     <div class="d-flex justify-content-end align-items-center gap-2">
         <label>Nom</label>
@@ -29,7 +27,7 @@
         </tr>
     </thead>
     <tbody>
-        @foreach (var item in Model) 
+        @foreach (var item in Model)
         {
             <tr>
                 <td>
@@ -44,19 +42,22 @@
                 <td>
                     @if (!item.Active)
                     {
-                        <a asp-action="Details" asp-route-id="@item.ID" class="btn btn-danger btn-sm h-100 d-flex align-items-center justify-content-center">
+                        <a asp-action="Details" asp-route-id="@item.ID"
+                            class="btn btn-danger btn-sm h-100 d-flex align-items-center justify-content-center">
                             Retirer
                         </a>
                     }
-                    else if(item.Active)
+                    else if (item.Active)
                     {
-                        <a asp-action="Desactiver" asp-route-id="@item.ID" class="btn btn-secondary-alternative btn-sm h-100 d-flex align-items-center justify-content-center">
+                        <a asp-action="Desactiver" asp-route-id="@item.ID"
+                            class="btn btn-secondary-alternative btn-sm h-100 d-flex align-items-center justify-content-center">
                             Désactiver
                         </a>
                     }
                     else
                     {
-                        <a asp-action="Activer" asp-route-id="@item.ID" class="btn btn-primary-light btn-sm h-100 d-flex align-items-center justify-content-center">
+                        <a asp-action="Activer" asp-route-id="@item.ID"
+                            class="btn btn-primary-light btn-sm h-100 d-flex align-items-center justify-content-center">
                             Activer
                         </a>
                     }

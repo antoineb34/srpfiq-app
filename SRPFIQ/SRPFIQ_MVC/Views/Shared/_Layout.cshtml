@@ -26,6 +26,8 @@
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&display=swap" rel="stylesheet" />
 
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+
     <!-- Global Site Styles -->
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 
@@ -185,8 +187,30 @@
         }
     </div>
     <main class="@(ViewData["MainClass"] ?? "")">
-        @RenderBody()
+        @if (isAuthed && !mustChangePassword)
+        {
+            <div class="app-container @(ViewData["ContentClass"] ?? "app-container--xl")">
+                @{
+                    string? pageTitle = (ViewData?["Title"] as string) ?? string.Empty;
+                }
+                @if (!string.IsNullOrWhiteSpace(pageTitle))
+                {
+                    <div class="page-header">
+                        <h1 class="page-title">@pageTitle</h1>
+                    </div>
+                }
+
+                @RenderBody()
+            </div>
+        }
+        else
+        {
+            @RenderBody()
+        }
     </main>
+
+
+
 
     <footer class="@(ViewData["FooterClass"] ?? "")">
         &copy; 2025 - SRPFIQ_MVC - <a asp-controller="Home" asp-action="Privacy">Confidentialité</a>
