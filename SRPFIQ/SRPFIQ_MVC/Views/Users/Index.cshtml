@@ -19,15 +19,22 @@
 
 <div class="d-flex justify-content-end align-items-center mb-3 gap-2">
     <div class="btn-group" role="group" aria-label="Filtrer par statut">
+        <a asp-action="Index"
+            class="btn btn-outline-secondary @(string.IsNullOrEmpty(current) || current == "all" ? "active" : null)">
+            Tous
+        </a>
+
         <a asp-action="Index" asp-route-status="active"
             class="btn btn-outline-secondary @(current == "active" ? "active" : null)">
             Actifs
         </a>
+
         <a asp-action="Index" asp-route-status="inactive"
             class="btn btn-outline-secondary @(current == "inactive" ? "active" : null)">
             Inactifs
         </a>
     </div>
+
 
     <a asp-action="Create" class="btn btn-primary">
         <i class="bi bi-person-plus me-1"></i> Créer un utilisateur
