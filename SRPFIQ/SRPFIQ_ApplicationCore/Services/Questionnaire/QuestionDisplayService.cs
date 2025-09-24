@@ -40,14 +40,14 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
             try
             {
                 // 1. Récupérer toutes les questions
-                var questions = await _questionsRepository.GetByConditionAsync(q => q.IdQuestionnaire == questionnaireId);
+                var questions = _questionsRepository.GetByCondition(q => q.IdQuestionnaire == questionnaireId);
                 var questionsList = questions.ToList(); // Matérialiser la liste
 
                 if (!questionsList.Any())
                     return result;
 
                 // 2. Récupérer toutes les réponses existantes
-                var existingAnswers = await _answersRepository.GetByConditionAsync(
+                var existingAnswers =  _answersRepository.GetByCondition(
                     qa => qa.IdQuestionnaire == questionnaireId &&
                           qa.IdRequest == requestId &&
                           qa.IdUser == userId);
@@ -67,7 +67,7 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
                 {
                     foreach (var dataSourceId in dataSourceIds)
                     {
-                        var options = await _dataSourceOptionsRepository.GetByConditionAsync(
+                        var options = _dataSourceOptionsRepository.GetByCondition(
                             dso => dso.IdQuestionnaireDataSource == dataSourceId);
                         optionsByDataSource[dataSourceId] = options.ToList();
                     }
