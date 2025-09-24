@@ -98,64 +98,118 @@
                         </a>
                     }
                     <div class="collapse navbar-collapse" id="navbarNav">
-                        <ul class="navbar-nav ms-auto">
-                            @if (roles.Contains("5"))
-                            {
-                                <!-- MENU CONNECTÉ (admin) -->
-                                <li class="nav-item d-flex align-items-center">
-                                    <i class="fa fa-folder-open me-1"></i>
-                                    <select id="selectRequest" class="form-select">
-                                        <option disabled selected>Demandes</option>
-                                        <option value="/Request/Index">Mes demandes</option>
-                                        <option value="/Request/Search">Recherche</option>
-                                    </select>
-                                </li>
-                                <li class="nav-item mx-5 d-flex align-items-center">
-                                    <i class="fa fa-boxes me-1"></i>
-                                    <select id="selectResources" class="form-select">
-                                        <option disabled selected>Ressources</option>
-                                        <option value="/Resources/Index">Liste des ressources</option>
-                                        <option value="/ResourceCategories/Index">Categories</option>
-                                        <option value="/ResourceCities/Index">Quartiers</option>
-                                    </select>
-                                </li>
-                                <li id="selectQuestionnaires" class="nav-item d-flex align-items-center">
-                                    <i class="fa fa-square-check me-1"></i>
-                                    <select class="form-select">
-                                        <option disabled selected>Questionnaires</option>
-                                        <option value="/Questionnaires/Index">Liste des questionnaires</option>
-                                        <option value="/QuestionnaireDataSource/Index">Source de données</option>
-                                    </select>
-                                </li>
-                                <li class="nav-item mx-5">
-                                    <a class="nav-link" asp-controller="Users" asp-action="Index">
-                                        <i class="fa fa-user me-1"></i> liste des utilisateurs
-                                    </a>
-                                </li>
-                            }
-                            else
-                            {
-                                <li class="nav-item">
-                                    <a class="nav-link" asp-controller="Request" asp-action="Index">
-                                        <i class="fa fa-folder-open me-1"></i>
-                                        Mes demandes
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link" asp-controller="Resources" asp-action="Index">
-                                        <i class="fa fa-boxes me-1"></i> Liste des ressources
-                                    </a>
-                                </li>
-                            }
+                        <!-- CENTERED NAV GROUP -->
+                        <div class="nav-center">
+                            <ul class="nav-list">
+                                @if (roles.Contains("5"))
+                                {
+                                    <!-- Demandes (custom ink dropdown) -->
+                                    <li class="ink-dropdown">
+                                        <a href="#" class="nav-link">
+                                            <span class="ink">
+                                                Demandes
+                                                <svg class="ink-underline" viewBox="0 0 397 28" preserveAspectRatio="none"
+                                                    aria-hidden="true">
+                                                    <path
+                                                        d="M3 25C7.32 20.34 12.64 17.02 26.735 12.025C35.51 10.03 51.02 7.06 112.635 5.365C174.25 3.67 281.5 3.34 392 3"
+                                                        pathLength="100"></path>
+                                                </svg>
+                                            </span>
+                                        </a>
 
-                            <li class="nav-item ms-5">
-                                <form asp-controller="Auth" asp-action="Logout" method="post" class="d-inline">
-                                    <button type="submit" class="nav-link btn btn-link text-decoration-none">
-                                        <i class="fa fa-sign-out-alt me-1"></i> Déconnexion
-                                    </button>
-                                </form>
-                            </li>
-                        </ul>
+                                        <ul class="submenu" role="menu" aria-label="Demandes">
+                                            <li><a class="dropdown-item" href="/Request/Index" role="menuitem">Mes demandes</a>
+                                            </li>
+                                            <li><a class="dropdown-item" href="/Request/Search" role="menuitem">Recherche</a>
+                                            </li>
+                                        </ul>
+                                    </li>
+
+
+                                    <!-- Ressources (keep your select for now) -->
+                                    <li class="ink-dropdown">
+                                        <a href="#" class="nav-link" aria-haspopup="true" aria-expanded="false">
+                                            <span class="ink">
+                                                Ressources
+                                                <svg class="ink-underline" viewBox="0 0 397 28" preserveAspectRatio="none"
+                                                    aria-hidden="true">
+                                                    <path
+                                                        d="M3 25C7.32 20.34 12.64 17.02 26.735 12.025C35.51 10.03 51.02 7.06 112.635 5.365C174.25 3.67 281.5 3.34 392 3"
+                                                        pathLength="100"></path>
+                                                </svg>
+                                            </span>
+                                        </a>
+                                        <ul class="submenu" role="menu" aria-label="Ressources">
+                                            <li><a class="dropdown-item" asp-controller="Resources" asp-action="Index"
+                                                    role="menuitem">Liste des ressources</a></li>
+                                            <li><a class="dropdown-item" asp-controller="ResourceCategories" asp-action="Index"
+                                                    role="menuitem">Categories</a></li>
+                                            <li><a class="dropdown-item" asp-controller="ResourceCities" asp-action="Index"
+                                                    role="menuitem">Quartiers</a></li>
+                                        </ul>
+                                    </li>
+
+                                    <!-- Questionnaires (keep your select for now) -->
+                                    <li class="ink-dropdown">
+                                        <a href="#" class="nav-link" aria-haspopup="true" aria-expanded="false">
+                                            <span class="ink">
+                                                Questionnaires
+                                                <svg class="ink-underline" viewBox="0 0 397 28" preserveAspectRatio="none"
+                                                    aria-hidden="true">
+                                                    <path
+                                                        d="M3 25C7.32 20.34 12.64 17.02 26.735 12.025C35.51 10.03 51.02 7.06 112.635 5.365C174.25 3.67 281.5 3.34 392 3"
+                                                        pathLength="100"></path>
+                                                </svg>
+                                            </span>
+                                        </a>
+                                        <ul class="submenu" role="menu" aria-label="Questionnaires">
+                                            <li><a class="dropdown-item" asp-controller="Questionnaires" asp-action="Index"
+                                                    role="menuitem">Liste des questionnaires</a></li>
+                                            <li><a class="dropdown-item" asp-controller="QuestionnaireDataSource"
+                                                    asp-action="Index" role="menuitem">Source de données</a></li>
+                                        </ul>
+                                    </li>
+
+                                    <!-- Utilisateurs (simple link) -->
+                                    <li>
+                                        <a class="nav-link" asp-controller="Users" asp-action="Index">
+                                            <span class="ink">
+                                                Utilisateurs
+                                                <svg class="ink-underline" viewBox="0 0 397 28" preserveAspectRatio="none"
+                                                    aria-hidden="true">
+                                                    <path
+                                                        d="M3 25C7.32 20.34 12.64 17.02 26.735 12.025C35.51 10.03 51.02 7.06 112.635 5.365C174.25 3.67 281.5 3.34 392 3"
+                                                        pathLength="100"></path>
+                                                </svg>
+                                            </span>
+                                        </a>
+                                    </li>
+                                }
+                                else
+                                {
+                                    <!-- non-admin items here if you need them -->
+                                    <li>
+                                        <a class="nav-link" asp-controller="Request" asp-action="Index">
+                                            <i class="fa fa-folder-open me-1"></i> Mes demandes
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="nav-link" asp-controller="Resources" asp-action="Index">
+                                            <i class="fa fa-boxes me-1"></i> Liste des ressources
+                                        </a>
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+
+                        <!-- LOGOUT STUCK TO THE FAR RIGHT -->
+                        <div class="nav-right">
+                            <form asp-controller="Auth" asp-action="Logout" method="post" class="d-inline">
+                                <button type="submit" class="nav-link btn btn-link text-decoration-none">
+                                    <i class="fa fa-sign-out-alt me-1"></i> Déconnexion
+                                </button>
+                            </form>
+                        </div>
                     </div>
                 }
             </div>
