@@ -14,7 +14,6 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - SRPFIQ_MVC</title>
-
     <!-- Bootstrap CSS -->
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
 
@@ -31,7 +30,7 @@
     @RenderSection("Styles", required: false)
 </head>
 
-<body class="d-flex flex-column min-vh-100">
+<body class="@(ViewData["BodyClass"] ?? "")">
     <header>
         <nav class="navbar navbar-expand-lg navbar-custom">
             <div class="container-fluid">
@@ -140,14 +139,12 @@
             </div>
         }
     </div>
-    <main class="flex-grow-1 offset-md-1 col-md-10 p-5">
+    <main class="@(ViewData[index: "MainClass"] ?? "")">
         @RenderBody()
     </main>
 
-    <footer class="footer-custom text-center mt-3">
-        <div class="container">
-            &copy; 2025 - SRPFIQ_MVC - <a asp-controller="Home" asp-action="Privacy">Confidentialité</a>
-        </div>
+    <footer class="@(ViewData[index: "FooterClass"] ?? "")">
+        &copy; 2025 - SRPFIQ_MVC - <a asp-controller="Home" asp-action="Privacy">Confidentialité</a>
     </footer>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
