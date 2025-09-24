@@ -168,7 +168,8 @@
                                 <form id="ChangeStatusRequestForm" asp-action="ChangeStatusRequest" method="post">
                                     <input type="hidden" value="@Model.ID" name="id" />
                                     <input type="hidden" value="@DateTime.Now" name="ClosedDate" id="closedDate" />
-                                    <button type="button" class="btn btn-danger" value="close" id="ChangeStatusRequestButton">
+                                    <input type="hidden" value="close" name="status" />
+                                    <button type="button" class="btn btn-danger" value="close" id="ChangeStatusRequestButton" name="status">
                                         <span class="bi bi-folder-x"></span>
                                     </button>
                                 </form>
