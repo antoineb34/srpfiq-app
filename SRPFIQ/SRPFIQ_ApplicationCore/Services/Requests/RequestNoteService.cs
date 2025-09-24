@@ -45,24 +45,25 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
 
         public async Task<PaginatedResponse<RequestNoteDTO>> GetAllAsync(int idRequest, List<string> roles, int start, int limit)
         {
-            var filteredNotes = await _repositoryCRUD.GetByConditionAsync(
+            var filteredNotes = _repositoryCRUD.GetByCondition(
                 m => m.IdRequest == idRequest,
                 m => m.User,
-                m => m.User.Roles
+                m => m.User.UserRoles
             );
             var filtered = filteredNotes;
             if (!roles.Contains("5"))
             {
                 filtered = filteredNotes
-                    .Where(m => m.User.Roles.Any(ur => roles.Contains(ur.ID.ToString())));
+                    .Where(m => m.User.UserRoles.Any(ur => roles.Contains(ur.ID.ToString())));
             }
             var paginatedItems = filtered
+                .OrderBy(n => n.ID)
                 .Skip(start)
                 .Take(limit)
                 .ToList();
 
             var dtos = _mapper.Map<List<RequestNoteDTO>>(paginatedItems);
-            
+
             int totalCount = filtered.Count();
 
             return new PaginatedResponse<RequestNoteDTO>
@@ -76,19 +77,19 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
 
         public async Task<int> GetCountAsync(int idRequest, List<string> roles)
         {
-            var filteredNotes = await _repositoryCRUD.GetByConditionAsync(
+            var filteredNotes = _repositoryCRUD.GetByCondition(
                 m => m.IdRequest == idRequest,
                 m => m.User,
-                m => m.User.Roles
+                m => m.User.UserRoles
             );
 
-            var filtered = filteredNotes;
+            var filtered = filteredNotes.Count();
             if (!roles.Contains("5"))
             {
                 filtered = filteredNotes
-                    .Where(m => m.User.Roles.Any(ur => roles.Contains(ur.ID.ToString())));
+                    .Where(m => m.User.UserRoles.Any(ur => roles.Contains(ur.ID.ToString()))).Count();
             }
-            return filtered.Count();
+            return filtered;
         }
 
         public async Task<RequestNoteDTO?> GetByIdAsync(int id)

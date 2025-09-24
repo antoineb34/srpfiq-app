@@ -14,5 +14,7 @@ namespace SRPFIQ_ApplicationCore.DTO.Questionnaire
         public bool Active { get; set; } = false;
         public DateTime CreatedDate { get; set; } = DateTime.Now;
         public bool PeutEtreSupprime { get; set; } = true;
+        public List<QuestionsDTO> Questions { get; set; } = new();
+
     }
 }

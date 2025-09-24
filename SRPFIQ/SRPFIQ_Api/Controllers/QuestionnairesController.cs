@@ -32,6 +32,13 @@ namespace SRPFIQ_Api.Controllers
             if (questionnaire == null) return NotFound();
             return Ok(questionnaire);
         }
+        [HttpGet("{id}")]
+        public async Task<ActionResult<QuestionnaireDTO>> GetByIdAsync(int id)
+        {
+            var questionnaire = await _questionnaireService.GetByIdAsync(id);
+            if (questionnaire == null) return NotFound();
+            return Ok(questionnaire);
+        }
 
         [HttpPost("{id}/activer")]
         public async Task<IActionResult> Activer(int id)
@@ -58,6 +65,27 @@ namespace SRPFIQ_Api.Controllers
         {
             var result = await _questionnaireService.DeleteAsync(id);
             return result ? Ok() : BadRequest("Ce questionnaire contient déjà des réponses.");
+        }
+        /// <summary>
+        /// Récupère le questionnaire actif avec ses questions
+        /// </summary>
+        [HttpGet("questionnaireActive")]
+        public async Task<ActionResult<QuestionnaireDTO>> GetActiveWithQuestions()
+        {
+            try
+            {
+                var questionnaire = await _questionnaireService.GetActiveWithQuestionsAsync();
+
+                if (questionnaire == null)
+                    return NotFound(new { message = "Aucun questionnaire actif trouvé." });
+
+                return Ok(questionnaire);
+            }
+            catch (Exception ex)
+            {
+                // Log l’erreur si tu as un logger
+                return StatusCode(500, new { message = "Erreur serveur lors de la récupération du questionnaire actif.", error = ex.Message });
+            }
         }
     }
 }

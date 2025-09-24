@@ -29,6 +29,8 @@ namespace SRPFIQ_ApplicationCore.Extensions
             services.AddScoped<IMedicalTransferReasonsService, MedicalTransferReasonsService>();
 
             services.AddScoped<IResourcesService, ResourcesService>();
+            services.AddScoped<IResourceCategoriesService, ResourceCategoriesService>();
+            services.AddScoped<IResourceCitiesService, ResourceCitiesService>();
 
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<IAuthService, AuthService>();
@@ -38,6 +40,9 @@ namespace SRPFIQ_ApplicationCore.Extensions
             services.AddScoped<IQuestionnaireService, QuestionnaireService>();
             services.AddScoped<IQuestionnaireAnswerService, QuestionnaireAnswerService>();
             services.AddScoped<IQuestionnaireQuestionService, QuestionnaireQuestionService>();
+            services.AddScoped<IQuestionnaireDataSource, QuestionnaireDataSourceService>();
+            services.AddScoped<IQuestionnaireDataSourceOption, QuestionnaireDataSourceOptionService>();
+            services.AddScoped<IQuestionDisplayService, QuestionDisplayService>();
 
             services.AddScoped<IRequestService, RequestService>();
             services.AddScoped<IRequestNoteService, RequestNoteService>();

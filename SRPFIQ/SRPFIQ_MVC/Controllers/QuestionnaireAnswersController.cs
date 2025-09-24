@@ -8,9 +8,11 @@ namespace SRPFIQ_MVC.Controllers
     public class QuestionnaireAnswersController : Controller
     {
         private readonly IQuestionnaireAnswerService _QuestionnaireAnswersService;
-        public QuestionnaireAnswersController(IQuestionnaireAnswerService questionnaireAnswersService)
+        private readonly IQuestionnaireService _questionnaireService;
+        public QuestionnaireAnswersController(IQuestionnaireAnswerService questionnaireAnswersService, IQuestionnaireService questionnaireService)
         {
             _QuestionnaireAnswersService = questionnaireAnswersService ?? throw new ArgumentNullException(nameof(questionnaireAnswersService));
+            _questionnaireService = questionnaireService;
         }
 
         // GET: QuestionnaireAnswersController
@@ -25,6 +27,8 @@ namespace SRPFIQ_MVC.Controllers
         {
             var QuestionnaireAnswersService = await _QuestionnaireAnswersService.GetByIdAsync(id);
             if (QuestionnaireAnswersService == null) return NotFound();
+            // Récupérer le questionnaire lié
+            QuestionnaireAnswersService.Questionnaires = await _questionnaireService.GetByIdAsyncDTO(QuestionnaireAnswersService.IdQuestionnaire);
             return View(QuestionnaireAnswersService);
         }
 

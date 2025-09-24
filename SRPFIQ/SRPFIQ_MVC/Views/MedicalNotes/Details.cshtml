@@ -1,0 +1,35 @@
+﻿@model SRPFIQ_MVC.Models.MaternalExperiences.MedicalNotesViewModel
+
+@{
+    ViewData["Title"] = "Intervention médicale # " + @Model.ID;
+}
+
+<div class="position-relative mb-5">
+    <a asp-action="Details" asp-controller="Request" asp-route-id="@Model.IdRequest"
+       class="btn btn-primary d-flex align-items-center position-absolute start-0 top-50 translate-middle-y">
+        <i class="fa fa-long-arrow-alt-left me-2"></i>
+        <span class="d-none d-sm-inline">Retour</span>
+    </a>
+    <h1 class="m-0">@ViewData["Title"]</h1>
+</div>
+<hr />
+<div>
+    <div class="row mb-4">
+        <div class="col-5">
+            <label asp-for="EventDateOnly" class="control-label col-3">Date</label>
+            <input asp-for="EventDateOnly" type="date" value="@Model.EventDateOnly" class="col-8 p-2" disabled/>
+        </div>
+        <div class="col-5">
+            <label asp-for="EventTimeOnly" class="control-label col-3">Heure</label>
+            <input asp-for="EventTimeOnly" type="time" value="@Model.EventTimeOnly" class="col-8 p-2" disabled />
+        </div>
+    </div>
+    <div class="row mb-4">
+        <label asp-for="Description" class="control-label">Intervention</label>
+        <textarea asp-for="Description" rows="10" class="form-control" disabled></textarea>
+    </div>
+    <div class="row mb-4">
+        <label asp-for="Notes" class="control-label"></label>
+        <textarea asp-for="Notes" rows="10" class="form-control" disabled></textarea>
+    </div>
+</div>

@@ -29,42 +29,56 @@ namespace SRPFIQ_ApplicationCore.Services.Meeting
 
         public async Task<IEnumerable<MeetingsDTO>> GetAllByIdRequestAsync(int idRequest, List<string> roles)
         {
-            var filteredMeetings = await _repositoryCRUD.GetByConditionAsync(
+            var filteredMeetings = _repositoryCRUD.GetByCondition(
                 m => m.IdRequest == idRequest,
                 m => m.User,
-                m => m.User.Roles
+                m => m.User.UserRoles
             );
             var filtered = filteredMeetings;
             if (!roles.Contains("5"))
             {
                 filtered = filteredMeetings
-                    .Where(m => m.User.Roles.Any(ur => roles.Contains(ur.ID.ToString())));
+                    .Where(m => m.User.UserRoles.Any(ur => roles.Contains(ur.ID.ToString())));
             }
 
-            return _mapper.Map< IEnumerable<MeetingsDTO>>(filtered ?? Enumerable.Empty<Meetings>());
+            return _mapper.Map<IEnumerable<MeetingsDTO>>(filtered ?? Enumerable.Empty<Meetings>());
         }
 
         public async Task<MeetingsStatsDTO> GetAllByIdRequestByRoleAsync(int idRequest, int role)
         {
-            var filteredMeetings = await _repositoryCRUD.GetByConditionAsync(
+            var filteredMeetings = (_repositoryCRUD.GetByCondition(
                 m => m.IdRequest == idRequest,
                 m => m.User,
-                m => m.User.Roles
-            );
+                m => m.User.UserRoles
+            )).ToList();
 
-            var filteredByRole = filteredMeetings
-                .Where(m => m.User.Roles.Any(ur => role == ur.ID));
-
-            var items= new MeetingsStatsDTO
+            var meetingsForRole = filteredMeetings.Where(meeting =>
             {
-                IdRequest=idRequest,
-                NbMeetings = filteredByRole.Count(),
-                NbTextos = filteredByRole.Where(m => m.IdMeetingType == 2).Sum(m => m.Amount),
-                NbDureeAppel = filteredByRole.Where(m => m.IdMeetingType == 1).Sum(m => m.Amount),
-                NbDureeRDV = filteredByRole.Where(m => m.IdMeetingType == 3).Sum(m => m.Amount)
+                var roleIds = meeting.User.UserRoles.Select(r => r.ID).ToList();
+
+                if (roleIds.Contains(5))
+                    return role == 5;
+
+                if (roleIds.Contains(1))
+                    return role == 1;
+
+                if (roleIds.Contains(2))
+                    return role == 2;
+
+                return false;
+            }).ToList();
+
+
+            var stats = new MeetingsStatsDTO
+            {
+                IdRequest = idRequest,
+                NbMeetings = meetingsForRole.Count(),
+                NbTextos = meetingsForRole.Where(m => m.IdMeetingType == 2).Sum(m => m.Amount),
+                NbDureeAppel = meetingsForRole.Where(m => m.IdMeetingType == 1).Sum(m => m.Amount),
+                NbDureeRDV = meetingsForRole.Where(m => m.IdMeetingType == 3).Sum(m => m.Amount)
             };
 
-            return items;
+            return stats;
         }
 
         public async Task<MeetingsDTO?> GetByIdAsync(int id)

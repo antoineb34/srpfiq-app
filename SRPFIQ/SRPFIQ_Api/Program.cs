@@ -22,9 +22,11 @@ builder.Services.AddControllers(o => o.Filters.Add<GlobalExceptionFilter>())
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddDbContext<SRPFIQContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("ConnexionDB"),
-    x => x.MigrationsAssembly("SRPFIQ_Infrastructure")
-));
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("ConnexionDB"),
+        x => x.MigrationsAssembly("SRPFIQ_Infrastructure")
+    )
+);
 
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

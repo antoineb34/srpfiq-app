@@ -44,18 +44,9 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
         public async Task<PaginatedResponse<RequestDTO>> GetAllAsync(string requestStatus, string sortBy, string sortDirection, string id, List<string> roles, int start, int limit)
         {
             int userId = Int32.Parse(id);
-            Expression<Func<Request, bool>> condition;
-            if (roles.Contains("5"))
-            {
-                condition = r => true;
-            }
-            else
-            {
-                condition = r => r.Users.Any(u => u.ID == userId);
-            }
 
-            var query = await _repositoryCRUD.GetByConditionAsync(
-                condition,
+            var query = _repositoryCRUD.GetByCondition(
+                r => r.Users.Any(u => u.ID == userId),
                 r => r.MaternalExperiences,
                 r => r.QuestionnaireAnswers,
                 r => r.Meetings
@@ -67,12 +58,12 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
                 DateTime seuil = DateTime.Now.AddMonths(-3);
                 query = query.Where(r => r.ClosedDate != null && r.ClosedDate >= seuil);
             }
-            else
+            else if(requestStatus == "default")
             {
                 query = query.Where(r => r.ClosedDate == null);
             }
 
-            // 🔃 Tri dynamique côté SQL
+            // Tri dynamique côté SQL
             if (!string.IsNullOrEmpty(sortBy) && sortBy != "default" && sortBy != "LastMeeting")
             {
                 query = TrierQuery(query, sortDirection, sortBy);
@@ -94,9 +85,9 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
             };
         }
 
-        public async Task<PaginatedResponse<RequestDTO>> GetSearchAsync(string sortBy, string sortDirection, int start, int limit, Dictionary<string, string> search)
+        public async Task<PaginatedResponse<RequestDTO>> GetSearchAsync(string sortBy, string sortDirection, int start, int limit, Dictionary<string, string[]> search)
         {
-            var query = await _repositoryCRUD.GetByConditionAsync(
+            var query = _repositoryCRUD.GetByCondition(
                r => true,
                r => r.Users,
                r => r.MaternalExperiences,
@@ -110,6 +101,10 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
             if (!string.IsNullOrEmpty(sortBy) && sortBy != "default" && sortBy != "LastMeeting")
             {
                 query = TrierQuery(query, sortDirection, sortBy);
+            }
+            else if(sortBy == "default")
+            {
+                query = query.OrderBy(r => r.ID);
             }
 
             var baseQuery = query
@@ -146,12 +141,10 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
             return true;
         }
 
-        public async Task<bool>ChangeStatusRequestAsync(int id, ChangeStatusRequestDTO dto, string idUser)
+        public async Task<bool>ChangeStatusRequestAsync(int id, ChangeStatusRequestDTO dto)
         {
             var request = await _repositoryCRUD.GetByIdAsync(id);
             if (request == null) return false;
-
-            request.IdUserClosedBy = dto.ClosedDate == null ? null : Int32.Parse(idUser);
 
             _mapper.Map(dto, request);
             await _repositoryCRUD.UpdateAsync(request);
@@ -159,7 +152,7 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
             return true;
         }
 
-        public IQueryable<Request> FiltrerRecherche(IQueryable<Request> query, Dictionary<string, string> search)
+        public IQueryable<Request> FiltrerRecherche(IQueryable<Request> query, Dictionary<string, string[]> search)
         {
             foreach (var item in search)
             {
@@ -168,51 +161,51 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
                 switch (item.Key)
                 {
                     case "requestStatus":
-                        if (value == "terminees")
+                        if (value[0] == "terminees")
                         {
                             DateTime seuil = DateTime.Now.AddMonths(-3);
                             query = query.Where(r => r.ClosedDate != null && r.ClosedDate >= seuil);
                         }
-                        else
+                        else if(value[0] == "default")
                         {
                             query = query.Where(r => r.ClosedDate == null);
                         }
                         break;
 
                     case "evalStatus":
-                        if (value == "0")
+                        if (value[0] == "0")
                             query = query.Where(r => !r.QuestionnaireAnswers.Any());
                         else
-                            query = query.Where(r => r.QuestionnaireAnswers.Any(a => a.IdStatus.ToString() == value));
+                            query = query.Where(r => r.QuestionnaireAnswers.Any(a => a.IdStatus.ToString() == value[0]));
                         break;
 
                     case "MaternalExperiences":
-                        if (value == "0")
-                            query = query.Where(r => !r.MaternalExperiences.Any());
-                        else if (value == "1")
-                            query = query.Where(r => r.MaternalExperiences.Any(m => m.BirthDate == null));
-                        else
-                            query = query.Where(r => r.MaternalExperiences.Any(m => m.BirthDate != null));
+
+                        query = query.Where(r =>
+                            (value.Contains("0") && !r.MaternalExperiences.Any()) ||
+                            (value.Contains("1") && r.MaternalExperiences.Any(m => m.BirthDate == null)) ||
+                            (value.Contains("2") && r.MaternalExperiences.Any(m => m.BirthDate != null))
+                        );
                         break;
 
                     case "LastName":
-                        query = query.Where(r => r.FullName.Contains(value));
+                        query = query.Where(r => r.FullName.Contains(value[0]));
                         break;
 
                     case "FirstName":
-                        query = query.Where(r => r.FullName.Contains(value));
+                        query = query.Where(r => r.FullName.Contains(value[0]));
                         break;
 
                     case "FolioNumber":
-                        query = query.Where(r => r.FolioNumber.Contains(value));
+                        query = query.Where(r => r.FolioNumber.Contains(value[0]));
                         break;
 
                     case "UserId":
-                        query = query.Where(r => r.Users.Any(u => u.ID.ToString() == value));
+                        query = query.Where(r => r.Users.Any(u => u.ID.ToString() == value[0]));
                         break;
 
                     default:
-                        query = query.Where(r => EF.Property<string>(r, item.Key) == value);
+                        query = query.Where(r => EF.Property<string>(r, item.Key) == value[0]);
                         break;
                 }
             }
@@ -228,17 +221,11 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
                     {
                         "asc" => query
                             .OrderBy(r => !r.MaternalExperiences.Any() ? 0 :
-                                            r.MaternalExperiences.Any(m => m.BirthDate == null) ? 1 : 2)
-                            .ThenBy(r => r.MaternalExperiences
-                                .Select(m => m.BirthDate)
-                                .FirstOrDefault()),
+                                            r.MaternalExperiences.Any(m => m.BirthDate == null) ? 1 : 2),
 
                         "desc" => query
-                            .OrderByDescending(r => !r.MaternalExperiences.Any() ? 2 :
-                                                        r.MaternalExperiences.Any(m => m.BirthDate == null) ? 1 : 0)
-                            .ThenByDescending(r => r.MaternalExperiences
-                                .Select(m => m.BirthDate)
-                                .FirstOrDefault()),
+                            .OrderByDescending(r => !r.MaternalExperiences.Any() ? 0 :
+                                                        r.MaternalExperiences.Any(m => m.BirthDate == null) ? 1 : 2),
 
                         _ => query
                     };
@@ -264,7 +251,7 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
                     {
                         "asc" => query.OrderBy(r => string.IsNullOrEmpty(r.ClosedDate.ToString()) ? 0 : 1),
 
-                        "desc" => query.OrderByDescending(r => string.IsNullOrEmpty(r.ClosedDate.ToString()) ? 1 : 0),
+                        "desc" => query.OrderByDescending(r => string.IsNullOrEmpty(r.ClosedDate.ToString()) ? 0 : 1),
 
                         _ => query
                     };
@@ -292,7 +279,15 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
         {
             
             List<RequestDTO> pagedItems;
-            if (sortBy != "LastMeeting")
+            if (sortBy == "default" )
+            {
+                pagedItems = await baseQuery
+                    .OrderBy(r => r.ID)
+                    .Skip(start)
+                    .Take(limit)
+                    .ToListAsync();
+            }
+            else if(sortBy != "LastMeeting")
             {
                 pagedItems = await baseQuery
                     .Skip(start)

@@ -19,10 +19,11 @@ namespace SRPFIQ_ApplicationCore.Services
                 new(JwtRegisteredClaimNames.Sub, user.ID.ToString()),
                 new(JwtRegisteredClaimNames.UniqueName, user.UserName),
                 new(JwtRegisteredClaimNames.GivenName, user.FirstName ?? ""),
-                new(JwtRegisteredClaimNames.FamilyName, user.LastName ?? "")
+                new(JwtRegisteredClaimNames.FamilyName, user.LastName ?? ""),
+                new("MustChangePassword", user.MustChangePassword.ToString())
             };
 
-            var roles = user.Roles?.Where(r => !string.IsNullOrEmpty(r?.Name)).ToList();
+            var roles = user.UserRoles?.Where(r => !string.IsNullOrEmpty(r?.Name)).ToList();
 
             if (roles == null || roles.Count == 0)
                 throw new InvalidOperationException("User must have at least one role.");

@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.WebUtilities;
+﻿using Microsoft.AspNetCore.Http.Extensions;
+using Microsoft.AspNetCore.WebUtilities;
 using SRPFIQ_ApplicationCore.DTO.Requests;
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_MVC.Interfaces;
@@ -41,37 +42,45 @@ namespace SRPFIQ_MVC.Services.Requests
         }
         public async Task<PaginatedViewModel<RequestViewModel>> GetSearchAsync(IFormCollection search, string sortBy, string sortDirection, int start = 0, int limit = 10)
         {
-            if (search.Count() > 0)
-            {
-                var folioNumber = search["FolioNumber"];
-                var lastName = search["LastName"];
-                var firstName = search["FirstName"];
-                var evalStatus = search["evalStatus"];
-                var requestStatus = search["requestStatus"];
-                var maternalExperiences = search["MaternalExperiences"];
-                var userId = search["UserId"];
+            var folioNumber = search["FolioNumber"];
+            var lastName = search["LastName"];
+            var firstName = search["FirstName"];
+            var evalStatus = search["evalStatus"];
+            var requestStatus = search["requestStatus"];
+            var maternalExperiences = search["MaternalExperiences"];
+            var userId = search["UserId"];
 
-                // Ajouter dynamiquement les filtres du formulaire
+            // Ajouter dynamiquement les filtres du formulaire
                 
-                _httpContextAccessor.HttpContext.Session.SetString("FolioNumber", folioNumber);
+            _httpContextAccessor.HttpContext.Session.SetString("FolioNumber", folioNumber);
 
-                _httpContextAccessor.HttpContext.Session.SetString("LastName", lastName);
+            _httpContextAccessor.HttpContext.Session.SetString("LastName", lastName);
 
-                _httpContextAccessor.HttpContext.Session.SetString("FirstName", firstName);
+            _httpContextAccessor.HttpContext.Session.SetString("FirstName", firstName);
 
-                _httpContextAccessor.HttpContext.Session.SetString("evalStatus", evalStatus);
+            _httpContextAccessor.HttpContext.Session.SetString("evalStatus", string.Join(",", evalStatus));
 
-                _httpContextAccessor.HttpContext.Session.SetString("UserId", userId);
+            _httpContextAccessor.HttpContext.Session.SetString("UserId", userId);
 
-                _httpContextAccessor.HttpContext.Session.SetString("MaternalExperiences", maternalExperiences);
+            _httpContextAccessor.HttpContext.Session.SetString("MaternalExperiences", string.Join(",", maternalExperiences));
+
+            var qb = new QueryBuilder
+            {
+                { "sortBy", sortBy },
+                { "sortDirection", sortDirection },
+                { "start", start.ToString() },
+                { "limit", limit.ToString() }
+            };
+
+            foreach (var kvp in search)
+            {
+                foreach (var val in kvp.Value)
+                {
+                    qb.Add(kvp.Key, val);
+                }
             }
 
-            var queryParams = search?
-                .ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
-
-            var url = $"api/requests/search?sortBy={sortBy}&sortDirection={sortDirection}&start={start}&limit={limit}";
-
-            url = QueryHelpers.AddQueryString(url, queryParams);
+            var url = "api/requests/search" + qb.ToQueryString();
 
             var result = await _apiClient.GetAsync<PaginatedViewModel<RequestViewModel>>(url);
 
@@ -112,6 +121,24 @@ namespace SRPFIQ_MVC.Services.Requests
         public async Task<RequestViewModel> ChangeStatusRequestAsync(int id, RequestViewModel request)
         {
             return await _apiClient.PutAsync<RequestViewModel, RequestViewModel>($"api/requests/ChangeStatusRequest/{id}", request);
+        }
+
+        public void ResetSearch()
+        {
+            _httpContextAccessor.HttpContext.Session.Remove("requestStatus");
+
+            _httpContextAccessor.HttpContext.Session.Remove("FolioNumber");
+
+            _httpContextAccessor.HttpContext.Session.Remove("LastName");
+
+            _httpContextAccessor.HttpContext.Session.Remove("FirstName");
+
+            _httpContextAccessor.HttpContext.Session.Remove("evalStatus");
+
+            _httpContextAccessor.HttpContext.Session.Remove("UserId");
+
+            _httpContextAccessor.HttpContext.Session.Remove("MaternalExperiences");
+
         }
     }
 }

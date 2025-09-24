@@ -1,7 +1,5 @@
 ﻿using AutoMapper;
 using SRPFIQ_ApplicationCore.DTO.QuestionnaireAnswers;
-using SRPFIQ_ApplicationCore.DTO.CreateQuestionnaireAnswers;
-using SRPFIQ_ApplicationCore.DTO.UpdateQuestionnaireAnswers;
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_ApplicationCore.Interfaces;
 
@@ -17,7 +15,7 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
             _repositoryCRUD = repository;
             _mapper = mapper;
         }
-        public async Task<QuestionnaireAnswersDTO> CreateAsync(CreateQuestionnaireAnswersDTO dto)
+        public async Task<QuestionnaireAnswersDTO> CreateAsync(QuestionnaireAnswersDTO dto)
         {
             var questionnaireAnswer = _mapper.Map<QuestionnaireAnswers>(dto);
             await _repositoryCRUD.AddAsync(questionnaireAnswer);
@@ -40,7 +38,7 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
 
         public async Task<QuestionnaireAnswersDTO> GetByIdRequestAsync(int idRequest)
         {
-            var filteredQuestionnaireAnswers = await _repositoryCRUD.GetByConditionAsync(m => m.IdRequest == idRequest);
+            var filteredQuestionnaireAnswers = _repositoryCRUD.GetByCondition(m => m.IdRequest == idRequest);
             var firstFilteredQuestionnaireAnswers = filteredQuestionnaireAnswers.FirstOrDefault(); ;
             return _mapper.Map<QuestionnaireAnswersDTO>(firstFilteredQuestionnaireAnswers);
         }
@@ -54,7 +52,7 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
             return _mapper.Map<QuestionnaireAnswersDTO>(questionnaireAnswer);
         }
 
-        public async Task<bool> UpdateAsync(int id, UpdateQuestionnaireAnswersDTO dto)
+        public async Task<bool> UpdateAsync(int id, QuestionnaireAnswersDTO dto)
         {
             var questionnaireAnswer = await _repositoryCRUD.GetByIdAsync(id);
             if (questionnaireAnswer == null)

@@ -18,7 +18,7 @@ namespace SRPFIQ_ApplicationCore.Interfaces
         //#################
         Task<T?> GetByIdAsync(int id, params Expression<Func<T, object>>[] includes);
         Task<T?> GetByIdAsyncWithTracking(int id, params Expression<Func<T, object>>[] includes);
-        Task<IQueryable<T>> GetByConditionAsync(Expression<Func<T, bool>> predicate, params Expression<Func<T, object>>[] includes);
+        IQueryable<T> GetByCondition(Expression<Func<T, bool>> predicate, params Expression<Func<T, object>>[] includes);
         //Task<IEnumerable<T>> GetByConditionAsync(Expression<Func<T, bool>> predicate, params Expression<Func<T, object>>[] includes);
 
         // Commands

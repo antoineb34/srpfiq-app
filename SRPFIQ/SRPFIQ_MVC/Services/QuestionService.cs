@@ -1,6 +1,9 @@
-﻿using SRPFIQ_ApplicationCore.DTO.Questionnaire;
+﻿using Humanizer;
+using SRPFIQ_ApplicationCore.DTO.Questionnaire;
+using SRPFIQ_MVC.DTOs;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Models.Questionnaire;
+using System.Net.Http;
 
 namespace SRPFIQ_MVC.Services
 {
@@ -47,6 +50,21 @@ namespace SRPFIQ_MVC.Services
         public async Task<QuestionsDTO> CreateAsync(QuestionsDTO resource)
         {
             return await _apiClient.PostAsync<QuestionsDTO, QuestionsDTO>($"{_questionApiUrl}", resource);
+        }
+        public async Task<QuestionsDTO> GetByIdAsync(int id)
+        {
+            return await _apiClient.GetAsync<QuestionsDTO>($"{_questionApiUrl}/{id}");
+        }
+
+        public async Task<bool> UpdateAsync(QuestionManageVM vm)
+        {
+            var response = await _apiClient.PutAsync<QuestionManageVM, bool>($"api/Questions/{vm.ID}", vm);
+
+            return response;
+        }
+        public async Task<IEnumerable<QuestionnaireDataSourceDTO>> GetActiveDataSourcesAsync()
+        {
+            return await _apiClient.GetAsync<IEnumerable<QuestionnaireDataSourceDTO>>($"{_questionApiUrl}/GetActiveDataSources");
         }
     }
 }

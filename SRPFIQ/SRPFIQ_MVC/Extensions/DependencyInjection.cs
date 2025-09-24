@@ -19,6 +19,8 @@ namespace SRPFIQ_MVC.Extensions
             services.AddScoped<IApiClientService, ApiClientService>();
 
             services.AddScoped<IResourcesService, ResourcesService>();
+            services.AddScoped<IResourceCategoriesService, ResourceCategoriesService>();
+            services.AddScoped<IResourceCitiesService, ResourceCitiesService>();
 
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<IAuthService, AuthService>();
@@ -36,7 +38,8 @@ namespace SRPFIQ_MVC.Extensions
             services.AddScoped<IQuestionnaireService, QuestionnaireService>();
             services.AddScoped<IQuestionnaireAnswerService, QuestionnaireAnswerService>();
             services.AddScoped<IQuestionService, QuestionService>();
-
+            services.AddScoped<IQuestionnaireDataSource, QuestionnaireDataSourceService>();
+            services.AddScoped<IQuestionDisplayService, QuestionDisplayService>();
             return services;
         }
     }

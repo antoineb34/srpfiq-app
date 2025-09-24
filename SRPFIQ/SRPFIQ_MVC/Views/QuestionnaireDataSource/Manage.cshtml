@@ -1,0 +1,73 @@
+﻿@model SRPFIQ_ApplicationCore.DTO.Questionnaire.QuestionnaireDataSourceDTO
+
+<div class="container py-4">
+    <div class="card shadow-sm p-4 mx-auto" style="max-width:700px;">
+        <h2 class="h4 mb-4 text-center">Gestion source de données</h2>
+
+        <form asp-action="Save" method="post">
+            <!-- Nom de la source -->
+            <div class="mb-3">
+                <label for="Name" class="form-label">Nom</label>
+                <input type="text" class="form-control" id="Name" name="Name" value="@Model.Name" placeholder="Nom de la source" />
+            </div>
+
+            <!-- Ajouter une nouvelle option -->
+            <div class="d-flex mb-3 gap-2">
+                <input type="text" class="form-control" name="newOption" placeholder="Nouvelle option" />
+                <button type="submit" formaction="@Url.Action("AddOption", new { id = Model.ID })" class="btn btn-success shadow-sm"><span class="fa fa-plus"></span></button>
+            </div>
+
+            <!-- Tableau des options -->
+            <div class="table-responsive mb-3">
+                <table>
+                    <thead class="table-light">
+                        <tr>
+                            <th>Affichage</th>
+                            <th>Actif</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var option in Model.Options)
+                        {
+                            <tr>
+                                <td>@option.DisplayText</td>
+                                <td>
+                                    @if (option.Active)
+                                    {
+                                        <span class="badge bg-success">Oui</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Non</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div>
+                                        @if (option.Active)
+                                        {
+                                            <form asp-controller="QuestionnaireDataSource" asp-action="DesactiverOption" asp-route-id="@option.ID" method="post" class="d-inline">
+                                                <button type="submit" class="btn btn-secondary-alternative btn-sm">Désactiver</button>
+                                            </form> 
+                                        }
+                                        else
+                                        {
+                                            <form asp-controller="QuestionnaireDataSource" asp-action="ActiverOption" asp-route-id="@option.ID" method="post" class="d-inline">
+                                                <button type="submit" class="btn btn-primary-light btn-sm">Activer</button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Bouton Sauvegarder -->
+            <div class="d-flex justify-content-center">
+                <button type="submit" class="btn btn-primary shadow-sm">Sauvegarder</button>
+            </div>
+        </form>
+    </div>
+</div>

@@ -60,7 +60,7 @@ namespace SPRFIQ_API.Controllers
 
         // POST: api/Meetings
         [HttpPost]
-        public async Task<ActionResult> Create([FromBody] CreateMeetingsDTO meetingDto)
+        public async Task<IActionResult> Create([FromBody] CreateMeetingsDTO meetingDto)
         {
             if (!ModelState.IsValid)
             {
