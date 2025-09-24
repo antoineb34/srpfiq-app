@@ -1,24 +1,47 @@
 :root {
   --brand-green: #3a7d00;
+  --brand-gray: #414141;
   --brand-light-green: #a1da73;
   --brand-orange: #d84b1a;
   --brand-light-orange: #e99f2e;
+  --brand-cream: #fffdd0;
   --bs-primary: var(--brand-green);
   --bs-secondary: var(--brand-orange);
   --brand-font: 'Open Sans', sans-serif;
 }
 
 body {
-  font-family: var(--brand-font);
-  background-color: #f8f9fa;
+    font-family: var(--brand-font);
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      background: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), 
+                  url("/images/mother-and-daughter.jpg") no-repeat center center fixed;
+      background-size: cover;
 }
 
 main {
-    background-color: white;
-    box-shadow: 0 .5rem 1rem rgba(0, 0, 0, 0.15);
-    border-radius: 1rem;
-    margin: 25px;
+  background:
+    linear-gradient(to bottom, rgba(248, 248, 248, 0.705), rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.822)),
+    url("/images/bg-login-screen.png") no-repeat center center fixed;
+  background-size: 100% 100%;
+  box-shadow: 0 .5rem 1rem rgba(0, 0, 0, 0.15);
+  border-radius: 1rem;
+  margin: 25px;
 }
+
+main>h1 {
+  margin: 0 auto 2rem;
+  text-align: center;
+  display: block;
+  width: fit-content;
+  background: var(--brand-cream);
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+
 .fa-folder-open, .fa-boxes, .fa-square-check {
     color: white;
 }
@@ -62,16 +85,27 @@ textarea
 }
 
 h1, h2, h3, h4, h5, h6 {
-    color: var(--brand-green);
-    text-decoration-line: underline;
+    color: var(--brand-gray);
     text-decoration-color: var(--brand-light-orange);
     font-family: 'Book Antiqua', serif;
 }
 
-h1 
-{
-    text-decoration-thickness: 5px;
-    text-align : center;
+h1 {
+  text-decoration-thickness: 5px;
+  text-align: center;
+  font-weight: 900;
+  color: var(--brand-green);
+  border: 3px solid var(--brand-light-green);
+  border-radius: 12px;
+  padding: 12px 24px;
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.8);
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  letter-spacing: 1px;
+  display: inline-block;
+  margin: 30px auto;
+  text-align: center;
 }
 
 h2 {
@@ -100,14 +134,22 @@ table {
 }
 
 th {
-    background-color: var(--brand-green);
-    color: white;
-    height: 60px;
-    white-space: normal;
+  background: linear-gradient(to bottom, #9cda69, #0f3f0a);
+  color: white;
+  height: 60px;
+  white-space: normal;
 }
 
-tr:nth-child(even) {
-    background-color: #f2f2f2; /* Couleur de fond pour les lignes impaires */
+tbody tr:nth-child(even) {
+  background: linear-gradient(to bottom, #fff8e1, #fff3cd);
+  /* soft cream gradient */
+  color: #000;
+}
+
+tbody tr:nth-child(odd) {
+  background: linear-gradient(to top, #fffdf5, #fff8e1);
+  /* very light cream */
+  color: #000;
 }
 
 tr:hover {
@@ -275,8 +317,12 @@ tr:nth-child(even) {
 }
 
 /* Navbar Branding */
-.navbar-custom{
-    background-color: var(--brand-orange);
+.navbar-custom {
+  background: linear-gradient(to bottom,
+      rgba(255, 72, 0, 0.9),
+      rgba(255, 51, 0, 0.6),
+      rgba(168, 39, 88, 0.767)
+    );
 }
 
 @media (max-width: 768px) {
