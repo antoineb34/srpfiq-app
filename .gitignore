@@ -7,3 +7,5 @@ obj/
 
 **/appsettings.Development.json
 /SRPFIQ/SRPFIQ_ApplicationCore/DTO/Meeting/MeetingsDTO.cs
+/SRPFIQ/SRPFIQ_MVC/Controllers/Requests/RequestController.cs
+/SRPFIQ/SRPFIQ_Api/appsettings.json

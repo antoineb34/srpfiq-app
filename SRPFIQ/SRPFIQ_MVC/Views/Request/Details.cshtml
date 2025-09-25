@@ -168,7 +168,8 @@
                                 <form id="ChangeStatusRequestForm" asp-action="ChangeStatusRequest" method="post">
                                     <input type="hidden" value="@Model.ID" name="id" />
                                     <input type="hidden" value="@DateTime.Now" name="ClosedDate" id="closedDate" />
-                                    <button type="button" class="btn btn-danger" value="close" id="ChangeStatusRequestButton">
+                                    <input type="hidden" value="close" name="status" />
+                                    <button type="button" class="btn btn-danger" value="close" id="ChangeStatusRequestButton" name="status">
                                         <span class="bi bi-folder-x"></span>
                                     </button>
                                 </form>
@@ -331,7 +332,7 @@
                 @if (questionnaireAnswer == null)
                 {
                     <form id="myFormQuestionnaireAnswer" asp-action="Remplir" asp-controller="Questionnaires" asp-route-id="@Model.ID" method="get">
-                    <button type="submit" class="btn btn-outline-primary">
+                        <button type="submit" class="btn btn-outline-primary">
                             <span class="bi bi-plus"> </span>
                         </button>
                     </form>
