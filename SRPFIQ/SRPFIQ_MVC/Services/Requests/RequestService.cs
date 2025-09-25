@@ -1,5 +1,6 @@
-﻿using Microsoft.AspNetCore.Http.Extensions;
+using Microsoft.AspNetCore.Http.Extensions;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.Extensions.Primitives;
 using SRPFIQ_ApplicationCore.DTO.Requests;
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_MVC.Interfaces;
@@ -24,7 +25,7 @@ namespace SRPFIQ_MVC.Services.Requests
         {
             var roles = string.Join(",", listeRoles);
             var url = $"api/requests?requestStatus={requestStatus}&sortBy={sortBy}&sortDirection={sortDirection}&id={id}&roles={roles}&start={start}&limit={limit}";
-            
+
             var result = await _apiClient.GetAsync<PaginatedViewModel<RequestViewModel>>(url);
 
             if (result == null)
@@ -51,7 +52,7 @@ namespace SRPFIQ_MVC.Services.Requests
             var userId = search["UserId"];
 
             // Ajouter dynamiquement les filtres du formulaire
-                
+
             _httpContextAccessor.HttpContext.Session.SetString("FolioNumber", folioNumber);
 
             _httpContextAccessor.HttpContext.Session.SetString("LastName", lastName);
