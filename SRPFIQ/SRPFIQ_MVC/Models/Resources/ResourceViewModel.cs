@@ -15,5 +15,7 @@ namespace SRPFIQ_MVC.Models.Resources
 
         public List<ResourceCategoriesViewModel> ResourceCategories { get; set; } = new();
         //public List<int> ResourceCategoryIds { get; set; } = new();
+
+        public List<ResourceBusinessHoursViewModel> BusinessHours { get; set; } = new();
     }
 }

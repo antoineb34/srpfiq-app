@@ -2,16 +2,40 @@
 
 @{
     ViewData["Title"] = "Ressources";
+
+    string[] jours = new[] { "Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi" };
 }
 
 <h1 class="mb-5">@ViewData["Title"]</h1>
 
-<div class="d-flex justify-content-end">
-    <a asp-action="Create" class="btn btn-primary mb-3">
+<div class="d-flex justify-content-end mb-3">
+    <a asp-action="Create" class="btn btn-primary">
         <i class="fa fa-plus"></i>
         Créer une nouvelle ressource
     </a>
 </div>
+
+<!-- 🔎 Section filtres -->
+<form method="get" asp-action="Index" class="mb-4">
+    <div class="row g-3 align-items-center">
+        <div class="col-md-4">
+            <label for="service" class="form-label">Service</label>
+            <input type="text" id="service" name="service" value="@Context.Request.Query["service"]" class="form-control" placeholder="Ex. : Alimentaire" />
+        </div>
+        <div class="col-md-4">
+            <label for="quartier" class="form-label">Quartier</label>
+            <input type="text" id="quartier" name="quartier" value="@Context.Request.Query["quartier"]" class="form-control" placeholder="Ex. : Limoilou" />
+        </div>
+        <div class="col-md-4">
+            <label for="bus" class="form-label">Arrêt de bus</label>
+            <input type="text" id="bus" name="bus" value="@Context.Request.Query["bus"]" class="form-control" placeholder="Ex. : 800" />
+        </div>
+    </div>
+    <div class="mt-3 text-end">
+        <button type="submit" class="btn btn-success">Rechercher</button>
+        <a asp-action="Index" class="btn btn-secondary">Réinitialiser</a>
+    </div>
+</form>
 
 <table style="width:100%; border-collapse:collapse; text-align:left;">
     <thead>
@@ -22,6 +46,7 @@
             <th>Quartier</th>
             <th>Adresse</th>
             <th>Autobus</th>
+            <th>Horaire</th>
             <th></th>
         </tr>
     </thead>
@@ -50,6 +75,55 @@
                         foreach (var bus in item.BusNearby.Split(';', StringSplitOptions.RemoveEmptyEntries))
                         {
                             <div>@bus.Trim()</div>
+                        }
+                    }
+                </td>
+                <td>
+                    @{
+                        var horaires = item.BusinessHours?
+                        .OrderBy(h => h.DayOfWeek)
+                        .ToList() ?? new List<SRPFIQ_MVC.Models.Resources.ResourceBusinessHoursViewModel>();
+
+                        var groupes = new List<(List<int> Days, string Hours)>();
+                        List<int> currentDays = new();
+                        string currentHours = null;
+
+                        for (int d = 0; d < 7; d++)
+                        {
+                            var hoursForDay = horaires.Where(h => h.DayOfWeek == d).ToList();
+
+                            string heuresJour = hoursForDay.Any()
+                            ? string.Join(" / ", hoursForDay.Select(h =>
+                            $"{h.OpeningTime:HH\\hmm} - {h.ClosingTime:HH\\hmm}"))
+                            : "Fermé";
+
+                            if (currentHours == null)
+                            {
+                                currentHours = heuresJour;
+                                currentDays.Add(d);
+                            }
+                            else if (currentHours == heuresJour)
+                            {
+                                currentDays.Add(d);
+                            }
+                            else
+                            {
+                                groupes.Add((new List<int>(currentDays), currentHours));
+                                currentDays.Clear();
+                                currentDays.Add(d);
+                                currentHours = heuresJour;
+                            }
+                        }
+
+                        if (currentDays.Any())
+                        {
+                            groupes.Add((currentDays, currentHours));
+                        }
+
+                        foreach (var g in groupes)
+                        {
+                            var joursTexte = string.Join(", ", g.Days.Select(d => jours[d]));
+                            <div>@joursTexte → @g.Hours</div>
                         }
                     }
                 </td>

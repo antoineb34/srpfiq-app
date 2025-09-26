@@ -32,5 +32,7 @@ namespace SRPFIQ_ApplicationCore.Entites
 
         [Description("Liste des catégories de la ressource.")]
         public ICollection<ResourceCategories> ResourceCategories { get; set; }
+
+        public ICollection<ResourceBusinessHours> BusinessHours { get; set; } = new List<ResourceBusinessHours>();
     }
 }

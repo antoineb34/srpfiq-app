@@ -8,7 +8,9 @@
         public int IdResourceCity { get; set; }
         public string Address { get; set; }
         public string? BusNearby { get; set; }
-        public List<int> SelectedCategoryIds { get; set; } = new();
+        public string BusinessHoursJson { get; set; } = "[]";
+        public List<ResourceBusinessHoursViewModel> BusinessHours { get; set; } = new();
+        public int? ResourceCategoryIds { get; set; }
     }
 
 }

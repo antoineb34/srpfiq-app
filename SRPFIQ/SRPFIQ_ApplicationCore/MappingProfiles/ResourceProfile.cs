@@ -19,6 +19,9 @@ namespace SRPFIQ_ApplicationCore.MappingProfiles
                 .ForMember(dest => dest.City, opt => opt.MapFrom(src => src.City))
                 .ForMember(dest => dest.ResourceCategories,
                     opt => opt.MapFrom(src => src.ResourceCategories));
+
+            CreateMap<ResourceBusinessHours, ResourceBusinessHoursDTO>();
+            CreateMap<ResourceBusinessHoursDTO, ResourceBusinessHours>();
         }
     }
 }
