@@ -6,55 +6,55 @@
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
-    <h1>Questionnaires</h1>
     <a asp-action="Create" class="btn btn-primary shadow-sm"><span class="fa fa-plus"></span> Ajouter</a>
 </div>
 
 <div class="table-responsive">
-<table>
-    <thead>
-        <tr>
-            <th>Nom</th>
-            <th>Description</th>
-            <th>Date de création</th>
-            <th>Actif</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model)
-        {
+    <table>
+        <thead>
             <tr>
-                <td>@item.Name</td>
-                <td>@item.Description</td>
-                <td>@item.CreatedDate.ToString("dd/MM/yyyy")</td>
-                <td>
-                    @if (item.Active)
-                    {
-                        <span class="badge bg-success">Oui</span>
-                    }
-                    else
-                    {
-                        <span class="badge bg-secondary">Non</span>
-                    }
-                </td>
-                <td class="text-end">
-                    <a asp-controller="Questions" asp-action="Manage" asp-route-id="@item.ID" class="btn btn-sm btn-primary me-1">Gérer</a>
+                <th>Nom</th>
+                <th>Description</th>
+                <th>Date de création</th>
+                <th>Actif</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Name</td>
+                    <td>@item.Description</td>
+                    <td>@item.CreatedDate.ToString("dd/MM/yyyy")</td>
+                    <td>
+                        @if (item.Active)
+                        {
+                            <span class="badge bg-success">Oui</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Non</span>
+                        }
+                    </td>
+                    <td class="text-end">
+                        <a asp-controller="Questions" asp-action="Manage" asp-route-id="@item.ID"
+                            class="btn btn-sm btn-primary me-1">Gérer</a>
 
-                    @if (!item.Active)
+                        @if (!item.Active)
                         {
                             <form asp-action="Activer" asp-route-id="@item.ID" method="post" class="d-inline">
                                 <button type="submit" class="btn btn-sm btn-primary-light me-1">Activer</button>
                             </form>
                         }
 
-                    @if (item.PeutEtreSupprime)
+                        @if (item.PeutEtreSupprime)
                         {
                             <a asp-action="Supprimer" asp-route-id="@item.ID" class="btn btn-sm btn-danger">Supprimer</a>
                         }
-               </td>
-            </tr>
-        }
-    </tbody>
-</table>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
 </div>

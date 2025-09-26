@@ -31,6 +31,7 @@ namespace SRPFIQ_API.Controllers
         public async Task<ActionResult<IEnumerable<RequestDTO>>> GetSearch(string sortBy, string sortDirection, int start = 0, int limit = 10, [FromQuery] Dictionary<string, string[]> search = null)
         {
             var excludedKeys = new List<string> { "sortBy", "sortDirection", "start", "limit", "__RequestVerificationToken" };
+            
             if (search.ContainsKey("FolioNumber") && string.IsNullOrWhiteSpace(search["FolioNumber"][0]))
             {
                 excludedKeys.Add("FolioNumber");
@@ -53,11 +54,11 @@ namespace SRPFIQ_API.Controllers
                 }
             }
            
-            if (search.ContainsKey("evalStatus") && string.IsNullOrWhiteSpace(search["evalStatus"][0]))
+            if (search.ContainsKey("evalStatus") && (string.IsNullOrWhiteSpace(search["evalStatus"][0]) || search["evalStatus"].Length == 3))
             {
                 excludedKeys.Add("evalStatus");
             }
-            if (search.ContainsKey("MaternalExperiences") && string.IsNullOrWhiteSpace(search["MaternalExperiences"][0]))
+            if (search.ContainsKey("MaternalExperiences") && (string.IsNullOrWhiteSpace(search["MaternalExperiences"][0]) || search["MaternalExperiences"].Length == 3))
             {
                 excludedKeys.Add("MaternalExperiences");
             }
