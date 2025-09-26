@@ -1,4 +1,5 @@
-﻿using SRPFIQ_MVC.Models.Pagination;
+﻿using SRPFIQ_ApplicationCore.DTO.Questionnaire;
+using SRPFIQ_MVC.Models.Pagination;
 using SRPFIQ_MVC.Models.Questionnaire;
 using SRPFIQ_MVC.Models.Resources;
 
@@ -12,5 +13,10 @@ namespace SRPFIQ_MVC.Interfaces
         Task<QuestionnaireAnswersViewModel> CreateAsync(QuestionnaireAnswersViewModel resource);
         Task<QuestionnaireAnswersViewModel> UpdateAsync(int id, QuestionnaireAnswersViewModel resource);
         Task DeleteAsync(int id);
+        Task SavePageAsync(int questionnaireAnswerId, List<UserReponseDTO> answers);
+        Task SubmitAsync(int questionnaireAnswerId);
+        Task<int> GetOrCreateQuestionnaireAnswerAsync(int questionnaireId, int requestId, int userId);
+        Task<QuestionnaireAnswersDTO?> GetByRequestAndQuestionnaireAsync(int id, int iD);
+        Task<QuestionnaireDTOWithAnswers> GetWithResultsAsync(int questionnaireAnswerId);
     }
 }

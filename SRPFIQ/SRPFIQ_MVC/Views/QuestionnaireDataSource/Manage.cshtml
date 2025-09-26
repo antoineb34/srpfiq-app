@@ -4,7 +4,7 @@
     <div class="card shadow-sm p-4 mx-auto" style="max-width:700px;">
         <h2 class="h4 mb-4 text-center">Gestion source de données</h2>
 
-        <form asp-action="Save" method="post">
+        <div>
             <!-- Nom de la source -->
             <div class="mb-3">
                 <label for="Name" class="form-label">Nom</label>
@@ -12,10 +12,13 @@
             </div>
 
             <!-- Ajouter une nouvelle option -->
-            <div class="d-flex mb-3 gap-2">
+            <form asp-action="AddOption" method="post" class="d-flex mb-3 gap-2">
+                <input type="hidden" name="id" value="@Model.ID" />
                 <input type="text" class="form-control" name="newOption" placeholder="Nouvelle option" />
-                <button type="submit" formaction="@Url.Action("AddOption", new { id = Model.ID })" class="btn btn-success shadow-sm"><span class="fa fa-plus"></span></button>
-            </div>
+                <button type="submit" class="btn btn-success shadow-sm">
+                    <span class="fa fa-plus"></span>
+                </button>
+            </form>
 
             <!-- Tableau des options -->
             <div class="table-responsive mb-3">
@@ -68,6 +71,6 @@
             <div class="d-flex justify-content-center">
                 <button type="submit" class="btn btn-primary shadow-sm">Sauvegarder</button>
             </div>
-        </form>
+        </div>
     </div>
 </div>

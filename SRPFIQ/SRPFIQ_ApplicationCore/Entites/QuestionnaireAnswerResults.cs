@@ -1,4 +1,4 @@
-﻿using SRPFIQ_ApplicationCore.DTO.QuestionnaireAnswers;
+﻿using SRPFIQ_ApplicationCore.DTO.Questionnaire;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -20,7 +20,7 @@ namespace SRPFIQ_ApplicationCore.Entites
         public string? Value { get; set; }
 
         [ForeignKey(nameof(IdQuestionnaireAnswer))]
-        public QuestionnaireAnswersDTO QuestionnaireAnswers { get; set; }
+        public QuestionnaireAnswers QuestionnaireAnswers { get; set; }
         [ForeignKey(nameof(IdQuestion))]
         public QuestionnaireQuestions QuestionnairesQuestions { get; set; }
     }
