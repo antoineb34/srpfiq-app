@@ -31,15 +31,6 @@ namespace SRPFIQ_MVC.Controllers
             if (questionnaireAnswerWithResults == null)
                 return NotFound();
 
-            // Récupérer le questionnaire lié avec ses questions et options
-            var questionnaireDto = await _QuestionnaireAnswersService.GetWithResultsAsync(
-                questionnaireAnswerWithResults.QuestionnaireAnswer.IdQuestionnaire
-            );
-
-            // Assigner le questionnaire au DTO complet
-            //questionnaireAnswerWithResults.Questionnaire = questionnaireDto;
-
-            // Passer le DTO complet à la vue
             return View(questionnaireAnswerWithResults);
         }
 
