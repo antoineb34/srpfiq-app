@@ -29,7 +29,10 @@ namespace SRPFIQ_ApplicationCore.DTO.Resources
         [Description("Liste des catégories de la ressource.")]
         public List<ResourceCategoriesDTO> ResourceCategories { get; set; } = new();
 
-        public List<int> ResourceCategoryIds { get; set; } = new();
+        public int? ResourceCategoryIds { get; set; }
+
         //public List<ResourceCategoriesDTO> ResourceCategories { get; set; }
+
+        public List<ResourceBusinessHoursDTO> BusinessHours { get; set; } = new();
     }
 }

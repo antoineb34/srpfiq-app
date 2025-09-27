@@ -32,13 +32,13 @@ namespace SRPFIQ_ApplicationCore.Services
         {
             var resource = _mapper.Map<Resources>(dto);
 
-            if (dto.ResourceCategoryIds != null && dto.ResourceCategoryIds.Any())
+            if (dto.ResourceCategoryIds.HasValue)
             {
-                var categories = await _categoriesRepository.Query()
-                    .Where(c => dto.ResourceCategoryIds.Contains(c.ID))
-                    .ToListAsync();
-
-                resource.ResourceCategories = categories;
+                var category = await _categoriesRepository.GetByIdAsync(dto.ResourceCategoryIds.Value);
+                if (category != null)
+                {
+                    resource.ResourceCategories = new List<ResourceCategories> { category };
+                }
             }
 
 
@@ -53,7 +53,8 @@ namespace SRPFIQ_ApplicationCore.Services
         {
             var query = _resourcesRepository.Query().AsNoTracking()
                          .Include(r => r.City)
-                         .Include(r => r.ResourceCategories);
+                         .Include(r => r.ResourceCategories)
+                         .Include(r => r.BusinessHours);
 
             var totalCount = await query.CountAsync();
 
@@ -67,6 +68,41 @@ namespace SRPFIQ_ApplicationCore.Services
             return new PaginatedResponse<ResourcesDTO>
             {
                 Items = dtos,
+                TotalCount = totalCount,
+                Start = start,
+                Limit = limit
+            };
+        }
+
+        public async Task<PaginatedResponse<ResourcesDTO>> GetFilteredAsync(
+    string? service, string? quartier, string? bus, int start, int limit)
+        {
+            var query = _resourcesRepository.Query()
+                .AsNoTracking()
+                .Include(r => r.City)
+                .Include(r => r.ResourceCategories)
+                .Include(r => r.BusinessHours) // si tu veux les horaires aussi
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(service))
+                query = query.Where(r => r.ResourceCategories.Any(c => c.Name == service));
+
+            if (!string.IsNullOrWhiteSpace(quartier))
+                query = query.Where(r => r.City != null && r.City.Name == quartier);
+
+            if (!string.IsNullOrWhiteSpace(bus))
+                query = query.Where(r => r.BusNearby != null && r.BusNearby.Contains(bus));
+
+            var totalCount = await query.CountAsync();
+
+            var items = await query
+                .Skip(start)
+                .Take(limit)
+                .ToListAsync();
+
+            return new PaginatedResponse<ResourcesDTO>
+            {
+                Items = _mapper.Map<List<ResourcesDTO>>(items),
                 TotalCount = totalCount,
                 Start = start,
                 Limit = limit

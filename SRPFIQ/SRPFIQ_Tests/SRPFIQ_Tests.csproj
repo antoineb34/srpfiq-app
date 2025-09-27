@@ -19,7 +19,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\SRPFIQ_Api\SRPFIQ_Api.csproj" />
     <ProjectReference Include="..\SRPFIQ_ApplicationCore\SRPFIQ_ApplicationCore.csproj" />
+    <ProjectReference Include="..\SRPFIQ_MVC\SRPFIQ_MVC.csproj" />
   </ItemGroup>
 
 </Project>

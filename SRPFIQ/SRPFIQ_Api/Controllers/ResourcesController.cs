@@ -4,21 +4,41 @@ using Microsoft.AspNetCore.Mvc;
 using SRPFIQ_ApplicationCore.Interfaces;
 using SRPFIQ_ApplicationCore.DTO.Resources;
 using SRPFIQ_ApplicationCore.DTO.Pagination;
-using Microsoft.AspNetCore.Authorization;
 
 namespace SRPFIQ_Api.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class ResourcesController(IResourcesService resourceService) : ControllerBase
+    public class ResourcesController : ControllerBase
     {
-        private readonly IResourcesService _resourceService = resourceService;
+        private readonly IResourcesService _resourceService;
+
+        public ResourcesController(IResourcesService resourceService)
+        {
+            _resourceService = resourceService;
+        }
 
         // GET: api/Resources
         [HttpGet]
-        public async Task<ActionResult<PaginatedResponse<ResourcesDTO>>> GetAll([FromQuery] int start = 0, [FromQuery] int limit = 10)
+        public async Task<ActionResult<PaginatedResponse<ResourcesDTO>>> GetAll(
+            [FromQuery] int start = 0,
+            [FromQuery] int limit = 10,
+            [FromQuery] string? service = null,
+            [FromQuery] string? quartier = null,
+            [FromQuery] string? bus = null)
         {
-            var resources = await _resourceService.GetAllAsync(start, limit);
+            PaginatedResponse<ResourcesDTO> resources;
+
+            // 👉 Si filtres présents → GetFilteredAsync
+            if (!string.IsNullOrWhiteSpace(service) || !string.IsNullOrWhiteSpace(quartier) || !string.IsNullOrWhiteSpace(bus))
+            {
+                resources = await _resourceService.GetFilteredAsync(service, quartier, bus, start, limit);
+            }
+            else
+            {
+                resources = await _resourceService.GetAllAsync(start, limit);
+            }
+
             return Ok(resources);
         }
 
@@ -56,7 +76,8 @@ namespace SRPFIQ_Api.Controllers
             if (existingResource == null)
                 return NotFound();
 
-            await _resourceService.UpdateAsync(id, resourceDto);
+            var updated = await _resourceService.UpdateAsync(id, resourceDto);
+            if (!updated) return BadRequest("Update failed");
 
             return NoContent();
         }
@@ -69,9 +90,11 @@ namespace SRPFIQ_Api.Controllers
             if (existingResource == null)
                 return NotFound();
 
-            await _resourceService.DeleteAsync(id);
+            var deleted = await _resourceService.DeleteAsync(id);
+            if (!deleted) return BadRequest("Delete failed");
 
             return NoContent();
         }
     }
 }
+
