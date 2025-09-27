@@ -438,13 +438,9 @@ tbody tr:nth-child(odd) {
   color: #000;
 }
 
-tr:hover {
+tr:hover, tr:nth-child(even):hover {
     background-color: var(--brand-light-green);
     cursor: pointer;
-}
-
-tr:nth-child(even):hover {
-    background-color: var(--brand-light-green);
 }
 
 td, th {

@@ -8,6 +8,7 @@ namespace SRPFIQ_ApplicationCore.DTO.ChangeStatusRequest
     {
         public int ID { get; set; }
 
-        public DateTime? ClosedDate { get; set; }  
+        public DateTime? ClosedDate { get; set; }
+        public int? IdUserClosedBy { get; set; }
     }
 }
