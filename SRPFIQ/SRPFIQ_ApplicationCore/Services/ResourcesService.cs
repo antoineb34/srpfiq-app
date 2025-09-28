@@ -48,7 +48,7 @@ namespace SRPFIQ_ApplicationCore.Services
             return _mapper.Map<ResourcesDTO>(resource);
         }
 
-        // 🔹 GET ALL (avec pagination)
+        // GET ALL (avec pagination)
         public async Task<PaginatedResponse<ResourcesDTO>> GetAllAsync(int start, int limit)
         {
             var query = _resourcesRepository.Query().AsNoTracking()
