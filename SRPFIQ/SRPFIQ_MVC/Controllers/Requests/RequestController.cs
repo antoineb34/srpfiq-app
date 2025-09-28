@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using SRPFIQ_ApplicationCore.DTO.Questionnaire;
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Interfaces.Meeting;
@@ -18,8 +19,9 @@ namespace SRPFIQ_MVC.Controllers
         private readonly IMeetingsService _meetingService;
         private readonly IQuestionnaireAnswerService _questionnaireAnswerService;
         private readonly IUserService _userService;
+        private readonly IQuestionnaireService _questionnaireService;
 
-        public RequestController(IRequestNoteService requestNoteService, IRequestService requestService, IMedicalNoteService medicalNoteService, IMaternalExperiencesService maternalExperiencesService, IMeetingsService meetingsService, IQuestionnaireAnswerService questionnaireAnswerService, IUserService userService)
+        public RequestController(IRequestNoteService requestNoteService, IRequestService requestService, IMedicalNoteService medicalNoteService, IMaternalExperiencesService maternalExperiencesService, IMeetingsService meetingsService, IQuestionnaireAnswerService questionnaireAnswerService, IUserService userService, IQuestionnaireService questionnaireService)
         {
             _requestNoteService = requestNoteService;
             _requestService = requestService;
@@ -28,6 +30,7 @@ namespace SRPFIQ_MVC.Controllers
             _meetingService = meetingsService;
             _questionnaireAnswerService = questionnaireAnswerService;
             _userService = userService;
+            _questionnaireService = questionnaireService;
         }
 
         // GET: Request
@@ -105,6 +108,7 @@ namespace SRPFIQ_MVC.Controllers
         public async Task<IActionResult> Details(int id)
         {
             var request = await _requestService.GetByIdAsync(id);
+            if (request == null) return NotFound();
             var roles = User.Claims
             .Where(c => c.Type == ClaimTypes.Role)
             .Select(c => c.Value)
@@ -113,7 +117,6 @@ namespace SRPFIQ_MVC.Controllers
             ViewBag.MedicalNotes = await _medicalNotesService.GetAllMedicalNotesByIdRequestAsync(id);
             ViewBag.MaternalExperiences = await _maternalExperiencesService.GetAllMaternalExperiencesByIdRequestAsync(id);
             ViewBag.Meetings = await _meetingService.GetAllByIdRequestAsync(id, roles);
-            ViewBag.QuestionnaireAnswer = await _questionnaireAnswerService.GetAllByIdRequestAsync(id);
             ViewBag.Users = await _userService.GetAllAsync();
             ViewBag.NbNotes = await _requestNoteService.GetNotesCountAsync(id, roles);
             ViewBag.ReturnAction = HttpContext.Session.GetString("returnAction");
@@ -121,7 +124,17 @@ namespace SRPFIQ_MVC.Controllers
             ViewBag.SortBy = HttpContext.Session.GetString("sortBy");
             ViewBag.SortDirection = HttpContext.Session.GetString("sortDirection");
 
-            if (request == null) return NotFound();
+            //Récupérer le questionnaire actif
+            var activeQuestionnaire = await _questionnaireService.GetActiveQuestionnaireAsync();
+            QuestionnaireAnswersDTO? questionnaireAnswer = null;
+
+            if (activeQuestionnaire != null)
+            {
+                questionnaireAnswer = await _questionnaireAnswerService
+                    .GetByRequestAndQuestionnaireAsync(id, activeQuestionnaire.ID);
+            }
+
+            ViewBag.QuestionnaireAnswer = questionnaireAnswer;
             return View(request);
         }
 

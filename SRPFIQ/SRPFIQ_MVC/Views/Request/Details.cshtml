@@ -10,7 +10,7 @@
     ViewData["Title"] = "Demande # "+@Model.ID;
     var medicalNotes = ViewBag.MedicalNotes as List<MedicalNotesViewModel>;
     var maternalExperiences = ViewBag.MaternalExperiences as MaternalExperiencesViewModel;
-    var questionnaireAnswer = ViewBag.QuestionnaireAnswers as QuestionnaireAnswersViewModel;
+    var questionnaireAnswer = ViewBag.QuestionnaireAnswer;
     var meetings = ViewBag.Meetings as List<MeetingsViewModel>;
     var users = ViewBag.Users as IEnumerable<UserViewModel>;
     var nbNotes = ViewBag.NbNotes;
@@ -315,9 +315,9 @@
                 {
                     <span>(<i>À faire</i>)</span>
                 }
-                else if (questionnaireAnswer?.IdStatus != null)
+                else if (questionnaireAnswer?.IdStatus == 1)
                 {
-                    <span>(<i>Terminé</i>)</span>
+                    <span>(<i>Terminée</i>)</span>
                 }
                 else
                 {
@@ -336,7 +336,7 @@
                         </button>
                     </form>
                 }
-                else if (questionnaireAnswer?.IdStatus != null)
+                else if (questionnaireAnswer?.IdStatus == 0)
                 {
                     <form id="myFormQuestionnaireAnswer" class="d-inline-block" asp-action="Edit" asp-controller="Questionnaires" asp-route-id="@questionnaireAnswer.ID" method="get">
                         <button type="submit" class="btn btn-outline-primary">
@@ -344,13 +344,9 @@
                         </button>
                     </form>
                 }
-                else
+                else if (questionnaireAnswer?.IdStatus == 1)
                 {
-                    <form id="myFormQuestionnaireAnswer" class="d-inline-block" asp-action="Edit" asp-controller="Questionnaires" asp-route-id="@questionnaireAnswer.ID" method="get">
-                        <button type="submit" class="btn btn-outline-primary">
-                            <span class="bi bi-arrow-repeat"> </span>
-                        </button>
-                    </form>
+                    <span class="bi bi-check-square-fill me-1" style="padding: 10px 5px 5px 5px; color:#3a7d00;"></span>
                 }
             }
         </div>

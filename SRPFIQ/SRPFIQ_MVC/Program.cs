@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
+using SRPFIQ_ApplicationCore.MappingProfiles;
 using SRPFIQ_MVC.Extensions;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Middleware;
@@ -20,6 +21,7 @@ var MyAllowSpecificOrigins = "_myAllowSpecificOrigins";
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddAutoMapper(typeof(QuestionnaireProfile).Assembly);
 
 // Ajouter le service de session
 builder.Services.AddDistributedMemoryCache(); // nécessaire pour stocker la session

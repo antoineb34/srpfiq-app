@@ -28,7 +28,7 @@ namespace SRPFIQ_ApplicationCore.Entites
         public Questionnaires Questionnaires { get; set; }
 
         [ForeignKey(nameof(IdRequest))]
-        public Request Request { get; set; }
+        public Request? Request { get; set; }
 
         [ForeignKey(nameof(IdUser))]
         public User Users { get; set; }

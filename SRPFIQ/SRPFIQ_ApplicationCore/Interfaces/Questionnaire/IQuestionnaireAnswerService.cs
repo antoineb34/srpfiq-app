@@ -1,4 +1,5 @@
-﻿using SRPFIQ_ApplicationCore.DTO.QuestionnaireAnswers;
+﻿using SRPFIQ_ApplicationCore.DTO.Questionnaire;
+using SRPFIQ_ApplicationCore.Entites;
 
 namespace SRPFIQ_ApplicationCore.Interfaces
 {
@@ -7,5 +8,12 @@ namespace SRPFIQ_ApplicationCore.Interfaces
         Task<QuestionnaireAnswersDTO> GetByIdRequestAsync(int idRequest);
         Task<QuestionnaireAnswersDTO?> GetByIdAsync(int id);
         Task<bool> DeleteAsync(int id);
+        Task<int> GetOrCreateQuestionnaireAnswerAsync(int questionnaireId, int requestId, int userId);
+        Task SavePageAsync(int questionnaireAnswerId, List<UserReponseDTO> answers);
+        Task SubmitAsync(int questionnaireAnswerId);
+        Task<List<UserReponseDTO>> GetAnswersAsync(int questionnaireAnswerId);
+        Task<QuestionnaireAnswersDTO?> GetByRequestAndQuestionnaireAsync(int requestId, int questionnaireId);
+        Task<QuestionnaireDTOWithAnswers> GetWithResultsAsync(int questionnaireAnswerId);
+        Task<QuestionnaireDTO> GetByIdWithQuestionsAsync(int id);
     }
 }

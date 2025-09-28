@@ -1,4 +1,5 @@
-﻿using System;
+﻿using SRPFIQ_ApplicationCore.DTO.Questionnaire;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
@@ -24,5 +25,6 @@ namespace SRPFIQ_MVC.Models.Questionnaire
         public bool Active { get; set; } = false;
         [Description("Date de création système.")]
         public DateTime CreatedDate { get; set; } = DateTime.Now;
+        public List<QuestionsDTO> Questions { get; internal set; }
     }
 }

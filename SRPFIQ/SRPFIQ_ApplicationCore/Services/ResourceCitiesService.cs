@@ -3,6 +3,7 @@ using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_ApplicationCore.DTO.Resources;
 using AutoMapper;
 using SRPFIQ_ApplicationCore.DTO.CreateResourceCities;
+using Microsoft.EntityFrameworkCore;
 
 namespace SRPFIQ_ApplicationCore.Services
 {
@@ -30,7 +31,7 @@ namespace SRPFIQ_ApplicationCore.Services
         // GET ALL
         public async Task<List<ResourceCitiesDTO>> GetAllAsync()
         {
-            var resourceCities = await _repositoryCRUD.GetAllAsync();
+            var resourceCities = await _repositoryCRUD.GetByCondition(rc => true, rc => rc.Resources).ToListAsync();
 
             return _mapper.Map<List<ResourceCitiesDTO>>(resourceCities);           
         }
@@ -41,6 +42,7 @@ namespace SRPFIQ_ApplicationCore.Services
 
             return _mapper.Map<ResourceCitiesDTO>(resourceCities);
         }
+
         public async Task<bool> ActivateAsync(int id)
         {
             var resourceCity = await _repositoryCRUD.GetByIdAsync(id);

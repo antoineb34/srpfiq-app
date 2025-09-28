@@ -344,9 +344,9 @@
                                 @if (roles.Contains("5"))
                                 {
                                     <div class="col-md-4">
-                                        @if (item.QuestionnaireAnswers != null && item.QuestionnaireAnswers.Any())
-                                        {
-                                            <a asp-controller="QuestionnaireAnswers" asp-action="Details" asp-route-id="@item.QuestionnaireAnswers.First().ID" class="btn btn-secondary-light btn-sm h-100 d-flex align-items-center justify-content-center">
+                                    @if (item.QuestionnaireAnswers != null && item.QuestionnaireAnswers.Any())
+                                    {
+                                        <a asp-controller="QuestionnaireAnswers" asp-action="Details" asp-route-id="@item.QuestionnaireAnswers.First().ID" class="btn btn-secondary-light btn-sm h-100 d-flex align-items-center justify-content-center">
                                                 Rapport Évaluation
                                             </a>
                                         }

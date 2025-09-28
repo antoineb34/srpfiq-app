@@ -1,4 +1,4 @@
-﻿using SRPFIQ_ApplicationCore.DTO.QuestionnaireAnswers;
+﻿using SRPFIQ_ApplicationCore.DTO.Questionnaire;
 using SRPFIQ_ApplicationCore.DTO.Users;
 
 
