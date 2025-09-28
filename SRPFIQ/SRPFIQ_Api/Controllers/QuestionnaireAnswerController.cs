@@ -2,8 +2,6 @@
 using Microsoft.AspNetCore.Mvc;
 using SRPFIQ_ApplicationCore.DTO.Questionnaire;
 using SRPFIQ_ApplicationCore.Interfaces;
-using SRPFIQ_ApplicationCore.Interfaces.Questionnaire;
-using SRPFIQ_MVC.DTOs;
 
 namespace SRPFIQ_Api.Controllers
 {

@@ -33,9 +33,9 @@ namespace SRPFIQ_MVC.Services
 
         public async Task<bool> DeactivateAsync(int id)
             => await _apiClient.PatchAsync<object, bool>($"api/ResourceCities/{id}/deactivate", new { });
-        public async Task DeleteAsync(int id)
+        public async Task<bool> DeleteAsync(int id)
         {
-            await _apiClient.DeleteAsync($"api/ResourceCities/{id}");
+           return await _apiClient.DeleteAsync($"api/ResourceCities/{id}");
         }
     }
 }

@@ -3,15 +3,11 @@
 @model QuestionnaireDTO
 
 @{
-    ViewData["Title"] = "Évaluation pour demande # " + ViewBag.RequestId;
+    ViewData["Title"] = $"Évaluation pour demande # {ViewBag.RequestId}";
     int currentPage = ViewBag.CurrentPage;
     int totalPages = ViewBag.TotalPages;
     var existingAnswers = ViewBag.ExistingAnswers as Dictionary<int, string[]> ?? new Dictionary<int, string[]>();
 }
-
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h1>Évaluation pour demande # @ViewBag.RequestId</h1>
-</div>
 
 <form asp-action="Remplir" method="post">
     <input type="hidden" name="questionnaireAnswerId" value="@ViewBag.QuestionnaireAnswerId" />

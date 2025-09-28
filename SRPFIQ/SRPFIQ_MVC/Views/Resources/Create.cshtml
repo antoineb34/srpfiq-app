@@ -12,19 +12,11 @@
     string[] jours = new[] { "Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi" };
 }
 
-<style>
-    #scheduleTable thead th {
-        color: black !important;
-        background-color: #fff !important;
-    }
-</style>
-
 <div class="btnReturnParent">
     <a asp-action="Index" class="btn btn-primary btnReturn">
         <i class="fa fa-long-arrow-alt-left me-2"></i>
         <span class="d-none d-sm-inline">Retour</span>
     </a>
-    <h1>@ViewData["Title"]</h1>
 </div>
 
 <!-- ✅ fond blanc, pas d'ombre -->
@@ -134,8 +126,8 @@
     </div>
 
     <div class="text-end mt-4">
-        <button type="submit" class="btn btn-success px-4">
-            <i class="fa fa-save me-1"></i> Créer
+        <button type="submit" class="btn btn-primary">
+            Enregistrer
         </button>
     </div>
 </form>

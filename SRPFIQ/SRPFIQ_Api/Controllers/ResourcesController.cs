@@ -59,10 +59,16 @@ namespace SRPFIQ_Api.Controllers
         {
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
+            try
+            {
+                var createdResource = await _resourceService.CreateAsync(resourceDto);
 
-            var createdResource = await _resourceService.CreateAsync(resourceDto);
-
-            return CreatedAtAction(nameof(GetById), new { id = createdResource.ID }, createdResource);
+                return CreatedAtAction(nameof(GetById), new { id = createdResource.ID }, createdResource);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
         }
 
         // PUT: api/Resources/5
