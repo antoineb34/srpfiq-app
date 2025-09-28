@@ -37,7 +37,7 @@
 }
 
 <div class="d-flex justify-content-end align-items-center mb-3 gap-2">
-    <div class="btn-group" role="group" aria-label="Filtrer par statut">
+    <div id="boutonsFiltres" class="btn-group" role="group" aria-label="Filtrer par statut">
         <a asp-controller="Request" asp-action="Index" asp-route-requestStatus="default" asp-route-sortBy="@sortBy"
             asp-route-sortDirection="@sortDirection"
             class="btn btn-outline-secondary @(requestStatus == "default" ? "active" : null)">
@@ -55,7 +55,7 @@
         </a>
     </div>
 </div>
-<table class="w-100">
+<table id="tableRequetes" class="w-100">
     <thead>
         <tr>
             <th>
@@ -331,8 +331,9 @@
                     <td>
                         <div class="row align-items-stretch">
                             @{
-                                var tailleColBoutonConsultation = roles.Contains("5") ? "4"
-                                : requestStatus == "default" ? "6" : "12";
+                                var tailleColBoutonConsultation = requestStatus == "terminees" ? "12" 
+                                : roles.Contains("5") ? "4"
+                                    : requestStatus == "default" ? "6" : "12";                               
                             }
 
                                 <div class="col-md-@tailleColBoutonConsultation ">

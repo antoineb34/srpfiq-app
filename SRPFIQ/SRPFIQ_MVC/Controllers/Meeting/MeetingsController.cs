@@ -156,6 +156,7 @@ namespace SRPFIQ_MVC.Controllers
                 IdRequest = id,
                 Roles = roles.Select(r => r.Name).ToList()
             };
+            ViewBag.ReturnAction = HttpContext.Session.GetString("returnAction");
 
             return View(model);
         }
