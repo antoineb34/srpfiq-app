@@ -1,0 +1,77 @@
+﻿@using SRPFIQ_ApplicationCore.DTO.Questionnaire
+@using SRPFIQ_ApplicationCore.Entites
+@model QuestionnaireDTO
+
+@{
+    var existingAnswers = ViewBag.ExistingAnswers as Dictionary<int, string[]>;
+}
+
+@foreach (var question in Model.Questions ?? Enumerable.Empty<QuestionsDTO>())
+{
+    var opts = question.Options;
+    existingAnswers.TryGetValue(question.ID, out string[] values);
+
+    switch (question.IdMainDataType)
+    {
+        case MainDataType.TextField:
+            <input type="text" class="form-control mb-2"
+                   name="answers[@question.ID][]"
+                   value="@(values?.FirstOrDefault() ?? "")" />
+            break;
+
+        case MainDataType.RadioButton:
+            @foreach (var opt in opts)
+            {
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio"
+                           name="answers[@question.ID][]"
+                           value="@opt.DisplayText"
+                    @(values?.Contains(opt.DisplayText) == true ? "checked" : "") />
+                    <label class="form-check-label">@opt.DisplayText</label>
+                </div>
+            }
+            break;
+
+        case MainDataType.CheckBox:
+            @foreach (var opt in opts)
+            {
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox"
+                           name="answers[@question.ID][]"
+                           value="@opt.DisplayText"
+                    @(values?.Contains(opt.DisplayText) == true ? "checked" : "") />
+                    <label class="form-check-label">@opt.DisplayText</label>
+                </div>
+            }
+            break;
+
+        case MainDataType.MultiSelectList:
+            <div class="multi-select-dropdown mb-3">
+                ...
+                @* Pour chaque valeur existante, ajouter une ligne dans le tableau *@
+                <table id="selectedTable_@question.ID">
+                    <thead>
+                        <tr><th>Thèmes</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody>
+                        @if (values != null)
+                        {
+                            foreach (var val in values)
+                            {
+                                <tr data-value="@val">
+                                    <td>@val<input type="hidden" name="answers[@question.ID][]" value="@val" /></td>
+                                    <td><button type="button" class="btn btn-sm btn-danger" onclick="this.closest('tr').remove()">Retirer</button></td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+            break;
+
+        case MainDataType.CompositeTable:
+        case MainDataType.MultiTextFieldInt:
+            @* Même logique : pré-remplir le tableau avec les `values` existantes *@
+            break;
+    }
+}

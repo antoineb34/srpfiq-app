@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using SRPFIQ_ApplicationCore.DTO.Questionnaire;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Models.MaternalExperiences;
 using SRPFIQ_MVC.Models.Questionnaire;
@@ -25,11 +26,12 @@ namespace SRPFIQ_MVC.Controllers
         // GET: QuestionnaireAnswersController/Details/5
         public async Task<ActionResult> Details(int id)
         {
-            var QuestionnaireAnswersService = await _QuestionnaireAnswersService.GetByIdAsync(id);
-            if (QuestionnaireAnswersService == null) return NotFound();
-            // Récupérer le questionnaire lié
-            QuestionnaireAnswersService.Questionnaires = await _questionnaireService.GetByIdAsyncDTO(QuestionnaireAnswersService.IdQuestionnaire);
-            return View(QuestionnaireAnswersService);
+            // Récupérer le DTO complet avec questionnaire et réponses
+            var questionnaireAnswerWithResults = await _QuestionnaireAnswersService.GetWithResultsAsync(id);
+            if (questionnaireAnswerWithResults == null)
+                return NotFound();
+
+            return View(questionnaireAnswerWithResults);
         }
 
         // GET: QuestionnaireAnswersController/Create

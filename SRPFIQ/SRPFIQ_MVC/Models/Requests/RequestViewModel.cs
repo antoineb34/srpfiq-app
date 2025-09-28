@@ -1,5 +1,5 @@
 ﻿using SRPFIQ_ApplicationCore.DTO;
-using SRPFIQ_ApplicationCore.DTO.QuestionnaireAnswers;
+using SRPFIQ_ApplicationCore.DTO.Questionnaire;
 using SRPFIQ_MVC.Models.Users;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;

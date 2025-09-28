@@ -1,7 +1,4 @@
-﻿using System.Linq.Expressions;
-using Microsoft.EntityFrameworkCore;
-using SRPFIQ_ApplicationCore.DTO;
-using SRPFIQ_ApplicationCore.DTO.QuestionnaireAnswers;
+﻿using Microsoft.EntityFrameworkCore;
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_ApplicationCore.Interfaces;
 

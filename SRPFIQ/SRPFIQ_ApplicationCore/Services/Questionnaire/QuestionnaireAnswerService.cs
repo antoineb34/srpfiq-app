@@ -1,7 +1,9 @@
 ﻿using AutoMapper;
-using SRPFIQ_ApplicationCore.DTO.QuestionnaireAnswers;
+using Microsoft.EntityFrameworkCore;
+using SRPFIQ_ApplicationCore.DTO.Questionnaire;
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_ApplicationCore.Interfaces;
+using SRPFIQ_ApplicationCore.Interfaces.Questionnaire;
 
 namespace SRPFIQ_ApplicationCore.Services.Questionnaire
 {
@@ -9,11 +11,19 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
     {
         private readonly IRepositoryCRUD<QuestionnaireAnswers> _repositoryCRUD;
         private readonly IMapper _mapper;
+        private readonly IRepositoryCRUD<QuestionnaireAnswerResults> _repositoryResults;
+        private readonly IRepositoryCRUD<Questionnaires> _questionnaireService;
+        private readonly IRepositoryCRUD<QuestionnaireQuestions> _questions;
+        private readonly IRepositoryCRUD<QuestionnaireDataSourceOptions> _questionsDataSourceOptions;
 
-        public QuestionnaireAnswerService(IRepositoryCRUD<QuestionnaireAnswers> repository, IMapper mapper)
+        public QuestionnaireAnswerService(IRepositoryCRUD<QuestionnaireAnswers> repository, IMapper mapper, IRepositoryCRUD<QuestionnaireAnswerResults> repositoryResults, IRepositoryCRUD<Questionnaires> questionnaireService, IRepositoryCRUD<QuestionnaireQuestions> questions, IRepositoryCRUD<QuestionnaireDataSourceOptions> questionsDataSourceOptions)
         {
             _repositoryCRUD = repository;
             _mapper = mapper;
+            _repositoryResults = repositoryResults;
+            _questionnaireService = questionnaireService;
+            _questions = questions;
+            _questionsDataSourceOptions = questionsDataSourceOptions;
         }
         public async Task<QuestionnaireAnswersDTO> CreateAsync(QuestionnaireAnswersDTO dto)
         {
@@ -65,5 +75,156 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
 
             return true;
         }
+        public async Task SavePageAsync(int questionnaireAnswerId, List<UserReponseDTO> responses)
+        {
+            foreach (var r in responses)
+            {
+                if (r.Values != null && r.Values.Any())
+                {
+                    foreach (var val in r.Values)
+                    {
+                        var existing = _repositoryResults
+                            .GetByCondition(x => x.IdQuestionnaireAnswer == questionnaireAnswerId && x.IdQuestion == r.QuestionId && x.Value == val)
+                            .FirstOrDefault();
+
+                        if (existing == null)
+                        {
+                            await _repositoryResults.AddAsync(new QuestionnaireAnswerResults
+                            {
+                                IdQuestionnaireAnswer = questionnaireAnswerId,
+                                IdQuestion = r.QuestionId,
+                                Value = val
+                            });
+                        }
+                    }
+                }
+                else if (!string.IsNullOrEmpty(r.Value))
+                {
+                    var existing = _repositoryResults
+                        .GetByCondition(x => x.IdQuestionnaireAnswer == questionnaireAnswerId && x.IdQuestion == r.QuestionId)
+                        .FirstOrDefault();
+
+                    if (existing != null)
+                    {
+                        existing.Value = r.Value;
+                        await _repositoryResults.UpdateAsync(existing);
+                    }
+                    else
+                    {
+                        await _repositoryResults.AddAsync(new QuestionnaireAnswerResults
+                        {
+                            IdQuestionnaireAnswer = questionnaireAnswerId,
+                            IdQuestion = r.QuestionId,
+                            Value = r.Value
+                        });
+                    }
+                }
+            }
+
+            await _repositoryResults.SaveChangesAsync();
+        }
+
+
+        public async Task SubmitAsync(int questionnaireAnswerId)
+        {
+            var qa = await _repositoryCRUD.GetByIdAsync(questionnaireAnswerId);
+            if (qa == null) throw new Exception("Réponse non trouvée");
+
+            qa.IdStatus = 1; // 1 = Terminé
+            qa.LastModifiedDate = DateTime.Now;
+
+            await _repositoryCRUD.UpdateAsync(qa);
+            await _repositoryCRUD.SaveChangesAsync();
+        }
+
+        public async Task<List<UserReponseDTO>> GetAnswersAsync(int questionnaireAnswerId)
+        {
+            var results = await _repositoryResults.GetAllAsync(); 
+
+            return results
+            .Where(x => x.IdQuestionnaireAnswer == questionnaireAnswerId)
+            .Select(x => new UserReponseDTO
+            {
+                QuestionId = x.IdQuestion,
+                Value = x.Value
+            })
+            .ToList();
+        }
+        public async Task<int> GetOrCreateQuestionnaireAnswerAsync(int questionnaireId, int requestId, int userId)
+        {
+            // Chercher une réponse existante non soumise (IdStatus = 0)
+            var existing = _repositoryCRUD
+                .GetByCondition(q => q.IdQuestionnaire == questionnaireId
+                                  && q.IdRequest == requestId
+                                  && q.IdUser == userId
+                                  && q.IdStatus == 0)
+                .FirstOrDefault();
+
+            if (existing != null)
+                return existing.ID;
+
+            // Sinon en créer une nouvelle
+            var qa = new QuestionnaireAnswers
+            {
+                IdQuestionnaire = questionnaireId,
+                IdRequest = requestId,
+                IdUser = userId,
+                IdStatus = 0, // En cours
+                CreatedDate = DateTime.UtcNow,
+                LastModifiedDate = DateTime.UtcNow
+            };
+
+            await _repositoryCRUD.AddAsync(qa);
+            await _repositoryCRUD.SaveChangesAsync();
+
+            return qa.ID;
+        }
+        public async Task<QuestionnaireAnswersDTO?> GetByRequestAndQuestionnaireAsync(int requestId, int questionnaireId)
+        {
+            var entity = await _repositoryCRUD
+                .GetByCondition(q => q.IdRequest == requestId && q.IdQuestionnaire == questionnaireId)
+                .FirstOrDefaultAsync();
+
+            return _mapper.Map<QuestionnaireAnswersDTO>(entity);
+        }
+        public async Task<QuestionnaireDTOWithAnswers> GetWithResultsAsync(int questionnaireAnswerId)
+        {
+            var questionnaireAnswer = await _repositoryCRUD.GetByIdAsync(questionnaireAnswerId);
+            if (questionnaireAnswer == null) return null;
+
+            // Charger le questionnaire avec ses questions
+            var questionnaireDto = await GetByIdWithQuestionsAsync(questionnaireAnswer.IdQuestionnaire);
+
+            var results = await GetAnswersAsync(questionnaireAnswerId);
+
+            return new QuestionnaireDTOWithAnswers
+            {
+                Questionnaire = questionnaireDto,
+                QuestionnaireAnswer = questionnaireAnswer,
+                Answers = results
+            };
+        }
+        public async Task<QuestionnaireDTO> GetByIdWithQuestionsAsync(int questionnaireId)
+        {
+            var questionnaire = await _questionnaireService.GetByIdAsync(questionnaireId);
+            if (questionnaire == null) return null;
+
+            var questions = _questions.GetByCondition(q => q.IdQuestionnaire == questionnaireId && q.Active);
+            var questionsDto = _mapper.Map<List<QuestionsDTO>>(questions);
+
+            var options = await _questionsDataSourceOptions.ListAsync();
+
+            foreach (var questionDto in questionsDto)
+            {
+                // Filtrer en mémoire
+                questionDto.Options = options.Where(o => o.IdQuestionnaireDataSource == questionDto.IdMainDataSource).ToList();
+            }
+
+            var dto = _mapper.Map<QuestionnaireDTO>(questionnaire);
+            dto.Questions = questionsDto;
+
+            return dto;
+        }
+
     }
 }
