@@ -22,6 +22,8 @@ jobs:
         dotnet-version: 8.0.x
     - name: Restore dependencies
       run: dotnet restore ./SRPFIQ/SRPFIQ.sln
+    - name: Clean solution
+      run: dotnet clean ./SRPFIQ/SRPFIQ.sln
     - name: Build
       run: dotnet build ./SRPFIQ/SRPFIQ.sln --no-restore
     - name: Test
