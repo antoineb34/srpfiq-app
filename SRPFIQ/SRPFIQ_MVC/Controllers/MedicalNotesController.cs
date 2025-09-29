@@ -2,6 +2,7 @@
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Models.MaternalExperiences;
+using System.Security.Claims;
 
 namespace SRPFIQ_MVC.Controllers
 {
@@ -58,6 +59,7 @@ namespace SRPFIQ_MVC.Controllers
             {
                 try
                 {
+                    medicalNote.IdUser = Int32.Parse(User?.FindFirst(ClaimTypes.NameIdentifier)?.Value);
                     await _MedicalNotesService.CreateMedicalNotesAsync(medicalNote);
                     TempData["Toast.Message"] = "Votre note médicale a été ajoutée.";
                     TempData["Toast.Type"] = "success";

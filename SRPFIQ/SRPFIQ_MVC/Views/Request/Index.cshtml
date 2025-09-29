@@ -338,17 +338,23 @@
                                 }
                                 else if (Model.Items.Any(m => m.ClosedDate == null) && requestStatus == "toutes")
                                 {
-                                    tailleColBoutonConsultation = roles.Contains("5") ? "4" : "6";
+                                    tailleColBoutonConsultation = !roles.Contains("5") ? "6"
+                                    : Model.Items.Any(m => m.QuestionnaireAnswers == null || !m.QuestionnaireAnswers.Any() 
+                                        && Model.Items.Any(m => m.LastMeeting == null) ) ? "12" : "4";
+                                }
+                                else if (requestStatus == "terminees")
+                                {
+                                    tailleColBoutonConsultation = roles.Contains("5") && Model.Items.Any(m => m.QuestionnaireAnswers == null || !m.QuestionnaireAnswers.Any() && Model.Items.Any(m => m.LastMeeting == null)) ? "12"
+                                        : roles.Contains("5") ? "4"
+                                            : item.ClosedDate == null ? "6" : "12";
                                 }
                                 else
                                 {
-                                    tailleColBoutonConsultation = requestStatus == "terminees" ? "12"
-                                    : roles.Contains("5") ? "4"
-                                        : item.ClosedDate == null ? "6" : "12";
+                                    tailleColBoutonConsultation = roles.Contains("5") ? "4" : "6";
                                 }
                             }
 
-                                <div class="col-md-@tailleColBoutonConsultation ">
+                                <div class="col-md-@tailleColBoutonConsultation">
                                     <a asp-action="Details" asp-route-id="@item.ID" class="btn btn-primary btn-sm h-100 d-flex align-items-center justify-content-center">
                                         Consulter
                                     </a>

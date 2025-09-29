@@ -295,6 +295,10 @@
                             numMeeting++;
                         }
                     }
+                    else
+                    {
+                        <td colspan="6">Il n'y aucune note de suivi</td>
+                    }
                 </tbody>
             </table>
         </div>
@@ -380,23 +384,30 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach (var note in medicalNotes)
+                @if (medicalNotes != null && medicalNotes.Any())
                 {
-                        <tr>
-                        <td>@numMedicalNote</td>
-                        <td>@note.EventDateOnly</td>
-                        <td>@note.EventTimeOnly</td>
-                        <td>@note.Description</td>
-                        @if (Model.ClosedDate == null || roles.Contains("5"))
-                        {
-                            <td>@Html.ActionLink("Consulter", "Edit", "MedicalNotes", new { id = note.ID, numMedicalNote = numMedicalNote }, new { @class = "btn btn-primary col-12" })</td>
-                        }
-                        else
-                        {
-                            <td>@Html.ActionLink("Consulter", "Details", "MedicalNotes", new { id = note.ID, numMedicalNote = numMedicalNote }, new { @class = "btn btn-primary col-12" })</td>
-                        }
-                    </tr>
-                    numMedicalNote++;
+                    @foreach (var note in medicalNotes)
+                    {
+                            <tr>
+                            <td>@numMedicalNote</td>
+                            <td>@note.EventDateOnly</td>
+                            <td>@note.EventTimeOnly</td>
+                            <td>@note.Description</td>
+                            @if (Model.ClosedDate == null || roles.Contains("5"))
+                            {
+                                <td>@Html.ActionLink("Consulter", "Edit", "MedicalNotes", new { id = note.ID, numMedicalNote = numMedicalNote }, new { @class = "btn btn-primary col-12" })</td>
+                            }
+                            else
+                            {
+                                <td>@Html.ActionLink("Consulter", "Details", "MedicalNotes", new { id = note.ID, numMedicalNote = numMedicalNote }, new { @class = "btn btn-primary col-12" })</td>
+                            }
+                        </tr>
+                        numMedicalNote++;
+                    }
+                }
+                else
+                {
+                    <td colspan="5">Il n'y aucune note médicale</td>
                 }
             </tbody>
         </table>
