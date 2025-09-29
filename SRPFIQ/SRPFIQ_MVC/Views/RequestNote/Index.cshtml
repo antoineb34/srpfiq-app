@@ -42,25 +42,32 @@
         </tr>
     </thead>
     <tbody>
-        @foreach (var item in Model.Items)
+        @if (Model.Items.Count() > 0)
         {
-            <tr>
-                <td>
-                    @item.User.FirstName @item.User.LastName
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Note)
-                </td>
+            @foreach (var item in Model.Items)
+            {
+                <tr>
+                    <td>
+                        @item.User.FirstName @item.User.LastName
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.Note)
+                    </td>
 
-                @if ((!closed && item.IdUser == Int32.Parse(idUser)) || roles.Contains("5"))
-                {
-                    <td>@Html.ActionLink("Consulter", "Edit", "requestNote", new { id = item.ID })</td>
-                }
-                else
-                {
-                    <td>@Html.ActionLink("Consulter", "Details", "requestNote", new { id = item.ID })</td>
-                }
-            </tr>
+                    @if ((!closed && item.IdUser == Int32.Parse(idUser)) || roles.Contains("5"))
+                    {
+                        <td>@Html.ActionLink("Consulter", "Edit", "requestNote", new { id = item.ID }, new { @class = "btn btn-primary col-12" })</td>
+                    }
+                    else
+                    {
+                        <td>@Html.ActionLink("Consulter", "Details", "requestNote", new { id = item.ID }, new { @class = "btn btn-primary col-12" })</td>
+                    }
+                </tr>
+            }
+        }
+        else
+        {
+            <td colspan="3">Il n'y a aucune note.</td>
         }
     </tbody>
 </table>

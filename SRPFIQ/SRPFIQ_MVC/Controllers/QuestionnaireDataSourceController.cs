@@ -87,6 +87,7 @@ namespace SRPFIQ_MVC.Controllers
 
             return RedirectToAction(nameof(Index));
         }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Activer(int id)
@@ -107,6 +108,7 @@ namespace SRPFIQ_MVC.Controllers
 
             return RedirectToAction(nameof(Index));
         }
+
         public async Task<IActionResult> Manage(int id)
         {
             if (id <= 0) return BadRequest("ID de source de données invalide.");
@@ -128,6 +130,7 @@ namespace SRPFIQ_MVC.Controllers
 
             return View(vm);
         }
+
         [HttpPost]
         public async Task<IActionResult> AddOption(int id, string newOption)
         {
@@ -139,18 +142,19 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> DesactiverOption(int id)
+        public async Task<IActionResult> DesactiverOption(int id, int idDataSource)
         {
             await _questionnaireDataSource.DesactiverOptionAsync(id);
-            return RedirectToAction("Index");
+            return RedirectToAction("Manage", new { id = idDataSource });
         }
 
         [HttpPost]
-        public async Task<IActionResult> ActiverOption(int id)
+        public async Task<IActionResult> ActiverOption(int id, int idDataSource)
         {
             await _questionnaireDataSource.ActiverOptionAsync(id);
-            return RedirectToAction("Index");
+            return RedirectToAction("Manage", new { id = idDataSource });
         }
+
         [HttpPost]
         public async Task<IActionResult> Save(QuestionnaireDataSourceDTO model)
         {

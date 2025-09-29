@@ -1,6 +1,7 @@
 ﻿namespace SRPFIQ_MVC.Middleware
 {
     using Microsoft.AspNetCore.Http;
+    using Microsoft.AspNetCore.Identity;
     using SRPFIQ_ApplicationCore.Entites;
     using System.Linq;
     using System.Security.Claims;
@@ -26,7 +27,7 @@
                 return;
             }
 
-            string[] authEnough = { "/request/index", "/request/details", "/requestnote/index", "/requestnote/createcleaner", "/requestnote/create", "/requestnote/edit", "/resources/index", "/login", "/auth/logout" };
+            string[] authEnough = { "/request/index", "/request/details", "/requestnote/index", "/requestnote/createcleaner", "/requestnote/create", "/requestnote/edit", "/resources/index", "/login", "/auth/logout", "/users/changepassword", "/auth/forgotpassword" };
             
             // Si non authentifié, rediriger vers login
             if (!user.Identity.IsAuthenticated && path != "/" && context.Request.Method == "GET")
@@ -60,6 +61,7 @@
                 "/meetings/details",
                 "/meetings/edit",
                 "/questionnaires/remplir",
+                "/questionnaires/edit",
                 "/maternalexperiences/create",
                 "/maternalexperiences/edit"
             };
@@ -84,7 +86,7 @@
                 }
             }
 
-            context.Response.Redirect("/Auth/Logout");
+            context.Response.Redirect("/auth/logout");
         }
     }
 }

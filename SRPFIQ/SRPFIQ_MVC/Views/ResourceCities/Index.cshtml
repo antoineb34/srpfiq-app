@@ -34,7 +34,7 @@
                     @Html.DisplayFor(modelItem => item.Name)
                 </td>
                 <td>
-                    @Html.DisplayFor(modelItem => item.CreatedDate)
+                    @item.CreatedDate.ToString("yyyy-MM-dd")
                 </td>
                 <td>
                     @if (item.Active)

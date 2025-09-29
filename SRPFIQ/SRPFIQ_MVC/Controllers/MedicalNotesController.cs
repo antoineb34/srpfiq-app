@@ -33,6 +33,8 @@ namespace SRPFIQ_MVC.Controllers
         public ActionResult Create(int idRequest)
         {
             HttpContext.Session.SetInt32("IdRequest", idRequest);
+            ViewBag.ReturnAction = HttpContext.Session.GetString("returnAction") ?? "Details";
+
             return RedirectToAction("CreateClean");
         }
 
@@ -120,7 +122,7 @@ namespace SRPFIQ_MVC.Controllers
 
                     return View(medicalNote);
                 }
-                return RedirectToAction(nameof(Edit));
+                return RedirectToAction(actionName: "Detail", controllerName: "Request", routeValues: new { idRequest = medicalNote.IdRequest }, fragment: "interventions");
             }
             return View(medicalNote);
         }

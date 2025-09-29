@@ -93,7 +93,7 @@ namespace SRPFIQ_MVC.Controllers
             if (!result)
                 return BadRequest("Impossible de supprimer : le questionnaire contient déjà des réponses.");
 
-            return RedirectToAction("Index", "Questionnaires");
+            return RedirectToAction("Manage", "Questions");
         }
         // GET: Questions/ManageQuestion/5
         public async Task<IActionResult> ManageQuestion()

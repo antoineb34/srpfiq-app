@@ -27,7 +27,7 @@ namespace SRPFIQ_ApplicationCore.Services
             _mapper = mapper;
         }
 
-        // 🔹 CREATE
+        // CREATE
         public async Task<ResourcesDTO> CreateAsync(ResourcesDTO dto)
         {
             var resource = _mapper.Map<Resources>(dto);
@@ -40,8 +40,12 @@ namespace SRPFIQ_ApplicationCore.Services
                     resource.ResourceCategories = new List<ResourceCategories> { category };
                 }
             }
-
-
+            if (dto.BusinessHours != null && dto.BusinessHours.Any())
+            {
+                resource.BusinessHours = dto.BusinessHours
+                .Select(b => _mapper.Map<ResourceBusinessHours>(b))
+                .ToList();
+            }
             await _resourcesRepository.AddAsync(resource);
             await _resourcesRepository.SaveChangesAsync();
 

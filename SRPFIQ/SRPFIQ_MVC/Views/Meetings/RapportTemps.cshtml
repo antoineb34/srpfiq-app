@@ -5,7 +5,8 @@
 
 @{
     ViewData["Title"] = $"Rapport - Sommaire du temps pour demande # {Model.IdRequest}";
-    var roles = Model.Roles;
+    var orderList = new List<string> { "Super Maman-Relais", "Maman-Relais", "Doulas" };
+    var roles = Model.Roles.OrderBy(r => orderList.IndexOf(r) >= 0 ? orderList.IndexOf(r) : int.MaxValue).ToList();
     var i = 0;
 
     var returnAction = ViewBag.ReturnAction;

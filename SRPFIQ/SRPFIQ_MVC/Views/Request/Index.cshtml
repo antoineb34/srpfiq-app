@@ -331,9 +331,21 @@
                     <td>
                         <div class="row align-items-stretch">
                             @{
-                                var tailleColBoutonConsultation = requestStatus == "terminees" ? "12" 
-                                : roles.Contains("5") ? "4"
-                                    : requestStatus == "default" ? "6" : "12";                               
+                                string tailleColBoutonConsultation;
+                                if (roles.Contains("3") && roles.Count()==1)
+                                {
+                                    tailleColBoutonConsultation = "12";
+                                }
+                                else if (Model.Items.Any(m => m.ClosedDate == null) && requestStatus == "toutes")
+                                {
+                                    tailleColBoutonConsultation = roles.Contains("5") ? "4" : "6";
+                                }
+                                else
+                                {
+                                    tailleColBoutonConsultation = requestStatus == "terminees" ? "12"
+                                    : roles.Contains("5") ? "4"
+                                        : item.ClosedDate == null ? "6" : "12";
+                                }
                             }
 
                                 <div class="col-md-@tailleColBoutonConsultation ">
@@ -347,33 +359,33 @@
                                     @if (item.QuestionnaireAnswers != null && item.QuestionnaireAnswers.Any())
                                     {
                                         <a asp-controller="QuestionnaireAnswers" asp-action="Details" asp-route-id="@item.QuestionnaireAnswers.First().ID" class="btn btn-secondary-light btn-sm h-100 d-flex align-items-center justify-content-center">
-                                                Rapport Évaluation
-                                            </a>
-                                        }
+                                            Rapport Évaluation
+                                        </a>
+                                    }
                                     </div>
                                     <div class="col-md-4">
                                         @if (item.LastMeeting != null)
                                         {
-                                        <a asp-controller="Meetings" asp-action="RapportTemps" asp-route-id="@item.ID" class="btn btn-secondary-alternative btn-sm h-100 d-flex align-items-center justify-content-center">
+                                            <a asp-controller="Meetings" asp-action="RapportTemps" asp-route-id="@item.ID" class="btn btn-secondary-alternative btn-sm h-100 d-flex align-items-center justify-content-center">
                                                 Rapport Temps
                                             </a>
                                         }
                                     </div>
                                 }
-                                else if(roles.Contains("1") && requestStatus=="default")
+                                else if(roles.Contains("1") && item.ClosedDate == null)
                                 {
                                     <div class="col-md-6">
-                                        <form asp-controller="Meetings" asp-action="Create" asp-route-idRequest="@item.ID" method="get">
-                                            <button type="submit" class="btn btn-secondary-light btn-sm">Ajouter un suivi</button>
-                                        </form>
+                                        <a asp-controller="Meetings" asp-action="Create" asp-route-idRequest="@item.ID" class="btn btn-secondary-light btn-sm">
+                                            Ajouter un suivi
+                                        </a>
                                     </div>
                                 }
-                                else if (roles.Contains("2") && requestStatus == "default" )
+                                else if (roles.Contains("2") && item.ClosedDate == null )
                                 {
                                     <div class="col-md-6">
-                                        <form asp-controller="MedicalNotes" asp-action="Create" asp-route-idRequest="@item.ID" method="get">
-                                            <button type="submit" class="btn btn-secondary-light btn-sm">Ajouter une intervention médicale</button>
-                                        </form>
+                                        <a asp-controller="MedicalNotes" asp-action="Create" asp-route-idRequest="@item.ID" class="btn btn-secondary-light btn-sm">
+                                            Ajouter une intervention médicale
+                                        </a>
                                     </div>
                                 }
                                </div>

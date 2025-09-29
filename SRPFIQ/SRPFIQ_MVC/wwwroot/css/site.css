@@ -252,10 +252,10 @@ body {
   min-height: 100vh;
   display: grid;
   grid-template-rows: auto 1fr auto;
-  background:
+ /* background:
     linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)),
     url("/images/mother-and-daughter.jpg") no-repeat center center fixed;
-  background-size: cover;
+  background-size: cover;*/
 }
 body.login-no-bg { background: none !important; }
 
@@ -272,9 +272,9 @@ main {
   background-size:     auto,       cover;
 
   background-color: #ffffff;
-  box-shadow: 0 .5rem 1rem rgba(0,0,0,.15);
+ /* box-shadow: 0 .5rem 1rem rgba(0,0,0,.15);
   border-radius: 1rem;
-  margin: 25px;
+  margin: 25px;*/
 }
 
 

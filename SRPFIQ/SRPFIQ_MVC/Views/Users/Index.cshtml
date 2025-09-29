@@ -5,16 +5,6 @@
     ViewData[index: "Title"] = "Liste d'utilisateurs";
     string? status = Context.Request.Query[key: "status"].ToString();
     string? current = string.Equals(status, b: "inactive", StringComparison.OrdinalIgnoreCase) ? "inactive" : "active";
-    string? msg = TempData[key: "Toast.Message"] as string;
-    string? type = (TempData[key: "Toast.Type"] as string) ?? "success";
-}
-
-@if (!string.IsNullOrWhiteSpace(msg))
-{
-    <div class="alert alert-@type alert-dismissible fade show mb-3" role="alert">
-        @msg
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
-    </div>
 }
 
 <div class="d-flex justify-content-end align-items-center mb-3 gap-2">
@@ -101,12 +91,21 @@
                     }
                 </td>
 
-                <td>@(user.Active ? "Actif" : "Inactif")</td>
+                <td>
+                    @if (user.Active)
+                    {
+                        <span class="badge bg-success">Oui</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">Non</span>
+                    }
+                </td>
 
                 <td class="text-center actions-col">
                     <div class="d-flex justify-content-center gap-2">
                         <form asp-action="Edit" asp-route-id="@user.Id" method="get" class="d-inline">
-                            <button type="submit" class="btn btn-sm btn-outline-primary action-btn">Gérer</button>
+                            <button type="submit" class="btn btn-sm btn-primary action-btn">Gérer</button>
                         </form>
 
                         @if (user.Active)
@@ -115,7 +114,7 @@
                                 class="d-inline">
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="userName" value="@user.UserName" />
-                                <button type="submit" class="btn btn-sm btn-outline-secondary action-btn">Désactiver</button>
+                                <button type="submit" class="btn btn-sm btn-secondary-alternative action-btn">Désactiver</button>
                             </form>
                         }
                         else
@@ -124,7 +123,7 @@
                                 class="d-inline">
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="userName" value="@user.UserName" />
-                                <button type="submit" class="btn btn-sm btn-primary action-btn">Activer</button>
+                                <button type="submit" class="btn btn-sm btn-secondary-alternative action-btn">Activer</button>
                             </form>
                         }
                     </div>
