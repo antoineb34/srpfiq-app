@@ -4,9 +4,11 @@ using Microsoft.AspNetCore.Mvc;
 using SRPFIQ_ApplicationCore.Interfaces;
 using SRPFIQ_ApplicationCore.DTO.Resources;
 using SRPFIQ_ApplicationCore.DTO.Pagination;
+using Microsoft.AspNetCore.Authorization;
 
 namespace SRPFIQ_Api.Controllers
 {
+    [Authorize]
     [ApiController]
     [Route("api/[controller]")]
     public class ResourcesController : ControllerBase
@@ -54,18 +56,26 @@ namespace SRPFIQ_Api.Controllers
         }
 
         // POST: api/Resources
+        [Authorize(Roles = "5")]
         [HttpPost]
         public async Task<ActionResult<ResourcesDTO>> Create([FromBody] ResourcesDTO resourceDto)
         {
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
+            try
+            {
+                var createdResource = await _resourceService.CreateAsync(resourceDto);
 
-            var createdResource = await _resourceService.CreateAsync(resourceDto);
-
-            return CreatedAtAction(nameof(GetById), new { id = createdResource.ID }, createdResource);
+                return CreatedAtAction(nameof(GetById), new { id = createdResource.ID }, createdResource);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
         }
 
         // PUT: api/Resources/5
+        [Authorize(Roles = "5")]
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(int id, [FromBody] ResourcesDTO resourceDto)
         {
@@ -83,6 +93,7 @@ namespace SRPFIQ_Api.Controllers
         }
 
         // DELETE: api/Resources/5
+        [Authorize(Roles = "5")]
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {

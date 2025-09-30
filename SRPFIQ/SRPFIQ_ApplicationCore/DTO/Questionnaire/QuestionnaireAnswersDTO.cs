@@ -24,7 +24,7 @@ namespace SRPFIQ_ApplicationCore.DTO.Questionnaire
 
         public Questionnaires Questionnaires { get; set; }
 
-        public Request Requests { get; set; }
+        public Request? Requests { get; set; }
 
         public User Users { get; set; }
 

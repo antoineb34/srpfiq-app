@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
 using SRPFIQ_ApplicationCore.DTO.Resources;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Models;
@@ -32,40 +33,44 @@ namespace SRPFIQ_MVC.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> Delete(int id, string nom)
         {
-            await _resourceCategoriesService.DeleteAsync(id);
+            var ok = await _resourceCategoriesService.DeleteAsync(id);
+
+            TempData["Toast.Message"] = ok
+                 ? $"La catégorie « {nom} » a été supprimée"
+                 : $"La catégorie « {nom} » n'a pas pu être supprimée.";
+            TempData["Toast.Type"] = ok ? "success" : "danger";
+
             return RedirectToAction(nameof(Index));
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Activate(int id, string? status, string? userName)
+        public async Task<IActionResult> Activer(int id, string nom)
         {
             var ok = await _resourceCategoriesService.ActivateAsync(id);
-            var who = !string.IsNullOrWhiteSpace(userName) ? userName : $"#{id}";
 
             TempData["Toast.Message"] = ok
-                ? $"Utilisateur « {who} » activé."
-                : $"Échec de l’activation pour « {who} ».";
+                 ? $"La catégorie « {nom} » a été activée"
+                 : $"La catégorie « {nom} » n'a pas pu être activée.";
             TempData["Toast.Type"] = ok ? "success" : "danger";
 
-            return RedirectToAction(nameof(Index), new { status });
+            return RedirectToAction(nameof(Index));
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Deactivate(int id, string? status, string? userName)
+        public async Task<IActionResult> Desactiver(int id, string nom)
         {
             var ok = await _resourceCategoriesService.DeactivateAsync(id);
-            var who = !string.IsNullOrWhiteSpace(userName) ? userName : $"#{id}";
 
             TempData["Toast.Message"] = ok
-                ? $"Utilisateur « {who} » désactivé."
-                : $"Échec de la désactivation pour « {who} ».";
+                ? $"La catégorie « {nom} » a été désactivée"
+                : $"La catégorie « {nom} » n'a pas pu être désactivée.";
             TempData["Toast.Type"] = ok ? "success" : "danger";
 
-            return RedirectToAction(nameof(Index), new { status });
+            return RedirectToAction(nameof(Index));
         }
     }
 }

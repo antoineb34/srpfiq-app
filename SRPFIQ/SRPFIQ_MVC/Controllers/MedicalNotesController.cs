@@ -2,6 +2,7 @@
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Models.MaternalExperiences;
+using System.Security.Claims;
 
 namespace SRPFIQ_MVC.Controllers
 {
@@ -33,6 +34,8 @@ namespace SRPFIQ_MVC.Controllers
         public ActionResult Create(int idRequest)
         {
             HttpContext.Session.SetInt32("IdRequest", idRequest);
+            ViewBag.ReturnAction = HttpContext.Session.GetString("returnAction") ?? "Details";
+
             return RedirectToAction("CreateClean");
         }
 
@@ -56,6 +59,7 @@ namespace SRPFIQ_MVC.Controllers
             {
                 try
                 {
+                    medicalNote.IdUser = Int32.Parse(User?.FindFirst(ClaimTypes.NameIdentifier)?.Value);
                     await _MedicalNotesService.CreateMedicalNotesAsync(medicalNote);
                     TempData["Toast.Message"] = "Votre note médicale a été ajoutée.";
                     TempData["Toast.Type"] = "success";
@@ -120,7 +124,7 @@ namespace SRPFIQ_MVC.Controllers
 
                     return View(medicalNote);
                 }
-                return RedirectToAction(nameof(Edit));
+                return RedirectToAction(actionName: "Detail", controllerName: "Request", routeValues: new { idRequest = medicalNote.IdRequest }, fragment: "interventions");
             }
             return View(medicalNote);
         }

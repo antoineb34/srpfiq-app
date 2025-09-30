@@ -1,9 +1,11 @@
 ﻿@using SRPFIQ_ApplicationCore.Entites
 @model SRPFIQ_ApplicationCore.DTO.Questionnaire.QuestionsDTO
 
-<div class="container py-4">
-    <div class="card shadow-sm p-4 mx-auto" style="max-width:600px;">
-        <h2 class="h4 mb-4 text-center">Ajouter une question</h2>
+<div class="page-center">
+    <div class="brand-card">
+        <div class="brand-card__header">
+            <h1 class="brand-title">Ajouter une question</h1>
+        </div>
 
         <form asp-action="Create" method="post">
             <input type="hidden" asp-for="IdQuestionnaire" />

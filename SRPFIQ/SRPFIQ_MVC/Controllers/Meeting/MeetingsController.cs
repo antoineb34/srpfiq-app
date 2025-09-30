@@ -91,7 +91,7 @@ namespace SRPFIQ_MVC.Controllers
                     return View(meeting);
                 }
                 HttpContext.Session.Remove("IdRequest");
-                return RedirectToAction(actionName: "Detail", controllerName: "Request", routeValues: new { idRequest = meeting.IdRequest }, fragment: "Meetings");
+                return RedirectToAction(actionName: "Detail", controllerName: "Request", routeValues: new { idRequest = meeting.IdRequest }, fragment: "meetings");
             }
 
             return View(meeting);
@@ -134,8 +134,8 @@ namespace SRPFIQ_MVC.Controllers
 
                     return View(meeting);
                 }
-                
-                return RedirectToAction(nameof(Edit));
+
+                return RedirectToAction(actionName: "Detail", controllerName: "Request", routeValues: new { idRequest = meeting.IdRequest }, fragment: "meetings");
             }
 
             return View(meeting);
@@ -156,6 +156,7 @@ namespace SRPFIQ_MVC.Controllers
                 IdRequest = id,
                 Roles = roles.Select(r => r.Name).ToList()
             };
+            ViewBag.ReturnAction = HttpContext.Session.GetString("returnAction");
 
             return View(model);
         }

@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using SRPFIQ_ApplicationCore.DTO.MedicalNotes;
 using SRPFIQ_ApplicationCore.DTO.MedicalNotesCreate;
 using SRPFIQ_ApplicationCore.DTO.MedicalNotesUpdate;
@@ -6,6 +7,7 @@ using SRPFIQ_ApplicationCore.Interfaces;
 
 namespace SRPFIQ_Api.Controllers
 {
+    [Authorize(Roles = "2,5")]
     [Route("api/[controller]")]
     [ApiController]
     public class MedicalNotesController : ControllerBase

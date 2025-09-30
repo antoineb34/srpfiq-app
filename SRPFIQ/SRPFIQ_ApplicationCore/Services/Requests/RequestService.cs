@@ -173,10 +173,11 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
                         break;
 
                     case "evalStatus":
-                        if (value[0] == "0")
-                            query = query.Where(r => !r.QuestionnaireAnswers.Any());
-                        else
-                            query = query.Where(r => r.QuestionnaireAnswers.Any(a => a.IdStatus.ToString() == value[0]));
+                        query = query.Where(r =>
+                            (value.Contains("0") && !r.QuestionnaireAnswers.Any()) ||
+                            (value.Contains("1") && r.QuestionnaireAnswers.Any(m => m.Request.ClosedDate == null)) ||
+                            (value.Contains("2") && r.QuestionnaireAnswers.Any(m => m.Request.ClosedDate != null))
+                        );
                         break;
 
                     case "MaternalExperiences":

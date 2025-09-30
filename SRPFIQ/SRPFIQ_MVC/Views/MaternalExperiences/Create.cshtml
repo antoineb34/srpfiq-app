@@ -4,18 +4,17 @@
     ViewData["Title"] = "Ajout d'une expérience maternelle";
 }
 
-<div class="position-relative mb-5">
-    <a asp-action="Details" asp-controller="Request" asp-route-id="@Model.IdRequest"
-        class="btn btn-primary d-flex align-items-center position-absolute start-0 top-50 translate-middle-y">
+<div class="btnReturnParent">
+    <a asp-action="Details" asp-controller="Request" asp-route-id="@Model.IdRequest" asp-fragment="maternalExperiences"
+        class="btn btn-primary btnReturn">
         <i class="fa fa-long-arrow-alt-left me-2"></i>
         <span class="d-none d-sm-inline">Retour</span>
     </a>
-    @* <h1 class="m-0">@ViewData["Title"]</h1> *@
 </div>
 <hr />
 
-<div>
-    <form asp-action="Create" method="post">
+<div class="col-md-10 offset-md-1">
+    <form asp-action="Create" method="post" class="mb-4 p-4 rounded shadow-sm bg-white">
         <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
         <div class="form-group hidden">
@@ -23,80 +22,94 @@
             <input asp-for="IdRequest" class="form-control" />
         </div>
         <div class="row mb-2">
-            <div class="form-group col-md-6 col-xl-4 row">
-                <div class="col-md-4">
-                    <label asp-for="SizeAtBirthDays" class="col-form-label"></label>
+            <div class="form-group col-md-6 col-xl-4">
+                <div class="row align-items-center">
+                    <div class="col-md-4">
+                        <label asp-for="SizeAtBirthDays" class="col-form-label"></label>
+                    </div>
+                    <div class="col">
+                        <input asp-for="SizeAtBirthDays" min="0" class="form-control" />
+                    </div>
+                    <span asp-validation-for="SizeAtBirthDays" class="text-danger"></span>
                 </div>
-                <div class="col">
-                    <input asp-for="SizeAtBirthDays" min="0" class="form-control" />
-                </div>
-                <span asp-validation-for="SizeAtBirthDays" class="text-danger"></span>
             </div>
-            <div class="form-group col-md-6 col-xl-4 row">
-                <div class="col-md-4">
-                    <label asp-for="SizeAtBirthWeeks" class="col-form-label"></label>
+            <div class="form-group col-md-6 col-xl-4">
+                <div class="row align-items-center">
+                    <div class="col-md-4">
+                        <label asp-for="SizeAtBirthWeeks" class="col-form-label"></label>
+                    </div>
+                    <div class="col">
+                        <input asp-for="SizeAtBirthWeeks" min="0" class="form-control" />
+                    </div>
+                    <span asp-validation-for="SizeAtBirthWeeks" class="text-danger"></span>
                 </div>
-                <div class="col">
-                    <input asp-for="SizeAtBirthWeeks" min="0" class="form-control" />
-                </div>
-                <span asp-validation-for="SizeAtBirthWeeks" class="text-danger"></span>
             </div>
-            <div class="form-group col-md-6 col-xl-4 row">
-                <div class="col-md-4">
-                    <label asp-for="BirthDate" class="col-form-label"></label>
+            <div class="form-group col-md-6 col-xl-4">
+                <div class="row align-items-center">
+                    <div class="col-md-4">
+                        <label asp-for="BirthDate" class="col-form-label"></label>
+                    </div>
+                    <div class="col">
+                        <input type="date" asp-for="BirthDate" class="form-control" />
+                    </div>
+                    <span asp-validation-for="BirthDate" class="text-danger"></span>
                 </div>
-                <div class="col">
-                    <input type="date" asp-for="BirthDate" class="form-control" />
-                </div>
-                <span asp-validation-for="BirthDate" class="text-danger"></span>
-            </div>
-        </div>
-        <div class="row mb-2">
-            <div class="form-group col-md-6 col-xl-4 row">
-                <div class="col-md-4">
-                    <label asp-for="BabyName" class="col-form-label"></label>
-                </div>
-                <div class="col">
-                    <input asp-for="BabyName" class="form-control" />
-                </div>
-                <span asp-validation-for="BabyName" class="text-danger"></span>
-            </div>
-            <div class="form-group col-md-6 col-xl-4 row">
-                <div class="col-md-4">
-                    <label asp-for="BabyGender" class="col-form-label"></label>
-                </div>
-                <div class="col">
-                    <select asp-for="BabyGender" class="form-select">
-                        <option disabled selected>-- Choisissez le sexe--</option>
-                        <option value="F">Fille</option>
-                        <option value="G">Garçon</option>
-                    </select>
-                </div>
-                <span asp-validation-for="BabyGender" class="text-danger"></span>
             </div>
         </div>
         <div class="row mb-2">
-            <div class="form-group col-md-6 col-xl-4 row">
-                <div class="col-md-4">
-                    <label asp-for="IdBirthPlace" class="col-form-label"></label>
+            <div class="form-group col-md-6 col-xl-4">
+                <div class="row align-items-center">
+                    <div class="col-md-4">
+                        <label asp-for="BabyName" class="col-form-label"></label>
+                    </div>
+                    <div class="col">
+                        <input asp-for="BabyName" class="form-control" />
+                    </div>
+                    <span asp-validation-for="BabyName" class="text-danger"></span>
                 </div>
-                <div class="col">
-                    <select asp-for="IdBirthPlace" class="form-select" id="lieuAccouchement">
-                        <option disabled selected>-- Choisissez un lieu --</option>
-                        @foreach (var place in ViewBag.BirthPlaces)
-                        {
-                            <option value="@place.ID">@place.Name</option>
-                        }
-                    </select>
-                </div>
-                <span asp-validation-for="IdBirthPlace" class="text-danger"></span>
             </div>
-            <div class="form-group col-md-6 col-xl-4 row" id="precisionLieuAccouchement">
-                <div class="col-md-4">
-                    <label asp-for="BirthPlaceOther" class="col-form-label"></label>
+            <div class="form-group col-md-6 col-xl-4">
+                <div class="row align-items-center">
+                    <div class="col-md-4">
+                        <label asp-for="BabyGender" class="col-form-label"></label>
+                    </div>
+                    <div class="col">
+                        <select asp-for="BabyGender" class="form-select">
+                            <option disabled selected>-- Choisissez le sexe--</option>
+                            <option value="F">Fille</option>
+                            <option value="G">Garçon</option>
+                        </select>
+                    </div>
+                    <span asp-validation-for="BabyGender" class="text-danger"></span>
                 </div>
-                <div class="col">
-                    <input asp-for="BirthPlaceOther" class="form-control" />
+           </div>
+        </div>
+        <div class="row mb-2 align-items-center">
+            <div class="form-group col-md-6 col-xl-4">
+                <div class="row align-items-center">
+                    <div class="col-md-4">
+                        <label asp-for="IdBirthPlace" class="col-form-label"></label>
+                    </div>
+                    <div class="col">
+                        <select asp-for="IdBirthPlace" class="form-select" id="lieuAccouchement">
+                            <option disabled selected>-- Choisissez un lieu --</option>
+                            @foreach (var place in ViewBag.BirthPlaces)
+                            {
+                                <option value="@place.ID">@place.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <span asp-validation-for="IdBirthPlace" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="form-group col-md-6 col-xl-4" id="precisionLieuAccouchement">
+                <div class="row align-items-center">
+                    <div class="col-md-4">
+                        <label asp-for="BirthPlaceOther" class="col-form-label"></label>
+                    </div>
+                    <div class="col">
+                        <input asp-for="BirthPlaceOther" class="form-control" />
+                    </div>
                 </div>
                 <span asp-validation-for="BirthPlaceOther" class="text-danger"></span>
             </div>

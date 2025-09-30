@@ -1,23 +1,28 @@
-﻿@model SRPFIQ_MVC.Models.Pagination.PaginatedViewModel<SRPFIQ_MVC.Models.Resources.ResourceViewModel>
+﻿@using System.Security.Claims
+@model SRPFIQ_MVC.Models.Pagination.PaginatedViewModel<SRPFIQ_MVC.Models.Resources.ResourceViewModel>
 
 @{
     ViewData["Title"] = "Ressources";
 
     string[] jours = new[] { "Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi" };
+    var roles = User.Claims
+        .Where(c => c.Type == ClaimTypes.Role)
+        .Select(c => c.Value)
+        .ToList();
+}
+@if(roles.Contains("5"))
+{
+    <div class="d-flex justify-content-end mb-3">
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="fa fa-plus"></i>
+            Créer une ressource
+        </a>
+    </div>
 }
 
-<h1 class="mb-5">@ViewData["Title"]</h1>
-
-<div class="d-flex justify-content-end mb-3">
-    <a asp-action="Create" class="btn btn-primary">
-
-        <i class="fa fa-plus"></i>
-        Créer une nouvelle ressource
-    </a>
-</div>
 
 <!-- 🔎 Section filtres -->
-<form method="get" asp-action="Index" class="mb-4">
+<form method="get" asp-action="Index" class="mb-4 p-4 rounded shadow-sm bg-white">
     <div class="row g-3 align-items-center">
         <div class="col-md-4">
             <label for="service" class="form-label">Service</label>
@@ -48,7 +53,10 @@
             <th>Adresse</th>
             <th>Autobus</th>
             <th>Horaire</th>
-            <th></th>
+            @if (roles.Contains("5"))
+            {
+                <th></th>
+            }
         </tr>
     </thead>
 
@@ -82,57 +90,43 @@
                 <td>
                     @{
                         var horaires = item.BusinessHours?
-                        .OrderBy(h => h.DayOfWeek)
                         .ToList() ?? new List<SRPFIQ_MVC.Models.Resources.ResourceBusinessHoursViewModel>();
-
-                        var groupes = new List<(List<int> Days, string Hours)>();
-                        List<int> currentDays = new();
-                        string currentHours = null;
-
+                        var horairesParJour = new Dictionary<int, string>();
+                        
                         for (int d = 0; d < 7; d++)
                         {
                             var hoursForDay = horaires.Where(h => h.DayOfWeek == d).ToList();
 
-                            string heuresJour = hoursForDay.Any()
-                            ? string.Join(" / ", hoursForDay.Select(h =>
-                            $"{h.OpeningTime:HH\\hmm} - {h.ClosingTime:HH\\hmm}"))
+                            horairesParJour[d] = hoursForDay.Any()
+                            ? string.Join(" / ", hoursForDay.Select(h => $"{h.OpeningTime:HH\\hmm} - {h.ClosingTime:HH\\hmm}"))
                             : "Fermé";
-
-                            if (currentHours == null)
-                            {
-                                currentHours = heuresJour;
-                                currentDays.Add(d);
-                            }
-                            else if (currentHours == heuresJour)
-                            {
-                                currentDays.Add(d);
-                            }
-                            else
-                            {
-                                groupes.Add((new List<int>(currentDays), currentHours));
-                                currentDays.Clear();
-                                currentDays.Add(d);
-                                currentHours = heuresJour;
-                            }
                         }
 
-                        if (currentDays.Any())
-                        {
-                            groupes.Add((currentDays, currentHours));
-                        }
+                        // Grouper tous les jours qui ont exactement les mêmes horaires
+                        var groupes = horairesParJour
+                        .GroupBy(kvp => kvp.Value) // grouper par horaires
+                        .Select(g => (Days: g.Select(kvp => kvp.Key).ToList(), Hours: g.Key))
+                        .ToList();
 
+                        // Affichage
                         foreach (var g in groupes)
                         {
                             var joursTexte = string.Join(", ", g.Days.Select(d => jours[d]));
-                            <div>@joursTexte → @g.Hours</div>
+                            <div class="row mb-3 align-items-center">
+                                <div class="col-6">@joursTexte</div>
+                                <div class="col-6">@g.Hours</div>
+                            </div>
                         }
                     }
                 </td>
-                <td>
-                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-primary">
-                        Gérer
-                    </a>
-                </td>
+                @if (roles.Contains("5"))
+                {
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-primary">
+                            Gérer
+                        </a>
+                    </td>
+                }   
             </tr>
         }
     </tbody>

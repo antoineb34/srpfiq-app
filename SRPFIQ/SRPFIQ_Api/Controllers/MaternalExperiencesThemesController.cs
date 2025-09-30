@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http.HttpResults;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using SRPFIQ_ApplicationCore.DTO.MaternalExperiencesThemesDTO;
 using SRPFIQ_ApplicationCore.Interfaces;
@@ -6,6 +7,7 @@ using SRPFIQ_MVC.Models.MaternalExperiences;
 
 namespace SRPFIQ_Api.Controllers
 {
+    [Authorize(Roles = "1,2,5")]
     [Route("api/[controller]")]
     [ApiController]
     public class MaternalExperiencesThemesController : ControllerBase

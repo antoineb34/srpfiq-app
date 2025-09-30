@@ -1,12 +1,12 @@
 ﻿using Humanizer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SRPFIQ_ApplicationCore.DTO.Questionnaire;
 using SRPFIQ_ApplicationCore.Interfaces;
-using SRPFIQ_ApplicationCore.Interfaces.Questionnaire;
-using SRPFIQ_MVC.DTOs;
 
 namespace SRPFIQ_Api.Controllers
 {
+    [Authorize(Roles = "5")]
     [Route("api/[controller]")]
     [ApiController]
     public class QuestionnaireAnswerController : ControllerBase

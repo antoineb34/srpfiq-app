@@ -5,18 +5,22 @@
 
 @{
     ViewData["Title"] = $"Rapport - Sommaire du temps pour demande # {Model.IdRequest}";
-    var roles = Model.Roles;
+    var orderList = new List<string> { "Super Maman-Relais", "Maman-Relais", "Doulas" };
+    var roles = Model.Roles.OrderBy(r => orderList.IndexOf(r) >= 0 ? orderList.IndexOf(r) : int.MaxValue).ToList();
     var i = 0;
+
+    var returnAction = ViewBag.ReturnAction;
+    var fragmentReturn = returnAction == "Index" ? "boutonsFiltres" : "tableRequetes";
 }
 
-<div class="position-relative mb-5">
-    <a asp-action="Index" asp-controller="Request"
-        class="btn btn-primary d-flex align-items-center position-absolute start-0 top-50 translate-middle-y">
+<div class="btnReturnParent">
+    <a asp-action="@returnAction" asp-controller="Request" asp-fragment="@fragmentReturn"
+        class="btn btn-primary btnReturn">
         <i class="fa fa-long-arrow-alt-left me-2"></i>
         <span class="d-none d-sm-inline">Retour</span>
     </a>
-    @* <h1 class="m-0">@ViewData["Title"]</h1> *@
 </div>
+<hr />
 <div>
     @foreach (var role in roles)
     {

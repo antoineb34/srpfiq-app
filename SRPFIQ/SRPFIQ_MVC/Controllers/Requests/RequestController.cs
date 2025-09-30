@@ -73,8 +73,8 @@ namespace SRPFIQ_MVC.Controllers
             {
                 form = new FormCollection(new Dictionary<string, Microsoft.Extensions.Primitives.StringValues>
                 {
-                    { "requestStatus", new Microsoft.Extensions.Primitives.StringValues(Array.Empty<string>()) },
-                    { "evalStatus", "" },
+                    { "requestStatus", "default" },
+                    { "evalStatus", new Microsoft.Extensions.Primitives.StringValues(Array.Empty<string>()) },
                     { "FolioNumber", "" },
                     { "FirstName", "" },
                     { "LastName", "" },

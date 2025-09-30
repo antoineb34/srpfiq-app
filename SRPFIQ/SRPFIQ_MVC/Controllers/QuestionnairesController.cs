@@ -176,6 +176,7 @@ namespace SRPFIQ_MVC.Controllers
                     g => g.Select(r => r.Value).ToArray()
                 );
 
+
             // Passer dans la ViewBag ce qu’il faut pour la vue
             ViewBag.ExistingAnswers = existingAnswers;
             ViewBag.RequestId = questionnaireAnswer.Questionnaire.ID;  
@@ -183,6 +184,7 @@ namespace SRPFIQ_MVC.Controllers
 
             return View("Remplir", questionnaireDto); 
         }
+
         [HttpPost]
         public async Task<IActionResult> Edit(int questionnaireAnswerId, Dictionary<int, string[]> answers, int requestId)
         {

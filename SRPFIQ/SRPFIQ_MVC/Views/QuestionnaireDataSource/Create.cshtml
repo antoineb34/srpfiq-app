@@ -1,13 +1,10 @@
 ﻿@model SRPFIQ_ApplicationCore.DTO.Questionnaire.QuestionnaireDataSourceDTO
 
-@{
-    ViewData["Title"] = "Création d'une source";
-}
-
-<div class="container py-4">
-    <div class="card shadow-sm p-4 mx-auto" style="max-width:600px;">
-        <h2 class="h4 mb-4 text-center">Création d'une source de données</h2>
-        <hr />
+<div class="page-center">
+    <div class="brand-card">
+        <div class="brand-card__header">
+            <h1 class="brand-title">Création d'une source de données</h1>
+        </div>
 
         <form asp-action="Create">
             <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>

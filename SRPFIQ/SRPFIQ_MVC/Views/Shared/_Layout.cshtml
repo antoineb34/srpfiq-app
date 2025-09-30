@@ -183,7 +183,7 @@
 
                         <!-- LOGOUT FAR RIGHT -->
                         <div class="nav-right">
-                            <form asp-controller="Auth" asp-action="Logout" method="post" class="d-inline">
+                            <form asp-controller="Auth" asp-action="Logout" method="get" class="d-inline">
                                 <button type="submit" class="nav-link btn btn-link text-decoration-none">
                                     <i class="fa fa-sign-out-alt me-1"></i> Déconnexion
                                 </button>
@@ -209,7 +209,7 @@
             </div>
         }
     </div>
-    <main class="@(ViewData["MainClass"] ?? "")">
+    <main class="@* @(ViewData[" MainClass"] ?? "" ) *@ container-fluid">
         @if (isAuthed && !mustChangePassword)
         {
             <div class="app-container @(ViewData["ContentClass"] ?? "app-container--xl")">

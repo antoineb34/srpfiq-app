@@ -11,12 +11,12 @@ namespace SRPFIQ_ApplicationCore.MappingProfiles
         public ResourceCategoriesProfile()
         {
             // Catégories
-            CreateMap<ResourceCategories, ResourceCategoriesDTO>();
+            CreateMap<ResourceCategories, ResourceCategoriesDTO>()
+                .ForMember(dest => dest.Resources, opt => opt.MapFrom(src => src.Resources));
             CreateMap<ResourceCategoriesDTO, ResourceCategories>();
+
             CreateMap<ResourceCategories, CreateResourceCategoriesDTO>();
             CreateMap<CreateResourceCategoriesDTO, ResourceCategories>();
         }
     }
 }
-
-

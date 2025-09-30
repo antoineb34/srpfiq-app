@@ -9,6 +9,10 @@ namespace SRPFIQ_ApplicationCore.MappingProfiles
     {
         public ResourceProfile()
         {
+            // Mapping des BusinessHours
+            CreateMap<ResourceBusinessHours, ResourceBusinessHoursDTO>();
+            CreateMap<ResourceBusinessHoursDTO, ResourceBusinessHours>();
+
             // DTO -> Entité
             CreateMap<ResourcesDTO, Resources>()
                 .ForMember(dest => dest.City, opt => opt.Ignore())

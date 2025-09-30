@@ -47,7 +47,7 @@ namespace SRPFIQ_MVC.Controllers
                 return View(model);
             }
 
-            // ✅ Désérialiser BusinessHoursJson
+            // Désérialiser BusinessHoursJson
             if (!string.IsNullOrEmpty(model.BusinessHoursJson))
             {
                 try

@@ -3,9 +3,11 @@ using SRPFIQ_ApplicationCore.DTO.CreateMaternalExperiencesDTO;
 using SRPFIQ_ApplicationCore.DTO;
 using SRPFIQ_ApplicationCore.DTO.UpdateMaternalExperiencesDTO;
 using SRPFIQ_ApplicationCore.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 
 namespace SRPFIQ_Api.Controllers
 {
+    [Authorize(Roles = "1,2,5")]
     [Route("api/[controller]")]
     [ApiController]
     public class MaternalExperiencesController : ControllerBase
