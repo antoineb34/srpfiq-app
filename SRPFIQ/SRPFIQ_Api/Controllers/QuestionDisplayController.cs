@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using SRPFIQ_ApplicationCore.DTO.Questionnaire;
 using SRPFIQ_ApplicationCore.Interfaces.Questionnaire;
 
@@ -6,6 +7,7 @@ using SRPFIQ_ApplicationCore.Interfaces.Questionnaire;
 
 namespace SRPFIQ_Api.Controllers
 {
+    [Authorize(Roles = "5")]
     [Route("api/[controller]")]
     [ApiController]
     public class QuestionDisplayController : ControllerBase

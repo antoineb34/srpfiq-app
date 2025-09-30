@@ -1,9 +1,11 @@
 using Microsoft.AspNetCore.Mvc;
 using SRPFIQ_ApplicationCore.Interfaces;
 using SRPFIQ_ApplicationCore.DTO.Users;
+using Microsoft.AspNetCore.Authorization;
 
 namespace SRPFIQ_Api.Controllers
 {
+    [Authorize(Roles = "5")]
     [ApiController]
     [Route("api/[controller]")]
     public class UsersController(IUserService userService) : ControllerBase

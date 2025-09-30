@@ -7,6 +7,7 @@ using System.Security.Claims;
 
 namespace SRPFIQ_API.Controllers
 {
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class RequestsController : ControllerBase
@@ -31,7 +32,7 @@ namespace SRPFIQ_API.Controllers
         public async Task<ActionResult<IEnumerable<RequestDTO>>> GetSearch(string sortBy, string sortDirection, int start = 0, int limit = 10, [FromQuery] Dictionary<string, string[]> search = null)
         {
             var excludedKeys = new List<string> { "sortBy", "sortDirection", "start", "limit", "__RequestVerificationToken" };
-            
+
             if (search.ContainsKey("FolioNumber") && string.IsNullOrWhiteSpace(search["FolioNumber"][0]))
             {
                 excludedKeys.Add("FolioNumber");
@@ -53,7 +54,7 @@ namespace SRPFIQ_API.Controllers
                     excludedKeys.Add("FirstName");
                 }
             }
-           
+
             if (search.ContainsKey("evalStatus") && (string.IsNullOrWhiteSpace(search["evalStatus"][0]) || search["evalStatus"].Length == 3))
             {
                 excludedKeys.Add("evalStatus");
@@ -86,38 +87,11 @@ namespace SRPFIQ_API.Controllers
             return Ok(request);
         }
 
-        [HttpPost]
-        public async Task<ActionResult<RequestDTO>> Create(RequestDTO dto)
-        {
-            var newRequest = await _requestService.CreateAsync(dto);
-            return CreatedAtAction(nameof(GetById), new { id = newRequest.ID }, newRequest);
-        }
-
-        [HttpPut("{id}")]
-        public async Task<IActionResult> Update(int id, RequestDTO dto)
-        {
-            var updated = await _requestService.UpdateAsync(id, dto);
-            if (!updated)
-                return NotFound();
-
-            return NoContent();
-        }
-        
         [HttpPut("ChangeStatusRequest/{id}")]
         public async Task<ActionResult> ChangeStatusRequest(int id, ChangeStatusRequestDTO dto)
         {
             var updated = await _requestService.ChangeStatusRequestAsync(id, dto);
             if (!updated)
-                return NotFound();
-
-            return NoContent();
-        }
-
-        [HttpDelete("{id}")]
-        public async Task<ActionResult> DeleteAsync(int id)
-        {
-            var deleted = await _requestService.DeleteAsync(id);
-            if (!deleted)
                 return NotFound();
 
             return NoContent();
