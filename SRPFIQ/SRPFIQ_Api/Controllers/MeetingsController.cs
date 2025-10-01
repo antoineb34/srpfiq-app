@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using SRPFIQ_ApplicationCore.DTO;
 using SRPFIQ_ApplicationCore.DTO.CreateMeetingsDTO;
 using SRPFIQ_ApplicationCore.DTO.MeetingStats;
@@ -10,6 +11,7 @@ using System.Data;
 
 namespace SPRFIQ_API.Controllers
 {
+    [Authorize(Roles = "1,2,5")]
     [ApiController]
     [Route("api/[controller]")]
     public class MeetingsController : ControllerBase

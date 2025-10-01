@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SRPFIQ_ApplicationCore.DTO.CreateResourceCategories;
 using SRPFIQ_ApplicationCore.DTO.Resources;
@@ -9,6 +10,7 @@ using SRPFIQ_Infrastructure.Repositories;
 
 namespace SRPFIQ_API.Controllers
 {
+    [Authorize(Roles ="5")]
     [Route("api/[controller]")]
     [ApiController]
     public class ResourceCategoriesController : ControllerBase

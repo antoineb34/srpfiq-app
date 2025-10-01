@@ -168,7 +168,6 @@ namespace SRPFIQ_MVC.Controllers
                     g => g.Key,
                     g => g.Select(r => r.Value).ToArray()
                 );
-
             ViewBag.ExistingAnswers = existingAnswers;
             ViewBag.RequestId = questionnaireAnswer.QuestionnaireAnswer.IdRequest;
             ViewBag.QuestionnaireAnswerId = questionnaireAnswer.QuestionnaireAnswer.ID;

@@ -4,9 +4,11 @@ using SRPFIQ_ApplicationCore.DTO.RequestNote;
 using SRPFIQ_ApplicationCore.DTO.Pagination;
 using SRPFIQ_ApplicationCore.DTO.UpdateRequestNote;
 using SRPFIQ_ApplicationCore.Interfaces.Requests;
+using Microsoft.AspNetCore.Authorization;
 
 namespace SRPFIQ_API.Controllers
 {
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class RequestNotesController : ControllerBase

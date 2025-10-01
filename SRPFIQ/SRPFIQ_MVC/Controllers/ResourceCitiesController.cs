@@ -8,17 +8,17 @@ namespace SRPFIQ_MVC.Controllers
 {
     public class ResourceCitiesController : Controller
     {
-        private readonly IResourceCitiesService _resourcesService;
+        private readonly IResourceCitiesService _resourcesCitiesService;
 
         public ResourceCitiesController(IResourceCitiesService resourcesService)
         {
-            _resourcesService = resourcesService ?? throw new ArgumentNullException(nameof(resourcesService));
+            _resourcesCitiesService = resourcesService ?? throw new ArgumentNullException(nameof(resourcesService));
         }
 
         // GET: Resources
         public async Task<IActionResult> Index()
         {
-            var resources = await _resourcesService.GetAllAsync();
+            var resources = await _resourcesCitiesService.GetAllAsync();
             return View(resources);
         }
 
@@ -28,38 +28,46 @@ namespace SRPFIQ_MVC.Controllers
             if (!ModelState.IsValid)
                 RedirectToAction("Index");
 
-            await _resourcesService.CreateAsync(model);
+            await _resourcesCitiesService.CreateAsync(model);
             return RedirectToAction(nameof(Index));
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Activate(int id, string? status, string? userName)
+        public async Task<IActionResult> Activer(int id, string nom)
         {
-            var ok = await _resourcesService.ActivateAsync(id);
-            var who = !string.IsNullOrWhiteSpace(userName) ? userName : $"#{id}";
-
+            var ok = await _resourcesCitiesService.ActivateAsync(id);
             TempData["Toast.Message"] = ok
-                ? $"Utilisateur « {who} » activé."
-                : $"Échec de l’activation pour « {who} ».";
+                 ? $"Le quartier « {nom} » a été activé"
+                 : $"Le quartier « {nom} » n'a pas pu être activé.";
             TempData["Toast.Type"] = ok ? "success" : "danger";
 
-            return RedirectToAction(nameof(Index), new { status });
+            return RedirectToAction(nameof(Index));
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Deactivate(int id, string? status, string? userName)
+        public async Task<IActionResult> Desactiver(int id, string nom)
         {
-            var ok = await _resourcesService.DeactivateAsync(id);
-            var who = !string.IsNullOrWhiteSpace(userName) ? userName : $"#{id}";
-
+            var ok = await _resourcesCitiesService.DeactivateAsync(id);
             TempData["Toast.Message"] = ok
-                ? $"Utilisateur « {who} » désactivé."
-                : $"Échec de la désactivation pour « {who} ».";
+                 ? $"Le quartier « {nom} » a été désactivé"
+                 : $"Le quartier « {nom} » n'a pas pu être désactivé.";
             TempData["Toast.Type"] = ok ? "success" : "danger";
 
-            return RedirectToAction(nameof(Index), new { status });
+            return RedirectToAction(nameof(Index));
+        }
+
+        public async Task<IActionResult> Delete(int id, string nom)
+        {
+            var ok = await _resourcesCitiesService.DeleteAsync(id);
+
+            TempData["Toast.Message"] = ok
+                 ? $"Le quartier « {nom} » a été supprimé"
+                 : $"Le quartier « {nom} » n'a pas pu être supprimé.";
+            TempData["Toast.Type"] = ok ? "success" : "danger";
+
+            return RedirectToAction(nameof(Index));
         }
     }
 }

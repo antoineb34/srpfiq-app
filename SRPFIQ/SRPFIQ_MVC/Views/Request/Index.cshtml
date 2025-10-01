@@ -36,7 +36,7 @@
 }
 
 <div class="d-flex justify-content-end align-items-center mb-3 gap-2">
-    <div class="btn-group" role="group" aria-label="Filtrer par statut">
+    <div id="boutonsFiltres" class="btn-group" role="group" aria-label="Filtrer par statut">
         <a asp-controller="Request" asp-action="Index" asp-route-requestStatus="default" asp-route-sortBy="@sortBy"
             asp-route-sortDirection="@sortDirection"
             class="btn btn-outline-secondary @(requestStatus == "default" ? "active" : null)">
@@ -54,7 +54,7 @@
         </a>
     </div>
 </div>
-<table class="w-100">
+<table id="tableRequetes" class="w-100">
     <thead>
         <tr>
             <th>
@@ -330,11 +330,30 @@
                     <td>
                         <div class="row align-items-stretch">
                             @{
-                                var tailleColBoutonConsultation = roles.Contains("5") ? "4"
-                                : requestStatus == "default" ? "6" : "12";
+                                string tailleColBoutonConsultation;
+                                if (roles.Contains("3") && roles.Count()==1)
+                                {
+                                    tailleColBoutonConsultation = "12";
+                                }
+                                else if (Model.Items.Any(m => m.ClosedDate == null) && requestStatus == "toutes")
+                                {
+                                    tailleColBoutonConsultation = !roles.Contains("5") ? "6"
+                                    : Model.Items.Any(m => m.QuestionnaireAnswers == null || !m.QuestionnaireAnswers.Any() 
+                                        && Model.Items.Any(m => m.LastMeeting == null) ) ? "12" : "4";
+                                }
+                                else if (requestStatus == "terminees")
+                                {
+                                    tailleColBoutonConsultation = roles.Contains("5") && Model.Items.Any(m => m.QuestionnaireAnswers == null || !m.QuestionnaireAnswers.Any() && Model.Items.Any(m => m.LastMeeting == null)) ? "12"
+                                        : roles.Contains("5") ? "4"
+                                            : item.ClosedDate == null ? "6" : "12";
+                                }
+                                else
+                                {
+                                    tailleColBoutonConsultation = roles.Contains("5") ? "4" : "6";
+                                }
                             }
 
-                                <div class="col-md-@tailleColBoutonConsultation ">
+                                <div class="col-md-@tailleColBoutonConsultation">
                                     <a asp-action="Details" asp-route-id="@item.ID" class="btn btn-primary btn-sm h-100 d-flex align-items-center justify-content-center">
                                         Consulter
                                     </a>
@@ -345,33 +364,33 @@
                                     @if (item.QuestionnaireAnswers != null && item.QuestionnaireAnswers.Any())
                                     {
                                         <a asp-controller="QuestionnaireAnswers" asp-action="Details" asp-route-id="@item.QuestionnaireAnswers.First().ID" class="btn btn-secondary-light btn-sm h-100 d-flex align-items-center justify-content-center">
-                                                Rapport Évaluation
-                                            </a>
-                                        }
+                                            Rapport Évaluation
+                                        </a>
+                                    }
                                     </div>
                                     <div class="col-md-4">
                                         @if (item.LastMeeting != null)
                                         {
-                                        <a asp-controller="Meetings" asp-action="RapportTemps" asp-route-id="@item.ID" class="btn btn-secondary-alternative btn-sm h-100 d-flex align-items-center justify-content-center">
+                                            <a asp-controller="Meetings" asp-action="RapportTemps" asp-route-id="@item.ID" class="btn btn-secondary-alternative btn-sm h-100 d-flex align-items-center justify-content-center">
                                                 Rapport Temps
                                             </a>
                                         }
                                     </div>
                                 }
-                                else if(roles.Contains("1") && requestStatus=="default")
+                                else if(roles.Contains("1") && item.ClosedDate == null)
                                 {
                                     <div class="col-md-6">
-                                        <form asp-controller="Meetings" asp-action="Create" asp-route-idRequest="@item.ID" method="get">
-                                            <button type="submit" class="btn btn-secondary-light btn-sm">Ajouter un suivi</button>
-                                        </form>
+                                        <a asp-controller="Meetings" asp-action="Create" asp-route-idRequest="@item.ID" class="btn btn-secondary-light btn-sm">
+                                            Ajouter un suivi
+                                        </a>
                                     </div>
                                 }
-                                else if (roles.Contains("2") && requestStatus == "default" )
+                                else if (roles.Contains("2") && item.ClosedDate == null )
                                 {
                                     <div class="col-md-6">
-                                        <form asp-controller="MedicalNotes" asp-action="Create" asp-route-idRequest="@item.ID" method="get">
-                                            <button type="submit" class="btn btn-secondary-light btn-sm">Ajouter une intervention médicale</button>
-                                        </form>
+                                        <a asp-controller="MedicalNotes" asp-action="Create" asp-route-idRequest="@item.ID" class="btn btn-secondary-light btn-sm">
+                                            Ajouter une intervention médicale
+                                        </a>
                                     </div>
                                 }
                                </div>

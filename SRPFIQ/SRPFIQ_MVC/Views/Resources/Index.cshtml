@@ -1,15 +1,47 @@
-﻿@model SRPFIQ_MVC.Models.Pagination.PaginatedViewModel<SRPFIQ_MVC.Models.Resources.ResourceViewModel>
+﻿@using System.Security.Claims
+@model SRPFIQ_MVC.Models.Pagination.PaginatedViewModel<SRPFIQ_MVC.Models.Resources.ResourceViewModel>
 
 @{
     ViewData["Title"] = "Ressources";
+
+    string[] jours = new[] { "Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi" };
+    var roles = User.Claims
+        .Where(c => c.Type == ClaimTypes.Role)
+        .Select(c => c.Value)
+        .ToList();
+}
+@if(roles.Contains("5"))
+{
+    <div class="d-flex justify-content-end mb-3">
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="fa fa-plus"></i>
+            Créer une ressource
+        </a>
+    </div>
 }
 
-<div class="d-flex justify-content-end">
-    <a asp-action="Create" class="btn btn-primary mb-3">
-        <i class="fa fa-plus"></i>
-        Créer une nouvelle ressource
-    </a>
-</div>
+
+<!-- 🔎 Section filtres -->
+<form method="get" asp-action="Index" class="mb-4 p-4 rounded shadow-sm bg-white">
+    <div class="row g-3 align-items-center">
+        <div class="col-md-4">
+            <label for="service" class="form-label">Service</label>
+            <input type="text" id="service" name="service" value="@Context.Request.Query["service"]" class="form-control" placeholder="Ex. : Alimentaire" />
+        </div>
+        <div class="col-md-4">
+            <label for="quartier" class="form-label">Quartier</label>
+            <input type="text" id="quartier" name="quartier" value="@Context.Request.Query["quartier"]" class="form-control" placeholder="Ex. : Limoilou" />
+        </div>
+        <div class="col-md-4">
+            <label for="bus" class="form-label">Arrêt de bus</label>
+            <input type="text" id="bus" name="bus" value="@Context.Request.Query["bus"]" class="form-control" placeholder="Ex. : 800" />
+        </div>
+    </div>
+    <div class="mt-3 text-end">
+        <button type="submit" class="btn btn-success">Rechercher</button>
+        <a asp-action="Index" class="btn btn-secondary">Réinitialiser</a>
+    </div>
+</form>
 
 <table style="width:100%; border-collapse:collapse; text-align:left;">
     <thead>
@@ -20,7 +52,11 @@
             <th>Quartier</th>
             <th>Adresse</th>
             <th>Autobus</th>
-            <th></th>
+            <th>Horaire</th>
+            @if (roles.Contains("5"))
+            {
+                <th></th>
+            }
         </tr>
     </thead>
 
@@ -52,10 +88,45 @@
                     }
                 </td>
                 <td>
-                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-primary">
-                        Gérer
-                    </a>
+                    @{
+                        var horaires = item.BusinessHours?
+                        .ToList() ?? new List<SRPFIQ_MVC.Models.Resources.ResourceBusinessHoursViewModel>();
+                        var horairesParJour = new Dictionary<int, string>();
+                        
+                        for (int d = 0; d < 7; d++)
+                        {
+                            var hoursForDay = horaires.Where(h => h.DayOfWeek == d).ToList();
+
+                            horairesParJour[d] = hoursForDay.Any()
+                            ? string.Join(" / ", hoursForDay.Select(h => $"{h.OpeningTime:HH\\hmm} - {h.ClosingTime:HH\\hmm}"))
+                            : "Fermé";
+                        }
+
+                        // Grouper tous les jours qui ont exactement les mêmes horaires
+                        var groupes = horairesParJour
+                        .GroupBy(kvp => kvp.Value) // grouper par horaires
+                        .Select(g => (Days: g.Select(kvp => kvp.Key).ToList(), Hours: g.Key))
+                        .ToList();
+
+                        // Affichage
+                        foreach (var g in groupes)
+                        {
+                            var joursTexte = string.Join(", ", g.Days.Select(d => jours[d]));
+                            <div class="row mb-3 align-items-center">
+                                <div class="col-6">@joursTexte</div>
+                                <div class="col-6">@g.Hours</div>
+                            </div>
+                        }
+                    }
                 </td>
+                @if (roles.Contains("5"))
+                {
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-primary">
+                            Gérer
+                        </a>
+                    </td>
+                }   
             </tr>
         }
     </tbody>

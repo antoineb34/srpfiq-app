@@ -62,7 +62,7 @@ namespace SRPFIQ_MVC.Controllers
             return RedirectToAction("Index", "Request");
         }
 
-        [HttpPost]
+        [HttpGet]
         public IActionResult Logout()
         {
             Response.Cookies.Delete("JWTToken");

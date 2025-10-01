@@ -9,12 +9,15 @@ namespace SRPFIQ_MVC.Models.Resources
         public int ID { get; set; }
         
         [Required]
+        [DisplayName("Nom")]
         [Description("Nom du quartier.")]
         public string Name { get; set; }
-
+        
+        [DisplayName("Actif")]
         [Description("Si le quartier est disponible ou non.")]
         public bool Active { get; set; } = true;
 
+        [DisplayName("Date de création")]
         [Description("Date de la création système du quartier.")]
         public DateTime CreatedDate { get; set; }
 

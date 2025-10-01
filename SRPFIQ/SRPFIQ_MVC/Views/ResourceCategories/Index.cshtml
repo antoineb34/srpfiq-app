@@ -34,32 +34,48 @@
                     @Html.DisplayFor(modelItem => item.Name)
                 </td>
                 <td>
-                    @Html.DisplayFor(modelItem => item.CreatedDate)
+                    @item.CreatedDate.ToString("yyyy-MM-dd")
                 </td>
                 <td>
-                    @Html.DisplayFor(modelItem => item.Active)
-                </td>
-                <td>
-                    @if (1 == 1)
+                    @if (item.Active)
                     {
-                        <a asp-action="Delete" asp-route-id="@item.ID"
-                            class="btn btn-danger btn-sm h-100 d-flex align-items-center justify-content-center">
-                            Retirer
-                        </a>
-                    }
-                    else if (item.Active)
-                    {
-                        <a asp-action="Desactiver" asp-route-id="@item.ID"
-                            class="btn btn-secondary-alternative btn-sm h-100 d-flex align-items-center justify-content-center">
-                            Désactiver
-                        </a>
+                        <span class="badge bg-success">Oui</span>
                     }
                     else
                     {
-                        <a asp-action="Activer" asp-route-id="@item.ID"
-                            class="btn btn-primary-light btn-sm h-100 d-flex align-items-center justify-content-center">
-                            Activer
-                        </a>
+                        <span class="badge bg-secondary">Non</span>
+                    }
+                </td>
+                <td>
+                    @if (item.Resources != null && !item.Resources.Any())
+                    {
+                        <form asp-action="Delete" method="post">
+                            <input type="hidden" name="id" value="@item.ID" />
+                            <input type="hidden" name="nom" value="@item.Name" />
+                            <button type="submit" class="btn btn-danger btn-sm h-100 d-flex align-items-center justify-content-center">
+                                Retirer
+                            </button>
+                        </form>
+                    }
+                    else if (item.Active)
+                    {
+                        <form asp-action="Desactiver" method="post">
+                            <input type="hidden" name="id" value="@item.ID" />
+                            <input type="hidden" name="nom" value="@item.Name" />
+                            <button type="submit" class="btn btn-secondary-alternative btn-sm h-100 d-flex align-items-center justify-content-center">
+                                Désactiver
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <form asp-action="Activer" method="post">
+                            <input type="hidden" name="id" value="@item.ID" />
+                            <input type="hidden" name="nom" value="@item.Name" />
+                            <button type="submit" class="btn btn-primary-light btn-sm h-100 d-flex align-items-center justify-content-center">
+                                Activer
+                            </button>
+                        </form>
                     }
                 </td>
             </tr>

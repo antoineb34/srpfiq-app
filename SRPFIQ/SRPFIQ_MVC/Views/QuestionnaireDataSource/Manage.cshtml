@@ -1,8 +1,10 @@
 ﻿@model SRPFIQ_MVC.DTOs.Questionnaire.QuestionnaireDataSourceDTO
 
-<div class="container py-4">
-    <div class="card shadow-sm p-4 mx-auto" style="max-width:700px;">
-        <h2 class="h4 mb-4 text-center">Gestion source de données</h2>
+<div class="page-center">
+    <div class="brand-card">
+        <div class="brand-card__header">
+            <h1 class="brand-title">Gestion source de données</h1>
+        </div>
 
         <div>
             <!-- Nom de la source -->
@@ -49,13 +51,13 @@
                                     <div>
                                         @if (option.Active)
                                         {
-                                            <form asp-controller="QuestionnaireDataSource" asp-action="DesactiverOption" asp-route-id="@option.ID" method="post" class="d-inline">
+                                            <form asp-controller="QuestionnaireDataSource" asp-action="DesactiverOption" asp-route-id="@option.ID" asp-route-idDataSource="@option.IdQuestionnaireDataSource" method="post" class="d-inline">
                                                 <button type="submit" class="btn btn-secondary-alternative btn-sm">Désactiver</button>
                                             </form> 
                                         }
                                         else
                                         {
-                                            <form asp-controller="QuestionnaireDataSource" asp-action="ActiverOption" asp-route-id="@option.ID" method="post" class="d-inline">
+                                            <form asp-controller="QuestionnaireDataSource" asp-action="ActiverOption" asp-route-id="@option.ID" asp-route-idDataSource="@option.IdQuestionnaireDataSource" method="post" class="d-inline">
                                                 <button type="submit" class="btn btn-primary-light btn-sm">Activer</button>
                                             </form>
                                         }

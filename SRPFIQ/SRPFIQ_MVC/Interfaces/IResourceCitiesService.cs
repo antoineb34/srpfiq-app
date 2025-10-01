@@ -11,6 +11,6 @@ namespace SRPFIQ_MVC.Interfaces
         Task<ResourceCitiesViewModel> CreateAsync(ResourceCitiesViewModel model);
         Task<bool> ActivateAsync(int id);
         Task<bool> DeactivateAsync(int id);
-        Task DeleteAsync(int id);
+        Task<bool> DeleteAsync(int id);
     }
 }

@@ -1,6 +1,8 @@
 ﻿namespace SRPFIQ_MVC.Middleware
 {
     using Microsoft.AspNetCore.Http;
+    using Microsoft.AspNetCore.Identity;
+    using System.IdentityModel.Tokens.Jwt;
     using System.Linq;
     using System.Security.Claims;
     using System.Threading.Tasks;
@@ -25,10 +27,19 @@
                 return;
             }
 
-            string[] authEnough = { "/request/index", "/request/details", "/requestnote/index", "/requestnote/createcleaner", "/requestnote/create", "/requestnote/edit", "/resources/index", "/login", "/auth/logout" };
+            string[] authEnough = { "/request/index", "/request/details", "/requestnote/index", "/requestnote/createcleaner", "/requestnote/create", "/requestnote/edit", "/requestnote/details", "/resources/index", "/login", "/auth/logout", "/users/changepassword", "/auth/forgotpassword" };
             
+            int idUser = user.Identity.IsAuthenticated ? Int32.Parse(user?.FindFirst(ClaimTypes.NameIdentifier)?.Value):0;
+
+            bool mustChange = user.Identity.IsAuthenticated ? user.Claims.Any(c => c.Type == "MustChangePassword" && c.Value == "True") : false;
+
+            if(mustChange && (path != "/users/changepassword" && path != "/" && path != "/auth/logout") && context.Request.Method == "GET")
+            {
+                context.Response.Redirect($"/users/changepassword?id={idUser}");
+                return;
+            }
             // Si non authentifié, rediriger vers login
-            if (!user.Identity.IsAuthenticated && path != "/" && context.Request.Method == "GET")
+            if (((!user.Identity.IsAuthenticated) && path != "/") && context.Request.Method == "GET")
             {
                 context.Response.Redirect("/");
                 return;
@@ -59,6 +70,7 @@
                 "/meetings/details",
                 "/meetings/edit",
                 "/questionnaires/remplir",
+                "/questionnaires/edit",
                 "/maternalexperiences/create",
                 "/maternalexperiences/edit"
             };
@@ -83,7 +95,7 @@
                 }
             }
 
-            context.Response.Redirect("/Auth/Logout");
+            context.Response.Redirect("/auth/logout");
         }
     }
 }
