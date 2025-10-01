@@ -1,7 +1,6 @@
 ﻿namespace SRPFIQ_MVC.Middleware
 {
     using Microsoft.AspNetCore.Http;
-    using SRPFIQ_ApplicationCore.Entites;
     using System.Linq;
     using System.Security.Claims;
     using System.Threading.Tasks;
