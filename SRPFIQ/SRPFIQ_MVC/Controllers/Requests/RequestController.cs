@@ -175,10 +175,11 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult> ChangeStatusRequest(int id, RequestViewModel request)
+        public async Task<ActionResult> ChangeStatusRequest(int id, RequestViewModel request, string status)
         {
-            string idUserCloseBy = User?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            request.IdUserClosedBy = Int32.Parse(idUserCloseBy);
+            string idUserClosedBy = status == "close" ? User?.FindFirst(ClaimTypes.NameIdentifier)?.Value : null;
+            request.IdUserClosedBy = status == "close" ? Int32.Parse(idUserClosedBy) : null;
+
             await _requestService.ChangeStatusRequestAsync(id, request);
             var url = Url.Action("Details", "Request", new { id = id });
             return Redirect(url);

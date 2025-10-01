@@ -1,9 +1,12 @@
-using System.IdentityModel.Tokens.Jwt;
-using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using SRPFIQ_MVC.Extensions;
+using SRPFIQ_MVC.Interfaces;
+using SRPFIQ_MVC.Middleware;
+using SRPFIQ_MVC.Services;
+using System.IdentityModel.Tokens.Jwt;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -92,7 +95,10 @@ app.UseSession();
 
 app.UseCors(MyAllowSpecificOrigins);
 
+
 app.UseAuthentication();
+app.UseMiddleware<RoleAccessMiddleware>();
+
 app.UseAuthorization();
 
 app.MapControllerRoute(
