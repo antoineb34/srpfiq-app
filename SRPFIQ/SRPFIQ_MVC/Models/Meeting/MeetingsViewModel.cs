@@ -1,4 +1,5 @@
-﻿using SRPFIQ_ApplicationCore.Entites;
+﻿using SRPFIQ_MVC.Models.Requests;
+using SRPFIQ_MVC.Models.Users;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 
@@ -10,11 +11,11 @@ namespace SRPFIQ_MVC.Models.Meeting
 
         public int IdRequest { get; set; }
 
-        public RequestNote? Request { get; set; }
+        public RequestNoteViewModel? Request { get; set; }
 
         public int IdUser { get; set; }
 
-        public User? User { get; set; }
+        public UserViewModel? User { get; set; }
 
         [DisplayName("Numéro du meeting")]
         public int MeetingNumber { get; set; }

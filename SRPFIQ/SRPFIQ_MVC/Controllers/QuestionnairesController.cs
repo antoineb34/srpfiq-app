@@ -2,8 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using SRPFIQ_MVC.Models.Questionnaire;
 using SRPFIQ_MVC.Interfaces;
-using SRPFIQ_ApplicationCore.Entites;
-using SRPFIQ_ApplicationCore.DTO.Questionnaire;
+using SRPFIQ_MVC.DTOs.Questionnaire;
 using System.Security.Claims;
 using AutoMapper;
 
@@ -12,14 +11,12 @@ namespace SRPFIQ_MVC.Controllers
     public class QuestionnairesController : Controller
     {
         private readonly IQuestionnaireService _questionnaireService;
-        private readonly IQuestionDisplayService _questionDisplayService;
         private readonly IQuestionnaireDataSource _questionnaireDataSource;
         private readonly IQuestionnaireAnswerService _questionnaireAnswerService;
         private readonly IMapper _mapper;
-        public QuestionnairesController(IQuestionnaireService service, IQuestionDisplayService questionDisplayService, IQuestionnaireDataSource questionnaireDataSource, IQuestionnaireAnswerService questionnaireAnswerService, IMapper mapper)
+        public QuestionnairesController(IQuestionnaireService service,IQuestionnaireDataSource questionnaireDataSource, IQuestionnaireAnswerService questionnaireAnswerService, IMapper mapper)
         {
             _questionnaireService = service;
-            _questionDisplayService = questionDisplayService;
             _questionnaireDataSource = questionnaireDataSource;
             _questionnaireAnswerService = questionnaireAnswerService;
             _mapper = mapper;
@@ -82,91 +79,87 @@ namespace SRPFIQ_MVC.Controllers
 
             return RedirectToAction(nameof(Index));
         }
-
         [HttpGet]
-        public async Task<IActionResult> Remplir(int id, int page = 1, int? questionnaireAnswerId = null)
+        public async Task<IActionResult> Remplir(int id)
         {
             if (id == 0) return BadRequest("L'ID de la demande est manquant.");
 
+            var questionnaire = await _questionnaireService.GetActiveWithQuestionsAsync();
+            if (questionnaire == null) return NotFound("Aucun questionnaire actif.");
+
+            // Récupérer uniquement les 3 premières questions (page 1)
             int pageSize = 3;
-            var questions = await _questionnaireService.GetActiveWithQuestionsAsync();
-            if (questions == null) return NotFound("Aucun questionnaire actif.");
+            var firstPageQuestions = questionnaire.Questions.Take(pageSize).ToList();
 
-            var allQuestions = questions.Questions.ToList();
-            int totalQuestions = allQuestions.Count;
-            int totalPages = (int)Math.Ceiling((double)totalQuestions / pageSize);
-            if (page < 1) page = 1;
-            if (page > totalPages) page = totalPages;
-            var pagedQuestions = allQuestions.Skip((page - 1) * pageSize).Take(pageSize).ToList();
-
-            foreach (var question in pagedQuestions.Where(q => q.IdMainDataSource.HasValue))
+            // Charger les options pour les questions qui ont une source de données
+            foreach (var question in firstPageQuestions.Where(q => q.IdMainDataSource.HasValue))
                 question.Options = await _questionnaireDataSource.GetOptionsByDataSourceIdAsync(question.IdMainDataSource.Value);
 
-            var userIdString = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (!int.TryParse(userIdString, out int userId)) return Unauthorized();
-
-            int qAnswerId = questionnaireAnswerId ?? await _questionnaireAnswerService.GetOrCreateQuestionnaireAnswerAsync(questions.ID, id, userId);
-
-            ViewBag.QuestionnaireAnswerId = qAnswerId;
-            ViewBag.CurrentPage = page;
-            ViewBag.TotalPages = totalPages;
-            ViewBag.TotalQuestions = totalQuestions;
             ViewBag.RequestId = id;
+            ViewBag.TotalQuestions = questionnaire.Questions.Count();
 
             var modelForView = new QuestionnaireDTO
             {
-                ID = questions.ID,
-                Name = questions.Name,
-                Description = questions.Description,
-                Questions = pagedQuestions
+                ID = questionnaire.ID,
+                Name = questionnaire.Name,
+                Description = questionnaire.Description,
+                Questions = firstPageQuestions
             };
 
             return View(modelForView);
         }
+
         [HttpPost]
-        public async Task<IActionResult> Remplir(int questionnaireAnswerId, string action, Dictionary<int, string[]>? answers, int page, int requestId)
+        public async Task<IActionResult> Remplir(int requestId, Dictionary<int, string[]>? answers)
         {
-            // mapping et sauvegarde
+            var userIdString = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(userIdString, out int userId)) return Unauthorized();
+
+            var questionnaire = await _questionnaireService.GetActiveWithQuestionsAsync();
+            if (questionnaire == null) return NotFound("Aucun questionnaire actif.");
+
+            // Créer le QuestionnaireAnswer
+            int questionnaireAnswerId = await _questionnaireAnswerService.GetOrCreateQuestionnaireAnswerAsync(
+                questionnaire.ID, requestId, userId);
+
+            // Mapper et sauvegarder les réponses de la page 1
             var mappedAnswers = (answers ?? new Dictionary<int, string[]>())
                 .SelectMany(kvp => kvp.Value
                 .Where(v => !string.IsNullOrWhiteSpace(v))
                 .Select(v => new UserReponseDTO
-            {
-                QuestionId = kvp.Key,
-                Value = v
-            })).ToList();
+                {
+                    QuestionId = kvp.Key,
+                    Value = v
+                })).ToList();
 
             await _questionnaireAnswerService.SavePageAsync(questionnaireAnswerId, mappedAnswers);
 
-            if (action == "Suivant")
-            {
-                page++;
-                return RedirectToAction("Remplir", new { id = requestId, page = page, questionnaireAnswerId = questionnaireAnswerId });
-            }
-            else if (action == "Précédent")
-            {
-                page--;
-                return RedirectToAction("Remplir", new { id = requestId, page = page, questionnaireAnswerId = questionnaireAnswerId });
-            }
-            else if (action == "Soumettre")
-            {
-                await _questionnaireAnswerService.SubmitAsync(questionnaireAnswerId);
-                return RedirectToAction(nameof(Index));
-            }
-
-            return RedirectToAction("Remplir", new { id = requestId, page = page, questionnaireAnswerId = questionnaireAnswerId });
+            // Rediriger vers Edit page 2
+            return RedirectToAction("Edit", new { id = questionnaireAnswerId, page = 2 });
         }
 
         [HttpGet]
-        public async Task<IActionResult> Edit(int id)
+        public async Task<IActionResult> Edit(int id, int page = 2)
         {
             // id = questionnaireAnswerId
             var questionnaireAnswer = await _questionnaireAnswerService.GetWithResultsAsync(id);
-            if (questionnaireAnswer == null)
-                return NotFound();
+            if (questionnaireAnswer == null) return NotFound();
 
-            // Mapper l'entité questionnaire vers le DTO (incluant Questions)
             var questionnaireDto = _mapper.Map<QuestionnaireDTO>(questionnaireAnswer.Questionnaire);
+
+            int pageSize = 3;
+            var allQuestions = questionnaireDto.Questions.ToList();
+            int totalQuestions = allQuestions.Count;
+            int totalPages = (int)Math.Ceiling((double)totalQuestions / pageSize);
+
+            if (page < 1) page = 1;
+            if (page > totalPages) page = totalPages;
+
+            var pagedQuestions = allQuestions.Skip((page - 1) * pageSize).Take(pageSize).ToList();
+
+            // Charger les options pour les questions avec source de données
+            foreach (var question in pagedQuestions.Where(q => q.IdMainDataSource.HasValue))
+                question.Options = await _questionnaireDataSource.GetOptionsByDataSourceIdAsync(question.IdMainDataSource.Value);
 
             // Préparer les réponses existantes
             var existingAnswers = questionnaireAnswer.Answers
@@ -175,37 +168,50 @@ namespace SRPFIQ_MVC.Controllers
                     g => g.Key,
                     g => g.Select(r => r.Value).ToArray()
                 );
-
-
-            // Passer dans la ViewBag ce qu’il faut pour la vue
             ViewBag.ExistingAnswers = existingAnswers;
-            ViewBag.RequestId = questionnaireAnswer.Questionnaire.ID;  
+            ViewBag.RequestId = questionnaireAnswer.QuestionnaireAnswer.IdRequest;
             ViewBag.QuestionnaireAnswerId = questionnaireAnswer.QuestionnaireAnswer.ID;
+            ViewBag.CurrentPage = page;
+            ViewBag.TotalPages = totalPages;
+            ViewBag.TotalQuestions = totalQuestions;
 
-            return View("Remplir", questionnaireDto); 
+            questionnaireDto.Questions = pagedQuestions;
+
+            return View(questionnaireDto);
         }
 
         [HttpPost]
-        public async Task<IActionResult> Edit(int questionnaireAnswerId, Dictionary<int, string[]> answers, int requestId)
+        public async Task<IActionResult> Edit(int questionnaireAnswerId, string action, Dictionary<int, string[]>? answers, int page, int requestId)
         {
-            if (questionnaireAnswerId == 0) return BadRequest("L'ID de la réponse est manquant.");
+            // Mapper et sauvegarder les réponses
+            var mappedAnswers = (answers ?? new Dictionary<int, string[]>())
+                .SelectMany(kvp => kvp.Value
+                .Where(v => !string.IsNullOrWhiteSpace(v))
+                .Select(v => new UserReponseDTO
+                {
+                    QuestionId = kvp.Key,
+                    Value = v
+                })).ToList();
 
-            // Transformer les réponses
-            var mappedAnswers = answers.SelectMany(kvp => kvp.Value.Select(v => new UserReponseDTO
-            {
-                QuestionId = kvp.Key,
-                Value = v
-            })).ToList();
-
-            // Sauvegarder via le service
             await _questionnaireAnswerService.SavePageAsync(questionnaireAnswerId, mappedAnswers);
 
-            await _questionnaireAnswerService.SubmitAsync(questionnaireAnswerId);
+            if (action == "Suivant")
+            {
+                page++;
+                return RedirectToAction("Edit", new { id = questionnaireAnswerId, page = page });
+            }
+            else if (action == "Précédent")
+            {
+                page--;
+                return RedirectToAction("Edit", new { id = questionnaireAnswerId, page = page });
+            }
+            else if (action == "Soumettre")
+            {
+                await _questionnaireAnswerService.SubmitAsync(questionnaireAnswerId);
+                return RedirectToAction(nameof(Index));
+            }
 
-            // Redirection (par ex. liste des questionnaires)
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction("Edit", new { id = questionnaireAnswerId, page = page });
         }
-
-
     }
 }

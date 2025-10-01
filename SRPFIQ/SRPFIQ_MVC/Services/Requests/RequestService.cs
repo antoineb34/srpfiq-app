@@ -1,8 +1,7 @@
 using Microsoft.AspNetCore.Http.Extensions;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Primitives;
-using SRPFIQ_ApplicationCore.DTO.Requests;
-using SRPFIQ_ApplicationCore.Entites;
+using SRPFIQ_MVC.DTOs.Requests;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Interfaces.Requests;
 using SRPFIQ_MVC.Models.Pagination;

@@ -1,6 +1,9 @@
 ﻿using AutoMapper;
 using Microsoft.EntityFrameworkCore;
+using SRPFIQ_ApplicationCore.DTO;
 using SRPFIQ_ApplicationCore.DTO.Questionnaire;
+using SRPFIQ_ApplicationCore.DTO.Requests;
+using SRPFIQ_ApplicationCore.DTO.Users;
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_ApplicationCore.Interfaces;
 using SRPFIQ_ApplicationCore.Interfaces.Questionnaire;
@@ -15,8 +18,11 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
         private readonly IRepositoryCRUD<Questionnaires> _questionnaireService;
         private readonly IRepositoryCRUD<QuestionnaireQuestions> _questions;
         private readonly IRepositoryCRUD<QuestionnaireDataSourceOptions> _questionsDataSourceOptions;
+        private readonly IRepositoryCRUD<Request> _requestRepository;
+        private readonly IRepositoryCRUD<User> _userRepository;
+        private readonly IRepositoryCRUD<Meetings> _metting;
 
-        public QuestionnaireAnswerService(IRepositoryCRUD<QuestionnaireAnswers> repository, IMapper mapper, IRepositoryCRUD<QuestionnaireAnswerResults> repositoryResults, IRepositoryCRUD<Questionnaires> questionnaireService, IRepositoryCRUD<QuestionnaireQuestions> questions, IRepositoryCRUD<QuestionnaireDataSourceOptions> questionsDataSourceOptions)
+        public QuestionnaireAnswerService(IRepositoryCRUD<QuestionnaireAnswers> repository, IMapper mapper, IRepositoryCRUD<QuestionnaireAnswerResults> repositoryResults, IRepositoryCRUD<Questionnaires> questionnaireService, IRepositoryCRUD<QuestionnaireQuestions> questions, IRepositoryCRUD<QuestionnaireDataSourceOptions> questionsDataSourceOptions, IRepositoryCRUD<Request> request, IRepositoryCRUD<User> user, IRepositoryCRUD<Meetings> meeting)
         {
             _repositoryCRUD = repository;
             _mapper = mapper;
@@ -24,6 +30,9 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
             _questionnaireService = questionnaireService;
             _questions = questions;
             _questionsDataSourceOptions = questionsDataSourceOptions;
+            _requestRepository = request;
+            _userRepository = user;
+            _metting = meeting;
         }
         public async Task<QuestionnaireAnswersDTO> CreateAsync(QuestionnaireAnswersDTO dto)
         {
@@ -196,12 +205,29 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
             var questionnaireDto = await GetByIdWithQuestionsAsync(questionnaireAnswer.IdQuestionnaire);
 
             var results = await GetAnswersAsync(questionnaireAnswerId);
+            // Charger User
+            //var user = _userRepository.GetByCondition(u => u.ID == questionnaireAnswer.IdUser);
+            var userEntity = _userRepository.GetByCondition(u => u.ID == questionnaireAnswer.IdUser)
+                                .FirstOrDefault(); 
+            var userDto = userEntity != null ? _mapper.Map<UserDTO>(userEntity) : null;
 
+            // Charger Request
+            var requestEntity = _requestRepository.GetByCondition(r => r.ID == questionnaireAnswer.IdRequest)
+                                      .FirstOrDefault();
+            var requestDto = requestEntity != null ? _mapper.Map<RequestDTO>(requestEntity) : null;
+            // Charger Meeting
+            var meetingEntity = _metting.GetByCondition(m => m.IdRequest == questionnaireAnswer.IdRequest).FirstOrDefault();
+            var meetingDto = meetingEntity != null ? _mapper.Map<MeetingsDTO>(meetingEntity) : null;
             return new QuestionnaireDTOWithAnswers
             {
                 Questionnaire = questionnaireDto,
                 QuestionnaireAnswer = questionnaireAnswer,
-                Answers = results
+                Answers = results,
+                Requests = requestDto,
+                RequestFullName = questionnaireAnswer.Request?.FullName,
+                UserFirstName = questionnaireAnswer.Users?.FirstName,
+                UserLastName = questionnaireAnswer.Users?.LastName,
+                Meetings = meetingDto
             };
         }
         public async Task<QuestionnaireDTO> GetByIdWithQuestionsAsync(int questionnaireId)

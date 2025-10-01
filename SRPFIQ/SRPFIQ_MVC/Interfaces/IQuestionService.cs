@@ -1,4 +1,4 @@
-﻿using SRPFIQ_ApplicationCore.DTO.Questionnaire;
+﻿using SRPFIQ_MVC.DTOs.Questionnaire;
 using SRPFIQ_MVC.DTOs;
 using SRPFIQ_MVC.Models.Questionnaire;
 
@@ -6,7 +6,7 @@ namespace SRPFIQ_MVC.Interfaces
 {
     public interface IQuestionService
     {
-        Task<List<SRPFIQ_ApplicationCore.DTO.Questionnaire.QuestionsDTO>> GetQuestionsByQuestionnaireIdAsync(int idQuestionnaire);
+        Task<List<QuestionsDTO>> GetQuestionsByQuestionnaireIdAsync(int idQuestionnaire);
         Task<QuestionsDTO> CreateAsync(QuestionsDTO resource);
         Task<QuestionsDTO> GetByIdAsync(int id);
         Task<bool> MoveDownAsync(int id);
