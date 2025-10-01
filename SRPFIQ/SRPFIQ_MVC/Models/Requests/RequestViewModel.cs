@@ -1,5 +1,6 @@
-﻿using SRPFIQ_ApplicationCore.DTO;
-using SRPFIQ_ApplicationCore.DTO.Questionnaire;
+﻿using SRPFIQ_MVC.DTOs;
+using SRPFIQ_MVC.DTOs.Meetings;
+using SRPFIQ_MVC.DTOs.Questionnaire;
 using SRPFIQ_MVC.Models.Users;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;

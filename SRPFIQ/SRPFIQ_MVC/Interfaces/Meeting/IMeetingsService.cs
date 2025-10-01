@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using SRPFIQ_ApplicationCore.DTO.MeetingStats;
+using SRPFIQ_MVC.DTOs.MeetingStats;
 using SRPFIQ_MVC.Models.Meeting;
 using SRPFIQ_MVC.Models.Pagination;
 

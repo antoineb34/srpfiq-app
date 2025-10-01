@@ -1,4 +1,4 @@
-﻿using SRPFIQ_ApplicationCore.DTO.Questionnaire;
+﻿using SRPFIQ_MVC.DTOs.Questionnaire;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;

@@ -1,4 +1,4 @@
-﻿using SRPFIQ_ApplicationCore.DTO.Questionnaire;
+﻿using SRPFIQ_MVC.DTOs.Questionnaire;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;

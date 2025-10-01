@@ -1,4 +1,4 @@
-﻿using SRPFIQ_ApplicationCore.DTO.Requests;
+﻿using SRPFIQ_MVC.DTOs.Requests;
 using SRPFIQ_MVC.Models.Pagination;
 using SRPFIQ_MVC.Models.Requests;
 

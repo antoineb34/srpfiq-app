@@ -1,4 +1,4 @@
-﻿using SRPFIQ_ApplicationCore.DTO.Questionnaire;
+﻿using SRPFIQ_MVC.DTOs.Questionnaire;
 using SRPFIQ_MVC.Models.Pagination;
 using SRPFIQ_MVC.Models.Questionnaire;
 using SRPFIQ_MVC.Models.Resources;

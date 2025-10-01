@@ -1,5 +1,5 @@
-﻿using SRPFIQ_ApplicationCore.DTO.Questionnaire;
-using SRPFIQ_ApplicationCore.Entites;
+﻿using SRPFIQ_MVC.DTOs.Questionnaire;
+using SRPFIQ_MVC.Models.Questionnaire;
 
 namespace SRPFIQ_MVC.Interfaces
 {

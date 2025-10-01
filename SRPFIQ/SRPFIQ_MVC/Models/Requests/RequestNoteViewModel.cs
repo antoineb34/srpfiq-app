@@ -1,5 +1,5 @@
-﻿using SRPFIQ_ApplicationCore.DTO.Requests;
-using SRPFIQ_ApplicationCore.DTO.Users;
+﻿using SRPFIQ_MVC.DTOs;
+using SRPFIQ_MVC.DTOs.Requests;
 using System.ComponentModel.DataAnnotations;
 
 namespace SRPFIQ_MVC.Models.Requests
