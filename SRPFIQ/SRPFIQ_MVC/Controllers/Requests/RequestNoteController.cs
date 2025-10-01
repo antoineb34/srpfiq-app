@@ -1,10 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_MVC.Interfaces.Requests;
 using SRPFIQ_MVC.Models.Requests;
 using System.Security.Claims;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
+//using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace SRPFIQ_MVC.Controllers
 {

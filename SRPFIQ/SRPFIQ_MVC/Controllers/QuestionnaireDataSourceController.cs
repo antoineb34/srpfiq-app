@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using SRPFIQ_ApplicationCore.DTO.Questionnaire;
+using SRPFIQ_MVC.DTOs.Questionnaire;
 using SRPFIQ_MVC.Interfaces;
 using System.Net.Http;
 

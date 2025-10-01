@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using SRPFIQ_ApplicationCore.DTO.Resources;
+using SRPFIQ_MVC.DTOs.Resources;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Models;
 using SRPFIQ_MVC.Models.Resources;

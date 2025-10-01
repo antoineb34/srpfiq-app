@@ -4,7 +4,7 @@ using SRPFIQ_MVC.Models.Pagination;
 using System.Text.Json;
 using SRPFIQ_MVC.Interfaces;
 using Microsoft.AspNetCore.Mvc;
-using SRPFIQ_ApplicationCore.DTO.MeetingStats;
+using SRPFIQ_MVC.DTOs.MeetingStats;
 
 namespace SRPFIQ_MVC.Services
 {

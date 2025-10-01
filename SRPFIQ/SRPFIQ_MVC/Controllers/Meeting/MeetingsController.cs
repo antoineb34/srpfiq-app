@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using SRPFIQ_ApplicationCore.DTO.MeetingStats;
-using SRPFIQ_ApplicationCore.Entites;
+using SRPFIQ_MVC.DTOs.MeetingStats;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Interfaces.Meeting;
 using SRPFIQ_MVC.Models.MaternalExperiences;

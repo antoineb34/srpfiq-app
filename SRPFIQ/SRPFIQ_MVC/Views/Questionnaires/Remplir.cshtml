@@ -1,12 +1,9 @@
-﻿@using SRPFIQ_ApplicationCore.DTO.Questionnaire
-@using SRPFIQ_ApplicationCore.Entites
+﻿@using SRPFIQ_MVC.DTOs.Questionnaire
+@using SRPFIQ_MVC.Models.Questionnaire
 @model QuestionnaireDTO
 
 @{
     ViewData["Title"] = "Évaluation pour demande # " + ViewBag.RequestId;
-    int currentPage = ViewBag.CurrentPage;
-    int totalPages = ViewBag.TotalPages;
-    var existingAnswers = ViewBag.ExistingAnswers as Dictionary<int, string[]> ?? new Dictionary<int, string[]>();
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
@@ -14,8 +11,6 @@
 </div>
 
 <form asp-action="Remplir" method="post">
-    <input type="hidden" name="questionnaireAnswerId" value="@ViewBag.QuestionnaireAnswerId" />
-    <input type="hidden" name="page" value="@ViewBag.CurrentPage" />
     <input type="hidden" name="requestId" value="@ViewBag.RequestId" />
 
     @foreach (var question in Model.Questions ?? Enumerable.Empty<QuestionsDTO>())
@@ -25,8 +20,8 @@
         <div class="question-block mb-4 pb-3 border-bottom">
             <h4>@question.Title</h4>
             @if (question.IdMainDataType != MainDataType.MultiSelectList
-                && question.IdMainDataType != MainDataType.CompositeTable
-                && question.IdMainDataType != MainDataType.MultiTextFieldInt)
+           && question.IdMainDataType != MainDataType.CompositeTable
+           && question.IdMainDataType != MainDataType.MultiTextFieldInt)
             {
                 <p>@question.Instructions</p>
             }
@@ -36,9 +31,7 @@
                 switch (question.IdMainDataType)
                 {
                     case MainDataType.TextField:
-                        <input type="text" class="form-control mb-2"
-                               name="answers[@question.ID][]"
-                               value="@(existingAnswers.ContainsKey(question.ID) ? existingAnswers[question.ID].FirstOrDefault() : "")" />
+                        <input type="text" class="form-control mb-2" name="answers[@question.ID][]" />
                         break;
 
                     case MainDataType.RadioButton:
@@ -48,8 +41,7 @@
                                 <div class="form-check form-check-inline">
                                     <input class="form-check-input" type="radio"
                                            name="answers[@question.ID][]"
-                                           value="@opt.DisplayText"
-                                           @(existingAnswers.ContainsKey(question.ID) && existingAnswers[question.ID].Contains(opt.DisplayText) ? "checked" : "") />
+                                           value="@opt.DisplayText" />
                                     <label class="form-check-label">@opt.DisplayText</label>
                                 </div>
                             }
@@ -63,8 +55,7 @@
                                 <div class="form-check">
                                     <input class="form-check-input" type="checkbox"
                                            name="answers[@question.ID][]"
-                                           value="@opt.DisplayText"
-                                           @(existingAnswers.ContainsKey(question.ID) && existingAnswers[question.ID].Contains(opt.DisplayText) ? "checked" : "") />
+                                           value="@opt.DisplayText" />
                                     <label class="form-check-label">@opt.DisplayText</label>
                                 </div>
                             }
@@ -76,14 +67,8 @@
                             <option value="">-- Sélectionner --</option>
                             @foreach (var opt in opts)
                             {
-                                string selectedAttr = "";
-                                if (existingAnswers.ContainsKey(question.ID) && existingAnswers[question.ID].Contains(opt.DisplayText))
-                                {
-                                    selectedAttr = "selected";
-                                }
-                                @:<option value="@opt.DisplayText" @selectedAttr>@opt.DisplayText</option>
+                                <option value="@opt.DisplayText">@opt.DisplayText</option>
                             }
-
                         </select>
                         break;
 
@@ -99,8 +84,7 @@
                                     {
                                         <li>
                                             <label class="dropdown-item">
-                                                <input type="checkbox" class="me-2" value="@opt.DisplayText" data-questionid="@question.ID"
-                                                    @(existingAnswers.ContainsKey(question.ID) && existingAnswers[question.ID].Contains(opt.DisplayText) ? "checked" : "") />
+                                                <input type="checkbox" class="me-2" value="@opt.DisplayText" data-questionid="@question.ID" />
                                                 @opt.DisplayText
                                             </label>
                                         </li>
@@ -113,15 +97,7 @@
                                 <thead>
                                     <tr><th>Thèmes</th><th>Actions</th></tr>
                                 </thead>
-                                <tbody>
-                                @foreach (var val in existingAnswers.ContainsKey(question.ID) ? existingAnswers[question.ID] : Array.Empty<string>())
-                                {
-                                    <tr data-value="@val">
-                                        <td>@val<input type="hidden" name="answers[@question.ID][]" value="@val" /></td>
-                                        <td><button type="button" class="btn btn-sm btn-danger" onclick="this.closest('tr').remove()">Retirer</button></td>
-                                    </tr>
-                                }
-                                </tbody>
+                                <tbody></tbody>
                             </table>
                         </div>
                         break;
@@ -146,17 +122,7 @@
                                     <th>Actions</th>
                                 </tr>
                             </thead>
-                            <tbody>
-                            @foreach (var val in existingAnswers.ContainsKey(question.ID) ? existingAnswers[question.ID] : Array.Empty<string>())
-                            {
-                                <tr data-value="@val">
-                                    <td>@val<input type="hidden" name="answers[@question.ID][]" value="@val" /></td>
-                                    <td class="text-center"><input type="checkbox" name="answers[@question.ID][]" value="Nommé" /></td>
-                                    <td class="text-center"><input type="checkbox" name="answers[@question.ID][]" value="Comblé" /></td>
-                                    <td><button type="button" class="btn btn-sm btn-danger" onclick="this.closest('tr').remove()">Retirer</button></td>
-                                </tr>
-                            }
-                            </tbody>
+                            <tbody></tbody>
                         </table>
                         break;
 
@@ -169,15 +135,7 @@
                             <thead>
                                 <tr><th>Besoins</th><th>Actions</th></tr>
                             </thead>
-                            <tbody>
-                            @foreach (var val in existingAnswers.ContainsKey(question.ID) ? existingAnswers[question.ID] : Array.Empty<string>())
-                            {
-                                <tr data-value="@val">
-                                    <td>@val<input type="hidden" name="answers[@question.ID][]" value="@val" /></td>
-                                    <td><button type="button" class="btn btn-sm btn-danger" onclick="this.closest('tr').remove()">Retirer</button></td>
-                                </tr>
-                            }
-                            </tbody>
+                            <tbody></tbody>
                         </table>
                         break;
                 }
@@ -186,36 +144,60 @@
     }
 
     <div class="d-flex justify-content-between mt-4">
-        @if (currentPage > 1)
-        {
-            <button type="submit" class="btn btn-secondary" name="action" value="Précédent">Précédent</button>
-        }
-        else
-        {
-            <span class="btn btn-secondary disabled">Précédent</span>
-        }
-
+        <a asp-action="Index" class="btn btn-secondary">Annuler</a>
         <div>
-            <span>Page @currentPage de @totalPages</span>
-            @if (currentPage < totalPages)
-            {
-                <button type="submit" class="btn btn-primary ms-2" name="action" value="Suivant">Suivant</button>
-            }
-            else
-            {
-                <button type="submit" class="btn btn-success ms-2" name="action" value="Soumettre">Soumettre</button>
-            }
+            <span>Page 1 sur @(Math.Ceiling((double)ViewBag.TotalQuestions / 3))</span>
+            <button type="submit" class="btn btn-primary ms-2">Suivant</button>
         </div>
     </div>
 </form>
 
 <script>
-function addSelected(questionId) {
-    const checkboxes = document.querySelectorAll(`input[data-questionid='${questionId}']:checked`);
-    const tableBody = document.querySelector(`#selectedTable_${questionId} tbody`);
-    checkboxes.forEach(cb => {
-        const value = cb.value;
+    function addSelected(questionId) {
+        const checkboxes = document.querySelectorAll(`input[data-questionid='${questionId}']:checked`);
+        const tableBody = document.querySelector(`#selectedTable_${questionId} tbody`);
+        checkboxes.forEach(cb => {
+            const value = cb.value;
+            if (tableBody.querySelector(`tr[data-value='${value}']`)) return;
+            const row = document.createElement("tr");
+            row.setAttribute("data-value", value);
+            row.innerHTML = `
+                <td>${value}<input type="hidden" name="answers[${questionId}][]" value="${value}" /></td>
+                <td><button type="button" class="btn btn-sm btn-danger" onclick="this.closest('tr').remove()">Retirer</button></td>
+            `;
+            tableBody.appendChild(row);
+            cb.checked = false;
+        });
+    }
+
+    function addCompositeRow(questionId) {
+        const select = document.getElementById(`compositeSelect_${questionId}`);
+        const value = select.value;
+        if (!value) return;
+
+        const tableBody = document.querySelector(`#compositeTable_${questionId} tbody`);
         if (tableBody.querySelector(`tr[data-value='${value}']`)) return;
+
+        const row = document.createElement("tr");
+        row.setAttribute("data-value", value);
+        row.innerHTML = `
+            <td>${value}<input type="hidden" name="answers[${questionId}][]" value="${value}" /></td>
+            <td class="text-center"><input type="checkbox" name="answers[${questionId}][]" value="Nommé" /></td>
+            <td class="text-center"><input type="checkbox" name="answers[${questionId}][]" value="Comblé" /></td>
+            <td><button type="button" class="btn btn-sm btn-danger" onclick="this.closest('tr').remove()">Retirer</button></td>
+        `;
+        tableBody.appendChild(row);
+        select.value = "";
+    }
+
+    function addNeed(questionId) {
+        const input = document.getElementById(`inputField_${questionId}`);
+        const value = input.value.trim();
+        if (!value) return;
+
+        const tableBody = document.querySelector(`#needsTable_${questionId} tbody`);
+        if (tableBody.querySelector(`tr[data-value='${value}']`)) return;
+
         const row = document.createElement("tr");
         row.setAttribute("data-value", value);
         row.innerHTML = `
@@ -223,45 +205,6 @@ function addSelected(questionId) {
             <td><button type="button" class="btn btn-sm btn-danger" onclick="this.closest('tr').remove()">Retirer</button></td>
         `;
         tableBody.appendChild(row);
-        cb.checked = false;
-    });
-}
-
-function addCompositeRow(questionId) {
-    const select = document.getElementById(`compositeSelect_${questionId}`);
-    const value = select.value;
-    if (!value) return;
-
-    const tableBody = document.querySelector(`#compositeTable_${questionId} tbody`);
-    if (tableBody.querySelector(`tr[data-value='${value}']`)) return;
-
-    const row = document.createElement("tr");
-    row.setAttribute("data-value", value);
-    row.innerHTML = `
-        <td>${value}<input type="hidden" name="answers[${questionId}][]" value="${value}" /></td>
-        <td class="text-center"><input type="checkbox" name="answers[${questionId}][]" value="Nommé" /></td>
-        <td class="text-center"><input type="checkbox" name="answers[${questionId}][]" value="Comblé" /></td>
-        <td><button type="button" class="btn btn-sm btn-danger" onclick="this.closest('tr').remove()">Retirer</button></td>
-    `;
-    tableBody.appendChild(row);
-    select.value = "";
-}
-
-function addNeed(questionId) {
-    const input = document.getElementById(`inputField_${questionId}`);
-    const value = input.value.trim();
-    if (!value) return;
-
-    const tableBody = document.querySelector(`#needsTable_${questionId} tbody`);
-    if (tableBody.querySelector(`tr[data-value='${value}']`)) return;
-
-    const row = document.createElement("tr");
-    row.setAttribute("data-value", value);
-    row.innerHTML = `
-        <td>${value}<input type="hidden" name="answers[${questionId}][]" value="${value}" /></td>
-        <td><button type="button" class="btn btn-sm btn-danger" onclick="this.closest('tr').remove()">Retirer</button></td>
-    `;
-    tableBody.appendChild(row);
-    input.value = "";
-}
+        input.value = "";
+    }
 </script>
