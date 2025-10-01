@@ -7,7 +7,7 @@ using SRPFIQ_ApplicationCore.Interfaces;
 
 namespace SRPFIQ_Api.Controllers
 {
-    [Authorize(Roles = "2,5")]
+    //[Authorize(Roles = "2,5")]
     [Route("api/[controller]")]
     [ApiController]
     public class MedicalNotesController : ControllerBase

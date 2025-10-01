@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace SRPFIQ_API.Controllers
 {
-    [Authorize]
+    //[Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class RequestNotesController : ControllerBase

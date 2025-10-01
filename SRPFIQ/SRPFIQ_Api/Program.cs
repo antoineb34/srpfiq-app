@@ -28,7 +28,6 @@ builder.Services.AddDbContext<SRPFIQContext>(options =>
     )
 );
 
-
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {

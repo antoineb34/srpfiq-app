@@ -38,6 +38,10 @@ namespace SRPFIQ_MVC.Controllers
         {
             var maternalExperiencesService = await _maternalExperiencesService.GetMaternalExperiencesByIdAsync(id);
             if (maternalExperiencesService == null) return NotFound();
+            ViewBag.BirthPlaces = await _birthPlaces.GetBirthPlacesAsync();
+            ViewBag.MedicalTransferReasons = await _medicalTransferReason.GetMedicalTransferReasonsAsync();
+            ViewBag.PreNatalMaternalExperiencesThemes = await _maternalExperiencesThemes.GetPreNatalMaternalExperiencesThemesAsync();
+            ViewBag.PostNatalMaternalExperiencesThemes = await _maternalExperiencesThemes.GetPostNatalMaternalExperiencesThemesAsync();
             return View(maternalExperiencesService);
         }
 
