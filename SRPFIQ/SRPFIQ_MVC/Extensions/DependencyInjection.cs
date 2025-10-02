@@ -4,6 +4,8 @@ using SRPFIQ_MVC.Interfaces.Requests;
 using SRPFIQ_MVC.Services;
 using SRPFIQ_MVC.Services.Requests;
 using System.Reflection;
+using Microsoft.Extensions.DependencyInjection;
+
 
 namespace SRPFIQ_MVC.Extensions
 {
@@ -15,6 +17,7 @@ namespace SRPFIQ_MVC.Extensions
             {
                 c.BaseAddress = new Uri(apiBaseUrl);
             });
+            services.AddAutoMapper(Assembly.GetExecutingAssembly());
             services.AddScoped<IApiClientService, ApiClientService>();
 
             services.AddScoped<IResourcesService, ResourcesService>();
@@ -38,6 +41,7 @@ namespace SRPFIQ_MVC.Extensions
             services.AddScoped<IQuestionnaireAnswerService, QuestionnaireAnswerService>();
             services.AddScoped<IQuestionService, QuestionService>();
             services.AddScoped<IQuestionnaireDataSource, QuestionnaireDataSourceService>();
+
             return services;
         }
     }

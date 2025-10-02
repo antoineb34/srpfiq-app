@@ -108,7 +108,7 @@ namespace SRPFIQ_Api.Controllers
             }
         }
         [HttpPost("{dataSourceId}/options")]
-        public async Task<ActionResult<QuestionnaireDataSourceOptions>> AddOption(int dataSourceId, [FromBody] QuestionnaireDataSourceOptions dto)
+        public async Task<ActionResult<QuestionnaireDataSourceOptions>> AddOption(int dataSourceId, [FromBody] QuestionnaireDataSourceOptionsDto dto)
         {
             if (dto == null || string.IsNullOrWhiteSpace(dto.DisplayText))
                 return BadRequest("L'option est invalide");

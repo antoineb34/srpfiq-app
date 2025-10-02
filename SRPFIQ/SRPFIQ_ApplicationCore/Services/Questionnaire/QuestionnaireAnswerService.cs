@@ -145,20 +145,62 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
             await _repositoryCRUD.UpdateAsync(qa);
             await _repositoryCRUD.SaveChangesAsync();
         }
-
         public async Task<List<UserReponseDTO>> GetAnswersAsync(int questionnaireAnswerId)
         {
-            var results = await _repositoryResults.GetAllAsync(); 
+            var answers = await _repositoryResults
+                .GetByCondition(a => a.IdQuestionnaireAnswer == questionnaireAnswerId)
+                .ToListAsync();
 
-            return results
-            .Where(x => x.IdQuestionnaireAnswer == questionnaireAnswerId)
-            .Select(x => new UserReponseDTO
-            {
-                QuestionId = x.IdQuestion,
-                Value = x.Value
-            })
-            .ToList();
+            var grouped = answers
+                .GroupBy(a => a.IdQuestion)
+                .Select(g =>
+                {
+                    var dto = new UserReponseDTO
+                    {
+                        QuestionId = g.Key,
+                        Values = new List<string>(),
+                        CompositeValues = new List<CompositeAnswerDTO>()
+                    };
+
+                    foreach (var answer in g)
+                    {
+                        // Cas normal (texte ou multi-select)
+                        if ((MainDataType)answer.QuestionnairesQuestions.IdMainDataType == MainDataType.MultiSelectList || (MainDataType)answer.QuestionnairesQuestions.IdMainDataType == MainDataType.MultiTextFieldInt)
+                        {
+                            dto.Values.Add(answer.Value);
+                        }
+                        // Cas CompositeTable
+                        else if ((MainDataType)answer.QuestionnairesQuestions.IdMainDataType == MainDataType.CompositeTable)
+                        {
+                            var composite = dto.CompositeValues
+                                .FirstOrDefault(c => c.Value == answer.Value);
+
+                            if (composite == null)
+                            {
+                                composite = new CompositeAnswerDTO { Value = answer.Value };
+                                dto.CompositeValues.Add(composite);
+                            }
+
+                            if (answer.Value == "Nommé")
+                                composite.Nomme = true;
+                            if (answer.Value == "Comblé")
+                                composite.Comble = true;
+                        }
+                        // Cas simple
+                        else
+                        {
+                            dto.Value = answer.Value;
+                        }
+                    }
+
+                    return dto;
+                })
+                .ToList();
+
+            return grouped;
         }
+
+
         public async Task<int> GetOrCreateQuestionnaireAnswerAsync(int questionnaireId, int requestId, int userId)
         {
             // Chercher une réponse existante non soumise (IdStatus = 0)

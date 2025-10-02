@@ -61,9 +61,8 @@ namespace SRPFIQ_MVC.Services
                 DisplayText = displayName,
                 Active = true
             };
-
-            return await _apiClient.PostAsync<QuestionnaireDataSourceOptions, QuestionnaireDataSourceOptions>(
-                $"{_questionDataSourceApiUrl}{dataSourceId}/options", body);
+            var url = $"{_questionDataSourceApiUrl}{dataSourceId}/options";
+            return await _apiClient.PostAsync<QuestionnaireDataSourceOptions, QuestionnaireDataSourceOptions>(url, body);
         }
 
         public async Task<bool> DesactiverOptionAsync(int optionId)
