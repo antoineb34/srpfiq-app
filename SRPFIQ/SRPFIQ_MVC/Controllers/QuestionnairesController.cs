@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using SRPFIQ_MVC.Models.Questionnaire;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.DTOs.Questionnaire;
 using System.Security.Claims;
@@ -208,7 +207,7 @@ namespace SRPFIQ_MVC.Controllers
             else if (action == "Soumettre")
             {
                 await _questionnaireAnswerService.SubmitAsync(questionnaireAnswerId);
-                return RedirectToAction(nameof(Index));
+                return RedirectToAction(nameof(Index), "Request");
             }
 
             return RedirectToAction("Edit", new { id = questionnaireAnswerId, page = page });

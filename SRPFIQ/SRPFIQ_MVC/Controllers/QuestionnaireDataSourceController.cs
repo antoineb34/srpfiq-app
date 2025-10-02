@@ -131,13 +131,43 @@ namespace SRPFIQ_MVC.Controllers
             return View(vm);
         }
 
+        //[HttpPost]
+        //public async Task<IActionResult> AddOption(int id, string newOption)
+        //{
+        //    if (!string.IsNullOrWhiteSpace(newOption))
+        //    {
+        //        await _questionnaireDataSource.AddOptionAsync(id, newOption);
+        //    }
+        //    return RedirectToAction("Manage", new { id });
+        //}
         [HttpPost]
         public async Task<IActionResult> AddOption(int id, string newOption)
         {
-            if (!string.IsNullOrWhiteSpace(newOption))
+            if (string.IsNullOrWhiteSpace(newOption))
             {
-                await _questionnaireDataSource.AddOptionAsync(id, newOption);
+                TempData["Error"] = "L'option ne peut pas être vide.";
+                return RedirectToAction("Manage", new { id });
             }
+
+            try
+            {
+                // Appel au service MVC qui va appeler l'API
+                var result = await _questionnaireDataSource.AddOptionAsync(id, newOption);
+
+                if (result != null)
+                {
+                    TempData["Success"] = "Option ajoutée avec succès.";
+                }
+                else
+                {
+                    TempData["Error"] = "Erreur lors de l'ajout de l'option.";
+                }
+            }
+            catch (Exception ex)
+            {
+                TempData["Error"] = $"Erreur : {ex.Message}";
+            }
+
             return RedirectToAction("Manage", new { id });
         }
 
