@@ -147,5 +147,38 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
 
             return true;
         }
+        public async Task<bool> DesactiverQuestionAsync(int questionId)
+        {
+            if (questionId <= 0)
+                throw new ArgumentException("L'ID de la question doit être valide.", nameof(questionId));
+
+            var question = await _repositoryQuestion.GetByIdAsync(questionId);
+            if (question == null)
+                return false;
+
+            question.Active = false;
+
+            await _repositoryQuestion.UpdateAsync(question);
+            await _repositoryQuestion.SaveChangesAsync();
+
+            return true;
+        }
+        public async Task<bool> ActiverQuestionAsync(int questionId)
+        {
+            if (questionId <= 0)
+                throw new ArgumentException("L'ID de l'question doit être valide.", nameof(questionId));
+
+            var question = await _repositoryQuestion.GetByIdAsync(questionId);
+            if (question == null)
+                return false;
+
+            question.Active = true;
+
+            await _repositoryQuestion.UpdateAsync(question);
+            await _repositoryQuestion.SaveChangesAsync();
+
+            return true;
+        }
+
     }
 }

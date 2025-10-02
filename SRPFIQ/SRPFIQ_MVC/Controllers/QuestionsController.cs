@@ -26,6 +26,7 @@ namespace SRPFIQ_MVC.Controllers
                 IdQuestionnaire = questionnaireId
             };
             ViewData["IdQuestionnaire"] = questionnaireId;
+            ViewBag.TypeList = new SelectList(Enum.GetValues(typeof(MainDataType)));
             return View(dto);
         }
 
@@ -75,7 +76,6 @@ namespace SRPFIQ_MVC.Controllers
         {
             var success = await _questionService.MoveUpAsync(id);
             return RedirectToAction("Manage", new { id = questionnaireId });
-
         }
 
         [HttpPost]
@@ -85,16 +85,17 @@ namespace SRPFIQ_MVC.Controllers
             return RedirectToAction("Manage", new { id = questionnaireId });
 
         }
-        public async Task<IActionResult> Supprimer(int id)
+        public async Task<IActionResult> Supprimer(int id, int questionnaireId)
         {
             var result = await _questionService.DeleteAsync(id);
 
             if (!result)
                 return BadRequest("Impossible de supprimer : le questionnaire contient déjà des réponses.");
-
-            return RedirectToAction("Manage", "Questions");
+            
+            return RedirectToAction("Manage", new { id = questionnaireId });
         }
         // GET: Questions/ManageQuestion/5
+        [HttpGet]
         public async Task<IActionResult> ManageQuestion()
         {
             var model = new QuestionManageVM();
@@ -131,6 +132,45 @@ namespace SRPFIQ_MVC.Controllers
                     Selected = currentId.HasValue && ds.ID == currentId
                 })
                 .ToList();
+        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Desactiver(int id, int questionnaireId)
+        {
+            if (id <= 0)
+                return BadRequest("ID invalide.");
+
+            var success = await _questionService.DesactiverAsync(id);
+
+            if (!success)
+            {
+                TempData["Error"] = "Impossible de désactiver la question.";
+            }
+            else
+            {
+                TempData["Success"] = "Question désactivée avec succès.";
+            }
+            return RedirectToAction("Manage", new { id = questionnaireId });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Activer(int id, int questionnaireId)
+        {
+            if (id <= 0)
+                return BadRequest("ID invalide.");
+
+            var success = await _questionService.ActiverAsync(id);
+
+            if (!success)
+            {
+                TempData["Error"] = "Impossible d'activer la question.";
+            }
+            else
+            {
+                TempData["Success"] = "Question activée avec succès.";
+            }
+            return RedirectToAction("Manage", new { id = questionnaireId });
         }
 
     }

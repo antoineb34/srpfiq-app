@@ -18,6 +18,13 @@ namespace SRPFIQ_ApplicationCore.MappingProfiles
             CreateMap<QuestionnaireQuestions, QuestionsDTO>()
     .ForMember(dest => dest.Type, opt => opt.MapFrom(src => (MainDataType)src.IdMainDataType));
 
+            CreateMap<QuestionsDTO, QuestionnaireQuestions>()
+    .ForMember(dest => dest.IdMainDataType,
+               opt => opt.MapFrom(src => (int?)src.Type ?? 0));
+
+            CreateMap<QuestionnaireQuestions, QuestionsDTO>()
+                .ForMember(dest => dest.Type,
+                           opt => opt.MapFrom(src => (MainDataType)src.IdMainDataType));
         }
     }
 }
