@@ -14,6 +14,7 @@ namespace SRPFIQ_MVC.Interfaces
         Task<bool> DeleteAsync(int id);
         Task<bool> UpdateAsync(QuestionManageVM vm);
         Task<IEnumerable<QuestionnaireDataSourceDTO>> GetActiveDataSourcesAsync();
-
+        Task<bool> DesactiverAsync(int id);
+        Task<bool> ActiverAsync(int id);
     }
 }

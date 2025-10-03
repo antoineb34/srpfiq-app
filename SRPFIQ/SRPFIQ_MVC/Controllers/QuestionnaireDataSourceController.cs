@@ -131,15 +131,6 @@ namespace SRPFIQ_MVC.Controllers
             return View(vm);
         }
 
-        //[HttpPost]
-        //public async Task<IActionResult> AddOption(int id, string newOption)
-        //{
-        //    if (!string.IsNullOrWhiteSpace(newOption))
-        //    {
-        //        await _questionnaireDataSource.AddOptionAsync(id, newOption);
-        //    }
-        //    return RedirectToAction("Manage", new { id });
-        //}
         [HttpPost]
         public async Task<IActionResult> AddOption(int id, string newOption)
         {
