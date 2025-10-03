@@ -1,4 +1,5 @@
-﻿using SRPFIQ_ApplicationCore.DTO.Questionnaire;
+﻿using AutoMapper;
+using SRPFIQ_ApplicationCore.DTO.Questionnaire;
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_ApplicationCore.Interfaces;
 using SRPFIQ_ApplicationCore.Interfaces.Questionnaire;
@@ -14,11 +15,13 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
     {
         private readonly IRepositoryCRUD<QuestionnaireDataSourceOptions> _optionsRepository;
         private readonly IRepositoryCRUD<QuestionnaireDataSources> _repositoryDataSource;
+        private readonly IMapper _mapper;
 
-        public QuestionnaireDataSourceOptionService(IRepositoryCRUD<QuestionnaireDataSourceOptions> optionsRepository, IRepositoryCRUD<QuestionnaireDataSources> repositoryDataSource)
+        public QuestionnaireDataSourceOptionService(IRepositoryCRUD<QuestionnaireDataSourceOptions> optionsRepository, IRepositoryCRUD<QuestionnaireDataSources> repositoryDataSource, IMapper mapper)
         {
             _optionsRepository = optionsRepository;
             _repositoryDataSource = repositoryDataSource;
+            _mapper = mapper;
         }
 
         public async Task<bool> ActiverOptionAsync(int optionId)
@@ -38,7 +41,7 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
             return true;
         }
 
-        public async Task<QuestionnaireDataSourceOptions> AddOptionAsync(int dataSourceId, string displayName)
+        public async Task<QuestionnaireDataSourceOptionsDto> AddOptionAsync(int dataSourceId, string displayName)
         {
             if (dataSourceId <= 0)
                 throw new ArgumentException("L'ID de la source de données doit être valide.", nameof(dataSourceId));
@@ -52,14 +55,14 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
                 throw new InvalidOperationException($"Aucune source de données trouvée avec l'ID {dataSourceId}");
 
             // Création de l'option
-            var option = new QuestionnaireDataSourceOptions
+            var option = new QuestionnaireDataSourceOptionsDto
             {
                 IdQuestionnaireDataSource = dataSourceId,
                 DisplayText = displayName,
                 Active = true, // Par défaut active
             };
-
-            await _optionsRepository.AddAsync(option);
+            var entity = _mapper.Map<QuestionnaireDataSourceOptions>(option);
+            await _optionsRepository.AddAsync(entity);
             await _optionsRepository.SaveChangesAsync();
 
             return option;

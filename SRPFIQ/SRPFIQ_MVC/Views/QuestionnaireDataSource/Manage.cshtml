@@ -1,30 +1,28 @@
 ﻿@model SRPFIQ_MVC.DTOs.Questionnaire.QuestionnaireDataSourceDTO
-
 <div class="page-center">
     <div class="brand-card">
         <div class="brand-card__header">
             <h1 class="brand-title">Gestion source de données</h1>
         </div>
-
         <div>
-            <!-- Nom de la source -->
+            <!-- Nom de la source (lecture seule ou dans un formulaire séparé) -->
             <div class="mb-3">
                 <label for="Name" class="form-label">Nom</label>
-                <input type="text" class="form-control" id="Name" name="Name" value="@Model.Name" placeholder="Nom de la source" />
+                <input type="text" class="form-control" value="@Model.Name" readonly />
             </div>
 
             <!-- Ajouter une nouvelle option -->
-            <form asp-action="AddOption" method="post" class="d-flex mb-3 gap-2">
+            <form asp-action="AddOption" asp-controller="QuestionnaireDataSource" method="post" class="d-flex mb-3 gap-2">
                 <input type="hidden" name="id" value="@Model.ID" />
-                <input type="text" class="form-control" name="newOption" placeholder="Nouvelle option" />
+                <input type="text" class="form-control" name="newOption" placeholder="Nouvelle option" required />
                 <button type="submit" class="btn btn-success shadow-sm">
-                    <span class="fa fa-plus"></span>
+                    <i class="fa fa-plus"></i>
                 </button>
             </form>
 
             <!-- Tableau des options -->
             <div class="table-responsive mb-3">
-                <table>
+                <table class="table">
                     <thead class="table-light">
                         <tr>
                             <th>Affichage</th>
@@ -33,36 +31,47 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (var option in Model.Options)
+                        @if (Model.Options != null && Model.Options.Any())
                         {
-                            <tr>
-                                <td>@option.DisplayText</td>
-                                <td>
-                                    @if (option.Active)
-                                    {
-                                        <span class="badge bg-success">Oui</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge bg-secondary">Non</span>
-                                    }
-                                </td>
-                                <td>
-                                    <div>
+                            @foreach (var option in Model.Options)
+                            {
+                                <tr>
+                                    <td>@option.DisplayText</td>
+                                    <td>
                                         @if (option.Active)
                                         {
-                                            <form asp-controller="QuestionnaireDataSource" asp-action="DesactiverOption" asp-route-id="@option.ID" asp-route-idDataSource="@option.IdQuestionnaireDataSource" method="post" class="d-inline">
-                                                <button type="submit" class="btn btn-secondary-alternative btn-sm">Désactiver</button>
-                                            </form> 
+                                            <span class="badge bg-success">Oui</span>
                                         }
                                         else
                                         {
-                                            <form asp-controller="QuestionnaireDataSource" asp-action="ActiverOption" asp-route-id="@option.ID" asp-route-idDataSource="@option.IdQuestionnaireDataSource" method="post" class="d-inline">
-                                                <button type="submit" class="btn btn-primary-light btn-sm">Activer</button>
+                                            <span class="badge bg-secondary">Non</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (option.Active)
+                                        {
+                                            <form asp-action="DesactiverOption" asp-controller="QuestionnaireDataSource" method="post" class="d-inline">
+                                                <input type="hidden" name="id" value="@option.ID" />
+                                                <input type="hidden" name="idDataSource" value="@Model.ID" />
+                                                <button type="submit" class="btn btn-warning btn-sm">Désactiver</button>
                                             </form>
                                         }
-                                    </div>
-                                </td>
+                                        else
+                                        {
+                                            <form asp-action="ActiverOption" asp-controller="QuestionnaireDataSource" method="post" class="d-inline">
+                                                <input type="hidden" name="id" value="@option.ID" />
+                                                <input type="hidden" name="idDataSource" value="@Model.ID" />
+                                                <button type="submit" class="btn btn-primary btn-sm">Activer</button>
+                                            </form>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="3" class="text-center text-muted">Aucune option disponible</td>
                             </tr>
                         }
                     </tbody>
@@ -71,7 +80,7 @@
 
             <!-- Bouton Sauvegarder -->
             <div class="d-flex justify-content-center">
-                <button type="submit" class="btn btn-primary shadow-sm">Sauvegarder</button>
+                <a asp-action="Index" class="btn btn-success shadow-sm">Sauvegarder</a>
             </div>
         </div>
     </div>

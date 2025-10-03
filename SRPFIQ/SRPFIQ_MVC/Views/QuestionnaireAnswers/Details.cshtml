@@ -76,6 +76,7 @@
                                         var answer = Model.Answers?.FirstOrDefault(a => a.QuestionId == question.ID);
                                         var answerValue = answer?.Value;
                                         var answersValues = answer?.Values ?? new List<string>();
+                                        var answersCompositeValues = answer?.CompositeValues;
                                     }
                                     <td>
                                         @switch (question.IdMainDataType)
@@ -93,11 +94,14 @@
                                                 </tr>
                                             </thead>
                                             <tbody>
+                                                @foreach (var item in answersValues)
+                                                {
                                                 <tr>
                                                     <td>
-                                                        @(string.IsNullOrWhiteSpace(answerValue) ? "Aucune sélection" : answerValue)
+                                                        @(string.IsNullOrWhiteSpace(item) ? "Aucune sélection" : item)
                                                     </td>
                                                 </tr>
+                                                }
                                             </tbody>
                                         </table>
                                         break;
@@ -111,7 +115,7 @@
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                @if (answersValues.Any())
+                                                @if (answersCompositeValues.Any())
                                                 {
                                                     // Regrouper les réponses par besoin (chaque trio: Besoin, Nommé?, Comblé?)
                                                     var groupedAnswers = new List<(string besoin, bool nomme, bool comble)>();
@@ -119,13 +123,13 @@
                                                     bool hasNomme = false;
                                                     bool hasComble = false;
 
-                                                    foreach (var val in answersValues)
+                                                    foreach (var val in answersCompositeValues)
                                                     {
-                                                        if (val == "Nommé")
+                                                        if (val.Nomme == true)
                                                         {
                                                             hasNomme = true;
                                                         }
-                                                        else if (val == "Comblé")
+                                                        else if (val.Comble == true)
                                                         {
                                                             hasComble = true;
                                                         }
@@ -136,7 +140,7 @@
                                                             {
                                                                 groupedAnswers.Add((currentBesoin, hasNomme, hasComble));
                                                             }
-                                                            currentBesoin = val;
+                                                            currentBesoin = val.Value;
                                                             hasNomme = false;
                                                             hasComble = false;
                                                         }
@@ -200,11 +204,16 @@
                                                         </tr>
                                                     </thead>
                                                     <tbody>
+                                                @foreach (var item in answersValues)
+                                                {
+
                                                         <tr>
                                                             <td>
-                                                                @(string.IsNullOrWhiteSpace(answerValue) ? "Aucune sélection" : answerValue)
+                                                                @(string.IsNullOrWhiteSpace(item) ? "Aucune sélection" : item)
                                                             </td>
                                                         </tr>
+                                                }
+
                                                     </tbody>
                                                 </table>
                                                 break;
