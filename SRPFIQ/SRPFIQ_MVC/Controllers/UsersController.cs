@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using SRPFIQ_MVC.Interfaces;
@@ -5,6 +6,7 @@ using SRPFIQ_MVC.Models.Users;
 
 namespace SRPFIQ_MVC.Controllers
 {
+    [Authorize(Policy = "SuperMamanRelais")]
     public class UsersController(IUserService userService) : Controller
     {
         private readonly IUserService _userService = userService;

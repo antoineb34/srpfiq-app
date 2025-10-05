@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json.Linq;
@@ -13,12 +14,14 @@ namespace SRPFIQ_MVC.Controllers
         private readonly IAuthService _authService = authService;
 
         [HttpGet]
+        [AllowAnonymous]
         public IActionResult Login()
         {
             return View();
         }
 
         [HttpPost]
+        [AllowAnonymous]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Login(UserLoginViewModel model)
         {
@@ -62,6 +65,7 @@ namespace SRPFIQ_MVC.Controllers
             return RedirectToAction("Index", "Request");
         }
 
+        [Authorize]
         [HttpGet]
         public IActionResult Logout()
         {
