@@ -8,6 +8,9 @@
 
     var medicalTransferReasons = ViewBag.MedicalTransferReason as List<MedicalTransferReasonsViewModel>;
     var medicalTranferReason = medicalTransferReasons?.FirstOrDefault(p => p.ID == Model.IdMedicalTransferReason);
+
+    var preNatalMaternalExperiencesThemes = ViewBag.PreNatalMaternalExperiencesThemes as List<MaternalExperiencesThemesViewModel>;
+    var postNatalMaternalExperiencesThemes = ViewBag.PostNatalMaternalExperiencesThemes as List<MaternalExperiencesThemesViewModel>;
 }
 
     <div class="btnReturnParent">
@@ -212,23 +215,24 @@
             <hr class="my-5" />
 
             <div class="row mb-5">
-                <div id="themesData" data-themes='@Html.Raw(Json.Serialize(Model.MaternalExperiencesThemes))'></div>
                 <div class="form-group col-md-6 row">
                     <div class="col-md-5">
                         <label class="col-form-label">Thèmes abordés en prénatal</label>
                     </div>
                     <div class="col-md-5">
-                        <select class="form-select mb-5" id="selectPreNatal">
-                            <option disabled selected>-- Choisissez un thème --</option>
-                            @foreach (var maternalExperiencesTheme in ViewBag.PreNatalMaternalExperiencesThemes)
+                        <div id="donneesPreNatal" class="bg-white p-3 border border-dark">
+                        @if (preNatalMaternalExperiencesThemes !=null && preNatalMaternalExperiencesThemes.Any())
                             {
-                                <option value="@maternalExperiencesTheme.ID">@maternalExperiencesTheme.Name</option>
+                                @foreach (var preNatalMaternalExperiencesTheme in preNatalMaternalExperiencesThemes)
+                                {
+                                    <div class="mb-2">@preNatalMaternalExperiencesTheme.Name</div>
+                                }
                             }
-                        </select>
-                        <ul id="donneesPreNatal" class="bg-white p-3 border border-dark"></ul>
-                    </div>
-                    <div class="col-2">
-                        <button type="button" class="btn btn-secondary-light shadow rounded-pill" id="boutonAjoutPreNatal"><span class="bi bi-plus"></span></button>
+                            else
+                            {
+                                <span>Aucun</span>
+                            }
+                        </div>
                     </div>
                 </div>
                 <div class="form-group col-md-6 row">
@@ -236,17 +240,19 @@
                         <label class="col-form-label">Thèmes abordés en postnatal</label>
                     </div>
                     <div class="col-md-5">
-                        <select class="form-select mb-5" id="selectPostNatal">
-                            <option disabled selected>-- Choisissez un thème --</option>
-                            @foreach (var maternalExperiencesTheme in ViewBag.PostNatalMaternalExperiencesThemes)
+                        <div id="donneesPostNatal" class="bg-white p-3 border border-dark">
+                            @if (postNatalMaternalExperiencesThemes !=null && postNatalMaternalExperiencesThemes.Any())
                             {
-                                <option value="@maternalExperiencesTheme.ID">@maternalExperiencesTheme.Name</option>
+                                @foreach (var postNatalMaternalExperiencesTheme in postNatalMaternalExperiencesThemes)
+                                {
+                                    <div class="mb-2">@postNatalMaternalExperiencesTheme.Name</div>
+                                }
                             }
-                        </select>
-                        <ul id="donneesPostNatal" class="bg-white p-3 border border-dark"></ul>
-                    </div>
-                    <div class="col-2">
-                        <button type="button" class="btn btn-secondary-light shadow rounded-pill" id="boutonAjoutPostNatal"><span class="bi bi-plus"></span></button>
+                            else
+                            {
+                                <span>Aucun</span>
+                            }
+                        </div>
                     </div>
                 </div>
             </div>
@@ -265,181 +271,3 @@
                 </div>
             </div>
         </form>
-
-    <h4>MaternalExperiencesViewModel</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ID)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ID)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.IdRequest)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.IdRequest)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.BirthDate)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.BirthDate)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.SizeAtBirthDays)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.SizeAtBirthDays)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.SizeAtBirthWeeks)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.SizeAtBirthWeeks)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.BabyName)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.BabyName)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.BabyGender)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.BabyGender)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.IdBirthPlace)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.IdBirthPlace)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.BirthPlaceOther)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.BirthPlaceOther)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.IsNaturalDelivery)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.IsNaturalDelivery)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.HadInductionLabor)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.HadInductionLabor)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.HadNaturalReliefs)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.HadNaturalReliefs)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.HadPsychologicalSupport)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.HadPsychologicalSupport)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.HadMembranesRupture)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.HadMembranesRupture)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.HadEpidural)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.HadEpidural)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.HadOtherAnesthetic)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.HadOtherAnesthetic)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.HadEpisiotomy)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.HadEpisiotomy)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.HadSuctionCupsForceps)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.HadSuctionCupsForceps)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.HadPlannedCesarean)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.HadPlannedCesarean)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.HadUnplannedCesarean)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.HadUnplannedCesarean)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.HadDeceased)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.HadDeceased)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.HasBeenTransfered)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.HasBeenTransfered)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.IdMedicalTransferReason)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.IdMedicalTransferReason)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.IsBreastFeedingAtBirth)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.IsBreastFeedingAtBirth)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.IsBreastFeedingSixWeeks)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.IsBreastFeedingSixWeeks)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.BreastFeedingNotes)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.BreastFeedingNotes)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.CreatedDate)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.CreatedDate)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.LastModifiedDate)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.LastModifiedDate)
-        </dd>
-    </dl>
-</div>
-<div>
-    @Html.ActionLink("Edit", "Edit", new { /* id = Model.PrimaryKey */ }) |
-    <a asp-action="Index">Back to List</a>
-</div>

@@ -344,9 +344,21 @@
                     </form>
                 }
                 else if (questionnaireAnswer?.IdStatus == 1)
-                {             
-                     <span class="bi bi-check-square-fill me-1" style="padding: 10px 5px 5px 5px; color:#3a7d00;"></span>           
+                {
+                    <form id="myFormQuestionnaireAnswer" class="d-inline-block" asp-action="Details" asp-controller="QuestionnaireAnswers" asp-route-id="@questionnaireAnswer.ID" method="get">
+                        <button type="submit" class="btn btn-outline-primary">
+                            <span class="bi bi-arrow-repeat"> </span>
+                        </button>
+                    </form>
                 }
+            }
+            else
+            {
+                <form id="myFormQuestionnaireAnswer" class="d-inline-block" asp-action="Details" asp-controller="QuestionnaireAnswers" asp-route-id="@questionnaireAnswer.ID" method="get">
+                    <button type="submit" class="btn btn-outline-primary">
+                        <span class="bi bi-arrow-repeat"> </span>
+                    </button>
+                </form>
             }
         </div>
             <span>

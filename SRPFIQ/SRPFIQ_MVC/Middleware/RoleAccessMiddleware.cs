@@ -79,7 +79,7 @@
             // Règles d'accès pour les autres rôles
             var accessRules = new Dictionary<string, string[]>
             {
-                { "1", commonPathsRole1And2 },
+                { "1", commonPathsRole1And2.Concat(new[] {"/questionnaireanswers/details"}).ToArray() },
                 { "2", commonPathsRole1And2.Concat(new[] {"/medicalnotes/create","/medicalnotes/edit"}).ToArray() },
             };
 

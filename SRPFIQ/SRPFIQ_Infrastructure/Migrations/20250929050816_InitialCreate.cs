@@ -552,9 +552,10 @@ namespace SRPFIQ_Infrastructure.Migrations
                 name: "MaternalExperiences_MaternalExperiencesThemes",
                 columns: table => new
                 {
-                    IdMaternalExperiences = table.Column<int>(type: "int", nullable: false),
-                    IdMaternalExperiencesThemes = table.Column<int>(type: "int", nullable: false),
                     ID = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    IdMaternalExperiences = table.Column<int>(type: "int", nullable: false),
+                    IdMaternalExperiencesThemes = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
