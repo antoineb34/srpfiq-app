@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace SRPFIQ_Api.Controllers
 {
-    [Authorize(Roles = "5")]
     [ApiController]
     [Route("api/[controller]")]
     public class UsersController(IUserService userService) : ControllerBase
@@ -13,6 +12,7 @@ namespace SRPFIQ_Api.Controllers
         private readonly IUserService _userService = userService;
 
         // GET: api/Users
+        [Authorize(Roles = "5")]
         [HttpGet]
         public async Task<IActionResult> GetAll([FromQuery] bool? active, CancellationToken ct)
         {
@@ -21,6 +21,7 @@ namespace SRPFIQ_Api.Controllers
         }
 
         [HttpGet("{id:int}")]
+        [Authorize]
         public async Task<ActionResult<UserDTO>> GetById(int id)
         {
             var user = await _userService.GetByIdAsync(id);
@@ -28,6 +29,7 @@ namespace SRPFIQ_Api.Controllers
             return Ok(user);
         }
 
+        [Authorize(Roles = "5")]
         // GET: api/Users
         [HttpGet("Assigned/{requestStatus}")]
         public async Task<ActionResult<IEnumerable<UserDTO>>> GetActualAssignedUsersAsync(string requestStatus)
@@ -43,6 +45,7 @@ namespace SRPFIQ_Api.Controllers
             return Ok(roles);
         }
 
+        [Authorize(Roles = "5")]
         // POST: api/Users
         [HttpPost]
         public async Task<ActionResult<UserDTO>> Create([FromBody] UserCreateDTO userDto, CancellationToken ct)
@@ -52,6 +55,7 @@ namespace SRPFIQ_Api.Controllers
             return CreatedAtAction(nameof(GetAll), new { id = createdUser.Id }, createdUser);
         }
 
+        [Authorize(Roles = "5")]
         [HttpPut("{id:int}")]
         public async Task<ActionResult<UserDTO>> Update(int id, [FromBody] UserUpdateDTO dto)
         {
@@ -65,6 +69,7 @@ namespace SRPFIQ_Api.Controllers
             catch (ArgumentException ex) { return BadRequest(ex.Message); }
         }
 
+        [Authorize(Roles = "5")]
         [HttpPatch("{id:int}/activate")]
         public async Task<IActionResult> Activate(int id)
         {
@@ -72,6 +77,7 @@ namespace SRPFIQ_Api.Controllers
             return ok ? NoContent() : NotFound();
         }
 
+        [Authorize(Roles = "5")]
         [HttpPatch("{id:int}/deactivate")]
         public async Task<IActionResult> Deactivate(int id)
         {

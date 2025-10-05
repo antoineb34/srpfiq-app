@@ -6,11 +6,11 @@ using SRPFIQ_MVC.Models.Users;
 
 namespace SRPFIQ_MVC.Controllers
 {
-    [Authorize(Policy = "SuperMamanRelais")]
     public class UsersController(IUserService userService) : Controller
     {
         private readonly IUserService _userService = userService;
 
+        [Authorize(Policy = "SuperMamanRelais")]
         public async Task<IActionResult> Index([FromQuery] bool? active)
         {
             var users = await _userService.GetAllAsync(active);
@@ -18,6 +18,7 @@ namespace SRPFIQ_MVC.Controllers
         }
 
 
+        [Authorize(Policy = "SuperMamanRelais")]
         [HttpGet]
         public async Task<IActionResult> Create(CancellationToken ct)
         {
@@ -29,6 +30,7 @@ namespace SRPFIQ_MVC.Controllers
             return View(vm);
         }
 
+        [Authorize(Policy = "SuperMamanRelais")]
         [HttpGet]
         public async Task<IActionResult> Edit(int id, CancellationToken ct)
         {
@@ -57,6 +59,7 @@ namespace SRPFIQ_MVC.Controllers
             return View(vm);
         }
 
+        [Authorize(Policy = "SuperMamanRelais")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, UserEditViewModel vm, CancellationToken ct)
@@ -98,6 +101,7 @@ namespace SRPFIQ_MVC.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [Authorize(Policy = "SuperMamanRelais")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(UserCreateViewModel model, CancellationToken ct)
@@ -135,6 +139,7 @@ namespace SRPFIQ_MVC.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [Authorize(Policy = "SuperMamanRelais")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Activate(int id, string? status, string? userName)
@@ -166,6 +171,7 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         [HttpGet]
+        [AllowAnonymous]
         public async Task<IActionResult> ChangePassword(int id)
         {
             var user = await _userService.GetById(id);
@@ -177,6 +183,7 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         [HttpPost]
+        [AllowAnonymous]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ChangePassword(int id, UserChangePasswordViewModel vm)
         {
