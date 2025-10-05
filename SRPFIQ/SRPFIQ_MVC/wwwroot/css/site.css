@@ -675,6 +675,15 @@ a {
   justify-content: flex-end;
 }
 
+.actions-col { width: 240px; white-space: nowrap; }
+.actions-col .d-flex {
+  display: grid !important;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: .5rem;
+}
+.action-btn { width: 100%; }   
+
 /* Subtle polish for validation alert */
 .alert.alert-warning {
   border-radius: 12px;
