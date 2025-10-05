@@ -9,9 +9,13 @@ namespace SRPFIQ_MVC.Services
     {
         private readonly IApiClientService _apiClient = apiClient;
 
-        public async Task<IEnumerable<UserViewModel>> GetAllAsync()
+        public async Task<IEnumerable<UserViewModel>> GetAllAsync(bool? active = null)
         {
-            var apiUsers = await _apiClient.GetAsync<IEnumerable<UserDTO>>("api/Users") ?? [];
+            var endpoint = active.HasValue
+                ? $"api/Users?active={(active.Value ? "true" : "false")}"
+                : "api/Users";
+
+            var apiUsers = await _apiClient.GetAsync<IEnumerable<UserDTO>>(endpoint) ?? [];
 
             return apiUsers.Select(u => new UserViewModel
             {
@@ -22,14 +26,12 @@ namespace SRPFIQ_MVC.Services
                 Active = u.Active,
                 MustChangePassword = u.MustChangePassword,
                 LastLoginDate = u.LastLoginDate,
-
-                Roles = [..(u.UserRoles ?? Enumerable.Empty<UserRolesDTO>())
-                    .Where(r => r.Active)
-                    .Select(r => r.Name)
-                    .Where(n => !string.IsNullOrWhiteSpace(n))
-                    .Distinct(StringComparer.OrdinalIgnoreCase)
-                    .OrderBy(n => n)
-                ]
+                Roles = [.. (u.UserRoles ?? Enumerable.Empty<UserRolesDTO>())
+                        .Where(r => r.Active)
+                        .Select(r => r.Name)
+                        .Where(n => !string.IsNullOrWhiteSpace(n))
+                        .Distinct(StringComparer.OrdinalIgnoreCase)
+                        .OrderBy(n => n)]
             });
         }
 

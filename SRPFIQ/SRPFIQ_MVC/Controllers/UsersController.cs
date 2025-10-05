@@ -11,11 +11,12 @@ namespace SRPFIQ_MVC.Controllers
     {
         private readonly IUserService _userService = userService;
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index([FromQuery] bool? active)
         {
-            var users = await _userService.GetAllAsync();
+            var users = await _userService.GetAllAsync(active);
             return View(users);
         }
+
 
         [HttpGet]
         public async Task<IActionResult> Create(CancellationToken ct)

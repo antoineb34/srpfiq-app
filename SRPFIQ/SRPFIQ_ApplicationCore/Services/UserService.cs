@@ -43,11 +43,6 @@ namespace SRPFIQ_ApplicationCore.Services
             return _mapper.Map<IEnumerable<UserRolesDTO>>(roles);
         }
 
-        public Task<bool> DeleteAsync(int id)
-        {
-            throw new NotImplementedException();
-        }
-
         public async Task<IEnumerable<UserDTO>> GetAllAsync(CancellationToken ct)
         {
             var users = await _repositoryUser.GetAllAsync(
@@ -130,16 +125,30 @@ namespace SRPFIQ_ApplicationCore.Services
             return _mapper.Map<List<UserDTO>>(query);
         }
 
-        public Task<IEnumerable<UserDTO>> GetAllAsync()
-        {
-            throw new NotImplementedException();
-        }
-
         public async Task<UserDTO?> GetByIdAsync(int id)
         {
             var user = await _repositoryUser.GetByIdAsync(id, u => u.UserRoles);
 
             return _mapper.Map<UserDTO>(user);
+        }
+
+        public async Task<IEnumerable<UserDTO>> GetAllAsync(bool? active, CancellationToken ct)
+        {
+            var entities = await _repositoryUser.GetAllAsync(q =>
+            {
+                IQueryable<User> query = q;
+
+                if (active.HasValue)
+                    query = query.Where(u => u.Active == active.Value);
+
+                query = query.Include(u => u.UserRoles);
+
+                return query
+                    .OrderBy(u => u.LastName)
+                    .ThenBy(u => u.FirstName);
+            }, asNoTracking: true);
+
+            return _mapper.Map<IEnumerable<UserDTO>>(entities);
         }
     }
 }
