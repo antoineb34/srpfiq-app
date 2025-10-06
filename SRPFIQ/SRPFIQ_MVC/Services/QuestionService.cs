@@ -66,5 +66,21 @@ namespace SRPFIQ_MVC.Services
         {
             return await _apiClient.GetAsync<IEnumerable<QuestionnaireDataSourceDTO>>($"{_questionApiUrl}/GetActiveDataSources");
         }
+
+        public async Task<bool> DesactiverAsync(int id)
+        {
+            var response = await _apiClient.PutAsync<object, bool>(
+                $"{_questionApiUrl}{id}/desactiver", null);
+
+            return response;
+        }
+
+        public async Task<bool> ActiverAsync(int id)
+        {
+            var response = await _apiClient.PutAsync<object, bool>(
+                $"{_questionApiUrl}{id}/activer", null);
+
+            return response;
+        }
     }
 }

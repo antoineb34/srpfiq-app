@@ -76,6 +76,7 @@
                     <div class="col">
                         <select asp-for="BabyGender" class="form-select">
                             <option disabled selected>-- Choisissez le sexe--</option>
+                            <option value=""></option>
                             <option value="F">Fille</option>
                             <option value="G">Garçon</option>
                         </select>
@@ -93,6 +94,7 @@
                     <div class="col">
                         <select asp-for="IdBirthPlace" class="form-select" id="lieuAccouchement">
                             <option disabled selected>-- Choisissez un lieu --</option>
+                            <option value=""></option>
                             @foreach (var place in ViewBag.BirthPlaces)
                             {
                                 <option value="@place.ID">@place.Name</option>
@@ -222,7 +224,8 @@
                     </div>
                     <div class="col">
                         <select asp-for="IdMedicalTransferReason" class="form-select">
-                            <option disabled>-- Choisissez une catégorie --</option>
+                            <option disabled selected>-- Choisissez une catégorie --</option>
+                            <option value=""></option>
                             @foreach (var raisons in ViewBag.MedicalTransferReasons)
                             {
                                 <option value="@raisons.ID">@raisons.Name</option>
@@ -249,11 +252,12 @@
                             <option value="@maternalExperiencesTheme.ID">@maternalExperiencesTheme.Name</option>
                         }
                     </select>
-                    <ul id="donneesPreNatal" class="bg-white p-3 border border-dark"></ul>
+                    <div id="donneesPreNatal" class="p-3 border border-dark"></div>
                 </div>
                 <div class="col-2">
-                    <button type="button" class="btn btn-secondary-light shadow rounded-pill"
-                        id="boutonAjoutPreNatal"><span class="bi bi-plus"></span></button>
+                    <button type="button" class="btn btn-secondary-light shadow rounded-pill mb-5"
+                        id="boutonAjoutPreNatal"><span class="bi bi-plus"></span>
+                    </button>
                 </div>
             </div>
             <div class="form-group col-md-6 row">
@@ -268,7 +272,8 @@
                             <option value="@maternalExperiencesTheme.ID">@maternalExperiencesTheme.Name</option>
                         }
                     </select>
-                    <ul id="donneesPostNatal" class="bg-white p-3 border border-dark"></ul>
+                    <div id="donneesPostNatal" class="bg-white p-3 border border-dark"></div>
+                    <div class="col-2"></div>
                 </div>
                 <div class="col-2">
                     <button type="button" class="btn btn-secondary-light shadow rounded-pill"

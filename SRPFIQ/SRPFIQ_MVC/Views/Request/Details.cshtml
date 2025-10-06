@@ -240,7 +240,6 @@
 
     @if (roles.Intersect(new[] { "1", "2", "5" }).Any())
     {
-        <div class="row p-4 rounded shadow-sm bg-white">
             <h2 id="meetings">Suivis</h2>
             @if (Model.ClosedDate == null || roles.Contains("5"))
             {
@@ -301,7 +300,7 @@
                     }
                 </tbody>
             </table>
-        </div>
+
         <hr class="my-5">
     }
     @if (roles.Intersect(new[] { "1", "5" }).Any())

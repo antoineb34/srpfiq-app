@@ -72,6 +72,23 @@ namespace SRPFIQ_Api.Controllers
             var sources = await _service.GetActiveDataSourcesAsync();
             return Ok(sources);
         }
+        [HttpPut("{id}/desactiver")]
+        public async Task<IActionResult> Desactiver(int id)
+        {
+            var result = await _service.DesactiverQuestionAsync(id);
+            if (!result)
+                return NotFound("Source de données introuvable");
 
+            return Ok();
+        }
+        [HttpPut("{id}/activer")]
+        public async Task<IActionResult> Activer(int id)
+        {
+            var result = await _service.ActiverQuestionAsync(id);
+            if (!result)
+                return NotFound("Source de données introuvable");
+
+            return Ok();
+        }
     }
 }

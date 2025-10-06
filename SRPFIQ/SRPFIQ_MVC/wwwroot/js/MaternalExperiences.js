@@ -110,14 +110,13 @@ function gererThemesAbordes(e) {
 
 }
 
-function ajouterTheme(themeID, themeName, isPrenatal, select, container) {
-    console.log("ajoutertheme");
-
+function ajouterTheme(themeID, themeName, isPrenatal, select, container)
+{
     const div = document.createElement("div");
-    div.classList.add("row");
+    div.classList.add("row", "align-items-center", "mb-2");
 
     const label = document.createElement("label");
-    label.classList.add("col-10", "mb-2", "col-form-label");
+    label.classList.add("col-10", "col-form-label");
     label.textContent = themeName;
 
     const input = document.createElement("input");
@@ -135,15 +134,14 @@ function ajouterTheme(themeID, themeName, isPrenatal, select, container) {
     select.remove(select.selectedIndex);
 }
 
-function creerBoutonSuppression(themeID, themeName, select, container, div) {
-    console.log("creerBoutonSuppression");
-
+function creerBoutonSuppression(themeID, themeName, select, container, div)
+{
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.classList.add("btn", "btn-outline-danger", "col-2", "mb-2");
+    btn.classList.add("btn", "btn-danger", "col-2");
 
     const icon = document.createElement("span");
-    icon.classList.add("bi", "bi-trash");
+    icon.classList.add("bi", "bi-x");
     btn.appendChild(icon);
 
     btn.addEventListener("click", () => {
@@ -160,8 +158,8 @@ function creerBoutonSuppression(themeID, themeName, select, container, div) {
     return btn;
 }
 
-function trierOptions(select) {
-    console.log("trierOptions");
+function trierOptions(select)
+{
     const options = Array.from(select.options);
     options.sort((a, b) => a.text.localeCompare(b.text, 'fr', { sensitivity: 'base' }));
     select.innerHTML = "";

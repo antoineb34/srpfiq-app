@@ -74,6 +74,7 @@
                         </div>
                         <div class="col">
                             <select asp-for="BabyGender" class="form-select" disabled>
+                                <option value=""></option>
                                 <option value="F" >Fille</option>
                                 <option value="G">Garçon</option>
                             </select>
@@ -88,26 +89,24 @@
                             <label asp-for="IdBirthPlace" class="col-form-label"></label>
                         </div>
                         <div class="col">
-                            <select asp-for="IdBirthPlace" class="form-select" id="lieuAccouchement" disabled>
-                                <option disabled>-- Choisissez une catégorie --</option>
-                                @foreach (var place in ViewBag.BirthPlaces)
-                                {
-                                    <option value="@place.ID">@place.Name</option>
-                                }
-                            </select>
+                            @if(Model.IdBirthPlace != 7)
+                            {
+                                <select asp-for="IdBirthPlace" class="form-select" id="lieuAccouchement" disabled>
+                                    <option value=""></option>
+                                    @foreach (var place in ViewBag.BirthPlaces)
+                                    {
+                                        <option value="@place.ID">@place.Name</option>
+                                    }
+                                </select>
+                            }
+                            else
+                            {
+                                <input asp-for="BirthPlaceOther" class="form-control" disabled />
+                            }
                         </div>
                     </div>
                 </div>
-                <div class="form-group col-md-6 col-xl-4" id="precisionLieuAccouchement">
-                    <div class="row align-items-center">
-                        <div class="col-md-4">
-                            <label asp-for="BirthPlaceOther" class="col-form-label"></label>
-                        </div>
-                        <div class="col">
-                            <input asp-for="BirthPlaceOther" class="form-control" disabled/>
-                        </div>
-                    </div>
-                </div>
+                
             </div>
             <hr class="my-5" />
             <div class="row mb-2">
@@ -171,44 +170,57 @@
                         <input class="form-check-input" asp-for="HadDeceased" disabled /> @Html.DisplayNameFor(model => model.HadDeceased)
                     </label>
                 </div>
-                <div class="form-group form-check col-md-4 mb-3">
-                    <label class="form-check-label">
-                        <input class="form-check-input" id="allaitementNaissance" asp-for="IsBreastFeedingAtBirth" disabled /> @Html.DisplayNameFor(model => model.IsBreastFeedingAtBirth)
-                    </label>
-                </div>
-                <div class="form-group form-check col-md-4 mb-3">
-                    <label class="form-check-label">
-                        <input class="form-check-input" id="allaitementSixSemaines" asp-for="IsBreastFeedingSixWeeks" disabled /> @Html.DisplayNameFor(model => model.IsBreastFeedingSixWeeks)
-                    </label>
-                </div>
-                <div class="form-group col-md-4 row" id="noteAllaitement">
-                    <div class="col-md-4">
-                        <label asp-for="BreastFeedingNotes" class="col-form-label"></label>
+                
+                @if(Model.IsBreastFeedingAtBirth || Model.IsBreastFeedingSixWeeks)
+                {
+                    <div class="form-group form-check col-md-4 mb-3">
+                        <label class="form-check-label">
+                            <input class="form-check-input" id="allaitementNaissance" asp-for="IsBreastFeedingAtBirth" disabled /> @Html.DisplayNameFor(model => model.IsBreastFeedingAtBirth)
+                        </label>
                     </div>
-                    <div class="col">
-                        <input asp-for="BreastFeedingNotes" class="form-control" disabled />
+                    <div class="form-group form-check col-md-4 mb-3">
+                        <label class="form-check-label">
+                            <input class="form-check-input" id="allaitementSixSemaines" asp-for="IsBreastFeedingSixWeeks" disabled /> @Html.DisplayNameFor(model => model.IsBreastFeedingSixWeeks)
+                        </label>
                     </div>
-                </div>
+                }
+                else
+                {
+                    <div class="form-group form-check col-md-4 mb-3">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <label asp-for="BreastFeedingNotes" class="col-form-label">Allaitement</label>
+                            </div>
+                            <div class="col">
+                                <input asp-for="BreastFeedingNotes" class="form-control" disabled />
+                            </div>
+                        </div>
+                    </div>
+                }
                 <div class="row">
                     <div class="form-group form-check col-md-4 mb-3">
                         <label class="form-check-label">
                             <input class="form-check-input" id="transfert" asp-for="HasBeenTransfered" disabled /> @Html.DisplayNameFor(model => model.HasBeenTransfered)
                         </label>
                     </div>
-                    <div class="form-group col-md-4 row" id="raisonTranfert">
-                        <div class="col-md-4">
-                            <label class="col-form-label">Précisez</label>
+                    @if(Model.HasBeenTransfered)
+                    {
+                        <div class="form-group col-md-4 row" id="raisonTranfert">
+                            <div class="col-md-4">
+                                <label class="col-form-label">Précisez</label>
+                            </div>
+                            <div class="col">
+                                <select asp-for="IdMedicalTransferReason" class="form-select" disabled>
+                                    <option disabled>-- Choisissez une catégorie --</option>
+                                    <option value=""></option>
+                                    @foreach (var raisons in ViewBag.MedicalTransferReasons)
+                                    {
+                                        <option value="@raisons.ID">@raisons.Name</option>
+                                    }
+                                </select>
+                            </div>
                         </div>
-                        <div class="col">
-                            <select asp-for="IdMedicalTransferReason" class="form-select" disabled>
-                                <option disabled>-- Choisissez une catégorie --</option>
-                                @foreach (var raisons in ViewBag.MedicalTransferReasons)
-                                {
-                                    <option value="@raisons.ID">@raisons.Name</option>
-                                }
-                            </select>
-                        </div>
-                    </div>
+                    }
                 </div>
             </div>
 
@@ -220,12 +232,12 @@
                         <label class="col-form-label">Thèmes abordés en prénatal</label>
                     </div>
                     <div class="col-md-5">
-                        <div id="donneesPreNatal" class="bg-white p-3 border border-dark">
-                        @if (preNatalMaternalExperiencesThemes !=null && preNatalMaternalExperiencesThemes.Any())
+                        <div id="donneesPreNatal" class="p-3 border border-dark">
+                            @if (preNatalMaternalExperiencesThemes !=null && preNatalMaternalExperiencesThemes.Any())
                             {
                                 @foreach (var preNatalMaternalExperiencesTheme in preNatalMaternalExperiencesThemes)
                                 {
-                                    <div class="mb-2">@preNatalMaternalExperiencesTheme.Name</div>
+                                    <div class="my-1">@preNatalMaternalExperiencesTheme.Name</div>
                                 }
                             }
                             else
@@ -240,12 +252,12 @@
                         <label class="col-form-label">Thèmes abordés en postnatal</label>
                     </div>
                     <div class="col-md-5">
-                        <div id="donneesPostNatal" class="bg-white p-3 border border-dark">
+                        <div id="donneesPostNatal" class="p-3 border border-dark">
                             @if (postNatalMaternalExperiencesThemes !=null && postNatalMaternalExperiencesThemes.Any())
                             {
                                 @foreach (var postNatalMaternalExperiencesTheme in postNatalMaternalExperiencesThemes)
                                 {
-                                    <div class="mb-2">@postNatalMaternalExperiencesTheme.Name</div>
+                                    <div class="my-1">@postNatalMaternalExperiencesTheme.Name</div>
                                 }
                             }
                             else
