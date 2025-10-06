@@ -203,7 +203,7 @@ header .submenu .dropdown-item:focus {
 /* =======================================
    Centered nav group + logout far-right
    ======================================= */
-header .navbar { position: relative; }  /* centering context */
+header .navbar { position: relative; z-index:1}  /* centering context */
 
 #navbarNav {
   display: flex;
