@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc.Authorization;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using SRPFIQ_MVC.Extensions;
@@ -19,14 +21,21 @@ string clientName = builder.Configuration["ApiSettings:ClientName"]
 var MyAllowSpecificOrigins = "_myAllowSpecificOrigins";
 
 // Add services to the container.
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+{
+    var policy = new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .Build();
+
+    options.Filters.Add(new AuthorizeFilter(policy));
+});
 
 // Ajouter le service de session
-builder.Services.AddDistributedMemoryCache(); // nécessaire pour stocker la session
+builder.Services.AddDistributedMemoryCache(); // nï¿½cessaire pour stocker la session
 builder.Services.AddSession(options =>
 {
-    options.IdleTimeout = TimeSpan.FromMinutes(30); // durée de vie de la session
-    options.Cookie.HttpOnly = true;                // sécurité
+    options.IdleTimeout = TimeSpan.FromMinutes(30); // durï¿½e de vie de la session
+    options.Cookie.HttpOnly = true;                // sï¿½curitï¿½
     options.Cookie.IsEssential = true;             // requis pour GDPR
 });
 builder.Services.AddExternalApiServices(apiBaseUrl, clientName);
@@ -45,6 +54,14 @@ builder.Services.AddCors(options =>
                       });
 });
 
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy("MamanRelais", p => p.RequireAuthenticatedUser().RequireRole("1"))
+    .AddPolicy("Doula", p => p.RequireAuthenticatedUser().RequireRole("2"))
+    .AddPolicy("Gardienne", p => p.RequireAuthenticatedUser().RequireRole("3"))
+    .AddPolicy("NavigatriceNumerique", p => p.RequireAuthenticatedUser().RequireRole("4"))
+    .AddPolicy("SuperMamanRelais", p => p.RequireAuthenticatedUser().RequireRole("5"));
+
+
 builder.Services.AddAuthentication("Bearer")
     .AddJwtBearer("Bearer", options =>
     {
@@ -52,12 +69,30 @@ builder.Services.AddAuthentication("Bearer")
         {
             OnMessageReceived = context =>
             {
-                var token = context.Request.Cookies["JWTToken"];
+                var token = context.Request.Cookies["srpfiq.at"];
                 if (!string.IsNullOrEmpty(token))
                 {
                     context.Token = token;
                 }
 
+                return Task.CompletedTask;
+            },
+
+            OnChallenge = ctx =>
+            {
+                if (!ctx.HttpContext.Request.Path.StartsWithSegments("/api"))
+                {
+                    ctx.HandleResponse();
+                    ctx.Response.Redirect("/Auth/Login");
+                }
+                return Task.CompletedTask;
+            },
+            OnForbidden = ctx =>
+            {
+                if (!ctx.HttpContext.Request.Path.StartsWithSegments("/api"))
+                {
+                    ctx.Response.Redirect("/Error/AccessDenied");
+                }
                 return Task.CompletedTask;
             }
         };
@@ -72,7 +107,7 @@ builder.Services.AddAuthentication("Bearer")
                 Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"] ?? throw new Exception("Missing JWT secret key in configuration: 'Jwt:Key' is required."))),
             ValidIssuer = builder.Configuration["Jwt:Issuer"],
             ValidAudience = builder.Configuration["Jwt:Audience"],
-           };
+        };
     });
 
 var app = builder.Build();
@@ -96,9 +131,23 @@ app.UseCors(MyAllowSpecificOrigins);
 
 
 app.UseAuthentication();
-app.UseMiddleware<RoleAccessMiddleware>();
+//app.UseMiddleware<RoleAccessMiddleware>();
 
 app.UseAuthorization();
+
+app.MapGet("/", (HttpContext ctx) =>
+{
+    var u = ctx.User;
+
+    if (u?.Identity?.IsAuthenticated == true)
+    {
+        if (u.IsInRole("5")) return Results.Redirect("/Request/Search");
+        return Results.Redirect("/Request/Index");
+    }
+
+    return Results.Redirect("/Auth/Login");
+}).AllowAnonymous();
+
 
 app.MapControllerRoute(
     name: "requestDetail",

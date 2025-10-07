@@ -5,6 +5,7 @@ namespace SRPFIQ_ApplicationCore.Interfaces
         public interface IUserService
         {
                 Task<IEnumerable<UserDTO>> GetAllAsync(CancellationToken ct);
+                Task<IEnumerable<UserDTO>> GetAllAsync(bool? active, CancellationToken ct);
                 Task<List<UserDTO>> GetAllAssignedAsync(string requestStatus);
                 Task<UserDTO?> GetByIdAsync(int id);
                 Task<UserDTO?> CreateAsync(UserCreateDTO dto, CancellationToken ct);
@@ -13,5 +14,6 @@ namespace SRPFIQ_ApplicationCore.Interfaces
                 Task<bool> ActivateAsync(int id);
                 Task<bool> HardDeleteAsync(int id);
                 Task<IEnumerable<UserRolesDTO>> GetUserRoles();
+                Task<bool> ChangePasswordAsync(string resetToken, string newPassword);
         }
 }

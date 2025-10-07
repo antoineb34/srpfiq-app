@@ -21,6 +21,7 @@ namespace SRPFIQ_ApplicationCore.MappingProfiles
             CreateMap<UserRole, UserRolesDTO>();
 
             CreateMap<UserUpdateDTO, User>()
+            .ForMember(d => d.Active, o => o.MapFrom(s => s.IsActive))
             .ForMember(dest => dest.PasswordHash, opt => opt.Ignore())
             .ForMember(dest => dest.UserRoles, opt => opt.Ignore())
             .ForMember(dest => dest.Request, opt => opt.Ignore());

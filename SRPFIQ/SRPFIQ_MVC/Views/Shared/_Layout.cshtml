@@ -84,8 +84,8 @@
                                         <ul class="submenu" role="menu" aria-label="Demandes">
                                             <li><a class="dropdown-item" asp-controller="Request" asp-action="Index"
                                                     role="menuitem">Mes demandes</a></li>
-                                                <li><a class="dropdown-item" asp-controller="Request" asp-action="Search"
-                                                        role="menuitem">Recherche</a></li>
+                                            <li><a class="dropdown-item" asp-controller="Request" asp-action="Search"
+                                                    role="menuitem">Recherche</a></li>
                                         </ul>
                                     </li>
 
@@ -105,10 +105,10 @@
                                         <ul class="submenu" role="menu" aria-label="Ressources">
                                             <li><a class="dropdown-item" asp-controller="Resources" asp-action="Index"
                                                     role="menuitem">Liste des ressources</a></li>
-                                                <li><a class="dropdown-item" asp-controller="ResourceCategories" asp-action="Index"
-                                                        role="menuitem">Categories</a></li>
-                                                <li><a class="dropdown-item" asp-controller="ResourceCities" asp-action="Index"
-                                                        role="menuitem">Quartiers</a></li>
+                                            <li><a class="dropdown-item" asp-controller="ResourceCategories" asp-action="Index"
+                                                    role="menuitem">Categories</a></li>
+                                            <li><a class="dropdown-item" asp-controller="ResourceCities" asp-action="Index"
+                                                    role="menuitem">Quartiers</a></li>
                                         </ul>
                                     </li>
 
@@ -182,12 +182,14 @@
 
                         <!-- LOGOUT FAR RIGHT -->
                         <div class="nav-right">
-                            <form asp-controller="Auth" asp-action="Logout" method="get" class="d-inline">
+                            <form asp-controller="Auth" asp-action="Logout" method="post" class="d-inline">
                                 <button type="submit" class="nav-link btn btn-link text-decoration-none">
                                     <i class="fa fa-sign-out-alt me-1"></i> Déconnexion
                                 </button>
+                                @Html.AntiForgeryToken()
                             </form>
                         </div>
+
                     </div>
                 }
             </div>
