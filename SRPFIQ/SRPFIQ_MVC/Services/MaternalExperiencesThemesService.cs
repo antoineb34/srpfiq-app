@@ -44,5 +44,10 @@ namespace SRPFIQ_MVC.Services
         {
             await _apiClient.DeleteAsync($"api/MaternalExperiencesThemes/{id}");
         }
+
+        public async Task<List<MaternalExperiencesThemesViewModel>> GetMaternalExperiencesThemesByIdRequestAsync(int idRequest, bool isPreNatal)
+        {
+            return await _apiClient.GetAsync < List<MaternalExperiencesThemesViewModel>>($"api/MaternalExperiencesThemes/ByRequest/{idRequest}/{isPreNatal}");
+        }
     }
 }

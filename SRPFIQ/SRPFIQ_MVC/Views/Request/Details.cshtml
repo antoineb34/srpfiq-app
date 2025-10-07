@@ -240,7 +240,6 @@
 
     @if (roles.Intersect(new[] { "1", "2", "5" }).Any())
     {
-        <div class="row p-4 rounded shadow-sm bg-white">
             <h2 id="meetings">Suivis</h2>
             @if (Model.ClosedDate == null || roles.Contains("5"))
             {
@@ -301,7 +300,7 @@
                     }
                 </tbody>
             </table>
-        </div>
+
         <hr class="my-5">
     }
     @if (roles.Intersect(new[] { "1", "5" }).Any())
@@ -344,9 +343,21 @@
                     </form>
                 }
                 else if (questionnaireAnswer?.IdStatus == 1)
-                {             
-                     <span class="bi bi-check-square-fill me-1" style="padding: 10px 5px 5px 5px; color:#3a7d00;"></span>           
+                {
+                    <form id="myFormQuestionnaireAnswer" class="d-inline-block" asp-action="Details" asp-controller="QuestionnaireAnswers" asp-route-id="@questionnaireAnswer.ID" method="get">
+                        <button type="submit" class="btn btn-outline-primary">
+                            <span class="bi bi-arrow-repeat"> </span>
+                        </button>
+                    </form>
                 }
+            }
+            else
+            {
+                <form id="myFormQuestionnaireAnswer" class="d-inline-block" asp-action="Details" asp-controller="QuestionnaireAnswers" asp-route-id="@questionnaireAnswer.ID" method="get">
+                    <button type="submit" class="btn btn-outline-primary">
+                        <span class="bi bi-arrow-repeat"> </span>
+                    </button>
+                </form>
             }
         </div>
             <span>
@@ -437,7 +448,7 @@
                 }
                 else if (maternalExperiences?.BirthDate != null)
                 {
-                    <form id="myFormMaternalExperiences" class="d-inline-block" asp-action="Edit" asp-controller="MaternalExperiences" asp-route-id="@maternalExperiences.ID" method="get">
+                    <form id="myFormMaternalExperiences" class="d-inline-block" asp-action="Details" asp-controller="MaternalExperiences" asp-route-id="@maternalExperiences.ID" method="get">
                         <button type="submit" class="btn btn-outline-primary">
                             <span class="bi bi-arrow-repeat"> </span>
                         </button>
@@ -451,6 +462,14 @@
                         </button>
                     </form>
                 }
+            }
+            else
+            {
+                <form id="myFormMaternalExperiences" class="d-inline-block" asp-action="Details" asp-controller="MaternalExperiences" asp-route-id="@maternalExperiences.ID" method="get">
+                    <button type="submit" class="btn btn-outline-primary">
+                        <span class="bi bi-arrow-repeat"> </span>
+                    </button>
+                </form>
             }
         </div>
         <span>

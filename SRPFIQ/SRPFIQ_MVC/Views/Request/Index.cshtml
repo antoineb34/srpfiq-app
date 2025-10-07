@@ -178,7 +178,7 @@
                     </a>
                 </th>
             }
-            @if (roles.Intersect(new[] { "1", "2", "4", "5" }).Any())
+            @if (roles.Intersect(new[] { "1", "2", "5" }).Any())
             {
                 <th>
                     @{
@@ -285,7 +285,7 @@
                             }
                         </td>
                     }
-                    @if (roles.Intersect(new[] { "1", "2", "4", "5" }).Any())
+                    @if (roles.Intersect(new[] { "1", "2", "5" }).Any())
                     {
                         <td>
                             @if (item.MaternalExperiences == null || !item.MaternalExperiences.Any())
