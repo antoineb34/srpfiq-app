@@ -612,7 +612,7 @@ namespace SRPFIQ_Infrastructure.Migrations
                     { 4, true, "M.d.N de la Capitale" },
                     { 5, true, "M.d.N MIMOSA " },
                     { 6, true, "Domicile " },
-                    { 7, true, "Autre (Précision dans Notes)" }
+                    { 7, true, "Autre" }
                 });
 
             migrationBuilder.InsertData(

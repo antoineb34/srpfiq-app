@@ -54,11 +54,11 @@ function gererLieuAccouchement(e)
 
     if (idLieuAccouchement == 7)
     {
-        precisionLieuAccouchement.classList.remove("hidden");
+        precisionLieuAccouchement.classList.remove("invisible");
     }
     else
     {
-        precisionLieuAccouchement.classList.add("hidden");
+        precisionLieuAccouchement.classList.add("invisible");
     }
 }
 
@@ -66,10 +66,10 @@ function gererTransfert() {
     const raisonTranfert = document.getElementById("raisonTranfert");
 
     if (transfert.checked) {
-        raisonTranfert.classList.remove("hidden");
+        raisonTranfert.classList.remove("invisible");
     }
     else {
-        raisonTranfert.classList.add("hidden");
+        raisonTranfert.classList.add("invisible");
     }
 }
 
@@ -78,16 +78,16 @@ function gererAllaitement(e)
     const typeAllaitement = e.target;
     if (typeAllaitement == allaitementNaissance && typeAllaitement.checked)
     {
-        noteAllaitement.classList.add("hidden");
+        noteAllaitement.classList.add("invisible");
         allaitementSixSemaines.checked=false;
     }
     else if (typeAllaitement == allaitementSixSemaines && typeAllaitement.checked)
     {
-        noteAllaitement.classList.add("hidden");
+        noteAllaitement.classList.add("invisible");
         allaitementNaissance.checked=false;
     }
     else {
-        noteAllaitement.classList.remove("hidden");
+        noteAllaitement.classList.remove("invisible");
     }
 }
 function gererThemesAbordes(e) {
