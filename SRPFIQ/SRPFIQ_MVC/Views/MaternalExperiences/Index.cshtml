@@ -7,8 +7,6 @@
     var medicalTransferReasons = ViewBag.MedicalTransferReason as List<MedicalTransferReasonsViewModel>;
 }
 
-<h1>Expériences maternelles de la maman</h1>
-
 <p>
     <a asp-action="Create">Ajouter une nouvelle expérience</a>
 </p>
@@ -40,58 +38,62 @@
         </tr>
     </thead>
     <tbody>
-@foreach (var item in Model) {
-        var birthPlace = birthPlaces?.FirstOrDefault(p => p.ID == item.IdBirthPlace);
-        var medicalTranferReason = medicalTransferReasons?.FirstOrDefault(p => p.ID == item.IdMedicalTransferReason);
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.BirthDate)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.BabyName)
-            </td>
-            <td>
-                @if (item.BabyGender.Equals("G"))
-                {
-                    <span>Garçon</span>
-                }
-                else if (item.BabyGender.Equals("F"))
-                {
-                    <span>Fille</span>
-                }
-                else
-                {
-                    <span>Erreur en base de données</span>
-                }
-            </td>
-            <td>
-                @if (item.IdBirthPlace != 7)
-                {
-                    @birthPlace?.Name;
-                }
-                else
-                {
-                    @item.BirthPlaceOther;
-                }
-            </td>
-            <td>
-                @if(item.HasBeenTransfered==true)
-                {
-                    @medicalTranferReason?.Name;
-                }
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.CreatedDate)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.LastModifiedDate)
-            </td>
-            <td>
-                @Html.ActionLink("Modifier", "Edit", new { id = item.ID }) |
-                @Html.ActionLink("Détails", "Details", new { id = item.ID }) |
-                @Html.ActionLink("Supprimer", "Delete", new { id = item.ID })
-            </td>
-        </tr>
+        @foreach (var item in Model)
+        {
+            var birthPlace = birthPlaces?.FirstOrDefault(p => p.ID == item.IdBirthPlace);
+            var medicalTranferReason = medicalTransferReasons?.FirstOrDefault(p => p.ID == item.IdMedicalTransferReason);
+            <tr>
+                <td>
+                    @Html.DisplayFor(modelItem => item.BirthDate)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.BabyName)
+                </td>
+                <td>
+                    @if (item.BabyGender.Equals("G"))
+                    {
+                        <span>Garçon</span>
+                    }
+                    else if (item.BabyGender.Equals("F"))
+                    {
+                        <span>Fille</span>
+                    }
+                    else
+                    {
+                        <span>Erreur en base de données</span>
+                    }
+                </td>
+                <td>
+                    @if (item.IdBirthPlace != 7)
+                    {
+                        @birthPlace?.Name
+                        ;
+                    }
+                    else
+                    {
+                        @item.BirthPlaceOther
+                        ;
+                    }
+                </td>
+                <td>
+                    @if (item.HasBeenTransfered == true)
+                    {
+                        @medicalTranferReason?.Name
+                        ;
+                    }
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.CreatedDate)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.LastModifiedDate)
+                </td>
+                <td>
+                    @Html.ActionLink("Modifier", "Edit", new { id = item.ID }) |
+                    @Html.ActionLink("Détails", "Details", new { id = item.ID }) |
+                    @Html.ActionLink("Supprimer", "Delete", new { id = item.ID })
+                </td>
+            </tr>
         }
     </tbody>
 </table>

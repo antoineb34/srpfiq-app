@@ -2,38 +2,48 @@
 
 @{
     ViewData["Title"] = "Connexion";
+    ViewData["BodyClass"] = "login-no-bg";
+    ViewData["MainClass"] = "main-login";
+    ViewData["FooterClass"] = "login-footer";
 }
 
-<div class="login-page">
-    <img src="~/images/bg-login-screen.png" class="background-image" alt="" />
-
+<div class="login-page" role="main">
     <div class="login-card-container">
-        <div class="card login-card shadow-sm">
-            <div class="card-body text-center p-3">
-                <img src="~/images/logo.png" alt="Logo" class="login-logo mb-3" />
-                <h4 class="mb-3 text-brand-green">Bienvenue</h4>
+        <div class="card login-card shadow-sm" aria-labelledby="login-title">
+            <div class="login-card-header text-center">
+                <h1 id="login-title" class="login-title">Connexion</h1>
+                <p class="login-subtitle">Accédez à votre espace</p>
+            </div>
 
+            <div class="card-body">
                 <form asp-action="Login" method="post" novalidate>
                     <div class="input-group mb-2">
-                        <span class="input-group-text"><i class="fa fa-user"></i></span>
-                        <input asp-for="UserName" class="form-control" placeholder="Nom d’utilisateur" />
+                        <span class="input-group-text" id="addon-username">
+                            <i class="fa fa-user" aria-hidden="true"></i>
+                        </span>
+                        <input asp-for="UserName" class="form-control" placeholder="Nom d’utilisateur"
+                            autocomplete="username" inputmode="text" aria-describedby="addon-username userName-error" />
                     </div>
-                    <span asp-validation-for="UserName" class="text-danger small mb-2 d-block"></span>
+                    <span asp-validation-for="UserName" class="text-danger small d-block" id="userName-error"></span>
 
                     <div class="input-group mb-3">
-                        <span class="input-group-text"><i class="fa fa-lock"></i></span>
-                        <input asp-for="Password" type="password" class="form-control" placeholder="Mot de passe" />
+                        <span class="input-group-text" id="addon-password">
+                            <i class="fa fa-lock" aria-hidden="true"></i>
+                        </span>
+                        <input asp-for="Password" type="password" class="form-control" placeholder="Mot de passe"
+                            autocomplete="current-password" aria-describedby="addon-password password-error" />
                     </div>
-                    <span asp-validation-for="Password" class="text-danger small mb-2 d-block"></span>
+                    <span asp-validation-for="Password" class="text-danger small d-block" id="password-error"></span>
 
-                    <button type="submit" class="btn btn-primary w-100">
-                        <i class="fa fa-sign-in-alt me-2"></i>Se connecter
+                    <button type="submit" class="btn btn-primary btn-gradient w-100">
+                        <i class="fa fa-sign-in-alt me-2" aria-hidden="true"></i>
+                        Se connecter
                     </button>
                 </form>
 
                 @if (!ViewData.ModelState.IsValid)
                 {
-                    <div class="alert alert-danger mt-3">
+                    <div class="alert alert-danger mt-3" role="alert">
                         Nom d’utilisateur ou mot de passe invalide.
                     </div>
                 }
@@ -41,9 +51,6 @@
         </div>
     </div>
 </div>
-
-
-
 
 @section Styles {
     <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />

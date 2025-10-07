@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using SRPFIQ_ApplicationCore.DTO.Users;
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_ApplicationCore.Interfaces;
@@ -11,26 +13,39 @@ namespace SRPFIQ_ApplicationCore.Services
 
         public async Task<UserLoginResponseDTO?> LoginAsync(UserLoginRequestDTO loginDto)
         {
-            var users = await _userRepo.GetAllAsync(u => u.UserRoles);
+            var user = await _userRepo
+                .GetByCondition(u => u.Active && u.UserName == loginDto.UserName, u => u.UserRoles)
+                .FirstOrDefaultAsync();
 
-            var user = users.FirstOrDefault(u =>
-                u.UserName == loginDto.UserName &&
-                u.PasswordHash == loginDto.Password);
+            if (user is null) return null;
 
-            if (user == null)
-                return null;
+            var hasher = new PasswordHasher<User>();
+            var verify = hasher.VerifyHashedPassword(user, user.PasswordHash, loginDto.Password);
+            if (verify == PasswordVerificationResult.Failed) return null;
 
-            var token = _jwtService.GenerateToken(user);
-            var expiresInSeconds = 3600;
-
-            var responseDto = new UserLoginResponseDTO
+            if (user.MustChangePassword)
             {
-                Token = token,
-                TokenType = "Bearer",
-                ExpiresIn = expiresInSeconds
-            };
+                var reset = _jwtService.GeneratePasswordResetToken(user);
+                return new UserLoginResponseDTO
+                {
+                    RequiresPasswordReset = true,
+                    ResetToken = reset.Token,
+                    ResetTokenExpiresIn = reset.ExpiresInSeconds
+                };
+            }
 
-            return responseDto;
+            user.LastLoginDate = DateTime.UtcNow;
+            await _userRepo.SaveChangesAsync();
+
+            var access = _jwtService.GenerateAccessToken(user);
+            return new UserLoginResponseDTO
+            {
+                RequiresPasswordReset = false,
+                Token = access.Token,
+                TokenType = "Bearer",
+                ExpiresIn = access.ExpiresInSeconds
+            };
         }
+
     }
 }

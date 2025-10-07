@@ -9,11 +9,8 @@ using System.Threading.Tasks;
 
 namespace SRPFIQ_ApplicationCore.Entites
 {
-    public class QuestionnaireQuestions
+    public class QuestionnaireQuestions : BaseEntity
     {
-        [Key]
-        [Description("Identifiant de question.")]
-        public int ID { get; set; }
         [Description("Identifiant du questionnaire.")]
         public int IdQuestionnaire { get; set; }
         [Description("Ordre de présentation dans le questionnaire.")]

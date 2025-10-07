@@ -9,11 +9,8 @@ using System.Xml.Linq;
 
 namespace SRPFIQ_ApplicationCore.Entites
 {
-    public class MaternalExperiencesThemes
+    public class MaternalExperiencesThemes : BaseEntity
     {
-        [Key]
-        public int ID {  get; set; }
-
         [MaxLength(50)]
         [Description("Référence interne pour le SRPFIQ.")]
         public string Code { get; set; }
@@ -24,9 +21,6 @@ namespace SRPFIQ_ApplicationCore.Entites
         [Description("Abordé en prénatal (Si false, c’est du postnatal)")]
         public bool IsPrenatal { get; set; }
 
-        public ICollection<MaternalExperiences> MaternalExperiences { get; set; }
-
-
-
+        public ICollection<MaternalExperiences_MaternalExperiencesThemes> MaternalExperiences_MaternalExperiencesThemes { get; set; }
     }
 }

@@ -1,4 +1,14 @@
-﻿<!DOCTYPE html>
+﻿@using System.Security.Claims;
+@{
+    List<string>? roles = User.Claims.Where(c => c.Type == ClaimTypes.Role).Select(c => c.Value).ToList();
+    bool mustChangePassword = User.Claims.Any(c => c.Type == "MustChangePassword" && c.Value == "True");
+    bool isAuthed = User.Identity?.IsAuthenticated == true;
+    bool isAdmin = roles.Contains("5");
+
+    string? brandAction = (!isAuthed || mustChangePassword) ? "Index" : (isAdmin ? "Search" : "Index");
+}
+
+<!DOCTYPE html>
 <html lang="fr">
 
 <head>
@@ -13,11 +23,10 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
-
-
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&display=swap" rel="stylesheet" />
+
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 
     <!-- Global Site Styles -->
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
@@ -25,78 +34,218 @@
     @RenderSection("Styles", required: false)
 </head>
 
-<body class="d-flex flex-column min-vh-100">
+<body class="@(ViewData["BodyClass"] ?? "")">
     <header>
         <nav class="navbar navbar-expand-lg navbar-custom">
             <div class="container-fluid">
-                <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">
-                    <i class="fa fa-seedling me-2"></i> SRPFIQ
-                </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
                     aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
 
-                <div class="collapse navbar-collapse" id="navbarNav">
-                    <ul class="navbar-nav ms-auto">
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Home" asp-action="Index">
-                                <i class="fa fa-home me-1"></i> Accueil
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="MaternalExperiences" asp-action="Index">
-                                <i class="fa fa-boxes me-1"></i> MaternalExperiences
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="MedicalNotes" asp-action="Index">
-                                <i class="fa fa-boxes me-1"></i> MedicalNote
-                            </a>
-                        </li>
-                        <li class="nav-item"></li>
-                            <a class="nav-link" asp-controller="Questionnaires" asp-action="Remplir">
-                                <i class="fa fa-boxes me-1"></i> Questionnaires test
-                            </a>
-                        </li>
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            <li class="nav-item">
-                                <form asp-controller="Auth" asp-action="Logout" method="post" class="d-inline">
-                                    <button type="submit" class="nav-link btn btn-link text-decoration-none">
-                                        <i class="fa fa-sign-out-alt me-1"></i> Déconnexion
-                                    </button>
-                                </form>
-                            </li>
-                        }
-                        else
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Auth" asp-action="Login">
-                                    <i class="fa fa-sign-in-alt me-1"></i> Connexion
-                                </a>
-                            </li>
-                        }
-                    </ul>
-                </div>
+                <!-- BRAND: always rendered -->
+                <a class="navbar-brand fw-bold" asp-controller="Request" asp-action="@brandAction">
+                    <img src="~/images/srpfiq-logo.png" alt="SRPFIQ Logo" />
+                    <span class="brand-main">
+                        SRPFIQ
+                        <svg class="brand-underline" viewBox="0 0 397 28" preserveAspectRatio="none" aria-hidden="true"
+                            focusable="false">
+                            <path class="main"
+                                d="M3 25C7.32 20.34 12.64 17.02 26.735 12.025C35.51 10.03 51.02 7.06 112.635 5.365C174.25 3.67 281.5 3.34 392 3"
+                                pathLength="100"></path>
+                            <path class="flick"
+                                d="M394 4C394 3.67 394 3.34 393.505 3.335C393.01 3.33 392.02 3.66 391.015 4.16C390.01 4.66 389.02 5.32 388 6"
+                                pathLength="100"></path>
+                        </svg>
+                    </span>
+                </a>
+
+                @if (isAuthed && !mustChangePassword)
+                {
+                    <div class="collapse navbar-collapse" id="navbarNav">
+                        <!-- CENTERED NAV GROUP -->
+                        <div class="nav-center">
+                            <ul class="nav-list">
+                                @if (isAdmin)
+                                {
+                                    <!-- Demandes -->
+                                    <li class="ink-dropdown">
+                                        <a href="#" class="nav-link" aria-haspopup="true" aria-expanded="false">
+                                            <span class="ink">
+                                                Demandes
+                                                <svg class="ink-underline" viewBox="0 0 397 28" preserveAspectRatio="none"
+                                                    aria-hidden="true">
+                                                    <path
+                                                        d="M3 25C7.32 20.34 12.64 17.02 26.735 12.025C35.51 10.03 51.02 7.06 112.635 5.365C174.25 3.67 281.5 3.34 392 3"
+                                                        pathLength="100"></path>
+                                                </svg>
+                                            </span>
+                                        </a>
+                                        <ul class="submenu" role="menu" aria-label="Demandes">
+                                            <li><a class="dropdown-item" asp-controller="Request" asp-action="Index"
+                                                    role="menuitem">Mes demandes</a></li>
+                                            <li><a class="dropdown-item" asp-controller="Request" asp-action="Search"
+                                                    role="menuitem">Recherche</a></li>
+                                        </ul>
+                                    </li>
+
+                                    <!-- Ressources -->
+                                    <li class="ink-dropdown">
+                                        <a href="#" class="nav-link" aria-haspopup="true" aria-expanded="false">
+                                            <span class="ink">
+                                                Ressources
+                                                <svg class="ink-underline" viewBox="0 0 397 28" preserveAspectRatio="none"
+                                                    aria-hidden="true">
+                                                    <path
+                                                        d="M3 25C7.32 20.34 12.64 17.02 26.735 12.025C35.51 10.03 51.02 7.06 112.635 5.365C174.25 3.67 281.5 3.34 392 3"
+                                                        pathLength="100"></path>
+                                                </svg>
+                                            </span>
+                                        </a>
+                                        <ul class="submenu" role="menu" aria-label="Ressources">
+                                            <li><a class="dropdown-item" asp-controller="Resources" asp-action="Index"
+                                                    role="menuitem">Liste des ressources</a></li>
+                                            <li><a class="dropdown-item" asp-controller="ResourceCategories" asp-action="Index"
+                                                    role="menuitem">Categories</a></li>
+                                            <li><a class="dropdown-item" asp-controller="ResourceCities" asp-action="Index"
+                                                    role="menuitem">Quartiers</a></li>
+                                        </ul>
+                                    </li>
+
+                                    <!-- Questionnaires (admin only) -->
+                                    <li class="ink-dropdown">
+                                        <a href="#" class="nav-link" aria-haspopup="true" aria-expanded="false">
+                                            <span class="ink">
+                                                Questionnaires
+                                                <svg class="ink-underline" viewBox="0 0 397 28" preserveAspectRatio="none"
+                                                    aria-hidden="true">
+                                                    <path
+                                                        d="M3 25C7.32 20.34 12.64 17.02 26.735 12.025C35.51 10.03 51.02 7.06 112.635 5.365C174.25 3.67 281.5 3.34 392 3"
+                                                        pathLength="100"></path>
+                                                </svg>
+                                            </span>
+                                        </a>
+                                        <ul class="submenu" role="menu" aria-label="Questionnaires">
+                                            <li><a class="dropdown-item" asp-controller="Questionnaires" asp-action="Index"
+                                                    role="menuitem">Liste des questionnaires</a></li>
+                                            <li><a class="dropdown-item" asp-controller="QuestionnaireDataSource"
+                                                    asp-action="Index" role="menuitem">Source de données</a></li>
+                                        </ul>
+                                    </li>
+
+                                    <!-- Utilisateurs (admin only, NO dropdown) -->
+                                    <li>
+                                        <a class="nav-link" asp-controller="Users" asp-action="Index">
+                                            <span class="ink">
+                                                Utilisateurs
+                                                <svg class="ink-underline" viewBox="0 0 397 28" preserveAspectRatio="none"
+                                                    aria-hidden="true">
+                                                    <path
+                                                        d="M3 25C7.32 20.34 12.64 17.02 26.735 12.025C35.51 10.03 51.02 7.06 112.635 5.365C174.25 3.67 281.5 3.34 392 3"
+                                                        pathLength="100"></path>
+                                                </svg>
+                                            </span>
+                                        </a>
+                                    </li>
+                                }
+                                else
+                                {
+                                    <li>
+                                        <a class="nav-link" asp-controller="Request" asp-action="Index">
+                                            <span class="ink">
+                                                Mes demandes
+                                                <svg class="ink-underline" viewBox="0 0 397 28" preserveAspectRatio="none"
+                                                    aria-hidden="true">
+                                                    <path
+                                                        d="M3 25C7.32 20.34 12.64 17.02 26.735 12.025C35.51 10.03 51.02 7.06 112.635 5.365C174.25 3.67 281.5 3.34 392 3"
+                                                        pathLength="100"></path>
+                                                </svg>
+                                            </span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="nav-link" asp-controller="resources" asp-action="Index">
+                                            <span class="ink">
+                                                Liste des ressources
+                                                <svg class="ink-underline" viewBox="0 0 397 28" preserveAspectRatio="none"
+                                                    aria-hidden="true">
+                                                    <path
+                                                        d="M3 25C7.32 20.34 12.64 17.02 26.735 12.025C35.51 10.03 51.02 7.06 112.635 5.365C174.25 3.67 281.5 3.34 392 3"
+                                                        pathLength="100"></path>
+                                                </svg>
+                                            </span>
+                                        </a>
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+
+                        <!-- LOGOUT FAR RIGHT -->
+                        <div class="nav-right">
+                            <form asp-controller="Auth" asp-action="Logout" method="post" class="d-inline">
+                                <button type="submit" class="nav-link btn btn-link text-decoration-none">
+                                    <i class="fa fa-sign-out-alt me-1"></i> Déconnexion
+                                </button>
+                                @Html.AntiForgeryToken()
+                            </form>
+                        </div>
+
+                    </div>
+                }
             </div>
         </nav>
     </header>
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        @if (TempData["Toast.Message"] != null)
+        {
+            <div class="toast text-white align-items-center bg-@TempData["Toast.Type"] border-0" role="alert"
+                aria-live="assertive" aria-atomic="true">
+                <div class="d-flex">
+                    <div class="toast-body">
+                        @TempData["Toast.Message"]
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"
+                        aria-label="Fermer"></button>
+                </div>
+            </div>
+        }
+    </div>
+    <main class="@* @(ViewData[" MainClass"] ?? "" ) *@ container-fluid">
+        @if (isAuthed && !mustChangePassword)
+        {
+            <div class="app-container @(ViewData["ContentClass"] ?? "app-container--xl")">
+                @{
+                    string? pageTitle = (ViewData?["Title"] as string) ?? string.Empty;
+                }
+                @if (!string.IsNullOrWhiteSpace(pageTitle))
+                {
+                    <div class="page-header">
+                        <h1 class="page-title">@pageTitle</h1>
+                    </div>
+                }
 
-    <main class="flex-grow-1">
-        @RenderBody()
+                @RenderBody()
+            </div>
+        }
+        else
+        {
+            @RenderBody()
+        }
     </main>
 
-    <footer class="footer-custom text-center mt-3">
-        <div class="container">
-            &copy; 2025 - SRPFIQ_MVC - <a asp-controller="Home" asp-action="Privacy">Confidentialité</a>
-        </div>
+
+
+
+    <footer class="@(ViewData["FooterClass"] ?? "")">
+        &copy; 2025 - SRPFIQ_MVC - <a asp-controller="Home" asp-action="Privacy">Confidentialité</a>
     </footer>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
+    <script src="~/js/Toast.js" asp-append-version="true"></script>
+
 </body>
 
 </html>

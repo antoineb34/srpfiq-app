@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http.HttpResults;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using SRPFIQ_ApplicationCore.DTO.MaternalExperiencesThemesDTO;
 using SRPFIQ_ApplicationCore.Interfaces;
@@ -6,6 +7,7 @@ using SRPFIQ_MVC.Models.MaternalExperiences;
 
 namespace SRPFIQ_Api.Controllers
 {
+    //[Authorize(Roles = "1,2,5")]
     [Route("api/[controller]")]
     [ApiController]
     public class MaternalExperiencesThemesController : ControllerBase
@@ -19,10 +21,10 @@ namespace SRPFIQ_Api.Controllers
 
         // GET: MaternalExperiencesThemesController
         [HttpGet]
-        public async Task<ActionResult>GetAll()
+        public async Task<ActionResult> GetAll()
         {
             var maternalExperiencesThemesService = await _MaternalExperiencesThemesService.GetAllAsync();
-            
+
             return Ok(maternalExperiencesThemesService);
         }
 
@@ -31,7 +33,7 @@ namespace SRPFIQ_Api.Controllers
         public async Task<ActionResult> GetPreNatal()
         {
             var maternalExperiencesThemesService = await _MaternalExperiencesThemesService.GetAllAsync();
-            var preNatalMaternalExperiencesThemesService = maternalExperiencesThemesService.Where(m => m.IsPrenatal).OrderBy(m =>m.Name);
+            var preNatalMaternalExperiencesThemesService = maternalExperiencesThemesService.Where(m => m.IsPrenatal).OrderBy(m => m.Name);
 
             return Ok(preNatalMaternalExperiencesThemesService);
         }
@@ -45,6 +47,15 @@ namespace SRPFIQ_Api.Controllers
 
             return Ok(postNatalMaternalExperiencesThemesService);
         }
+
+        // GET: MaternalExperiencesThemesController/PostNatal
+        [HttpGet("ByRequest/{idRequest}/{isPrenatal}")]
+        public async Task<ActionResult> GeByIdRequest(int idRequest, bool isPreNatal)
+        {
+            var maternalExperiencesThemesService = await _MaternalExperiencesThemesService.GetAllByIdRequestAsync(idRequest, isPreNatal);
+            return Ok(maternalExperiencesThemesService);
+        }
+
         // GET: MaternalExperiencesThemesController/Details/5
         [HttpGet("{id}")]
         public async Task<ActionResult> GetById(int id)

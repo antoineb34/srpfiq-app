@@ -1,41 +1,64 @@
 ﻿using SRPFIQ_ApplicationCore.Interfaces;
 using SRPFIQ_ApplicationCore.Entites;
-using AutoMapper;
 using SRPFIQ_ApplicationCore.DTO.Resources;
 using SRPFIQ_ApplicationCore.DTO.Pagination;
+using AutoMapper;
 using Microsoft.EntityFrameworkCore;
+using System.Linq;
 
 namespace SRPFIQ_ApplicationCore.Services
 {
-    public class ResourcesService(IRepositoryCRUD<Resources> repository, IMapper mapper) : IResourcesService
+    public class ResourcesService : IResourcesService
     {
-        private readonly IRepositoryCRUD<Resources> _repositoryCRUD = repository;
-        private readonly IMapper _mapper = mapper;
+        private readonly IRepositoryCRUD<Resources> _resourcesRepository;
+        private readonly IRepositoryCRUD<ResourceCities> _citiesRepository;
+        private readonly IRepositoryCRUD<ResourceCategories> _categoriesRepository;
+        private readonly IMapper _mapper;
 
+        public ResourcesService(
+            IRepositoryCRUD<Resources> resourcesRepository,
+            IRepositoryCRUD<ResourceCities> citiesRepository,
+            IRepositoryCRUD<ResourceCategories> categoriesRepository,
+            IMapper mapper)
+        {
+            _resourcesRepository = resourcesRepository;
+            _citiesRepository = citiesRepository;
+            _categoriesRepository = categoriesRepository;
+            _mapper = mapper;
+        }
+
+        // CREATE
         public async Task<ResourcesDTO> CreateAsync(ResourcesDTO dto)
         {
             var resource = _mapper.Map<Resources>(dto);
-            await _repositoryCRUD.AddAsync(resource);
-            await _repositoryCRUD.SaveChangesAsync();
+
+            if (dto.ResourceCategoryIds.HasValue)
+            {
+                var category = await _categoriesRepository.GetByIdAsync(dto.ResourceCategoryIds.Value);
+                if (category != null)
+                {
+                    resource.ResourceCategories = new List<ResourceCategories> { category };
+                }
+            }
+            if (dto.BusinessHours != null && dto.BusinessHours.Any())
+            {
+                resource.BusinessHours = dto.BusinessHours
+                .Select(b => _mapper.Map<ResourceBusinessHours>(b))
+                .ToList();
+            }
+            await _resourcesRepository.AddAsync(resource);
+            await _resourcesRepository.SaveChangesAsync();
 
             return _mapper.Map<ResourcesDTO>(resource);
         }
 
-        public async Task<bool> DeleteAsync(int id)
-        {
-            var resource = await _repositoryCRUD.GetByIdAsync(id);
-            if (resource == null)
-                return false;
-
-            await _repositoryCRUD.DeleteAsync(resource);
-            await _repositoryCRUD.SaveChangesAsync();
-
-            return true;
-        }
-
+        // GET ALL (avec pagination)
         public async Task<PaginatedResponse<ResourcesDTO>> GetAllAsync(int start, int limit)
         {
-            var query = _repositoryCRUD.Query().AsNoTracking();
+            var query = _resourcesRepository.Query().AsNoTracking()
+                         .Include(r => r.City)
+                         .Include(r => r.ResourceCategories)
+                         .Include(r => r.BusinessHours);
 
             var totalCount = await query.CountAsync();
 
@@ -55,27 +78,83 @@ namespace SRPFIQ_ApplicationCore.Services
             };
         }
 
+        public async Task<PaginatedResponse<ResourcesDTO>> GetFilteredAsync(
+    string? service, string? quartier, string? bus, int start, int limit)
+        {
+            var query = _resourcesRepository.Query()
+                .AsNoTracking()
+                .Include(r => r.City)
+                .Include(r => r.ResourceCategories)
+                .Include(r => r.BusinessHours) // si tu veux les horaires aussi
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(service))
+                query = query.Where(r => r.ResourceCategories.Any(c => c.Name == service));
+
+            if (!string.IsNullOrWhiteSpace(quartier))
+                query = query.Where(r => r.City != null && r.City.Name == quartier);
+
+            if (!string.IsNullOrWhiteSpace(bus))
+                query = query.Where(r => r.BusNearby != null && r.BusNearby.Contains(bus));
+
+            var totalCount = await query.CountAsync();
+
+            var items = await query
+                .Skip(start)
+                .Take(limit)
+                .ToListAsync();
+
+            return new PaginatedResponse<ResourcesDTO>
+            {
+                Items = _mapper.Map<List<ResourcesDTO>>(items),
+                TotalCount = totalCount,
+                Start = start,
+                Limit = limit
+            };
+        }
+
+        // 🔹 GET BY ID (détails d'une ressource)
         public async Task<ResourcesDTO?> GetByIdAsync(int id)
         {
-            var resource = await _repositoryCRUD.GetByIdAsync(id);
+            var resource = await _resourcesRepository.Query()
+                .Include(r => r.City)
+                .Include(r => r.ResourceCategories)
+                .FirstOrDefaultAsync(r => r.ID == id);
+
             if (resource == null)
                 return null;
 
             return _mapper.Map<ResourcesDTO>(resource);
         }
 
+        // 🔹 UPDATE
         public async Task<bool> UpdateAsync(int id, ResourcesDTO dto)
         {
-            var resource = await _repositoryCRUD.GetByIdAsync(id);
-            if (resource == null)
-                return false;
+            var resource = await _resourcesRepository.GetByIdAsync(id);
+            if (resource == null) return false;
 
             _mapper.Map(dto, resource);
-            await _repositoryCRUD.UpdateAsync(resource);
 
-            await _repositoryCRUD.SaveChangesAsync();
+            // Mettre à jour les catégories
+            
+
+            await _resourcesRepository.UpdateAsync(resource);
+            await _resourcesRepository.SaveChangesAsync();
+
+            return true;
+        }
+
+        // 🔹 DELETE
+        public async Task<bool> DeleteAsync(int id)
+        {
+            var resource = await _resourcesRepository.GetByIdAsync(id);
+            if (resource == null) return false;
+
+            await _resourcesRepository.DeleteAsync(resource);
+            await _resourcesRepository.SaveChangesAsync();
 
             return true;
         }
     }
 }
+

@@ -3,11 +3,8 @@ using System.ComponentModel.DataAnnotations;
 
 namespace SRPFIQ_ApplicationCore.Entites
 {
-    public class BirthPlaces
+    public class BirthPlaces : BaseEntity
     {
-        [Key]
-        public int ID {  get; set; }
-
         [MaxLength(100)]
         [Description("Nom de l’établissement.")]
         public string Name { get; set; }

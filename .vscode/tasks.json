@@ -1,0 +1,19 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build-api-debug",
+      "command": "dotnet",
+      "type": "process",
+      "args": [ "build", "${workspaceFolder}/SRPFIQ/SRPFIQ_Api/SRPFIQ_Api.csproj", "-c", "Debug" ],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "build-mvc-debug",
+      "command": "dotnet",
+      "type": "process",
+      "args": [ "build", "${workspaceFolder}/SRPFIQ/SRPFIQ_MVC/SRPFIQ_MVC.csproj", "-c", "Debug" ],
+      "problemMatcher": "$msCompile"
+    }
+  ]
+}

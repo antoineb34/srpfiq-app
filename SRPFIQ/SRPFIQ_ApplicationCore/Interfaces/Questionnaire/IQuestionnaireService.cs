@@ -10,6 +10,7 @@ namespace SRPFIQ_ApplicationCore.Interfaces.Questionnaire
     public interface IQuestionnaireService
     {
         Task<QuestionnaireDTO> GetActiveQuestionnaireAsync();
+        Task<QuestionnaireDTO> GetActiveWithQuestionsAsync();
         Task<List<QuestionnaireDTO>> GetAllQuestionnaireDTOAsync();
         Task<QuestionnaireDTO> GetByIdAsync(int id);
         Task<QuestionnaireDTO> CreateAsync(QuestionnaireDTO questionnaireAjout);

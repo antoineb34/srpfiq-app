@@ -1,0 +1,84 @@
+﻿@model IEnumerable<SRPFIQ_MVC.Models.Resources.ResourceCategoriesViewModel>
+
+@{
+    ViewData["Title"] = "Catégories de ressources";
+}
+
+<form asp-controller="ResourceCategories" asp-action="Create" method="post" class="mb-3">
+    <div class="d-flex justify-content-end align-items-center gap-2">
+        <label>Nom</label>
+        <input type="text" name="name" placeholder="Friperie" class="form-control w-auto" />
+        <button type="submit" class="btn btn-primary rounded-circle"><span class="fa fa-plus"></span></button>
+    </div>
+</form>
+<table>
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.Name)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.CreatedDate)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Active)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>
+                    @Html.DisplayFor(modelItem => item.Name)
+                </td>
+                <td>
+                    @item.CreatedDate.ToString("yyyy-MM-dd")
+                </td>
+                <td>
+                    @if (item.Active)
+                    {
+                        <span class="badge bg-success">Oui</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">Non</span>
+                    }
+                </td>
+                <td>
+                    @if (item.Resources != null && !item.Resources.Any())
+                    {
+                        <form asp-action="Delete" method="post">
+                            <input type="hidden" name="id" value="@item.ID" />
+                            <input type="hidden" name="nom" value="@item.Name" />
+                            <button type="submit" class="btn btn-danger btn-sm h-100 d-flex align-items-center justify-content-center">
+                                Retirer
+                            </button>
+                        </form>
+                    }
+                    else if (item.Active)
+                    {
+                        <form asp-action="Desactiver" method="post">
+                            <input type="hidden" name="id" value="@item.ID" />
+                            <input type="hidden" name="nom" value="@item.Name" />
+                            <button type="submit" class="btn btn-secondary-alternative btn-sm h-100 d-flex align-items-center justify-content-center">
+                                Désactiver
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <form asp-action="Activer" method="post">
+                            <input type="hidden" name="id" value="@item.ID" />
+                            <input type="hidden" name="nom" value="@item.Name" />
+                            <button type="submit" class="btn btn-primary-light btn-sm h-100 d-flex align-items-center justify-content-center">
+                                Activer
+                            </button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

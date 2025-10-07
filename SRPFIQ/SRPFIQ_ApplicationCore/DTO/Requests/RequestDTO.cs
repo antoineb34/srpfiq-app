@@ -1,5 +1,5 @@
-﻿using SRPFIQ_ApplicationCore.DTO.Users;
-using SRPFIQ_ApplicationCore.Entites;
+﻿using SRPFIQ_ApplicationCore.DTO.Questionnaire;
+using SRPFIQ_ApplicationCore.DTO.Users;
 
 
 namespace SRPFIQ_ApplicationCore.DTO.Requests
@@ -49,5 +49,12 @@ namespace SRPFIQ_ApplicationCore.DTO.Requests
         public DateTime LastModifiedDate { get; set; }
 
         public List<UserDTO> Users { get; set; } = new List<UserDTO>();
+        public DateTime? BirthDate { get; set; }
+        public DateTime? LastMeeting { get; set; }
+        public int? IdStatus { get; set; }
+        public List<MaternalExperiencesDTO>? MaternalExperiences { get; set; } = new();
+        public List<MeetingsDTO>? Meetings { get; set; } = new();
+
+        public List<QuestionnaireAnswersDTO>? QuestionnaireAnswers { get; set; } = new();
     }
 }

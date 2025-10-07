@@ -1,0 +1,239 @@
+﻿@model SRPFIQ_MVC.Models.Resources.ResourceEditViewModel
+
+@{
+    ViewData["Title"] = "Modifier une ressource";
+
+    var categoriesList = ViewBag.Categories as List<SRPFIQ_MVC.Models.Resources.ResourceCategoriesViewModel>
+                         ?? new List<SRPFIQ_MVC.Models.Resources.ResourceCategoriesViewModel>();
+
+    var citiesList = ViewBag.Cities as List<SRPFIQ_MVC.Models.Resources.ResourceCitiesViewModel>
+                     ?? new List<SRPFIQ_MVC.Models.Resources.ResourceCitiesViewModel>();
+
+    string[] jours = new[] { "Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi" };
+}
+
+<div class="btnReturnParent">
+    <a asp-action="Index" class="btn btn-primary btnReturn">
+        <i class="fa fa-long-arrow-alt-left me-2"></i>
+        <span class="d-none d-sm-inline">Retour</span>
+    </a>
+</div>
+
+<form asp-action="Edit" method="post" class="container p-4 rounded shadow-sm bg-white">
+    <input type="hidden" asp-for="Id" />
+
+    <div class="row g-3">
+        <!-- Ligne 1 : Nom / Téléphone / Quartiers -->
+        <div class="col-md-4">
+            <label asp-for="Name" class="form-label fw-bold">Nom</label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name" class="text-danger small"></span>
+        </div>
+
+        <div class="col-md-4">
+            <label asp-for="PhoneNumber" class="form-label fw-bold"># de téléphone</label>
+            <input asp-for="PhoneNumber" class="form-control" />
+            <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+        </div>
+
+        <div class="col-md-4">
+            <label asp-for="IdResourceCity" class="form-label fw-bold">Quartiers</label>
+            <select asp-for="IdResourceCity" class="form-select"
+                    asp-items="@(new SelectList(citiesList, "ID", "Name", Model.IdResourceCity))">
+                <option value="">-- Sélectionner un quartier --</option>
+            </select>
+            <span asp-validation-for="IdResourceCity" class="text-danger small"></span>
+        </div>
+
+        <!-- Ligne 2 : Adresse / Bus / Catégories -->
+        <div class="col-md-4">
+            <label asp-for="Address" class="form-label fw-bold">Adresse</label>
+            <input asp-for="Address" class="form-control" />
+            <span asp-validation-for="Address" class="text-danger small"></span>
+        </div>
+
+        <!-- Bus dynamique -->
+        <div class="col-md-4">
+            <label class="form-label fw-bold">Arrêts de bus à proximité</label>
+            <div class="input-group mb-2">
+                <input type="text" id="busInput" class="form-control" placeholder="Ex: 800" />
+                <button type="button" id="addBus" class="btn btn-outline-primary">+</button>
+            </div>
+            <ul id="busList" class="list-group small"></ul>
+            <input type="hidden" asp-for="BusNearby" id="BusNearby" value="@Model.BusNearby" />
+        </div>
+
+        <div class="col-md-4">
+            <label asp-for="ResourceCategoryIds" class="form-label fw-bold">Catégories</label>
+            <select asp-for="ResourceCategoryIds" class="form-select"
+                    asp-items="@(new SelectList(categoriesList, "ID", "Name", Model.ResourceCategoryIds))">
+                <option value="">-- Sélectionner une catégorie --</option>
+            </select>
+            <span asp-validation-for="ResourceCategoryIds" class="text-danger small"></span>
+        </div>
+
+        <!-- Ligne 3 : Horaires -->
+        <div class="col-12">
+            <label class="form-label fw-bold">Horaires</label>
+            <div class="row g-2 align-items-end mb-2">
+                <div class="col-md-3">
+                    <label class="form-label">Heure d'ouverture</label>
+                    <input type="time" id="openingTime" class="form-control" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Heure de fermeture</label>
+                    <input type="time" id="closingTime" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Jours</label>
+                    <div class="d-flex flex-wrap gap-2">
+                        @for (int i = 0; i < 7; i++)
+                        {
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input dayCheck" id="day_@i" value="@i" />
+                                <label class="form-check-label" for="day_@i">@jours[i].Substring(0, 3)</label>
+                            </div>
+                        }
+                    </div>
+                </div>
+                <div class="col-md-2 mt-2">
+                    <button type="button" id="addSchedule" class="btn btn-primary w-100">
+                        <i class="fa fa-plus"></i> Ajouter
+                    </button>
+                </div>
+            </div>
+
+            <table class="table table-bordered text-center" id="scheduleTable">
+                <thead>
+                    <tr>
+                        <th>Ouverture</th>
+                        <th>Fermeture</th>
+                        <th>Dim</th>
+                        <th>Lun</th>
+                        <th>Mar</th>
+                        <th>Mer</th>
+                        <th>Jeu</th>
+                        <th>Ven</th>
+                        <th>Sam</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+
+            <input type="hidden" asp-for="BusinessHours" id="BusinessHours" />
+        </div>
+    </div>
+
+    <div class="text-end mt-4">
+        <button type="submit" class="btn btn-primary">
+            Enregistrer
+        </button>
+    </div>
+</form>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+
+    <script>
+        // === Gestion Bus ===
+        const busInput = document.getElementById("busInput");
+        const addBusBtn = document.getElementById("addBus");
+        const busList = document.getElementById("busList");
+        const hiddenBus = document.getElementById("BusNearby");
+        let buses = (hiddenBus.value || "").split(";").filter(x => x);
+
+        function refreshBusList() {
+            busList.innerHTML = "";
+            buses.forEach((bus, index) => {
+                const li = document.createElement("li");
+                li.className = "list-group-item d-flex justify-content-between align-items-center";
+                li.textContent = bus;
+
+                const btn = document.createElement("button");
+                btn.className = "btn btn-sm btn-danger";
+                btn.textContent = "×";
+                btn.onclick = () => { buses.splice(index, 1); refreshBusList(); };
+
+                li.appendChild(btn);
+                busList.appendChild(li);
+            });
+            hiddenBus.value = buses.join(";");
+        }
+
+        addBusBtn.addEventListener("click", () => {
+            const value = busInput.value.trim();
+            if (value) {
+                buses.push(value);
+                busInput.value = "";
+                refreshBusList();
+            }
+        });
+
+        busInput.addEventListener("keyup", (e) => { if (e.key === "Enter") addBusBtn.click(); });
+
+        refreshBusList();
+
+        // === Gestion Horaires ===
+        const scheduleTable = document.getElementById("scheduleTable").querySelector("tbody");
+        const openingInput = document.getElementById("openingTime");
+        const closingInput = document.getElementById("closingTime");
+        const addScheduleBtn = document.getElementById("addSchedule");
+        const hiddenField = document.getElementById("BusinessHours");
+
+        // Charger horaires existants
+        let schedules = @Html.Raw(ViewBag.ExistingSchedules ?? "[]");
+
+        // Transformer pour affichage
+        schedules = schedules.map(s => ({
+            opening: s.openingTime ? s.openingTime.substring(0,5) : "",
+            closing: s.closingTime ? s.closingTime.substring(0,5) : "",
+            days: [s.dayOfWeek]
+        }));
+
+        function refreshScheduleTable() {
+            scheduleTable.innerHTML = "";
+            schedules.forEach((s, index) => {
+                const row = document.createElement("tr");
+                row.innerHTML += `<td>${s.opening}</td>`;
+                row.innerHTML += `<td>${s.closing}</td>`;
+                for (let i = 0; i < 7; i++) {
+                    const checked = s.days.includes(i) ? "checked" : "";
+                    row.innerHTML += `<td><input type="checkbox" disabled ${checked}></td>`;
+                }
+                row.innerHTML += `<td><button type="button" class="btn btn-sm btn-danger" onclick="removeSchedule(${index})">×</button></td>`;
+                scheduleTable.appendChild(row);
+            });
+            hiddenField.value = JSON.stringify(schedules);
+        }
+
+        function removeSchedule(index) {
+            schedules.splice(index, 1);
+            refreshScheduleTable();
+        }
+
+        addScheduleBtn.addEventListener("click", () => {
+            const opening = openingInput.value;
+            const closing = closingInput.value;
+            const dayChecks = document.querySelectorAll(".dayCheck:checked");
+            const days = Array.from(dayChecks).map(cb => parseInt(cb.value));
+
+            if (!opening || !closing || days.length === 0) {
+                alert("Veuillez entrer une heure d'ouverture, de fermeture et au moins un jour.");
+                return;
+            }
+
+            schedules.push({ opening, closing, days });
+            refreshScheduleTable();
+
+            openingInput.value = "";
+            closingInput.value = "";
+            document.querySelectorAll(".dayCheck").forEach(cb => cb.checked = false);
+        });
+
+        // Afficher horaires existants au chargement
+        refreshScheduleTable();
+    </script>
+}
+
+

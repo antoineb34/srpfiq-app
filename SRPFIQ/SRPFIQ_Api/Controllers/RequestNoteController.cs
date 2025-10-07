@@ -1,9 +1,14 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using SRPFIQ_ApplicationCore.DTO.Requests;
+using SRPFIQ_ApplicationCore.DTO.CreateRequestNote;
+using SRPFIQ_ApplicationCore.DTO.RequestNote;
+using SRPFIQ_ApplicationCore.DTO.Pagination;
+using SRPFIQ_ApplicationCore.DTO.UpdateRequestNote;
 using SRPFIQ_ApplicationCore.Interfaces.Requests;
+using Microsoft.AspNetCore.Authorization;
 
 namespace SRPFIQ_API.Controllers
 {
+    //[Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class RequestNotesController : ControllerBase
@@ -15,11 +20,24 @@ namespace SRPFIQ_API.Controllers
             _requestNoteService = requestNoteService;
         }
 
-        [HttpGet]
-        public async Task<ActionResult<IEnumerable<RequestNoteDTO>>> GetAll()
+        [HttpGet("byRequest/{idRequest}")]
+        public async Task<ActionResult<PaginatedResponse<RequestNoteDTO>>> GetAll(int idRequest, [FromQuery] string roles, [FromQuery] int start = 0, [FromQuery] int limit = 10)
         {
-            var result = await _requestNoteService.GetAllAsync();
+            var roleList = roles.Split(',', StringSplitOptions.RemoveEmptyEntries)
+                .Select(r => r.Trim())
+                .ToList();
+            var result = await _requestNoteService.GetAllAsync(idRequest, roleList, start, limit);
             return Ok(result);
+        }
+
+        [HttpGet("Count/{idRequest}")]
+        public async Task<int> GetCount(int idRequest, [FromQuery] string roles)
+        {
+            var roleList = roles.Split(',', StringSplitOptions.RemoveEmptyEntries)
+                .Select(r => r.Trim())
+                .ToList();
+            var result = await _requestNoteService.GetCountAsync(idRequest, roleList);
+            return result;
         }
 
         [HttpGet("{id}")]
@@ -33,15 +51,18 @@ namespace SRPFIQ_API.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult<RequestNoteDTO>> Create(RequestNoteDTO dto)
+        public async Task<ActionResult<RequestNoteDTO>> Create(CreateRequestNoteDTO dto)
         {
             var newNote = await _requestNoteService.CreateAsync(dto);
             return CreatedAtAction(nameof(GetById), new { id = newNote.ID }, newNote);
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> Update(int id, RequestNoteDTO dto)
+        public async Task<IActionResult> Update(int id, UpdateRequestNoteDTO dto)
         {
+            if (id != dto.ID)
+                return BadRequest("ID mismatch");
+
             var updated = await _requestNoteService.UpdateAsync(id, dto);
             if (!updated)
                 return NotFound();
@@ -60,4 +81,3 @@ namespace SRPFIQ_API.Controllers
         }
     }
 }
-

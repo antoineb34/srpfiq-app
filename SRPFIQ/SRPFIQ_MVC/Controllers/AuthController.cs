@@ -1,54 +1,42 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using SRPFIQ_MVC.DTOs;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Models.Users;
 
 namespace SRPFIQ_MVC.Controllers
 {
-    public class AuthController(IAuthService authService) : Controller
+    public sealed class AuthController(IAuthService authService, ITokenStoreService tokens) : Controller
     {
-        private readonly IAuthService _authService = authService;
+        private readonly IAuthService _auth = authService;
+        private readonly ITokenStoreService _tokens = tokens;
 
-        [HttpGet]
-        public IActionResult Login()
+        [HttpGet, AllowAnonymous]
+        public IActionResult Login() => View();
+
+        [HttpPost, AllowAnonymous, ValidateAntiForgeryToken]
+        public async Task<IActionResult> Login(UserLoginViewModel model, CancellationToken ct)
         {
-            if (User.Identity?.IsAuthenticated == true)
-            {
-                return RedirectToAction("Index", "Users");
-            }
+            if (!ModelState.IsValid) return View(model);
 
-            return View();
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> Login(UserLoginViewModel model)
-        {
-            if (!ModelState.IsValid)
-                return View(model);
-
-            var user = await _authService.LoginAsync(model);
-
-            if (user == null || string.IsNullOrEmpty(user.Token))
+            UserLoginResponseDTO? res = await _auth.LoginAsync(model);
+            if (res is null)
             {
                 ModelState.AddModelError(string.Empty, "Invalid username or password.");
                 return View(model);
             }
 
-            Response.Cookies.Append("JWTToken", user.Token, new CookieOptions
-            {
-                HttpOnly = true,
-                Secure = true,
-                SameSite = SameSiteMode.Strict,
-                Expires = DateTime.UtcNow.AddSeconds(user.ExpiresIn)
-            });
+            if (res.RequiresPasswordReset)
+                return RedirectToAction("ChangePassword", "Users");
 
-            return RedirectToAction("Index", "Home");
+            return Redirect("/");
         }
 
-        [HttpPost]
+        [HttpPost, Authorize, ValidateAntiForgeryToken]
         public IActionResult Logout()
         {
-            Response.Cookies.Delete("JWTToken");
-            return RedirectToAction("Login");
+            _tokens.Clear();
+            return RedirectToAction("Login", "Auth");
         }
     }
 }

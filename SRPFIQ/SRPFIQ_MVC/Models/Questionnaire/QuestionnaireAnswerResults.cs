@@ -22,7 +22,7 @@ namespace SRPFIQ_MVC.Models.Questionnaire
         public string? Value { get; set; }
 
         [ForeignKey(nameof(IdQuestionnaireAnswer))]
-        public QuestionnaireAnswers QuestionnaireAnswers { get; set; }
+        public QuestionnaireAnswersViewModel QuestionnaireAnswers { get; set; }
         [ForeignKey(nameof(IdQuestion))]
         public QuestionnaireQuestions QuestionnairesQuestions { get; set; }
     }

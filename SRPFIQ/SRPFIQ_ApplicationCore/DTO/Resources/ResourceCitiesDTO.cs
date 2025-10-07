@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel;
+using System.Text.Json.Serialization;
 
 namespace SRPFIQ_ApplicationCore.DTO.Resources
 {

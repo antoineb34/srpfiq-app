@@ -1,10 +1,12 @@
-﻿using Microsoft.AspNetCore.Http.HttpResults;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using SRPFIQ_ApplicationCore.DTO.BirthPlacesDTO;
 using SRPFIQ_ApplicationCore.Interfaces;
 
 namespace SRPFIQ_Api.Controllers
 {
+    //[Authorize(Roles = "1,2,5")]
     [Route("api/[controller]")]
     [ApiController]
     public class BirthPlacesController : ControllerBase

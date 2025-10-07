@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel;
+using System.Text.Json.Serialization;
 
 namespace SRPFIQ_ApplicationCore.DTO.Resources
 {
@@ -17,7 +18,7 @@ namespace SRPFIQ_ApplicationCore.DTO.Resources
         public int IdResourceCity { get; set; }
 
         [Description("Ville de la resource.")]
-        public ResourceCitiesDTO City { get; set; }
+        public ResourceCitiesDTO? City { get; set; }
 
         [Description("Addresse de la resource.")]
         public string Address { get; set; }
@@ -26,6 +27,12 @@ namespace SRPFIQ_ApplicationCore.DTO.Resources
         public string? BusNearby { get; set; }
 
         [Description("Liste des catégories de la ressource.")]
-        public List<ResourceCategoriesDTO> ResourceCategories { get; set; }
+        public List<ResourceCategoriesDTO> ResourceCategories { get; set; } = new();
+
+        public int? ResourceCategoryIds { get; set; }
+
+        //public List<ResourceCategoriesDTO> ResourceCategories { get; set; }
+
+        public List<ResourceBusinessHoursDTO> BusinessHours { get; set; } = new();
     }
 }

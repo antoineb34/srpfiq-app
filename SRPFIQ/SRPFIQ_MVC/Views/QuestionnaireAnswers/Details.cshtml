@@ -1,0 +1,260 @@
+﻿@using SRPFIQ_MVC.Models.Questionnaire
+@model SRPFIQ_MVC.DTOs.Questionnaire.QuestionnaireDTOWithAnswers
+
+@{
+    ViewData["Title"] = "Rapport - Évaluation pour demande # " + @Model.Requests.ID;
+}
+
+<div class="container py-4">
+    <h1 class="mb-4">Rapport - Évaluation pour demande # @Model.Requests.ID</h1>
+
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-success text-white"> Informations générales </div>
+        <div class="card-body">
+            <dl class="row">
+                <div class="row mb-2">
+                    <div class="col-md-6 d-flex">
+                        <dt class="me-2">Nom de la maman</dt>
+                        <dd class="mb-0 border border-2">@Model.RequestFullName</dd>
+                    </div>
+                    <div class="col-md-6 d-flex">
+                        <dt class="me-2">Maman-Relais</dt>
+                        <dd class="mb-0 border border-2">@Model.MamanRelaisNames</dd>
+                    </div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-md-6 d-flex">
+                        <dt class="me-2">Période d'accompagnement</dt>
+                        <dd class="mb-0 border border-2">@Model.PeriodStart?.ToShortDateString()</dd>
+                    </div>
+                    <div class="col-md-6 d-flex">
+                        <dt class="me-2">Au</dt>
+                        <dd class="mb-0 border border-2"> @(Model.PeriodEnd?.ToShortDateString() ?? "En cours") </dd>
+                    </div>
+                </div>
+
+                <div class="row mb-2">
+                    <div class="col-md-6 d-flex">
+                        <dt class="me-2">Nb rencontres:</dt>
+                        <dd class="mb-0 border border-2">@Model.MeetingStats.NbRencontres</dd>
+                    </div>
+                    <div class="col-md-6 d-flex">
+                        <dt class="me-2">Nb textos</dt>
+                        <dd class="mb-0 border border-2">@Model.MeetingStats.NbTextos</dd>
+                    </div>
+                </div>
+
+                <div class="row mb-2">
+                    <div class="col-md-6 d-flex">
+                        <dt class="me-2">Durée appels (min)</dt>
+                        <dd class="mb-0 border border-2">@Model.MeetingStats.TotalDureeMinutes</dd>
+                    </div>
+                </div>
+            </dl>
+        </div>
+        <div class="card-header bg-success text-white">Questionnaire</div>
+        <div class="card-body">
+            <dl class="row">
+                <dt class="col-sm-3">Nom du questionnaire</dt>
+                <dd class="col-sm-9">@Model.Questionnaire.Name</dd>
+
+                <dt class="col-sm-3">Description</dt>
+                <dd class="col-sm-9">@Model.Questionnaire.Description</dd>
+            </dl>
+
+            @if (Model.Questionnaire.Questions != null && Model.Questionnaire.Questions.Any())
+            {
+                var standardQuestions = Model.Questionnaire.Questions.Where(q => q.IdMainDataType != MainDataType.RadioButton);
+                var radioQuestions = Model.Questionnaire.Questions.Where(q => q.IdMainDataType == MainDataType.RadioButton).ToList();
+
+                <div class="table-responsive mb-4">
+                            @foreach (var question in standardQuestions)
+                            {
+                                <tr>
+                                    <td>@question.Title</td>
+                                    @{
+                                        var answer = Model.Answers?.FirstOrDefault(a => a.QuestionId == question.ID);
+                                        var answerValue = answer?.Value;
+                                        var answersValues = answer?.Values ?? new List<string>();
+                                        var answersCompositeValues = answer?.CompositeValues;
+                                    }
+                                    <td>
+                                        @switch (question.IdMainDataType)
+                                        {
+                                            case MainDataType.TextField:
+                                            case MainDataType.DropdownList:
+                                            case MainDataType.CheckBox:
+                                                <p class="mb-0">@answerValue</p>
+                                                break;
+                                            case MainDataType.MultiTextFieldInt:
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <th class="border-bottom border-secondary">Besoin</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var item in answersValues)
+                                                {
+                                                <tr>
+                                                    <td>
+                                                        @(string.IsNullOrWhiteSpace(item) ? "Aucune sélection" : item)
+                                                    </td>
+                                                </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                        break;
+                                    case MainDataType.CompositeTable:
+                                        <table class="table table-bordered">
+                                            <thead>
+                                                <tr>
+                                                    <th>Besoin</th>
+                                                    <th class="text-center">Nommé</th>
+                                                    <th class="text-center">Comblé</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @if (answersCompositeValues.Any())
+                                                {
+                                                    // Regrouper les réponses par besoin (chaque trio: Besoin, Nommé?, Comblé?)
+                                                    var groupedAnswers = new List<(string besoin, bool nomme, bool comble)>();
+                                                    string currentBesoin = "";
+                                                    bool hasNomme = false;
+                                                    bool hasComble = false;
+
+                                                    foreach (var val in answersCompositeValues)
+                                                    {
+                                                        if (val.Nomme == true)
+                                                        {
+                                                            hasNomme = true;
+                                                        }
+                                                        else if (val.Comble == true)
+                                                        {
+                                                            hasComble = true;
+                                                        }
+                                                        else
+                                                        {
+                                                            // C'est un nouveau besoin
+                                                            if (!string.IsNullOrEmpty(currentBesoin))
+                                                            {
+                                                                groupedAnswers.Add((currentBesoin, hasNomme, hasComble));
+                                                            }
+                                                            currentBesoin = val.Value;
+                                                            hasNomme = false;
+                                                            hasComble = false;
+                                                        }
+                                                    }
+                                                    // Ajouter le dernier groupe
+                                                    if (!string.IsNullOrEmpty(currentBesoin))
+                                                    {
+                                                        groupedAnswers.Add((currentBesoin, hasNomme, hasComble));
+                                                    }
+
+                                                    foreach (var item in groupedAnswers)
+                                                    {
+                                                        <tr>
+                                                            <td>@item.besoin</td>
+                                                            <td class="text-center">
+                                                                @if (item.nomme)
+                                                                {
+                                                                    <span>☑</span>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <span>☐</span>
+                                                                }
+                                                            </td>
+                                                            <td class="text-center">
+                                                                @if (item.comble)
+                                                                {
+                                                                    <span>☑</span>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <span>☐</span>
+                                                                }
+                                                            </td>
+                                                        </tr>
+                                                    }
+                                                }
+                                                else if (!string.IsNullOrWhiteSpace(answerValue))
+                                                {
+                                                    <tr>
+                                                        <td>@answerValue</td>
+                                                        <td class="text-center">☐</td>
+                                                        <td class="text-center">☐</td>
+                                                    </tr>
+                                                }
+                                                else
+                                                {
+                                                    <tr>
+                                                        <td colspan="3" class="text-muted">Aucune réponse</td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                        break;
+
+                                            case MainDataType.MultiSelectList:
+                                                <table>
+                                                    <thead>
+                                                        <tr>
+                                                            <th class="border-bottom border-secondary">Thème</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                @foreach (var item in answersValues)
+                                                {
+
+                                                        <tr>
+                                                            <td>
+                                                                @(string.IsNullOrWhiteSpace(item) ? "Aucune sélection" : item)
+                                                            </td>
+                                                        </tr>
+                                                }
+
+                                                    </tbody>
+                                                </table>
+                                                break;
+                                            default:
+                                                <p class="text-muted mb-0">Aucune réponse disponible</p>
+                                                break;
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                </div>
+
+                @if (radioQuestions.Any())
+                {
+                    <div class="row">
+                        @foreach (var question in radioQuestions)
+                        {
+                            <div class="col-md-6 mb-3">
+                                @{
+                                    var answer = Model.Answers?.FirstOrDefault(a => a.QuestionId == question.ID);
+                                    var answerValue = answer?.Value;
+                                }
+                                <div class="card h-100 border-success">
+                                    <div class="card-body p-2">
+                                        <dt class="mb-1 fw-bold">@question.Title</dt>
+                                        <dd class="mb-0">
+                                            <span class="border border-2">
+                                                @(answerValue ?? "Aucune réponse")
+                                            </span>
+                                        </dd>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            }
+            else
+            {
+                <p class="text-muted">Aucune question disponible pour ce questionnaire.</p>
+            }
+        </div>
+    </div>
+</div>

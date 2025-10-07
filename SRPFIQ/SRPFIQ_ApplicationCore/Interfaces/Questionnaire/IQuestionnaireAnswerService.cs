@@ -1,17 +1,19 @@
-﻿using SRPFIQ_ApplicationCore.Entites;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using SRPFIQ_ApplicationCore.DTO.Questionnaire;
+using SRPFIQ_ApplicationCore.Entites;
 
-namespace SRPFIQ_ApplicationCore.Interfaces.Questionnaire
+namespace SRPFIQ_ApplicationCore.Interfaces
 {
     public interface IQuestionnaireAnswerService
     {
-        Task<QuestionnaireAnswers> StartQuestionnaireAsync(int requestId, int questionnaireId);
-        Task<bool> SaveAnswerAsync(int answerId, List<QuestionnaireAnswerResults> results);
-        Task<bool> SubmitAsync(int answerId);
-        Task<QuestionnaireAnswers> GetAnswersByRequestIdAsync(int requestId);
+        Task<QuestionnaireAnswersDTO> GetByIdRequestAsync(int idRequest);
+        Task<QuestionnaireAnswersDTO?> GetByIdAsync(int id);
+        Task<bool> DeleteAsync(int id);
+        Task<int> GetOrCreateQuestionnaireAnswerAsync(int questionnaireId, int requestId, int userId);
+        Task SavePageAsync(int questionnaireAnswerId, List<UserReponseDTO> answers);
+        Task SubmitAsync(int questionnaireAnswerId);
+        Task<List<UserReponseDTO>> GetAnswersAsync(int questionnaireAnswerId);
+        Task<QuestionnaireAnswersDTO?> GetByRequestAndQuestionnaireAsync(int requestId, int questionnaireId);
+        Task<QuestionnaireDTOWithAnswers> GetWithResultsAsync(int questionnaireAnswerId);
+        Task<QuestionnaireDTO> GetByIdWithQuestionsAsync(int id);
     }
 }

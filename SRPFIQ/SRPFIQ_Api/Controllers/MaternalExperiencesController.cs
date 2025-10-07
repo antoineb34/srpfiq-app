@@ -1,11 +1,13 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using SRPFIQ_ApplicationCore.DTO.CreateMaternalExperiencesDTO;
-using SRPFIQ_ApplicationCore.DTO.MaternalExperiencesDTO;
+using SRPFIQ_ApplicationCore.DTO;
 using SRPFIQ_ApplicationCore.DTO.UpdateMaternalExperiencesDTO;
 using SRPFIQ_ApplicationCore.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 
 namespace SRPFIQ_Api.Controllers
 {
+    //[Authorize(Roles = "1,2,5")]
     [Route("api/[controller]")]
     [ApiController]
     public class MaternalExperiencesController : ControllerBase
@@ -18,10 +20,10 @@ namespace SRPFIQ_Api.Controllers
         }
 
         // GET: MaternalExperiencesController
-        [HttpGet]
-        public async Task<ActionResult>GetAll()
+        [HttpGet("byRequest/{idRequest}")]
+        public async Task<ActionResult>GetAll(int idRequest)
         {
-            var maternalExperiencesService = await _maternalExperiencesService.GetAllByIdRequestAsync(5);
+            var maternalExperiencesService = await _maternalExperiencesService.GetAllByIdRequestAsync(idRequest);
             
             return Ok(maternalExperiencesService);
         }

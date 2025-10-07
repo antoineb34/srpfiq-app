@@ -1,0 +1,154 @@
+﻿@using SRPFIQ_MVC.DTOs.Questionnaire
+@model IEnumerable<QuestionsDTO>
+
+@{
+    ViewData["Title"] = "Gestion Questionnaire";
+}
+<div class="btnReturnParent">
+    <a asp-action="Index" asp-controller="Questionnaires" class="btn btn-primary btnReturn">
+        <i class="fa fa-long-arrow-alt-left me-2"></i>
+        <span class="d-none d-sm-inline">Retour</span>
+    </a>
+</div>
+<div class="container p-4 rounded shadow-sm bg-white">
+    <div class="d-flex justify-content-end align-items-center mb-4">
+        
+        <a asp-action="Create" asp-route-questionnaireId="@ViewData["QuestionnaireId"]" class="btn btn-primary shadow-sm"><span class="fa fa-plus"></span> Ajouter une question</a>
+    </div>
+
+    <div class="row mb-3 g-3">
+        <div class="col-md-4">
+            <input type="text" id="searchName" class="form-control" placeholder="Rechercher par nom" onkeyup="filterTable()">
+        </div>
+        <div class="col-md-4">
+            <input type="text" id="searchDescription" class="form-control" placeholder="Rechercher par description" onkeyup="filterTable()">
+        </div>
+    </div>
+
+    
+    <table id="questionsTable">
+        <thead class="table-light">
+            <tr>
+                <th>Ordre</th>
+                <th>Nom</th>
+                <th>Type</th>
+                <th>Actif</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                var questions = Model.OrderBy(q => q.Order).ToList();
+
+                for (int i = 0; i < questions.Count; i++)
+                {
+                    var question = questions[i];
+
+                    <tr>
+                        <td>@question.Order</td>
+                        <td>@question.Name</td>
+                        <td>@question.TypeName</td>
+                        <td>
+                            @if (question.Active)
+                            {
+                                <span class="badge bg-success">Oui</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Non</span>
+                            }
+                        </td>
+                        <td>
+                            <div class="row">
+                                <div class="col-md-2 d-flex align-items-center">
+                                    <a asp-action="ManageQuestion" asp-controller="Questions" asp-route-id="@question.ID" asp-route-questionnaireId="@ViewData["QuestionnaireId"]" class="btn btn-sm btn-primary w-100">Gérer</a>
+                                </div>
+                                <div class="col-md-2 d-flex align-items-center">
+                                    @if (question.Active)
+                                    {
+                                        <form asp-action="Desactiver" asp-controller="Questions" method="post" class="d-inline">
+                                            <input type="hidden" name="id" value="@question.ID" />
+                                            <input type="hidden" name="questionnaireId" value="@ViewData["QuestionnaireId"]" />
+                                            <button type="submit" class="btn btn-warning btn-sm">Désactiver</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <form asp-action="Activer" asp-controller="Questions" method="post" class="d-inline">
+                                            <input type="hidden" name="id" value="@question.ID" />
+                                            <input type="hidden" name="questionnaireId" value="@ViewData["QuestionnaireId"]" />
+                                            <button type="submit" class="btn btn-primary btn-sm">Activer</button>
+                                        </form>
+                                    }
+                                </div>
+                                <div class="col-md-2 d-flex align-items-center">
+                                    @if (i > 0)
+                                    {
+                                        <form asp-controller="Questions" asp-action="Monter" method="post" class="w-100">
+                                            <input type="hidden" name="id" value="@question.ID" />
+                                            <input type="hidden" name="questionnaireId" value="@ViewData["QuestionnaireId"]" />
+                                            <button type="submit" class="btn btn-sm btn-secondary-light w-100">Monter</button>
+                                        </form>
+                                    }
+                                </div>
+                                <div class="col-md-2 d-flex align-items-center">
+                                    @if (i < questions.Count - 1)
+                                    {
+                                        <form asp-controller="Questions" asp-action="Descendre" method="post" class="w-100">
+                                            <input type="hidden" name="id" value="@question.ID" />
+                                            <input type="hidden" name="questionnaireId" value="@ViewData["QuestionnaireId"]" />
+                                            <button type="submit" class="btn btn-sm btn-secondary-alternative w-100">Descendre</button>
+                                        </form>
+                                    }
+                                </div>
+                                <div class="col-md-2 d-flex align-items-center">
+                                    @if (question.PeutEtreSupprime)
+                                    {
+                                        <a asp-action="Supprimer" asp-route-id="@question.ID" asp-route-questionnaireId="@ViewData["QuestionnaireId"]" class="btn btn-sm btn-danger w-100">Supprimer</a>
+                                    }
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="5" class="text-center text-muted">Aucune question trouvée.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+
+<script>
+    function filterTable() {
+        // Récupère les valeurs des deux champs de recherche
+        var inputName = document.getElementById("searchName").value.toLowerCase();
+        var inputDescription = document.getElementById("searchDescription").value.toLowerCase();
+
+        // Récupère le tableau et toutes ses lignes (tbody > tr)
+        var table = document.getElementById("questionsTable");
+        var trs = table.getElementsByTagName("tr");
+
+        for (var i = 0; i < trs.length; i++) {
+            var tdName = trs[i].getElementsByTagName("td")[1]; // Colonne Nom
+            var tdDescription = trs[i].getElementsByTagName("td")[2]; // Colonne Description
+
+            if (tdName && tdDescription) {
+                var nameText = tdName.textContent.toLowerCase();
+                var descriptionText = tdDescription.textContent.toLowerCase();
+
+                // Vérifie si les deux filtres correspondent
+                if (nameText.includes(inputName) && descriptionText.includes(inputDescription)) {
+                    trs[i].style.display = "";
+                } else {
+                    trs[i].style.display = "none";
+                }
+            }
+        }
+    }
+</script>

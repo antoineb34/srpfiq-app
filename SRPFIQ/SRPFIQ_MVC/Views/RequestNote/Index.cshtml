@@ -1,0 +1,73 @@
+﻿@using SRPFIQ_MVC.Models.Pagination
+@using System.Security.Claims
+
+@model PaginatedViewModel<SRPFIQ_MVC.Models.Requests.RequestNoteViewModel>
+
+@{
+    ViewData["Title"] = "Liste des notes";
+    var idRequest = ViewBag.Idrequest;
+    var closed = ViewBag.Closed;
+    var roles = ViewBag.Roles;
+    var idUser = ViewBag.IdUser;
+}
+
+<div class="btnReturnParent">
+    <a asp-action="Details" asp-controller="Request" asp-route-id="@idRequest"
+       class="btnReturn btn btn-primary">
+        <i class="fa fa-long-arrow-alt-left me-2"></i>
+        <span class="d-none d-sm-inline">Retour</span>
+    </a>
+</div>
+<hr />
+
+@if (!closed || roles.Contains("5"))
+{
+    <div class="d-flex justify-content-end mb-3">
+        <a asp-action="CreateCleaner" asp-controller="RequestNote" asp-route-idRequest="@idRequest" class="btn btn-primary">
+            <i class="fa fa-pen me-1"></i> Ajouter une note
+        </a>
+    </div>
+}
+<table class="w-100">
+    <thead>
+        <tr>
+            <th>
+                Nom du rédacteur
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Items.First().Note)
+            </th>
+
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.Items.Count() > 0)
+        {
+            @foreach (var item in Model.Items)
+            {
+                <tr>
+                    <td>
+                        @item.User.FirstName @item.User.LastName
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.Note)
+                    </td>
+
+                    @if ((!closed && item.IdUser == Int32.Parse(idUser)) || roles.Contains("5"))
+                    {
+                        <td>@Html.ActionLink("Consulter", "Edit", "requestNote", new { id = item.ID }, new { @class = "btn btn-primary col-12" })</td>
+                    }
+                    else
+                    {
+                        <td>@Html.ActionLink("Consulter", "Details", "requestNote", new { id = item.ID }, new { @class = "btn btn-primary col-12" })</td>
+                    }
+                </tr>
+            }
+        }
+        else
+        {
+            <td colspan="3">Il n'y a aucune note.</td>
+        }
+    </tbody>
+</table>

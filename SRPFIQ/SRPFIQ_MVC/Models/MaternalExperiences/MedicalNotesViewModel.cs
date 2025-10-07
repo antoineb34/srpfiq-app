@@ -31,6 +31,7 @@ namespace SRPFIQ_MVC.Models.MaternalExperiences
         public DateTime EventDate { get; set; }
 
         [Description("Description de l’intervention médical ")]
+        [DisplayName("Intervention")]
         public string Description { get; set; }
         
         [Description("Champ texte libre ")]
@@ -41,5 +42,22 @@ namespace SRPFIQ_MVC.Models.MaternalExperiences
         
         [Description("Date de dernière modification")]
         public DateTime LastModifiedDate { get; set; }
+
+        private string _eventDateOnly;
+        private string _eventTimeOnly;
+
+        [NotMapped]
+        public string EventDateOnly
+        {
+            get => string.IsNullOrEmpty(_eventDateOnly) ? EventDate.ToString("yyyy-MM-dd") : _eventDateOnly;
+            set => _eventDateOnly = value;
+        }
+
+        [NotMapped]
+        public string EventTimeOnly
+        {
+            get => string.IsNullOrEmpty(_eventTimeOnly) ? EventDate.ToString("HH:mm") : _eventTimeOnly;
+            set => _eventTimeOnly = value;
+        }
     }
 }

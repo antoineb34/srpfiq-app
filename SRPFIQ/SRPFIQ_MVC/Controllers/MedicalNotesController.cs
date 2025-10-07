@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Models.MaternalExperiences;
+using System.Security.Claims;
 
 namespace SRPFIQ_MVC.Controllers
 {
@@ -13,9 +14,9 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         // GET: MedicalNotesController
-        public async Task<ActionResult>Index()
+        public async Task<ActionResult>Index(int idRequest)
         {
-            var MedicalNotesService = await _MedicalNotesService.GetAllMedicalNotesAsync();
+            var MedicalNotesService = await _MedicalNotesService.GetAllMedicalNotesByIdRequestAsync(idRequest);
             return View(MedicalNotesService);
         }
 
@@ -28,26 +29,57 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         // GET: MedicalNotesController/Create
-        public ActionResult Create()
+        [HttpGet]
+        public ActionResult Create(int idRequest)
         {
-            return View();
+            HttpContext.Session.SetInt32("IdRequest", idRequest);
+            ViewBag.ReturnAction = HttpContext.Session.GetString("returnAction") ?? "Details";
+
+            return RedirectToAction("CreateClean");
+        }
+
+        [HttpGet]
+        public ActionResult CreateClean()
+        {
+            var idRequest = HttpContext.Session.GetInt32("IdRequest") ?? 0;
+            var model = new MedicalNotesViewModel { IdRequest = idRequest };
+            return View("Create", model);
         }
 
         // POST: MedicalNotesController/Create
         [HttpPost]
         public async Task<ActionResult> Create(MedicalNotesViewModel medicalNote)
         {
+            if (DateTime.TryParse($"{medicalNote.EventDateOnly} {medicalNote.EventTimeOnly}", out var fullDateTime))
+            {
+                medicalNote.EventDate = fullDateTime;
+            }
             if (ModelState.IsValid)
             {
-                await _MedicalNotesService.CreateMedicalNotesAsync(medicalNote);
-                return RedirectToAction(nameof(Index));
+                try
+                {
+                    medicalNote.IdUser = Int32.Parse(User?.FindFirst(ClaimTypes.NameIdentifier)?.Value);
+                    await _MedicalNotesService.CreateMedicalNotesAsync(medicalNote);
+                    TempData["Toast.Message"] = "Votre note médicale a été ajoutée.";
+                    TempData["Toast.Type"] = "success";
+                }
+                catch (Exception)
+                {
+                    TempData["Toast.Message"] = "Erreur ! Votre note médicale n'a pas pu être ajoutée.";
+                    TempData["Toast.Type"] = "danger";
+
+                    return View(medicalNote);
+                }
+
+                HttpContext.Session.Remove("IdRequest");
+                return RedirectToAction(actionName: "Detail", controllerName: "Request", routeValues: new { idRequest = medicalNote.IdRequest }, fragment: "interventions");
             }
-           
-            return View();
+
+            return View(medicalNote);
         }
 
         // GET: MedicalNotesController/Edit/5
-        public async Task<ActionResult> Edit(int id)
+        public async Task<ActionResult> Edit(int id, int numMedicalNote)
         {
             if (id == null)
             {
@@ -56,6 +88,8 @@ namespace SRPFIQ_MVC.Controllers
 
             var medicalNote = await _MedicalNotesService.GetMedicalNotesByIdAsync(id);
             if (medicalNote == null) return NotFound();
+
+            ViewBag.NumMedicalNote = numMedicalNote;
             return View(medicalNote);
         }
 
@@ -63,11 +97,33 @@ namespace SRPFIQ_MVC.Controllers
         [HttpPost]
         public async Task<ActionResult> Edit(int id, MedicalNotesViewModel medicalNote)
         {
+            if (DateTime.TryParse($"{medicalNote.EventDateOnly} {medicalNote.EventTimeOnly}", out var fullDateTime))
+            {
+                medicalNote.EventDate = fullDateTime;
+            }
+
             if (ModelState.IsValid)
             {
-                await _MedicalNotesService.UpdateMedicalNotesAsync(id, medicalNote);
+                try
+                {
+                    var updated = await _MedicalNotesService.UpdateMedicalNotesAsync(id, medicalNote);
+                    TempData["Toast.Message"] = $"La note médicale a été mise à jour.";
+                    TempData["Toast.Type"] = "success";
+                }
+                catch (KeyNotFoundException)
+                {
+                    TempData["Toast.Message"] = $"La note médicale n'a pas été trouvée.";
+                    TempData["Toast.Type"] = "danger";
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (Exception)
+                {
+                    TempData["Toast.Message"] = "Erreur lors de la mise à jour.";
+                    TempData["Toast.Type"] = "danger";
 
-                return RedirectToAction(nameof(Edit));
+                    return View(medicalNote);
+                }
+                return RedirectToAction(actionName: "Detail", controllerName: "Request", routeValues: new { idRequest = medicalNote.IdRequest }, fragment: "interventions");
             }
             return View(medicalNote);
         }

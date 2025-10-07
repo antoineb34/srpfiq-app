@@ -1,5 +1,6 @@
 ﻿using SRPFIQ_ApplicationCore.DTO.Requests;
 using SRPFIQ_ApplicationCore.DTO.Users;
+using SRPFIQ_ApplicationCore.Entites;
 
 namespace SRPFIQ_ApplicationCore.DTO.MedicalNotesCreate
 {
@@ -12,5 +13,6 @@ namespace SRPFIQ_ApplicationCore.DTO.MedicalNotesCreate
         public string? Notes { get; set; }
         public DateTime CreatedDate { get; set; }
         public DateTime LastModifiedDate { get; set; }
+
     }
 }

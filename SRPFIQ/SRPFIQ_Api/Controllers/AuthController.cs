@@ -23,6 +23,5 @@ namespace SRPFIQ_Api.Controllers
 
             return Ok(loginResponse);
         }
-
     }
 }

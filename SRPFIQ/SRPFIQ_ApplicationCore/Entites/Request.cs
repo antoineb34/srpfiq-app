@@ -1,4 +1,6 @@
-﻿using System;
+﻿using SRPFIQ_ApplicationCore.DTO;
+using SRPFIQ_ApplicationCore.Interfaces;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -8,11 +10,8 @@ using System.Threading.Tasks;
 
 namespace SRPFIQ_ApplicationCore.Entites
 {
-    public class Request
+    public class Request : BaseEntity, IAuditable
     {
-        [Key]
-        public int ID { get; set; }
-
         [Required]
         [MaxLength(25)]
         public string FolioNumber { get; set; }
@@ -72,6 +71,10 @@ namespace SRPFIQ_ApplicationCore.Entites
         [Required]
         public DateTime LastModifiedDate { get; set; }
         public ICollection<User> Users { get; set; } = new List<User>();
-
+        [NotMapped]
+        public DateTime? LastMeeting { get; set; }
+        public ICollection<MaternalExperiences> MaternalExperiences { get; set; }
+        public ICollection<Meetings>? Meetings { get; set; } = new List<Meetings>();
+        public ICollection<QuestionnaireAnswers>? QuestionnaireAnswers { get; set; }
     }
 }

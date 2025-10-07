@@ -1,9 +1,14 @@
-using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc.Authorization;
+using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using SRPFIQ_MVC.Extensions;
 using SRPFIQ_MVC.Interfaces;
+using SRPFIQ_MVC.Middleware;
 using SRPFIQ_MVC.Services;
+using System.IdentityModel.Tokens.Jwt;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,7 +21,23 @@ string clientName = builder.Configuration["ApiSettings:ClientName"]
 var MyAllowSpecificOrigins = "_myAllowSpecificOrigins";
 
 // Add services to the container.
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+{
+    var policy = new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .Build();
+
+    options.Filters.Add(new AuthorizeFilter(policy));
+});
+
+// Ajouter le service de session
+builder.Services.AddDistributedMemoryCache(); // n�cessaire pour stocker la session
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(30); // dur�e de vie de la session
+    options.Cookie.HttpOnly = true;                // s�curit�
+    options.Cookie.IsEssential = true;             // requis pour GDPR
+});
 builder.Services.AddExternalApiServices(apiBaseUrl, clientName);
 
 // Add HttpContextAccessor for ApiClientService
@@ -32,7 +53,13 @@ builder.Services.AddCors(options =>
                                 .AllowAnyMethod();
                       });
 });
-builder.Services.AddHttpClient<IQuestionnaireService, QuestionnaireService>(client => client.BaseAddress = new Uri(builder.Configuration.GetValue<string>("APIUrl")));
+
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy("MamanRelais", p => p.RequireAuthenticatedUser().RequireRole("1"))
+    .AddPolicy("Doula", p => p.RequireAuthenticatedUser().RequireRole("2"))
+    .AddPolicy("Gardienne", p => p.RequireAuthenticatedUser().RequireRole("3"))
+    .AddPolicy("NavigatriceNumerique", p => p.RequireAuthenticatedUser().RequireRole("4"))
+    .AddPolicy("SuperMamanRelais", p => p.RequireAuthenticatedUser().RequireRole("5"));
 
 
 builder.Services.AddAuthentication("Bearer")
@@ -42,12 +69,30 @@ builder.Services.AddAuthentication("Bearer")
         {
             OnMessageReceived = context =>
             {
-                var token = context.Request.Cookies["JWTToken"];
+                var token = context.Request.Cookies["srpfiq.at"];
                 if (!string.IsNullOrEmpty(token))
                 {
                     context.Token = token;
                 }
 
+                return Task.CompletedTask;
+            },
+
+            OnChallenge = ctx =>
+            {
+                if (!ctx.HttpContext.Request.Path.StartsWithSegments("/api"))
+                {
+                    ctx.HandleResponse();
+                    ctx.Response.Redirect("/Auth/Login");
+                }
+                return Task.CompletedTask;
+            },
+            OnForbidden = ctx =>
+            {
+                if (!ctx.HttpContext.Request.Path.StartsWithSegments("/api"))
+                {
+                    ctx.Response.Redirect("/Error/AccessDenied");
+                }
                 return Task.CompletedTask;
             }
         };
@@ -58,10 +103,10 @@ builder.Services.AddAuthentication("Bearer")
             ValidateAudience = true,
             ValidateLifetime = true,
             ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"] ?? throw new Exception("Missing JWT secret key in configuration: 'Jwt:Key' is required."))),
             ValidIssuer = builder.Configuration["Jwt:Issuer"],
             ValidAudience = builder.Configuration["Jwt:Audience"],
-            IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"] ?? throw new Exception("Missing JWT secret key in configuration: 'Jwt:Key' is required.")))
         };
     });
 
@@ -79,10 +124,35 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
+// activer session
+app.UseSession();
+
 app.UseCors(MyAllowSpecificOrigins);
 
+
 app.UseAuthentication();
+//app.UseMiddleware<RoleAccessMiddleware>();
+
 app.UseAuthorization();
+
+app.MapGet("/", (HttpContext ctx) =>
+{
+    var u = ctx.User;
+
+    if (u?.Identity?.IsAuthenticated == true)
+    {
+        if (u.IsInRole("5")) return Results.Redirect("/Request/Search");
+        return Results.Redirect("/Request/Index");
+    }
+
+    return Results.Redirect("/Auth/Login");
+}).AllowAnonymous();
+
+
+app.MapControllerRoute(
+    name: "requestDetail",
+    pattern: "Request/Details/{idRequest}",
+    defaults: new { controller = "Request", action = "Detail" });
 
 app.MapControllerRoute(
     name: "default",

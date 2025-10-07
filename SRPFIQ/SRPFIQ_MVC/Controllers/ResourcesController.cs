@@ -1,21 +1,137 @@
-﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using SRPFIQ_MVC.DTOs.Resources;
 using SRPFIQ_MVC.Interfaces;
+using SRPFIQ_MVC.Models;
+using SRPFIQ_MVC.Models.Resources;
+using SRPFIQ_MVC.Interfaces;
+using System.Text.Json;
 
 namespace SRPFIQ_MVC.Controllers
 {
-    public class ResourcesController(IResourcesService resourcesService) : Controller
+    public class ResourcesController : Controller
     {
-        private readonly IResourcesService _resourcesService = resourcesService ?? throw new ArgumentNullException(nameof(resourcesService));
+        private readonly IResourcesService _resourcesService;
 
-        // GET: ResourcesController
-        public async Task<IActionResult> Index(int start = 0, int limit = 10)
+        public ResourcesController(IResourcesService resourcesService)
         {
-            var paginatedResources = await _resourcesService.GetAllAsync(start, limit);
-            return View(paginatedResources);
+            _resourcesService = resourcesService ?? throw new ArgumentNullException(nameof(resourcesService));
         }
 
-        // GET: ResourcesController/Details/5
+        // GET: Resources
+        public async Task<IActionResult> Index(int start = 0, int limit = 10)
+        {
+            var resources = await _resourcesService.GetAllAsync(start, limit);
+            return View(resources);
+        }
+
+        // GET: Resources/Create
+        public async Task<IActionResult> Create()
+        {
+            ViewBag.Cities = (await _resourcesService.GetAllCitiesAsync())
+                        .OrderBy(c => c.Name)
+                        .ToList();
+
+            ViewBag.Categories = (await _resourcesService.GetAllCategoriesAsync())
+                                .OrderBy(c => c.Name)
+                                .ToList();
+
+            return View(new ResourceCreateViewModel());
+        }
+
+        // POST: Resources/Create
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(ResourceCreateViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                ViewBag.Cities = await _resourcesService.GetAllCitiesAsync();
+                ViewBag.Categories = await _resourcesService.GetAllCategoriesAsync();
+                return View(model);
+            }
+
+            // Désérialiser BusinessHoursJson
+            if (!string.IsNullOrEmpty(model.BusinessHoursJson))
+            {
+                try
+                {
+                    var rows = JsonSerializer.Deserialize<List<ScheduleRow>>(model.BusinessHoursJson) ?? new();
+
+                    foreach (var r in rows)
+                    {
+                        var (oh, om) = ParseHm(r.opening);
+                        var (ch, cm) = ParseHm(r.closing);
+
+                        var open = new TimeOnly(oh, om);
+                        var close = new TimeOnly(ch, cm);
+
+                        foreach (var d in r.days)
+                        {
+                            model.BusinessHours.Add(new ResourceBusinessHoursViewModel
+                            {
+                                DayOfWeek = d,
+                                OpeningTime = open,
+                                ClosingTime = close
+                            });
+                        }
+                    }
+                }
+                catch
+                {
+                    ModelState.AddModelError("", "Erreur lors du traitement des horaires.");
+                    ViewBag.Cities = await _resourcesService.GetAllCitiesAsync();
+                    ViewBag.Categories = await _resourcesService.GetAllCategoriesAsync();
+                    return View(model);
+                }
+            }
+
+            await _resourcesService.CreateAsync(model);
+            return RedirectToAction(nameof(Index));
+        }
+
+        // GET: Resources/Edit/5
+        public async Task<IActionResult> Edit(int id)
+        {
+            var resource = await _resourcesService.GetByIdAsync(id);
+            if (resource == null) return NotFound();
+
+            ViewBag.Cities = await _resourcesService.GetAllCitiesAsync();
+            ViewBag.Categories = await _resourcesService.GetAllCategoriesAsync();
+
+            var editModel = new ResourceEditViewModel
+            {
+                Id = resource.Id,
+                Name = resource.Name,
+                PhoneNumber = resource.PhoneNumber,
+                IdResourceCity = resource.IdResourceCity,
+                Address = resource.Address,
+                BusNearby = resource.BusNearby,
+                ResourceCategoryIds = resource.ResourceCategories?.FirstOrDefault()?.ID ?? 0,
+                BusinessHours = resource.BusinessHours
+            };
+
+            ViewBag.ExistingSchedules = JsonSerializer.Serialize(resource.BusinessHours ?? new List<ResourceBusinessHoursViewModel>());
+
+            return View(editModel);
+        }
+
+        // POST: Resources/Edit/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, ResourceEditViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                ViewBag.Cities = await _resourcesService.GetAllCitiesAsync();
+                ViewBag.Categories = await _resourcesService.GetAllCategoriesAsync();
+                return View(model);
+            }
+
+            await _resourcesService.UpdateAsync(id, model);
+            return RedirectToAction(nameof(Index));
+        }
+
+        // GET: Resources/Details/5
         public async Task<IActionResult> Details(int id)
         {
             var resource = await _resourcesService.GetByIdAsync(id);
@@ -23,67 +139,39 @@ namespace SRPFIQ_MVC.Controllers
             return View(resource);
         }
 
-        // GET: ResourcesController/Create
-        public ActionResult Create()
+        // GET: Resources/Delete/5
+        public async Task<IActionResult> Delete(int id)
         {
-            return View();
+            var resource = await _resourcesService.GetByIdAsync(id);
+            if (resource == null) return NotFound();
+            return View(resource);
         }
 
-        // POST: ResourcesController/Create
-        [HttpPost]
+        // POST: Resources/Delete/5
+        [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
-        public ActionResult Create(IFormCollection collection)
+        public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            try
-            {
-                return RedirectToAction(nameof(Index));
-            }
-            catch
-            {
-                return View();
-            }
+            await _resourcesService.DeleteAsync(id);
+            return RedirectToAction(nameof(Index));
         }
 
-        // GET: ResourcesController/Edit/5
-        public ActionResult Edit(int id)
+        // ✅ Classe interne pour désérialiser les horaires envoyés par le JS
+        private class ScheduleRow
         {
-            return View();
+            public string opening { get; set; } = "";
+            public string closing { get; set; } = "";
+            public List<int> days { get; set; } = new();
         }
 
-        // POST: ResourcesController/Edit/5
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Edit(int id, IFormCollection collection)
+        // ✅ Helper local : transforme "HH:mm" en (hour, minute)
+        private static (int h, int m) ParseHm(string hhmm)
         {
-            try
-            {
-                return RedirectToAction(nameof(Index));
-            }
-            catch
-            {
-                return View();
-            }
-        }
-
-        // GET: ResourcesController/Delete/5
-        public ActionResult Delete(int id)
-        {
-            return View();
-        }
-
-        // POST: ResourcesController/Delete/5
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Delete(int id, IFormCollection collection)
-        {
-            try
-            {
-                return RedirectToAction(nameof(Index));
-            }
-            catch
-            {
-                return View();
-            }
+            var parts = hhmm.Split(':');
+            return (int.Parse(parts[0]), int.Parse(parts[1]));
         }
     }
 }
+
+
+

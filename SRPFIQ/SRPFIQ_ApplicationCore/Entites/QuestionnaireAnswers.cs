@@ -9,11 +9,8 @@ using System.Threading.Tasks;
 
 namespace SRPFIQ_ApplicationCore.Entites
 {
-    public class QuestionnaireAnswers
+    public class QuestionnaireAnswers : BaseEntity
     {
-        [Key]
-        [Description("Identifiant de la réponse.")]
-        public int ID { get; set; }
         [Description("Identifiant du questionnaire ayant été utilisé. .")]
         public int IdQuestionnaire { get; set; }
         [Description("Identifiant de la demande pour laquelle le questionnaire est rempli.")]
@@ -31,7 +28,7 @@ namespace SRPFIQ_ApplicationCore.Entites
         public Questionnaires Questionnaires { get; set; }
 
         [ForeignKey(nameof(IdRequest))]
-        public Request Requests { get; set; }
+        public Request? Request { get; set; }
 
         [ForeignKey(nameof(IdUser))]
         public User Users { get; set; }

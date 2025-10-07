@@ -1,0 +1,100 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "API (Debug DLL HTTPS)",
+      "type": "coreclr",
+      "request": "launch",
+      "program": "${workspaceFolder}/SRPFIQ/SRPFIQ_Api/bin/Debug/net8.0/SRPFIQ_Api.dll",
+      "cwd": "${workspaceFolder}/SRPFIQ/SRPFIQ_Api",
+      "env": { "ASPNETCORE_ENVIRONMENT": "Development", "ASPNETCORE_URLS": "https://localhost:5286" },
+      "preLaunchTask": "build-api-debug",
+      "justMyCode": true,
+      "stopAtEntry": false,
+      "console": "integratedTerminal",
+      "logging": { "moduleLoad": true }
+    },
+    {
+      "name": "MVC (Debug DLL HTTPS)",
+      "type": "coreclr",
+      "request": "launch",
+      "program": "${workspaceFolder}/SRPFIQ/SRPFIQ_MVC/bin/Debug/net8.0/SRPFIQ_MVC.dll",
+      "cwd": "${workspaceFolder}/SRPFIQ/SRPFIQ_MVC",
+      "env": { "ASPNETCORE_ENVIRONMENT": "Development", "ASPNETCORE_URLS": "https://localhost:7194" },
+      "preLaunchTask": "build-mvc-debug",
+      "justMyCode": true,
+      "stopAtEntry": false,
+      "console": "integratedTerminal",
+      "logging": { "moduleLoad": true }
+    },
+
+    // ---- NO-DEBUG runners (use Ctrl+F5) ----
+    {
+      "name": "API (Run HTTPS - no debug)",
+      "type": "coreclr",
+      "request": "launch",
+      "program": "dotnet",
+      "args": [
+        "run",
+        "--project", "${workspaceFolder}/SRPFIQ/SRPFIQ_Api/SRPFIQ_Api.csproj",
+        "--",
+        "--urls", "https://localhost:5286"
+      ],
+      "cwd": "${workspaceFolder}",
+      "env": { "ASPNETCORE_ENVIRONMENT": "Development" },
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "MVC (Run HTTPS - no debug)",
+      "type": "coreclr",
+      "request": "launch",
+      "program": "dotnet",
+      "args": [
+        "run",
+        "--project", "${workspaceFolder}/SRPFIQ/SRPFIQ_MVC/SRPFIQ_MVC.csproj",
+        "--",
+        "--urls", "https://localhost:7194"
+      ],
+      "cwd": "${workspaceFolder}",
+      "env": { "ASPNETCORE_ENVIRONMENT": "Development" },
+      "console": "integratedTerminal"
+    },
+
+    // ---- WATCH (hot reload; breakpoints may drop) ----
+    {
+      "name": "API (Watch HTTPS)",
+      "type": "coreclr",
+      "request": "launch",
+      "program": "dotnet",
+      "args": [
+        "watch", "run",
+        "--project", "${workspaceFolder}/SRPFIQ/SRPFIQ_Api/SRPFIQ_Api.csproj",
+        "--",
+        "--urls", "https://localhost:5286"
+      ],
+      "cwd": "${workspaceFolder}",
+      "env": { "ASPNETCORE_ENVIRONMENT": "Development" },
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "MVC (Watch HTTPS)",
+      "type": "coreclr",
+      "request": "launch",
+      "program": "dotnet",
+      "args": [
+        "watch", "run",
+        "--project", "${workspaceFolder}/SRPFIQ/SRPFIQ_MVC/SRPFIQ_MVC.csproj",
+        "--",
+        "--urls", "https://localhost:7194"
+      ],
+      "cwd": "${workspaceFolder}",
+      "env": { "ASPNETCORE_ENVIRONMENT": "Development" },
+      "console": "integratedTerminal"
+    }
+  ],
+  "compounds": [
+    { "name": "BOTH (Debug DLL HTTPS)", "configurations": ["API (Debug DLL HTTPS)", "MVC (Debug DLL HTTPS)"], "stopAll": true },
+    { "name": "BOTH (Watch HTTPS)", "configurations": ["API (Watch HTTPS)", "MVC (Watch HTTPS)"], "stopAll": true },
+    { "name": "BOTH (Run HTTPS - no debug)", "configurations": ["API (Run HTTPS - no debug)", "MVC (Run HTTPS - no debug)"], "stopAll": true }
+  ]
+}

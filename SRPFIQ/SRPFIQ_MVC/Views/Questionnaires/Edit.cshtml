@@ -1,0 +1,266 @@
+﻿@using SRPFIQ_MVC.DTOs.Questionnaire
+@using SRPFIQ_MVC.Models.Questionnaire
+@model QuestionnaireDTO
+
+@{
+    ViewData["Title"] = "Évaluation pour demande # " + ViewBag.RequestId;
+    int currentPage = ViewBag.CurrentPage;
+    int totalPages = ViewBag.TotalPages;
+    var existingAnswers = ViewBag.ExistingAnswers as Dictionary<int, string[]> ?? new Dictionary<int, string[]>();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Évaluation pour demande # @ViewBag.RequestId</h1>
+</div>
+
+<form asp-action="Edit" method="post">
+    <input type="hidden" name="questionnaireAnswerId" value="@ViewBag.QuestionnaireAnswerId" />
+    <input type="hidden" name="page" value="@ViewBag.CurrentPage" />
+    <input type="hidden" name="requestId" value="@ViewBag.RequestId" />
+
+    @foreach (var question in Model.Questions ?? Enumerable.Empty<QuestionsDTO>())
+    {
+        <input type="hidden" name="answers[@question.ID][]" value="" />
+        var opts = question.Options;
+        <div class="question-block mb-4 pb-3 border-bottom">
+            <h4>@question.Title</h4>
+            @if (question.IdMainDataType != MainDataType.MultiSelectList
+                && question.IdMainDataType != MainDataType.CompositeTable
+                && question.IdMainDataType != MainDataType.MultiTextFieldInt)
+            {
+                <p>@question.Instructions</p>
+            }
+
+            @if (question.IdMainDataType.HasValue)
+            {
+                switch (question.IdMainDataType)
+                {
+                    case MainDataType.TextField:
+                        <input type="text" class="form-control mb-2"
+                               name="answers[@question.ID][]"
+                               value="@(existingAnswers.ContainsKey(question.ID) ? existingAnswers[question.ID].FirstOrDefault() : "")" />
+                        break;
+
+                    case MainDataType.RadioButton:
+                        <fieldset>
+                            @foreach (var opt in opts)
+                            {
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio"
+                                           name="answers[@question.ID][]"
+                                           value="@opt.DisplayText"
+                                           @(existingAnswers.ContainsKey(question.ID) && existingAnswers[question.ID].Contains(opt.DisplayText) ? "checked" : "") />
+                                    <label class="form-check-label">@opt.DisplayText</label>
+                                </div>
+                            }
+                        </fieldset>
+                        break;
+
+                    case MainDataType.CheckBox:
+                        <fieldset>
+                            @foreach (var opt in opts)
+                            {
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox"
+                                           name="answers[@question.ID][]"
+                                           value="@opt.DisplayText"
+                                           @(existingAnswers.ContainsKey(question.ID) && existingAnswers[question.ID].Contains(opt.DisplayText) ? "checked" : "") />
+                                    <label class="form-check-label">@opt.DisplayText</label>
+                                </div>
+                            }
+                        </fieldset>
+                        break;
+
+                    case MainDataType.DropdownList:
+                        <select class="form-select" name="answers[@question.ID][]">
+                            <option value="">-- Sélectionner --</option>
+                            @foreach (var opt in opts)
+                            {
+                                string selectedAttr = "";
+                                if (existingAnswers.ContainsKey(question.ID) && existingAnswers[question.ID].Contains(opt.DisplayText))
+                                {
+                                    selectedAttr = "selected";
+                                }
+                                @:<option value="@opt.DisplayText" @selectedAttr>@opt.DisplayText</option>
+                            }
+                        </select>
+                        break;
+
+                    case MainDataType.MultiSelectList:
+                        <div class="multi-select-dropdown mb-3">
+                            <div class="dropdown d-inline-block me-2">
+                                <button class="btn btn-outline-secondary dropdown-toggle" type="button"
+                                        data-bs-toggle="dropdown">
+                                    Sélectionner des thèmes
+                                </button>
+                                <ul class="dropdown-menu p-2" style="max-height:200px; overflow-y:auto;">
+                                    @foreach (var opt in opts)
+                                    {
+                                        <li>
+                                            <label class="dropdown-item">
+                                                <input type="checkbox" class="me-2" value="@opt.DisplayText" data-questionid="@question.ID"
+                                                    @(existingAnswers.ContainsKey(question.ID) && existingAnswers[question.ID].Contains(opt.DisplayText) ? "checked" : "") />
+                                                @opt.DisplayText
+                                            </label>
+                                        </li>
+                                    }
+                                </ul>
+                            </div>
+                            <button type="button" class="btn btn-success" onclick="addSelected('@question.ID')">+</button>
+
+                            <table id="selectedTable_@question.ID">
+                                <thead>
+                                    <tr><th>Thèmes</th><th>Actions</th></tr>
+                                </thead>
+                                <tbody>
+                                @foreach (var val in existingAnswers.ContainsKey(question.ID) ? existingAnswers[question.ID] : Array.Empty<string>())
+                                {
+                                    <tr data-value="@val">
+                                        <td>@val<input type="hidden" name="answers[@question.ID][]" value="@val" /></td>
+                                        <td><button type="button" class="btn btn-sm btn-danger" onclick="this.closest('tr').remove()">Retirer</button></td>
+                                    </tr>
+                                }
+                                </tbody>
+                            </table>
+                        </div>
+                        break;
+
+                    case MainDataType.CompositeTable:
+                        <div class="input-group mb-2" style="max-width: 500px;">
+                            <select id="compositeSelect_@question.ID" class="form-select">
+                                <option value="">-- Sélectionnez un besoin --</option>
+                                @foreach (var opt in opts)
+                                {
+                                    <option value="@opt.DisplayText">@opt.DisplayText</option>
+                                }
+                            </select>
+                            <button type="button" class="btn btn-success" onclick="addCompositeRow('@question.ID')">+</button>
+                        </div>
+                        <table id="compositeTable_@question.ID">
+                            <thead>
+                                <tr>
+                                    <th>Besoin</th>
+                                    <th>Nommé</th>
+                                    <th>Comblé</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            @foreach (var val in existingAnswers.ContainsKey(question.ID) ? existingAnswers[question.ID] : Array.Empty<string>())
+                            {
+                                <tr data-value="@val">
+                                    <td>@val<input type="hidden" name="answers[@question.ID][]" value="@val" /></td>
+                                    <td class="text-center"><input type="checkbox" name="answers[@question.ID][]" value="Nommé" /></td>
+                                    <td class="text-center"><input type="checkbox" name="answers[@question.ID][]" value="Comblé" /></td>
+                                    <td><button type="button" class="btn btn-sm btn-danger" onclick="this.closest('tr').remove()">Retirer</button></td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                        break;
+
+                    case MainDataType.MultiTextFieldInt:
+                        <div class="input-group mb-2" style="max-width: 400px;">
+                            <input type="text" class="form-control" id="inputField_@question.ID" placeholder="Ajouter un besoin..." />
+                            <button type="button" class="btn btn-success" onclick="addNeed('@question.ID')">+</button>
+                        </div>
+                        <table id="needsTable_@question.ID">
+                            <thead>
+                                <tr><th>Besoins</th><th>Actions</th></tr>
+                            </thead>
+                            <tbody>
+                            @foreach (var val in existingAnswers.ContainsKey(question.ID) ? existingAnswers[question.ID] : Array.Empty<string>())
+                            {
+                                <tr data-value="@val">
+                                    <td>@val<input type="hidden" name="answers[@question.ID][]" value="@val" /></td>
+                                    <td><button type="button" class="btn btn-sm btn-danger" onclick="this.closest('tr').remove()">Retirer</button></td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                        break;
+                }
+            }
+        </div>
+    }
+
+    <div class="d-flex justify-content-between mt-4">
+        @if (currentPage > 1)
+        {
+            <button type="submit" class="btn btn-secondary" name="action" value="Précédent">Précédent</button>
+        }
+        else
+        {
+            <span class="btn btn-secondary disabled">Précédent</span>
+        }
+
+        <div>
+            <span>Page @currentPage de @totalPages</span>
+            @if (currentPage < totalPages)
+            {
+                <button type="submit" class="btn btn-primary ms-2" name="action" value="Suivant">Suivant</button>
+            }
+            else
+            {
+                <button type="submit" class="btn btn-success ms-2" name="action" value="Soumettre">Soumettre</button>
+            }
+        </div>
+    </div>
+</form>
+
+<script>
+function addSelected(questionId) {
+    const checkboxes = document.querySelectorAll(`input[data-questionid='${questionId}']:checked`);
+    const tableBody = document.querySelector(`#selectedTable_${questionId} tbody`);
+    checkboxes.forEach(cb => {
+        const value = cb.value;
+        if (tableBody.querySelector(`tr[data-value='${value}']`)) return;
+        const row = document.createElement("tr");
+        row.setAttribute("data-value", value);
+        row.innerHTML = `
+            <td>${value}<input type="hidden" name="answers[${questionId}][]" value="${value}" /></td>
+            <td><button type="button" class="btn btn-sm btn-danger" onclick="this.closest('tr').remove()">Retirer</button></td>
+        `;
+        tableBody.appendChild(row);
+        cb.checked = false;
+    });
+}
+
+function addCompositeRow(questionId) {
+    const select = document.getElementById(`compositeSelect_${questionId}`);
+    const value = select.value;
+    if (!value) return;
+
+    const tableBody = document.querySelector(`#compositeTable_${questionId} tbody`);
+    if (tableBody.querySelector(`tr[data-value='${value}']`)) return;
+
+    const row = document.createElement("tr");
+    row.setAttribute("data-value", value);
+    row.innerHTML = `
+        <td>${value}<input type="hidden" name="answers[${questionId}][]" value="${value}" /></td>
+        <td class="text-center"><input type="checkbox" name="answers[${questionId}][]" value="Nommé" /></td>
+        <td class="text-center"><input type="checkbox" name="answers[${questionId}][]" value="Comblé" /></td>
+        <td><button type="button" class="btn btn-sm btn-danger" onclick="this.closest('tr').remove()">Retirer</button></td>
+    `;
+    tableBody.appendChild(row);
+    select.value = "";
+}
+
+function addNeed(questionId) {
+    const input = document.getElementById(`inputField_${questionId}`);
+    const value = input.value.trim();
+    if (!value) return;
+
+    const tableBody = document.querySelector(`#needsTable_${questionId} tbody`);
+    if (tableBody.querySelector(`tr[data-value='${value}']`)) return;
+
+    const row = document.createElement("tr");
+    row.setAttribute("data-value", value);
+    row.innerHTML = `
+        <td>${value}<input type="hidden" name="answers[${questionId}][]" value="${value}" /></td>
+        <td><button type="button" class="btn btn-sm btn-danger" onclick="this.closest('tr').remove()">Retirer</button></td>
+    `;
+    tableBody.appendChild(row);
+    input.value = "";
+}
+</script>
