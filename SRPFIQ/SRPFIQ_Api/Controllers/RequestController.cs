@@ -7,7 +7,7 @@ using System.Security.Claims;
 
 namespace SRPFIQ_API.Controllers
 {
-    [Authorize]
+    //[Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class RequestsController : ControllerBase

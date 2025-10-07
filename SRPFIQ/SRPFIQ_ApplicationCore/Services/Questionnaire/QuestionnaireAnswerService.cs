@@ -317,8 +317,8 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
 
             foreach (var questionDto in questionsDto)
             {
-                // Filtrer en mémoire
-                questionDto.Options = options.Where(o => o.IdQuestionnaireDataSource == questionDto.IdMainDataSource).ToList();
+                // Filtrer en mémoire pour les options actives uniquement
+                questionDto.Options = options.Where(o => o.IdQuestionnaireDataSource == questionDto.IdMainDataSource && o.Active).ToList();
             }
 
             var dto = _mapper.Map<QuestionnaireDTO>(questionnaire);

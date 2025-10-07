@@ -67,18 +67,14 @@
                 var standardQuestions = Model.Questionnaire.Questions.Where(q => q.IdMainDataType != MainDataType.RadioButton);
                 var radioQuestions = Model.Questionnaire.Questions.Where(q => q.IdMainDataType == MainDataType.RadioButton).ToList();
 
-                <div class="table-responsive mb-4">
-                            @foreach (var question in standardQuestions)
-                            {
-                                <tr>
-                                    <td>@question.Title</td>
-                                    @{
-                                        var answer = Model.Answers?.FirstOrDefault(a => a.QuestionId == question.ID);
+                <div class="row align-items-end">
+                    @foreach (var question in standardQuestions)
+                    {
+                        var title = question.Title;
+                        var answer = Model.Answers?.FirstOrDefault(a => a.QuestionId == question.ID);
                                         var answerValue = answer?.Value;
                                         var answersValues = answer?.Values ?? new List<string>();
                                         var answersCompositeValues = answer?.CompositeValues;
-                                    }
-                                    <td>
                                         @switch (question.IdMainDataType)
                                         {
                                             case MainDataType.TextField:
@@ -87,7 +83,9 @@
                                                 <p class="mb-0">@answerValue</p>
                                                 break;
                                             case MainDataType.MultiTextFieldInt:
-                                        <table>
+                                        <div class="col-6">
+                                    <h3 class="h-auto align-items-center">@title</h3>
+                                            <table>
                                             <thead>
                                                 <tr>
                                                     <th class="border-bottom border-secondary">Besoin</th>
@@ -104,9 +102,13 @@
                                                 }
                                             </tbody>
                                         </table>
+
+                                        </div>
                                         break;
                                     case MainDataType.CompositeTable:
-                                        <table class="table table-bordered">
+                                <div class="col-6">
+                                    <h3 class="h-auto align-items-center">@title</h3>
+                                            <table>
                                             <thead>
                                                 <tr>
                                                     <th>Besoin</th>
@@ -194,6 +196,7 @@
                                                 }
                                             </tbody>
                                         </table>
+                                        </div>
                                         break;
 
                                             case MainDataType.MultiSelectList:
@@ -221,8 +224,6 @@
                                                 <p class="text-muted mb-0">Aucune réponse disponible</p>
                                                 break;
                                         }
-                                    </td>
-                                </tr>
                             }
                 </div>
 
