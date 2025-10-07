@@ -8,6 +8,8 @@ using SRPFIQ_ApplicationCore.DTO.Users;
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_ApplicationCore.Interfaces;
 using System.Net.Http.Headers;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 
 namespace SRPFIQ_ApplicationCore.Services
 {
@@ -15,11 +17,13 @@ namespace SRPFIQ_ApplicationCore.Services
         IRepositoryCRUD<User> repositoryUser,
         IRepositoryCRUD<UserRole> repositoryRoles,
         IPasswordHasher<User> passwordHasher,
+        IJwtService jwt,
         IMapper mapper) : IUserService
     {
         private readonly IRepositoryCRUD<User> _repositoryUser = repositoryUser;
         private readonly IRepositoryCRUD<UserRole> _repositoryRoles = repositoryRoles;
         private readonly IPasswordHasher<User> _passwordHasher = passwordHasher;
+        private readonly IJwtService _jwt = jwt;
         private readonly IMapper _mapper = mapper;
 
         public async Task<UserDTO?> CreateAsync(UserCreateDTO dto, CancellationToken ct)
@@ -149,6 +153,21 @@ namespace SRPFIQ_ApplicationCore.Services
             }, asNoTracking: true);
 
             return _mapper.Map<IEnumerable<UserDTO>>(entities);
+        }
+
+        public async Task<bool> ChangePasswordAsync(string resetToken, string newPassword)
+        {
+            if (!_jwt.TryValidatePasswordResetToken(resetToken, out var userId)) return false;
+
+            var user = await _repositoryUser.GetByIdAsyncWithTracking(userId);
+            if (user is null) return false;
+
+            user.PasswordHash = _passwordHasher.HashPassword(user, newPassword);
+            user.MustChangePassword = false;
+
+            await _repositoryUser.UpdateAsync(user);
+            await _repositoryUser.SaveChangesAsync();
+            return true;
         }
     }
 }

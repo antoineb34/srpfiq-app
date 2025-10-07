@@ -69,7 +69,7 @@ builder.Services.AddAuthentication("Bearer")
         {
             OnMessageReceived = context =>
             {
-                var token = context.Request.Cookies["JWTToken"];
+                var token = context.Request.Cookies["srpfiq.at"];
                 if (!string.IsNullOrEmpty(token))
                 {
                     context.Token = token;

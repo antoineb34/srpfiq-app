@@ -5,9 +5,12 @@ using SRPFIQ_MVC.Models.Users;
 
 namespace SRPFIQ_MVC.Services
 {
-    public class UserService(IApiClientService apiClient) : IUserService
+    public class UserService(IApiClientService apiClient, ITokenStoreService tokens) : IUserService
     {
         private readonly IApiClientService _apiClient = apiClient;
+        private readonly ITokenStoreService _tokens = tokens;
+
+        public bool HasResetToken() => !string.IsNullOrWhiteSpace(_tokens.GetRefreshToken());
 
         public async Task<IEnumerable<UserViewModel>> GetAllAsync(bool? active = null)
         {
@@ -139,17 +142,18 @@ namespace SRPFIQ_MVC.Services
             };
         }
 
-        public async Task<bool> ChangePasswordAsync(int userId, string currentPassword, string newPassword)
+        public async Task<bool> ChangePasswordAsync(string newPassword)
         {
-            var req = new ChangePasswordRequestDTO
-            {
-                CurrentPassword = currentPassword,
-                NewPassword = newPassword
-            };
+            var token = _tokens.GetRefreshToken();
+            if (string.IsNullOrWhiteSpace(token)) return false;
 
-            return await _apiClient.PatchAsync<ChangePasswordRequestDTO, bool>(
-                $"api/Users/{userId}/change-password", req
-            );
+            var payload = new ChangePasswordRequestDTO { ResetToken = token, NewPassword = newPassword };
+
+            var ok = await _apiClient.PatchAsync<ChangePasswordRequestDTO, bool>(
+                "api/Users/change-password", payload);
+
+            if (ok) _tokens.Clear();
+            return ok;
         }
 
     }

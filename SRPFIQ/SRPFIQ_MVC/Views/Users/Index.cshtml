@@ -5,7 +5,6 @@
     var frCA = CultureInfo.GetCultureInfo("fr-CA");
     ViewData["Title"] = "Liste d'utilisateurs";
 
-    // read current filter to highlight buttons & preserve in forms
     var q = Context.Request.Query["active"].ToString();
     bool? activeParam = q.Equals("true", StringComparison.OrdinalIgnoreCase) ? true
     : q.Equals("false", StringComparison.OrdinalIgnoreCase) ? false

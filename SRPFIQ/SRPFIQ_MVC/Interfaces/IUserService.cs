@@ -13,6 +13,7 @@ namespace SRPFIQ_MVC.Interfaces
         Task<bool> ActivateAsync(int id);
         Task<bool> DeactivateAsync(int id);
         Task<UserViewModel> UpdateAsync(int id, UserEditViewModel user);
-        Task<bool> ChangePasswordAsync(int userId, string currentPassword, string newPassword);
+        Task<bool> ChangePasswordAsync(string newPassword);
+        bool HasResetToken();
     }
 }

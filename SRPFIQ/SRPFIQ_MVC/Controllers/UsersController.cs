@@ -172,35 +172,29 @@ namespace SRPFIQ_MVC.Controllers
 
         [HttpGet]
         [AllowAnonymous]
-        public async Task<IActionResult> ChangePassword(int id)
+        public IActionResult ChangePassword()
         {
-            var user = await _userService.GetById(id);
-            if (user == null)
-                return NotFound();
-
-            var vm = new UserChangePasswordViewModel();
-            return View(vm);
+            if (!_userService.HasResetToken()) return RedirectToAction("Login", "Auth");
+            return View(new UserChangePasswordViewModel());
         }
 
         [HttpPost]
         [AllowAnonymous]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ChangePassword(int id, UserChangePasswordViewModel vm)
+        public async Task<IActionResult> ChangePassword(UserChangePasswordViewModel vm)
         {
-            if (!ModelState.IsValid)
-                return View(vm);
+            if (!ModelState.IsValid) return View(vm);
 
-            var result = await _userService.ChangePasswordAsync(id, vm.CurrentPassword, vm.NewPassword);
-
-            if (!result)
+            var ok = await _userService.ChangePasswordAsync(vm.NewPassword);
+            if (!ok)
             {
-                ModelState.AddModelError("", "Impossible de changer le mot de passe. Vérifie le mot de passe actuel.");
+                ModelState.AddModelError("", "Échec de la réinitialisation (jeton invalide/expiré).");
                 return View(vm);
             }
 
-            TempData["Toast.Message"] = "Mot de passe changé avec succès.";
+            TempData["Toast.Message"] = "Mot de passe réinitialisé. Connecte-toi.";
             TempData["Toast.Type"] = "success";
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction("Login", "Auth");
         }
 
     }

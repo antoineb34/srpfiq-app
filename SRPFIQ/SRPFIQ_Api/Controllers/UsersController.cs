@@ -84,5 +84,17 @@ namespace SRPFIQ_Api.Controllers
             var ok = await _userService.DeactivateAsync(id);
             return ok ? NoContent() : NotFound();
         }
+
+        [HttpPatch("change-password")]
+        public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequestDTO dto)
+        {
+            if (dto is null || string.IsNullOrWhiteSpace(dto.ResetToken) || string.IsNullOrWhiteSpace(dto.NewPassword))
+                return BadRequest();
+
+            var ok = await _userService.ChangePasswordAsync(dto.ResetToken, dto.NewPassword);
+            if (!ok) return Unauthorized(new { code = "invalid_reset_token", message = "Invalid or expired reset token." });
+
+            return NoContent();
+        }
     }
 }
