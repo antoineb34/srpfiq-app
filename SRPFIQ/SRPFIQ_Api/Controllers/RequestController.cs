@@ -3,11 +3,10 @@ using Microsoft.AspNetCore.Mvc;
 using SRPFIQ_ApplicationCore.DTO.ChangeStatusRequest;
 using SRPFIQ_ApplicationCore.DTO.Requests;
 using SRPFIQ_ApplicationCore.Interfaces.Requests;
-using System.Security.Claims;
 
 namespace SRPFIQ_API.Controllers
 {
-    [Authorize]
+    //[Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class RequestsController : ControllerBase
@@ -28,6 +27,7 @@ namespace SRPFIQ_API.Controllers
         }
 
         //api/Request
+        //[Authorize(Roles="5")]
         [HttpGet("search")]
         public async Task<ActionResult<IEnumerable<RequestDTO>>> GetSearch(string sortBy, string sortDirection, int start = 0, int limit = 10, [FromQuery] Dictionary<string, string[]> search = null)
         {
@@ -87,6 +87,7 @@ namespace SRPFIQ_API.Controllers
             return Ok(request);
         }
 
+        //[Authorize(Roles = "1,5")]
         [HttpPut("ChangeStatusRequest/{id}")]
         public async Task<ActionResult> ChangeStatusRequest(int id, ChangeStatusRequestDTO dto)
         {

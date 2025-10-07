@@ -2,7 +2,6 @@
 using Microsoft.EntityFrameworkCore;
 using SRPFIQ_ApplicationCore.DTO.CreateMaternalExperiencesDTO;
 using SRPFIQ_ApplicationCore.DTO;
-using SRPFIQ_ApplicationCore.DTO.MaternalExperiencesThemesDTO;
 using SRPFIQ_ApplicationCore.DTO.UpdateMaternalExperiencesDTO;
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_ApplicationCore.Interfaces;

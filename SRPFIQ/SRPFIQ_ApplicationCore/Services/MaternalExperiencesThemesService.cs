@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Microsoft.EntityFrameworkCore;
 using SRPFIQ_ApplicationCore.DTO.MaternalExperiencesThemesDTO;
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_ApplicationCore.Interfaces;
@@ -8,10 +9,12 @@ namespace SRPFIQ_ApplicationCore.Services
     public class MaternalExperiencesThemesService : IMaternalExperiencesThemesService
     {
         private readonly IRepositoryCRUD<MaternalExperiencesThemes> _repositoryCRUD;
+        private readonly IRepositoryCRUD<MaternalExperiences_MaternalExperiencesThemes> _repositoryTablePivot;
         private readonly IMapper _mapper;
-        public MaternalExperiencesThemesService(IRepositoryCRUD<MaternalExperiencesThemes> repository, IMapper mapper)
+        public MaternalExperiencesThemesService(IRepositoryCRUD<MaternalExperiencesThemes> repository, IRepositoryCRUD<MaternalExperiences_MaternalExperiencesThemes> tablePivot, IMapper mapper)
         {
             _repositoryCRUD = repository;
+            _repositoryTablePivot = tablePivot;
             _mapper = mapper;
         }
 
@@ -82,6 +85,18 @@ namespace SRPFIQ_ApplicationCore.Services
         public async Task<MaternalExperiencesThemes?> GetEntityByIdAsync(int id)
         {
             return await _repositoryCRUD.GetByIdAsync(id);
+        }
+
+        public async Task<List<MaternalExperiencesThemesDTO>> GetAllByIdRequestAsync(int idRequest, bool isPreNatal)
+        {
+            var maternalExperiencesThemes = await _repositoryTablePivot.GetByCondition(
+                m => m.MaternalExperience.IdRequest == idRequest
+                    && m.MaternalExperiencesThemes.IsPrenatal == isPreNatal,
+                m => m.MaternalExperience,
+                m => m.MaternalExperiencesThemes
+            ).ToListAsync();
+
+            return _mapper.Map<List<MaternalExperiencesThemesDTO>>(maternalExperiencesThemes);
         }
     }
 }

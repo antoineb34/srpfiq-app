@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace SRPFIQ_Api.Controllers
 {
-    [Authorize(Roles = "1,2,5")]
+    //[Authorize(Roles = "1,2,5")]
     [Route("api/[controller]")]
     [ApiController]
     public class MaternalExperiencesController : ControllerBase

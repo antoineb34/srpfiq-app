@@ -178,7 +178,7 @@
                     </a>
                 </th>
             }
-            @if (roles.Intersect(new[] { "1", "2", "4", "5" }).Any())
+            @if (roles.Intersect(new[] { "1", "2", "5" }).Any())
             {
                 <th>
                     @{
@@ -285,7 +285,7 @@
                             }
                         </td>
                     }
-                    @if (roles.Intersect(new[] { "1", "2", "4", "5" }).Any())
+                    @if (roles.Intersect(new[] { "1", "2", "5" }).Any())
                     {
                         <td>
                             @if (item.MaternalExperiences == null || !item.MaternalExperiences.Any())
@@ -330,26 +330,34 @@
                     <td>
                         <div class="row align-items-stretch">
                             @{
-                                string tailleColBoutonConsultation;
-                                if (roles.Contains("3") && roles.Count()==1)
+                                string tailleColBoutonConsultation = "12";
+                                string tailleColBoutonRapport = "4";
+                                if(roles.Contains("5"))
                                 {
-                                    tailleColBoutonConsultation = "12";
+
+                                    tailleColBoutonConsultation = Model.Items.All(m => m.QuestionnaireAnswers == null 
+                                        || !m.QuestionnaireAnswers.Any()
+                                    && Model.Items.All(m => m.LastMeeting == null)) ? "12" 
+                                        : Model.Items.Any(m => m.QuestionnaireAnswers != null && m.QuestionnaireAnswers.Any()) && Model.Items.Any(m => m.LastMeeting != null) 
+                                            ? "4" : "6" ;
+
+                                    tailleColBoutonRapport = Model.Items.Any(m => m.QuestionnaireAnswers != null && m.QuestionnaireAnswers.Any()) && Model.Items.Any(m => m.LastMeeting != null)
+                                    ? "4" : "6";
                                 }
-                                else if (Model.Items.Any(m => m.ClosedDate == null) && requestStatus == "toutes")
+                                else if (roles.Contains("1") || roles.Contains("2"))
                                 {
-                                    tailleColBoutonConsultation = !roles.Contains("5") ? "6"
-                                    : Model.Items.Any(m => m.QuestionnaireAnswers == null || !m.QuestionnaireAnswers.Any() 
-                                        && Model.Items.Any(m => m.LastMeeting == null) ) ? "12" : "4";
-                                }
-                                else if (requestStatus == "terminees")
-                                {
-                                    tailleColBoutonConsultation = roles.Contains("5") && Model.Items.Any(m => m.QuestionnaireAnswers == null || !m.QuestionnaireAnswers.Any() && Model.Items.Any(m => m.LastMeeting == null)) ? "12"
-                                        : roles.Contains("5") ? "4"
-                                            : item.ClosedDate == null ? "6" : "12";
-                                }
-                                else
-                                {
-                                    tailleColBoutonConsultation = roles.Contains("5") ? "4" : "6";
+                                    switch(requestStatus)
+                                    {
+                                        case "default":
+                                            tailleColBoutonConsultation = "6";
+                                            break;
+                                        case "toutes":
+                                            if(Model.Items.Any(m => m.ClosedDate == null))
+                                            {
+                                                tailleColBoutonConsultation = "6";
+                                            }
+                                            break;
+                                    }
                                 }
                             }
 
@@ -360,22 +368,28 @@
                                 </div>
                                 @if (roles.Contains("5"))
                                 {
-                                    <div class="col-md-4">
-                                    @if (item.QuestionnaireAnswers != null && item.QuestionnaireAnswers.Any())
-                                    {
+
+                                @if (item.QuestionnaireAnswers != null && item.QuestionnaireAnswers.Any())
+                                {
+                                    <div class="col-md-@tailleColBoutonRapport">
                                         <a asp-controller="QuestionnaireAnswers" asp-action="Details" asp-route-id="@item.QuestionnaireAnswers.First().ID" class="btn btn-secondary-light btn-sm h-100 d-flex align-items-center justify-content-center">
                                             Rapport Évaluation
                                         </a>
-                                    }
                                     </div>
-                                    <div class="col-md-4">
-                                        @if (item.LastMeeting != null)
-                                        {
-                                            <a asp-controller="Meetings" asp-action="RapportTemps" asp-route-id="@item.ID" class="btn btn-secondary-alternative btn-sm h-100 d-flex align-items-center justify-content-center">
-                                                Rapport Temps
-                                            </a>
-                                        }
+                                }
+                                else if (item.LastMeeting != null && Model.Items.Any(m => m.QuestionnaireAnswers != null && m.QuestionnaireAnswers.Any()))
+                                {
+                                    <div class="col-md-@tailleColBoutonRapport"></div>
+                                }
+
+                                @if (item.LastMeeting != null)
+                                {
+                                    <div class="col-md-@tailleColBoutonRapport">
+                                        <a asp-controller="Meetings" asp-action="RapportTemps" asp-route-id="@item.ID" class="btn btn-secondary-alternative btn-sm h-100 d-flex align-items-center justify-content-center">
+                                            Rapport Temps
+                                        </a>
                                     </div>
+                                }
                                 }
                                 else if(roles.Contains("1") && item.ClosedDate == null)
                                 {
