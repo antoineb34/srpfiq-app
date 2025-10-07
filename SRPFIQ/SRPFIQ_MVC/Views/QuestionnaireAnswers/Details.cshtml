@@ -19,35 +19,35 @@
                     </div>
                     <div class="col-md-6 d-flex">
                         <dt class="me-2">Maman-Relais</dt>
-                        <dd class="mb-0 border border-2">@Model.UserFirstName @Model.UserLastName</dd>
+                        <dd class="mb-0 border border-2">@Model.MamanRelaisNames</dd>
                     </div>
                 </div>
                 <div class="row mb-2">
                     <div class="col-md-6 d-flex">
                         <dt class="me-2">Période d'accompagnement</dt>
-                        <dd class="mb-0 border border-2">@Model.UserFirstName</dd>
+                        <dd class="mb-0 border border-2">@Model.PeriodStart?.ToShortDateString()</dd>
                     </div>
                     <div class="col-md-6 d-flex">
                         <dt class="me-2">Au</dt>
-                        <dd class="mb-0 border border-2">@Model.UserFirstName</dd>
+                        <dd class="mb-0 border border-2"> @(Model.PeriodEnd?.ToShortDateString() ?? "En cours") </dd>
                     </div>
                 </div>
 
                 <div class="row mb-2">
                     <div class="col-md-6 d-flex">
                         <dt class="me-2">Nb rencontres:</dt>
-                        <dd class="mb-0 border border-2">@Model.UserFirstName</dd>
+                        <dd class="mb-0 border border-2">@Model.MeetingStats.NbRencontres</dd>
                     </div>
                     <div class="col-md-6 d-flex">
                         <dt class="me-2">Nb textos</dt>
-                        <dd class="mb-0 border border-2">@Model.UserFirstName</dd>
+                        <dd class="mb-0 border border-2">@Model.MeetingStats.NbTextos</dd>
                     </div>
                 </div>
 
                 <div class="row mb-2">
                     <div class="col-md-6 d-flex">
                         <dt class="me-2">Durée appels (min)</dt>
-                        <dd class="mb-0 border border-2">@Model.UserFirstName</dd>
+                        <dd class="mb-0 border border-2">@Model.MeetingStats.TotalDureeMinutes</dd>
                     </div>
                 </div>
             </dl>
