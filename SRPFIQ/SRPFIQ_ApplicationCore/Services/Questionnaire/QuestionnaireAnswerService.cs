@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using SRPFIQ_ApplicationCore.DTO;
+using SRPFIQ_ApplicationCore.DTO.Meetings;
 using SRPFIQ_ApplicationCore.DTO.Questionnaire;
 using SRPFIQ_ApplicationCore.DTO.Requests;
 using SRPFIQ_ApplicationCore.DTO.Users;
@@ -20,9 +21,9 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
         private readonly IRepositoryCRUD<QuestionnaireDataSourceOptions> _questionsDataSourceOptions;
         private readonly IRepositoryCRUD<Request> _requestRepository;
         private readonly IRepositoryCRUD<User> _userRepository;
-        private readonly IRepositoryCRUD<Meetings> _metting;
-
-        public QuestionnaireAnswerService(IRepositoryCRUD<QuestionnaireAnswers> repository, IMapper mapper, IRepositoryCRUD<QuestionnaireAnswerResults> repositoryResults, IRepositoryCRUD<Questionnaires> questionnaireService, IRepositoryCRUD<QuestionnaireQuestions> questions, IRepositoryCRUD<QuestionnaireDataSourceOptions> questionsDataSourceOptions, IRepositoryCRUD<Request> request, IRepositoryCRUD<User> user, IRepositoryCRUD<Meetings> meeting)
+        private readonly IRepositoryCRUD<Meetings> _meeting;
+        private readonly IRepositoryCRUD<UserRole> _roleRepository;
+        public QuestionnaireAnswerService(IRepositoryCRUD<QuestionnaireAnswers> repository, IMapper mapper, IRepositoryCRUD<QuestionnaireAnswerResults> repositoryResults, IRepositoryCRUD<Questionnaires> questionnaireService, IRepositoryCRUD<QuestionnaireQuestions> questions, IRepositoryCRUD<QuestionnaireDataSourceOptions> questionsDataSourceOptions, IRepositoryCRUD<Request> request, IRepositoryCRUD<User> user, IRepositoryCRUD<Meetings> meeting, IRepositoryCRUD<UserRole> roleRepository)
         {
             _repositoryCRUD = repository;
             _mapper = mapper;
@@ -32,7 +33,8 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
             _questionsDataSourceOptions = questionsDataSourceOptions;
             _requestRepository = request;
             _userRepository = user;
-            _metting = meeting;
+            _meeting = meeting;
+            _roleRepository = roleRepository;
         }
         public async Task<QuestionnaireAnswersDTO> CreateAsync(QuestionnaireAnswersDTO dto)
         {
@@ -238,6 +240,7 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
 
             return _mapper.Map<QuestionnaireAnswersDTO>(entity);
         }
+        
         public async Task<QuestionnaireDTOWithAnswers> GetWithResultsAsync(int questionnaireAnswerId)
         {
             var questionnaireAnswer = await _repositoryCRUD.GetByIdAsync(questionnaireAnswerId);
@@ -245,21 +248,49 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
 
             // Charger le questionnaire avec ses questions
             var questionnaireDto = await GetByIdWithQuestionsAsync(questionnaireAnswer.IdQuestionnaire);
-
             var results = await GetAnswersAsync(questionnaireAnswerId);
+
             // Charger User
-            //var user = _userRepository.GetByCondition(u => u.ID == questionnaireAnswer.IdUser);
-            var userEntity = _userRepository.GetByCondition(u => u.ID == questionnaireAnswer.IdUser)
-                                .FirstOrDefault(); 
-            var userDto = userEntity != null ? _mapper.Map<UserDTO>(userEntity) : null;
+            var users = _userRepository
+                .GetByCondition(u => u.Request.Any(r => r.ID == questionnaireAnswer.IdRequest))
+                .Include(u => u.UserRoles)
+                .ToList();
 
             // Charger Request
-            var requestEntity = _requestRepository.GetByCondition(r => r.ID == questionnaireAnswer.IdRequest)
-                                      .FirstOrDefault();
+            var requestEntity = _requestRepository
+                .GetByCondition(r => r.ID == questionnaireAnswer.IdRequest)
+                .FirstOrDefault();
+            
             var requestDto = requestEntity != null ? _mapper.Map<RequestDTO>(requestEntity) : null;
-            // Charger Meeting
-            var meetingEntity = _metting.GetByCondition(m => m.IdRequest == questionnaireAnswer.IdRequest).FirstOrDefault();
-            var meetingDto = meetingEntity != null ? _mapper.Map<MeetingsDTO>(meetingEntity) : null;
+            // Construire la chaîne des noms "Julie Smith / Alicia Smith"
+            var mamanRelaisNames = users
+                .Where(u => u.UserRoles.Any(ur =>
+                 ur.Active &&
+                (ur.Name == "Maman-Relais" || ur.Name == "Super Maman-Relais")))
+                .Select(u => $"{u.FirstName} {u.LastName}")
+                .Distinct()
+                .ToList();
+
+            string mamanRelaisConcat = mamanRelaisNames.Any()
+                ? string.Join(" / ", mamanRelaisNames)
+                : null;
+
+            // Statistiques Meeting pour la demande
+            var meetingStats = new StatsMeetingDTO();
+
+            if (requestEntity != null)
+            {
+                // Récupérer les Meeting liés à la demande
+                var meetings = _meeting
+                    .GetByCondition(m => m.IdRequest == questionnaireAnswer.IdRequest
+                                         && m.User.UserRoles.Any(ur =>
+                                             ur.Name == "Maman-Relais" || ur.Name == "Super Maman-Relais"))
+                    .ToList();
+
+                meetingStats.NbRencontres = meetings.Count(m => m.IdMeetingType == 3); //Rencontre
+                meetingStats.NbTextos = meetings.Count(m => m.IdMeetingType == 2); //"Texto"
+                meetingStats.TotalDureeMinutes = meetings.Sum(m => m.Amount);
+            }
             return new QuestionnaireDTOWithAnswers
             {
                 Questionnaire = questionnaireDto,
@@ -267,11 +298,13 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
                 Answers = results,
                 Requests = requestDto,
                 RequestFullName = questionnaireAnswer.Request?.FullName,
-                UserFirstName = questionnaireAnswer.Users?.FirstName,
-                UserLastName = questionnaireAnswer.Users?.LastName,
-                Meetings = meetingDto
+                MamanRelaisNames = mamanRelaisConcat,
+                PeriodStart = requestDto?.ReceivedRequestAt,
+                PeriodEnd = requestDto?.ClosedDate,
+                MeetingStats = meetingStats
             };
         }
+
         public async Task<QuestionnaireDTO> GetByIdWithQuestionsAsync(int questionnaireId)
         {
             var questionnaire = await _questionnaireService.GetByIdAsync(questionnaireId);
