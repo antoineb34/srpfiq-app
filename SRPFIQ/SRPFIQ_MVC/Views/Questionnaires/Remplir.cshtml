@@ -5,10 +5,10 @@
 @{
     ViewData["Title"] = "Évaluation pour demande # " + ViewBag.RequestId;
 }
-
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h1>Évaluation pour demande # @ViewBag.RequestId</h1>
-</div>
+<a asp-action="Index" class="btn btn-primary">
+    <i class="fa fa-long-arrow-alt-left me-2"></i>
+    <span class="d-none d-sm-inline">Retour</span>
+</a>
 
 <form asp-action="Remplir" method="post">
     <input type="hidden" name="requestId" value="@ViewBag.RequestId" />

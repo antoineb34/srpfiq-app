@@ -23,7 +23,6 @@
     <hr class="my-5" />
 
     <div class="col-md-10 offset-md-1">
-        <form asp-action="Edit" method="post" class="mb-4 p-4 rounded shadow-sm bg-white">
             <div class="row mb-2">
                 <div class="form-group col-md-6 col-xl-4">
                     <div class="row align-items-center">
@@ -268,18 +267,4 @@
                     </div>
                 </div>
             </div>
-
-            <div class="form-group hidden">
-                <label asp-for="LastModifiedDate" class="col-form-label"></label>
-                <input asp-for="LastModifiedDate" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" />
-                <span asp-validation-for="LastModifiedDate" class="text-danger"></span>
-            </div>
-            <div class="row mb-5">
-                <div class="form-group col-md-6 row"></div>
-                <div class="form-group col-md-6 row">
-                    <div class="col-md-5 offset-md-5">
-                        <input type="submit" value="Sauvegarder" class="btn btn-primary w-100" />
-                    </div>
-                </div>
-            </div>
-        </form>
+        </div>

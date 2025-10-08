@@ -210,7 +210,7 @@
             </div>
         }
     </div>
-    <main class="@* @(ViewData[" MainClass"] ?? "" ) *@ container-fluid">
+    <main class="container-fluid">
         @if (isAuthed && !mustChangePassword)
         {
             <div class="app-container @(ViewData["ContentClass"] ?? "app-container--xl")">

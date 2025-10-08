@@ -12,7 +12,7 @@ namespace SRPFIQ_Api.Controllers
         private readonly IUserService _userService = userService;
 
         // GET: api/Users
-        [Authorize(Roles = "5")]
+        [Authorize(Roles = "1,2,5")]
         [HttpGet]
         public async Task<IActionResult> GetAll([FromQuery] bool? active, CancellationToken ct)
         {
