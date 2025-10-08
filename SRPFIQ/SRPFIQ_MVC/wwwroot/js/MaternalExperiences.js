@@ -11,6 +11,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
     const boutonAjoutPreNatal = document.getElementById("boutonAjoutPreNatal");
     const boutonAjoutPostNatal = document.getElementById("boutonAjoutPostNatal");
+
     // Appel manuel avec un faux event
     gererLieuAccouchement({ target: selectLieuAccouchement });
     gererTransfert({ target: checkedTransfert });
@@ -90,6 +91,7 @@ function gererAllaitement(e)
         noteAllaitement.classList.remove("invisible");
     }
 }
+
 function gererThemesAbordes(e) {
     const boutonClique = e.currentTarget.id;
     const isPrenatal = boutonClique === "boutonAjoutPreNatal";

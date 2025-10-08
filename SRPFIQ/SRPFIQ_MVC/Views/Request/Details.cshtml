@@ -30,7 +30,7 @@
     .Select(c => c.Value)
     .ToList();
 }
-    <div class="btnReturnParent">
+    <div class="position-relative">
         <a asp-action="@returnAction" asp-route-requestStatus="@requestStatus" asp-route-sortBy="@sortBy" asp-route-sortDirection="@sortDirection" asp-fragment="tableRequetes"
             class="btnReturn btn btn-primary">
             <i class="fa fa-long-arrow-alt-left me-2"></i>
@@ -268,7 +268,7 @@
                         {
                             string fullName;
                             var user = users?.FirstOrDefault(u => u.Id == suivi.IdUser);
-                            if (user.Id == int.Parse(userIdClaim))
+                            if (user?.Id == int.Parse(userIdClaim))
                             {
                                 fullName = "Vous";
                             }

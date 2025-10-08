@@ -7,7 +7,7 @@ using SRPFIQ_ApplicationCore.Interfaces.Questionnaire;
 
 namespace SRPFIQ_Api.Controllers
 {
-    //[Authorize(Roles = "5")]
+    [Authorize(Roles = "5")]
     [Route("api/[controller]")]
     [ApiController]
     public class QuestionnaireQuestionsController : ControllerBase

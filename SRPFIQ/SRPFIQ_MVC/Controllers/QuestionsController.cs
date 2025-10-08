@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using SRPFIQ_MVC.DTOs;
@@ -8,6 +9,7 @@ using SRPFIQ_MVC.Models.Questionnaire;
 
 namespace SRPFIQ_MVC.Controllers
 {
+    [Authorize(Roles = "5")]
     public class QuestionsController : Controller
     {
         private readonly IQuestionService _questionService;

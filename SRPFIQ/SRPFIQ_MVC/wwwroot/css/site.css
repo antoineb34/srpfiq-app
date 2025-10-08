@@ -795,18 +795,3 @@ a {
   background: #fff9f1;
   color: #7a4a16;
 }
-
-.btnReturn {
-    display: flex;
-    align-items: center;
-    position: absolute;
-    left: 0;
-    top: 50%;
-    transform: translateY(-50%);
-}
-
-.btnReturnParent {
-    position: relative;
-    margin-top: 1.5rem;
-    margin-bottom: 3rem;
-}

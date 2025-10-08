@@ -4,9 +4,11 @@ using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.DTOs.Questionnaire;
 using System.Security.Claims;
 using AutoMapper;
+using Microsoft.AspNetCore.Authorization;
 
 namespace SRPFIQ_MVC.Controllers
 {
+    [Authorize(Roles = "5")]
     public class QuestionnairesController : Controller
     {
         private readonly IQuestionnaireService _questionnaireService;

@@ -1,10 +1,12 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Models.MaternalExperiences;
 using System.Security.Claims;
 
 namespace SRPFIQ_MVC.Controllers
 {
+    [Authorize(Roles = "2,5")]
     public class MedicalNotesController : Controller
     {
         private readonly IMedicalNoteService _MedicalNotesService;

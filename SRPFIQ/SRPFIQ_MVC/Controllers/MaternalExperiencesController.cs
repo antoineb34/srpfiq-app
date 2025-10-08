@@ -1,10 +1,12 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Models.MaternalExperiences;
 namespace SRPFIQ_MVC.Controllers
 {
+    [Authorize(Roles = "1,2,5")]
     public class MaternalExperiencesController : Controller
     {
         private readonly IMaternalExperiencesService _maternalExperiencesService;

@@ -56,7 +56,7 @@ builder.Services.AddCors(options =>
 
 builder.Services.AddAuthorizationBuilder()
     .AddPolicy("MamanRelais", p => p.RequireAuthenticatedUser().RequireRole("1"))
-    .AddPolicy("Doula", p => p.RequireAuthenticatedUser().RequireRole("2"))
+    .AddPolicy("Doulas", p => p.RequireAuthenticatedUser().RequireRole("2"))
     .AddPolicy("Gardienne", p => p.RequireAuthenticatedUser().RequireRole("3"))
     .AddPolicy("NavigatriceNumerique", p => p.RequireAuthenticatedUser().RequireRole("4"))
     .AddPolicy("SuperMamanRelais", p => p.RequireAuthenticatedUser().RequireRole("5"));

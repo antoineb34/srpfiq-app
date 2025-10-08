@@ -10,7 +10,7 @@ using SRPFIQ_Infrastructure.Repositories;
 
 namespace SRPFIQ_API.Controllers
 {
-    //[Authorize(Roles ="5")]
+    [Authorize(Roles ="5")]
     [Route("api/[controller]")]
     [ApiController]
     public class ResourceCategoriesController : ControllerBase

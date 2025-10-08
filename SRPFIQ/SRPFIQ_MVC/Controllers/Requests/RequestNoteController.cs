@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using SRPFIQ_MVC.Interfaces.Requests;
 using SRPFIQ_MVC.Models.Requests;
@@ -7,6 +8,7 @@ using System.Security.Claims;
 
 namespace SRPFIQ_MVC.Controllers
 {
+    [Authorize]
     public class RequestNoteController : Controller
     {
         private readonly IRequestNoteService _requestNoteService;

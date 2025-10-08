@@ -1,9 +1,11 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Models.Questionnaire;
 
 namespace SRPFIQ_MVC.Controllers
 {
+    [Authorize]
     public class QuestionnaireAnswersController : Controller
     {
         private readonly IQuestionnaireAnswerService _QuestionnaireAnswersService;
@@ -15,6 +17,7 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         // GET: QuestionnaireAnswersController
+        [Authorize(Roles = "5")]
         public async Task<ActionResult>Index(int idRequest)
         {
             var QuestionnaireAnswersService = await _QuestionnaireAnswersService.GetAllByIdRequestAsync(idRequest);
@@ -22,6 +25,7 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         // GET: QuestionnaireAnswersController/Details/5
+        [Authorize(Roles = "1,5")]
         public async Task<ActionResult> Details(int id)
         {
             // Récupérer le DTO complet avec questionnaire et réponses
@@ -34,6 +38,7 @@ namespace SRPFIQ_MVC.Controllers
 
         // GET: QuestionnaireAnswersController/Create
         [HttpGet]
+        [Authorize(Roles = "5")]
         public ActionResult Create(int idRequest)
         {
             HttpContext.Session.SetInt32("IdRequest", idRequest);
@@ -41,6 +46,7 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         [HttpGet]
+        [Authorize(Roles = "5")]
         public ActionResult CreateClean()
         {
             var idRequest = HttpContext.Session.GetInt32("IdRequest") ?? 0;
@@ -50,6 +56,7 @@ namespace SRPFIQ_MVC.Controllers
 
         // POST: QuestionnaireAnswersController/Create
         [HttpPost]
+        [Authorize(Roles = "5")]
         public async Task<ActionResult> Create(QuestionnaireAnswersViewModel questionnaireAnswer)
         {
             if (ModelState.IsValid)
@@ -63,6 +70,7 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         // GET: QuestionnaireAnswersController/Edit/5
+        [Authorize(Roles = "5")]
         public async Task<ActionResult> Edit(int id)
         {
             if (id == null)
@@ -76,6 +84,7 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         // POST: QuestionnaireAnswersController/Edit/5
+        [Authorize(Roles = "5")]
         [HttpPost]
         public async Task<ActionResult> Edit(int id, QuestionnaireAnswersViewModel questionnaireAnswer)
         {
@@ -89,6 +98,7 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         // GET: QuestionnaireAnswersController/Delete/5
+        [Authorize(Roles = "5")]
         public async Task<ActionResult>Delete(int id)
         {
             if (id == null)
@@ -102,6 +112,7 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         // POST: QuestionnaireAnswersController/Delete/5
+        [Authorize(Roles = "5")]
         [HttpPost]
         public async Task<ActionResult> ConfirmDelete(int id)
         {
