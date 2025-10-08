@@ -43,9 +43,10 @@
             </div>
 
             <div class="mb-3">
-                <label asp-for="Order" class="form-label">Ordre</label>
-                <input asp-for="Order" class="form-control" type="number" min="0" />
-                <span asp-validation-for="Order" class="text-danger"></span>
+                <label class="form-label">Ordre</label>
+                <p class="form-control-plaintext text-muted">
+                    <em>Sera défini automatiquement lors de la création</em>
+                </p>
             </div>
 
             <div class="form-check mb-3">
