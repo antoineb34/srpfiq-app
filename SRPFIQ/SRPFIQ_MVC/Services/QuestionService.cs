@@ -53,13 +53,28 @@ namespace SRPFIQ_MVC.Services
         }
         public async Task<QuestionsDTO> GetByIdAsync(int id)
         {
-            return await _apiClient.GetAsync<QuestionsDTO>($"{_questionApiUrl}/{id}");
+            return await _apiClient.GetAsync<QuestionsDTO>($"{_questionApiUrl}{id}");
         }
 
         public async Task<bool> UpdateAsync(QuestionManageVM vm)
         {
-            var response = await _apiClient.PutAsync<QuestionManageVM, bool>($"api/Questions/{vm.ID}", vm);
+            // Mappage du ViewModel vers le DTO attendu par l'API
+            var dto = new QuestionsDTO
+            {
+                ID = vm.ID,
+                Name = vm.Nom,
+                Title = vm.Titre,
+                ShortTitle = vm.TitreCourt,
+                Instructions = vm.Instructions,
+                IdMainDataType = (MainDataType)vm.IdMainDataType,
+                IdMainDataSource = vm.DataSourceId,
+                IdSubDataType = (MainDataType)vm.IdSubDataType,
+                IdSubDataSource = vm.SousDataSourceId,
+                Active = vm.Active,
+                IdQuestionnaire = vm.IdQuestionnaire
+            };
 
+            var response = await _apiClient.PutAsync<QuestionsDTO, bool>($"{_questionApiUrl}{vm.ID}", dto);
             return response;
         }
         public async Task<IEnumerable<QuestionnaireDataSourceDTO>> GetActiveDataSourcesAsync()
