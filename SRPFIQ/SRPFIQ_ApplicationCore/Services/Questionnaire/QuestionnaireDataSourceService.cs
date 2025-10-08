@@ -122,6 +122,17 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
             return options.Where(o => o.IdQuestionnaireDataSource == id).ToList();
         }
 
+        public async Task<List<QuestionnaireDataSourceOptions>> GetActiveOptionsByDataSourceIdAsync(int id)
+        {
+            if (id <= 0)
+                throw new ArgumentException("L'ID de la source doit être supérieur à 0.", nameof(id));
+
+            var options = await _optionsRepository.ListAsync();
+
+            // Filtrer en mémoire pour les options actives uniquement
+            return options.Where(o => o.IdQuestionnaireDataSource == id && o.Active).ToList();
+        }
+
         public async Task<QuestionnaireDataSourceDTO> SaveAsync(QuestionnaireDataSourceDTO dto)
         {
             if (dto == null)

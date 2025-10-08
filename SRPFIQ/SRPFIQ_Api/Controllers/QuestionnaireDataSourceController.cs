@@ -91,6 +91,19 @@ namespace SRPFIQ_Api.Controllers
 
             return Ok(options);
         }
+        [HttpGet("{id}/optionsActive")]
+        public async Task<ActionResult<List<QuestionnaireDataSourceOptions>>> GetOptionsActive(int id)
+        {
+            if (id <= 0)
+                return BadRequest("ID invalide.");
+
+            var options = await _serviceQuestionnaireDataSource.GetActiveOptionsByDataSourceIdAsync(id);
+
+            if (options == null || !options.Any())
+                return NotFound($"Aucune option trouvée pour la source de données {id}.");
+
+            return Ok(options);
+        }
         [HttpPost("save")]
         public async Task<ActionResult<QuestionnaireDataSourceDTO>> Save([FromBody] QuestionnaireDataSourceDTO dto)
         {

@@ -2,12 +2,12 @@
 
 <div class="page-center">
     <div class="brand-card">
-        <a asp-action="Index" asp-route-idRequest="@Model.IdRequest" class="btn btn-primary btnReturn">
+        <a asp-action="Index" asp-route-idRequest="@Model.IdRequest" class="btn btn-primary">
             <i class="fa fa-long-arrow-alt-left me-2"></i>
             <span class="d-none d-sm-inline">Retour</span>
         </a>
         <div class="brand-card__header">
-            <h1 class="brand-title text-center">Ajout d'une note</h1>
+            <h1 class="brand-title">Ajout d'une note</h1>
         </div>
         <form asp-action="Create" method="post">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>

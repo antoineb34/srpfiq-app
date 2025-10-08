@@ -681,6 +681,7 @@ tr:nth-child(even) {
   letter-spacing: -0.01em;
   color: var(--brand-green);
   text-decoration-thickness: 4px;
+  text-align: center;
   /* reuse brand underline */
 }
 
