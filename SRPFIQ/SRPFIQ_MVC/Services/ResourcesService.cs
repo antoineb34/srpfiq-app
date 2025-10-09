@@ -20,12 +20,6 @@ namespace SRPFIQ_MVC.Services
 
         public async Task<PaginatedViewModel<ResourceViewModel>> GetAllAsync(int start = 0, int limit = 10)
         {
-            _httpContextAccessor.HttpContext.Session.Remove("Service");
-
-            _httpContextAccessor.HttpContext.Session.Remove("Quartier");
-
-            _httpContextAccessor.HttpContext.Session.Remove("Bus");
-
             var result = await _apiClient.GetAsync<PaginatedViewModel<ResourceViewModel>>($"api/Resources?start={start}&limit={limit}");
             return result ?? new PaginatedViewModel<ResourceViewModel>
             {
@@ -153,6 +147,15 @@ namespace SRPFIQ_MVC.Services
         {
             var categories = await _apiClient.GetAsync<List<ResourceCategoriesViewModel>>("api/ResourceCategories");
             return categories ?? new List<ResourceCategoriesViewModel>();
+        }
+
+        public void ResetSearch()
+        {
+            _httpContextAccessor.HttpContext.Session.Remove("Service");
+
+            _httpContextAccessor.HttpContext.Session.Remove("Quartier");
+
+            _httpContextAccessor.HttpContext.Session.Remove("Bus");
         }
     }
 }
