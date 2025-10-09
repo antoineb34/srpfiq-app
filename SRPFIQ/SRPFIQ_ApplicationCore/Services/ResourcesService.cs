@@ -64,6 +64,7 @@ namespace SRPFIQ_ApplicationCore.Services
             var totalCount = await query.CountAsync();
 
             var pageData = await query
+                .OrderBy(r => r.ID)
                 .Skip(start)
                 .Take(limit)
                 .ToListAsync();
@@ -79,8 +80,41 @@ namespace SRPFIQ_ApplicationCore.Services
             };
         }
 
-        public async Task<PaginatedResponse<ResourcesDTO>> GetFilteredAsync(
-    string? service, string? quartier, string? bus, int start, int limit)
+        public async Task<PaginatedResponse<ResourcesDTO>> GetSearchAsync(int start, int limit, Dictionary<string, string[]> search)
+        {              
+            var query = _resourcesRepository.GetByCondition(
+              r => true,
+              r => r.City,
+              r => r.ResourceCategories,
+              r => r.BusinessHours
+          );
+            if (search.ContainsKey("service") && !string.IsNullOrWhiteSpace(search["service"][0]))
+                query = query.Where(r => r.ResourceCategories.Any(c => c.ID.ToString() == search["service"][0]));
+
+            if (search.ContainsKey("quartier") && !string.IsNullOrWhiteSpace(search["quartier"][0]))
+                query = query.Where(r => r.City != null && r.City.ID.ToString() == search["quartier"][0]);
+
+            if (search.ContainsKey("bus") && !string.IsNullOrWhiteSpace(search["bus"][0]))
+                query = query.Where(r => r.BusNearby != null && r.BusNearby.Contains(search["bus"][0]));
+
+            var totalCount = await query.CountAsync();
+
+            var items = await query
+                .OrderBy(r=>r.ID)
+                .Skip(start)
+                .Take(limit)
+                .ToListAsync();
+
+            return new PaginatedResponse<ResourcesDTO>
+            {
+                Items = _mapper.Map<List<ResourcesDTO>>(items),
+                TotalCount = totalCount,
+                Start = start,
+                Limit = limit
+            };
+        }
+
+        public async Task<PaginatedResponse<ResourcesDTO>> GetFilteredAsync(string? service, string? quartier, string? bus, int start, int limit)
         {
             var query = _resourcesRepository.Query()
                 .AsNoTracking()

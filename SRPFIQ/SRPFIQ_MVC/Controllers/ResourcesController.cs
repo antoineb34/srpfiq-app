@@ -12,17 +12,71 @@ namespace SRPFIQ_MVC.Controllers
     public class ResourcesController : Controller
     {
         private readonly IResourcesService _resourcesService;
+        private readonly IResourceCategoriesService _resourceCategoriesService; 
+        private readonly IResourceCitiesService _resourceCitiesService;
 
-        public ResourcesController(IResourcesService resourcesService)
+        public ResourcesController(IResourcesService resourcesService, IResourceCategoriesService resourceCategoriesService, IResourceCitiesService resourceCitiesService)
         {
             _resourcesService = resourcesService ?? throw new ArgumentNullException(nameof(resourcesService));
+            _resourceCategoriesService = resourceCategoriesService;
+            _resourceCitiesService = resourceCitiesService;
         }
 
         // GET: Resources
         public async Task<IActionResult> Index(int start = 0, int limit = 10)
         {
-            var resources = await _resourcesService.GetAllAsync(start, limit);
-            return View(resources);
+            var ressourcesCategories = await _resourceCategoriesService.GetAllAsync();
+            ViewBag.Services = ressourcesCategories;
+
+            var resourcesCities = await _resourceCitiesService.GetAllAsync();
+            ViewBag.Quartiers = resourcesCities;
+
+            var resourcesBus = await _resourcesService.GetAllAsync(0,9999);
+            var distinctBus = resourcesBus.Items
+                .Where(r => !string.IsNullOrWhiteSpace(r.BusNearby)) // ignore null/vides
+                .SelectMany(r => r.BusNearby.Split(';', StringSplitOptions.RemoveEmptyEntries)) // éclate les valeurs
+                .Select(b => b.Trim()) // nettoie les espaces
+                .Distinct() // supprime les doublons
+                .OrderBy(b=>
+                { 
+                    // Extraire partie numérique au début
+                    var match = System.Text.RegularExpressions.Regex.Match(b, @"^(\d+)");
+                    if (match.Success && int.TryParse(match.Value, out int num))
+                        return num;
+                    return int.MaxValue; // Si pas de partie numérique, on le met à la fin
+                })
+                .ThenBy(b =>
+                 {
+                     // Extraire la partie non numérique (suffixe)
+                     var match = System.Text.RegularExpressions.Regex.Match(b, @"^\d+(\D*)");
+                     return match.Groups[1].Value; // ex: "A" dans "801A"
+                 })
+                .ToList();
+
+            ViewBag.Bus = distinctBus;
+
+            IFormCollection form;
+            if (Request.Method == "POST" && Request.HasFormContentType)
+            {
+                form = Request.Form;
+                var service = form["service"];
+                var quartier = form["quartier"];
+                var bus = form["bus"];
+
+                var resources = await _resourcesService.GetSearchAsync(form, start, limit);
+                return View(resources);
+            }
+            else
+            {
+                form = new FormCollection(new Dictionary<string, Microsoft.Extensions.Primitives.StringValues>
+                {
+                    { "service", "" },
+                    { "quartier", "" },
+                    { "bus", "" }
+                });
+                var resources = await _resourcesService.GetAllAsync(start, limit);
+                return View(resources);
+            }
         }
 
         [Authorize(Roles = "5")]
