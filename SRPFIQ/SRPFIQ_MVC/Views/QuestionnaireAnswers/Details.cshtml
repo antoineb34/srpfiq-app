@@ -91,6 +91,16 @@
                                                 <th id="titleTd">Besoin</th>
                                             </tr>
                                         </thead>
+                                        @if (answersValues == null || !answersValues.Any())
+                                        {
+                                            <tbody>
+                                                <tr>
+                                                    <td class="text-muted">
+                                                        Aucune réponse
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        }
                                         <tbody>
                                             @foreach (var item in answersValues)
                                             {
@@ -117,7 +127,7 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            @if (answersCompositeValues.Any())
+                                            @if (answersCompositeValues != null && answersCompositeValues.Any())
                                             {
                                                 // Regrouper les réponses par besoin (chaque trio: Besoin, Nommé?, Comblé?)
                                                 var groupedAnswers = new List<(string besoin, bool nomme, bool comble)>();
@@ -209,16 +219,22 @@
                                             </tr>
                                         </thead>
                                         <tbody>
+                                            @if (answersValues == null || !answersValues.Any())
+                                            {
+                                                <tr>
+                                                    <td class="text-muted">
+                                                        Aucune réponse
+                                                    </td>
+                                                </tr>
+                                            }
                                             @foreach (var item in answersValues)
                                             {
-
                                                 <tr>
                                                     <td>
                                                         @(string.IsNullOrWhiteSpace(item) ? "Aucune sélection" : item)
                                                     </td>
                                                 </tr>
                                             }
-
                                         </tbody>
                                     </table>
                                 </div>
