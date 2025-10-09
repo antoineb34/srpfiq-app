@@ -1,9 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
-using SRPFIQ_MVC.DTOs.Resources;
 using SRPFIQ_MVC.Interfaces;
-using SRPFIQ_MVC.Models;
 using SRPFIQ_MVC.Models.Resources;
-using SRPFIQ_MVC.Interfaces;
+using System.Linq;
+using System.Text;
 using System.Text.Json;
 
 namespace SRPFIQ_MVC.Controllers
@@ -28,12 +27,12 @@ namespace SRPFIQ_MVC.Controllers
         public async Task<IActionResult> Create()
         {
             ViewBag.Cities = (await _resourcesService.GetAllCitiesAsync())
-                        .OrderBy(c => c.Name)
-                        .ToList();
+                .OrderBy(c => c.Name)
+                .ToList();
 
             ViewBag.Categories = (await _resourcesService.GetAllCategoriesAsync())
-                                .OrderBy(c => c.Name)
-                                .ToList();
+                .OrderBy(c => c.Name)
+                .ToList();
 
             return View(new ResourceCreateViewModel());
         }
@@ -50,8 +49,7 @@ namespace SRPFIQ_MVC.Controllers
                 return View(model);
             }
 
-            // Désérialiser BusinessHoursJson
-            if (!string.IsNullOrEmpty(model.BusinessHoursJson))
+            if (!string.IsNullOrWhiteSpace(model.BusinessHoursJson))
             {
                 try
                 {
@@ -65,7 +63,7 @@ namespace SRPFIQ_MVC.Controllers
                         var open = new TimeOnly(oh, om);
                         var close = new TimeOnly(ch, cm);
 
-                        foreach (var d in r.days)
+                        foreach (var d in r.days ?? Enumerable.Empty<int>())
                         {
                             model.BusinessHours.Add(new ResourceBusinessHoursViewModel
                             {
@@ -76,9 +74,9 @@ namespace SRPFIQ_MVC.Controllers
                         }
                     }
                 }
-                catch
+                catch (Exception ex)
                 {
-                    ModelState.AddModelError("", "Erreur lors du traitement des horaires.");
+                    ModelState.AddModelError("", "Erreur lors du traitement des horaires : " + ex.Message);
                     ViewBag.Cities = await _resourcesService.GetAllCitiesAsync();
                     ViewBag.Categories = await _resourcesService.GetAllCategoriesAsync();
                     return View(model);
@@ -106,11 +104,20 @@ namespace SRPFIQ_MVC.Controllers
                 IdResourceCity = resource.IdResourceCity,
                 Address = resource.Address,
                 BusNearby = resource.BusNearby,
-                ResourceCategoryIds = resource.ResourceCategories?.FirstOrDefault()?.ID ?? 0,
-                BusinessHours = resource.BusinessHours
+                ResourceCategoryIds = resource.ResourceCategories?.Select(c => c.ID).ToList() ?? new List<int>(),
+                BusinessHours = resource.BusinessHours ?? new List<ResourceBusinessHoursViewModel>()
             };
 
-            ViewBag.ExistingSchedules = JsonSerializer.Serialize(resource.BusinessHours ?? new List<ResourceBusinessHoursViewModel>());
+            var payload = (editModel.BusinessHours ?? new List<ResourceBusinessHoursViewModel>())
+                .Select(h => new {
+                    dayOfWeek = h.DayOfWeek,
+                    openingTime = h.OpeningTime.ToString("HH:mm"),
+                    closingTime = h.ClosingTime.ToString("HH:mm")
+                });
+
+            var json = JsonSerializer.Serialize(payload);
+            var b64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(json));
+            ViewBag.ExistingSchedulesB64 = b64;
 
             return View(editModel);
         }
@@ -127,7 +134,37 @@ namespace SRPFIQ_MVC.Controllers
                 return View(model);
             }
 
+            model.BusinessHours ??= new List<ResourceBusinessHoursViewModel>();
+
+            if (!string.IsNullOrWhiteSpace(model.BusinessHoursJson))
+            {
+                var rows = JsonSerializer.Deserialize<List<ScheduleRow>>(model.BusinessHoursJson) ?? new();
+                model.BusinessHours = new List<ResourceBusinessHoursViewModel>();
+
+                foreach (var r in rows)
+                {
+                    var (oh, om) = ParseHm(r.opening);
+                    var (ch, cm) = ParseHm(r.closing);
+
+                    var open = new TimeOnly(oh, om);
+                    var close = new TimeOnly(ch, cm);
+
+                    foreach (var d in r.days.Distinct())
+                    {
+                        model.BusinessHours.Add(new ResourceBusinessHoursViewModel
+                        {
+                            DayOfWeek = d,
+                            OpeningTime = open,
+                            ClosingTime = close
+                        });
+                    }
+                }
+            }
+
+            model.ResourceCategoryIds ??= new List<int>();
+
             await _resourcesService.UpdateAsync(id, model);
+
             return RedirectToAction(nameof(Index));
         }
 
@@ -156,7 +193,12 @@ namespace SRPFIQ_MVC.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // ✅ Classe interne pour désérialiser les horaires envoyés par le JS
+        // ====== Helpers internes ======
+
+        /// <summary>
+        /// Représentation d’une ligne d’horaire envoyée par le JS (Create/Edit).
+        /// opening/closing au format "HH:mm", days = [0..6].
+        /// </summary>
         private class ScheduleRow
         {
             public string opening { get; set; } = "";
@@ -164,10 +206,12 @@ namespace SRPFIQ_MVC.Controllers
             public List<int> days { get; set; } = new();
         }
 
-        // ✅ Helper local : transforme "HH:mm" en (hour, minute)
+        /// <summary>
+        /// Transforme "HH:mm" en (hour, minute)
+        /// </summary>
         private static (int h, int m) ParseHm(string hhmm)
         {
-            var parts = hhmm.Split(':');
+            var parts = hhmm.Split(':', StringSplitOptions.RemoveEmptyEntries);
             return (int.Parse(parts[0]), int.Parse(parts[1]));
         }
     }

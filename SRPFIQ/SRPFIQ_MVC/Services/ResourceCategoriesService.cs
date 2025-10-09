@@ -16,20 +16,17 @@ namespace SRPFIQ_MVC.Services
             _apiClient = apiClient;
         }
 
-        // Récupérer toutes les ressources avec pagination
         public async Task<List<ResourceCategoriesViewModel>> GetAllAsync()
         {
             var result = await _apiClient.GetAsync<List<ResourceCategoriesViewModel>>($"api/ResourceCategories");
             return result ?? new List<ResourceCategoriesViewModel>();
         }
 
-        // Créer une ressource
         public async Task<ResourceCategoriesViewModel> CreateAsync(ResourceCategoriesViewModel model)
         {
             return await _apiClient.PostAsync<ResourceCategoriesViewModel, ResourceCategoriesViewModel>("api/ResourceCategories", model);
         }
 
-        // Récupérer toutes les catégories
         public async Task<List<ResourceCategoriesViewModel>> GetAllCategoriesAsync()
         {
             var categories = await _apiClient.GetAsync<List<ResourceCategoriesViewModel>>("api/ResourceCategories");
