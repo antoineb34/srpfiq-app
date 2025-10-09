@@ -1,44 +1,101 @@
 using Microsoft.AspNetCore.Mvc;
-using SRPFIQ_MVC.DTOs.Resources;
 using SRPFIQ_MVC.Interfaces;
-using SRPFIQ_MVC.Models;
 using SRPFIQ_MVC.Models.Resources;
-using SRPFIQ_MVC.Interfaces;
+using System.Linq;
+using System.Text;
 using System.Text.Json;
+using Microsoft.AspNetCore.Authorization;
 
 namespace SRPFIQ_MVC.Controllers
 {
+    [Authorize]
     public class ResourcesController : Controller
     {
         private readonly IResourcesService _resourcesService;
+        private readonly IResourceCategoriesService _resourceCategoriesService; 
+        private readonly IResourceCitiesService _resourceCitiesService;
 
-        public ResourcesController(IResourcesService resourcesService)
+        public ResourcesController(IResourcesService resourcesService, IResourceCategoriesService resourceCategoriesService, IResourceCitiesService resourceCitiesService)
         {
             _resourcesService = resourcesService ?? throw new ArgumentNullException(nameof(resourcesService));
+            _resourceCategoriesService = resourceCategoriesService;
+            _resourceCitiesService = resourceCitiesService;
         }
 
         // GET: Resources
         public async Task<IActionResult> Index(int start = 0, int limit = 10)
         {
-            var resources = await _resourcesService.GetAllAsync(start, limit);
-            return View(resources);
+            var ressourcesCategories = await _resourceCategoriesService.GetAllAsync();
+            ViewBag.Services = ressourcesCategories;
+
+            var resourcesCities = await _resourceCitiesService.GetAllAsync();
+            ViewBag.Quartiers = resourcesCities;
+
+            var resourcesBus = await _resourcesService.GetAllAsync(0,9999);
+            var distinctBus = resourcesBus.Items
+                .Where(r => !string.IsNullOrWhiteSpace(r.BusNearby)) // ignore null/vides
+                .SelectMany(r => r.BusNearby.Split(';', StringSplitOptions.RemoveEmptyEntries)) // éclate les valeurs
+                .Select(b => b.Trim()) // nettoie les espaces
+                .Distinct() // supprime les doublons
+                .OrderBy(b=>
+                { 
+                    // Extraire partie numérique au début
+                    var match = System.Text.RegularExpressions.Regex.Match(b, @"^(\d+)");
+                    if (match.Success && int.TryParse(match.Value, out int num))
+                        return num;
+                    return int.MaxValue; // Si pas de partie numérique, on le met à la fin
+                })
+                .ThenBy(b =>
+                 {
+                     // Extraire la partie non numérique (suffixe)
+                     var match = System.Text.RegularExpressions.Regex.Match(b, @"^\d+(\D*)");
+                     return match.Groups[1].Value; // ex: "A" dans "801A"
+                 })
+                .ToList();
+
+            ViewBag.Bus = distinctBus;
+
+            IFormCollection form;
+            if (Request.Method == "POST" && Request.HasFormContentType)
+            {
+                form = Request.Form;
+                var service = form["service"];
+                var quartier = form["quartier"];
+                var bus = form["bus"];
+
+                var resources = await _resourcesService.GetSearchAsync(form, start, limit);
+                return View(resources);
+            }
+            else
+            {
+                form = new FormCollection(new Dictionary<string, Microsoft.Extensions.Primitives.StringValues>
+                {
+                    { "service", "" },
+                    { "quartier", "" },
+                    { "bus", "" }
+                });
+                var resources = await _resourcesService.GetAllAsync(start, limit);
+                return View(resources);
+            }
         }
 
+        [Authorize(Roles = "5")]
         // GET: Resources/Create
         public async Task<IActionResult> Create()
         {
             ViewBag.Cities = (await _resourcesService.GetAllCitiesAsync())
-                        .OrderBy(c => c.Name)
-                        .ToList();
+                .OrderBy(c => c.Name)
+                .ToList();
 
             ViewBag.Categories = (await _resourcesService.GetAllCategoriesAsync())
-                                .OrderBy(c => c.Name)
-                                .ToList();
+                .OrderBy(c => c.Name)
+                .ToList();
 
             return View(new ResourceCreateViewModel());
         }
 
         // POST: Resources/Create
+        [Authorize(Roles = "5")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(ResourceCreateViewModel model)
@@ -50,8 +107,7 @@ namespace SRPFIQ_MVC.Controllers
                 return View(model);
             }
 
-            // Désérialiser BusinessHoursJson
-            if (!string.IsNullOrEmpty(model.BusinessHoursJson))
+            if (!string.IsNullOrWhiteSpace(model.BusinessHoursJson))
             {
                 try
                 {
@@ -65,7 +121,7 @@ namespace SRPFIQ_MVC.Controllers
                         var open = new TimeOnly(oh, om);
                         var close = new TimeOnly(ch, cm);
 
-                        foreach (var d in r.days)
+                        foreach (var d in r.days ?? Enumerable.Empty<int>())
                         {
                             model.BusinessHours.Add(new ResourceBusinessHoursViewModel
                             {
@@ -76,9 +132,9 @@ namespace SRPFIQ_MVC.Controllers
                         }
                     }
                 }
-                catch
+                catch (Exception ex)
                 {
-                    ModelState.AddModelError("", "Erreur lors du traitement des horaires.");
+                    ModelState.AddModelError("", "Erreur lors du traitement des horaires : " + ex.Message);
                     ViewBag.Cities = await _resourcesService.GetAllCitiesAsync();
                     ViewBag.Categories = await _resourcesService.GetAllCategoriesAsync();
                     return View(model);
@@ -90,6 +146,7 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         // GET: Resources/Edit/5
+        [Authorize(Roles = "5")]
         public async Task<IActionResult> Edit(int id)
         {
             var resource = await _resourcesService.GetByIdAsync(id);
@@ -106,16 +163,26 @@ namespace SRPFIQ_MVC.Controllers
                 IdResourceCity = resource.IdResourceCity,
                 Address = resource.Address,
                 BusNearby = resource.BusNearby,
-                ResourceCategoryIds = resource.ResourceCategories?.FirstOrDefault()?.ID ?? 0,
-                BusinessHours = resource.BusinessHours
+                ResourceCategoryIds = resource.ResourceCategories?.Select(c => c.ID).ToList() ?? new List<int>(),
+                BusinessHours = resource.BusinessHours ?? new List<ResourceBusinessHoursViewModel>()
             };
 
-            ViewBag.ExistingSchedules = JsonSerializer.Serialize(resource.BusinessHours ?? new List<ResourceBusinessHoursViewModel>());
+            var payload = (editModel.BusinessHours ?? new List<ResourceBusinessHoursViewModel>())
+                .Select(h => new {
+                    dayOfWeek = h.DayOfWeek,
+                    openingTime = h.OpeningTime.ToString("HH:mm"),
+                    closingTime = h.ClosingTime.ToString("HH:mm")
+                });
+
+            var json = JsonSerializer.Serialize(payload);
+            var b64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(json));
+            ViewBag.ExistingSchedulesB64 = b64;
 
             return View(editModel);
         }
 
         // POST: Resources/Edit/5
+        [Authorize(Roles = "5")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, ResourceEditViewModel model)
@@ -127,11 +194,42 @@ namespace SRPFIQ_MVC.Controllers
                 return View(model);
             }
 
+            model.BusinessHours ??= new List<ResourceBusinessHoursViewModel>();
+
+            if (!string.IsNullOrWhiteSpace(model.BusinessHoursJson))
+            {
+                var rows = JsonSerializer.Deserialize<List<ScheduleRow>>(model.BusinessHoursJson) ?? new();
+                model.BusinessHours = new List<ResourceBusinessHoursViewModel>();
+
+                foreach (var r in rows)
+                {
+                    var (oh, om) = ParseHm(r.opening);
+                    var (ch, cm) = ParseHm(r.closing);
+
+                    var open = new TimeOnly(oh, om);
+                    var close = new TimeOnly(ch, cm);
+
+                    foreach (var d in r.days.Distinct())
+                    {
+                        model.BusinessHours.Add(new ResourceBusinessHoursViewModel
+                        {
+                            DayOfWeek = d,
+                            OpeningTime = open,
+                            ClosingTime = close
+                        });
+                    }
+                }
+            }
+
+            model.ResourceCategoryIds ??= new List<int>();
+
             await _resourcesService.UpdateAsync(id, model);
+
             return RedirectToAction(nameof(Index));
         }
 
         // GET: Resources/Details/5
+        [Authorize(Roles = "5")]
         public async Task<IActionResult> Details(int id)
         {
             var resource = await _resourcesService.GetByIdAsync(id);
@@ -140,6 +238,7 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         // GET: Resources/Delete/5
+        [Authorize(Roles = "5")]
         public async Task<IActionResult> Delete(int id)
         {
             var resource = await _resourcesService.GetByIdAsync(id);
@@ -148,6 +247,7 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         // POST: Resources/Delete/5
+        [Authorize(Roles = "5")]
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
@@ -156,7 +256,13 @@ namespace SRPFIQ_MVC.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // ✅ Classe interne pour désérialiser les horaires envoyés par le JS
+        // ====== Helpers internes ======
+
+        /// <summary>
+        /// Représentation d’une ligne d’horaire envoyée par le JS (Create/Edit).
+        /// opening/closing au format "HH:mm", days = [0..6].
+        /// </summary>
+        // Classe interne pour désérialiser les horaires envoyés par le JS
         private class ScheduleRow
         {
             public string opening { get; set; } = "";
@@ -164,10 +270,13 @@ namespace SRPFIQ_MVC.Controllers
             public List<int> days { get; set; } = new();
         }
 
-        // ✅ Helper local : transforme "HH:mm" en (hour, minute)
+        /// <summary>
+        /// Transforme "HH:mm" en (hour, minute)
+        /// </summary>
+        // Helper local : transforme "HH:mm" en (hour, minute)
         private static (int h, int m) ParseHm(string hhmm)
         {
-            var parts = hhmm.Split(':');
+            var parts = hhmm.Split(':', StringSplitOptions.RemoveEmptyEntries);
             return (int.Parse(parts[0]), int.Parse(parts[1]));
         }
     }

@@ -10,7 +10,6 @@ namespace SRPFIQ_ApplicationCore.MappingProfiles
     {
         public ResourceCategoriesProfile()
         {
-            // Catégories
             CreateMap<ResourceCategories, ResourceCategoriesDTO>()
                 .ForMember(dest => dest.Resources, opt => opt.MapFrom(src => src.Resources));
             CreateMap<ResourceCategoriesDTO, ResourceCategories>();

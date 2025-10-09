@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using SRPFIQ_MVC.Interfaces;
@@ -9,12 +10,15 @@ namespace SRPFIQ_MVC.Controllers
     {
         private readonly IUserService _userService = userService;
 
-        public async Task<IActionResult> Index()
+        [Authorize(Policy = "SuperMamanRelais")]
+        public async Task<IActionResult> Index([FromQuery] bool? active)
         {
-            var users = await _userService.GetAllAsync();
+            var users = await _userService.GetAllAsync(active);
             return View(users);
         }
 
+
+        [Authorize(Policy = "SuperMamanRelais")]
         [HttpGet]
         public async Task<IActionResult> Create(CancellationToken ct)
         {
@@ -26,6 +30,7 @@ namespace SRPFIQ_MVC.Controllers
             return View(vm);
         }
 
+        [Authorize(Policy = "SuperMamanRelais")]
         [HttpGet]
         public async Task<IActionResult> Edit(int id, CancellationToken ct)
         {
@@ -54,6 +59,7 @@ namespace SRPFIQ_MVC.Controllers
             return View(vm);
         }
 
+        [Authorize(Policy = "SuperMamanRelais")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, UserEditViewModel vm, CancellationToken ct)
@@ -95,6 +101,7 @@ namespace SRPFIQ_MVC.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [Authorize(Policy = "SuperMamanRelais")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(UserCreateViewModel model, CancellationToken ct)
@@ -132,6 +139,7 @@ namespace SRPFIQ_MVC.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [Authorize(Policy = "SuperMamanRelais")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Activate(int id, string? status, string? userName)
@@ -163,34 +171,30 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> ChangePassword(int id)
+        [AllowAnonymous]
+        public IActionResult ChangePassword()
         {
-            var user = await _userService.GetById(id);
-            if (user == null)
-                return NotFound();
-
-            var vm = new UserChangePasswordViewModel();
-            return View(vm);
+            if (!_userService.HasResetToken()) return RedirectToAction("Login", "Auth");
+            return View(new UserChangePasswordViewModel());
         }
 
         [HttpPost]
+        [AllowAnonymous]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ChangePassword(int id, UserChangePasswordViewModel vm)
+        public async Task<IActionResult> ChangePassword(UserChangePasswordViewModel vm)
         {
-            if (!ModelState.IsValid)
-                return View(vm);
+            if (!ModelState.IsValid) return View(vm);
 
-            var result = await _userService.ChangePasswordAsync(id, vm.CurrentPassword, vm.NewPassword);
-
-            if (!result)
+            var ok = await _userService.ChangePasswordAsync(vm.NewPassword);
+            if (!ok)
             {
-                ModelState.AddModelError("", "Impossible de changer le mot de passe. Vérifie le mot de passe actuel.");
+                ModelState.AddModelError("", "Échec de la réinitialisation (jeton invalide/expiré).");
                 return View(vm);
             }
 
-            TempData["Toast.Message"] = "Mot de passe changé avec succès.";
+            TempData["Toast.Message"] = "Mot de passe réinitialisé. Connecte-toi.";
             TempData["Toast.Type"] = "success";
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction("Login", "Auth");
         }
 
     }

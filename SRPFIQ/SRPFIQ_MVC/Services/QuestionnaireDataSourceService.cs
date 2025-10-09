@@ -53,6 +53,11 @@ namespace SRPFIQ_MVC.Services
             var response = await _apiClient.GetAsync<List<QuestionnaireDataSourceOptions>>($"{_questionDataSourceApiUrl}{id}/options");
             return response ?? new List<QuestionnaireDataSourceOptions>();
         }
+        public async Task<List<QuestionnaireDataSourceOptions>> GetActiveOptionsByDataSourceIdAsync(int id)
+        {
+            var response = await _apiClient.GetAsync<List<QuestionnaireDataSourceOptions>>($"{_questionDataSourceApiUrl}{id}/optionsActive");
+            return response ?? new List<QuestionnaireDataSourceOptions>();
+        }
         public async Task<QuestionnaireDataSourceOptions> AddOptionAsync(int dataSourceId, string displayName)
         {
             var body = new QuestionnaireDataSourceOptions
@@ -61,9 +66,8 @@ namespace SRPFIQ_MVC.Services
                 DisplayText = displayName,
                 Active = true
             };
-
-            return await _apiClient.PostAsync<QuestionnaireDataSourceOptions, QuestionnaireDataSourceOptions>(
-                $"{_questionDataSourceApiUrl}{dataSourceId}/options", body);
+            var url = $"{_questionDataSourceApiUrl}{dataSourceId}/options";
+            return await _apiClient.PostAsync<QuestionnaireDataSourceOptions, QuestionnaireDataSourceOptions>(url, body);
         }
 
         public async Task<bool> DesactiverOptionAsync(int optionId)

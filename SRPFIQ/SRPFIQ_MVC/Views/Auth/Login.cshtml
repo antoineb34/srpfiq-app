@@ -17,7 +17,6 @@
 
             <div class="card-body">
                 <form asp-action="Login" method="post" novalidate>
-                    @* Username *@
                     <div class="input-group mb-2">
                         <span class="input-group-text" id="addon-username">
                             <i class="fa fa-user" aria-hidden="true"></i>
@@ -27,7 +26,6 @@
                     </div>
                     <span asp-validation-for="UserName" class="text-danger small d-block" id="userName-error"></span>
 
-                    @* Password *@
                     <div class="input-group mb-3">
                         <span class="input-group-text" id="addon-password">
                             <i class="fa fa-lock" aria-hidden="true"></i>
@@ -41,11 +39,6 @@
                         <i class="fa fa-sign-in-alt me-2" aria-hidden="true"></i>
                         Se connecter
                     </button>
-
-                    <div class="login-meta text-center mt-3">
-                        <a asp-controller="Auth" asp-action="ForgotPassword" class="link-underline">Mot de passe oublié
-                            ?</a>
-                    </div>
                 </form>
 
                 @if (!ViewData.ModelState.IsValid)

@@ -12,6 +12,7 @@ namespace SRPFIQ_MVC.Interfaces
         Task<bool> DesactiverAsync(int id);
         Task<bool> ActiverAsync(int id);
         Task<List<QuestionnaireDataSourceOptions>> GetOptionsByDataSourceIdAsync(int id);
+        Task<List<QuestionnaireDataSourceOptions>> GetActiveOptionsByDataSourceIdAsync(int id);
         Task<QuestionnaireDataSourceOptions> AddOptionAsync(int dataSourceId, string displayName);
         Task<bool> DesactiverOptionAsync(int optionId);
         Task<bool> ActiverOptionAsync(int optionId);

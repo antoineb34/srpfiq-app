@@ -1,8 +1,6 @@
 ﻿namespace SRPFIQ_MVC.Middleware
 {
     using Microsoft.AspNetCore.Http;
-    using Microsoft.AspNetCore.Identity;
-    using System.IdentityModel.Tokens.Jwt;
     using System.Linq;
     using System.Security.Claims;
     using System.Threading.Tasks;
@@ -27,7 +25,7 @@
                 return;
             }
 
-            string[] authEnough = { "/request/index", "/request/details", "/requestnote/index", "/requestnote/createcleaner", "/requestnote/create", "/requestnote/edit", "/requestnote/details", "/resources/index", "/login", "/auth/logout", "/users/changepassword", "/auth/forgotpassword" };
+            string[] authEnough = { "/request/index", "/request/details", "/requestnote/index", "/requestnote/createcleaner", "/requestnote/create", "/requestnote/edit", "/requestnote/details", "/resources/index", "/auth/login", "/auth/logout", "/users/changepassword", "/auth/forgotpassword" };
             
             int idUser = user.Identity.IsAuthenticated ? Int32.Parse(user?.FindFirst(ClaimTypes.NameIdentifier)?.Value):0;
 
@@ -59,6 +57,7 @@
             // Rôle 5 = accès total
             if (roles.Contains("5") || (!user.Identity.IsAuthenticated && path == "/") || (user.Identity.IsAuthenticated && authEnough.Any(p => path.StartsWith(p))) )
             {
+                AddNoCacheHeaders(context);
                 await _next(context);
                 return;
             }
@@ -72,14 +71,15 @@
                 "/questionnaires/remplir",
                 "/questionnaires/edit",
                 "/maternalexperiences/create",
-                "/maternalexperiences/edit"
+                "/maternalexperiences/edit",
+                "/maternalexperiences/details"
             };
 
 
             // Règles d'accès pour les autres rôles
             var accessRules = new Dictionary<string, string[]>
             {
-                { "1", commonPathsRole1And2 },
+                { "1", commonPathsRole1And2.Concat(new[] {"/questionnaireanswers/details"}).ToArray() },
                 { "2", commonPathsRole1And2.Concat(new[] {"/medicalnotes/create","/medicalnotes/edit"}).ToArray() },
             };
 
@@ -89,6 +89,7 @@
                 {
                     if (allowedPaths.Any(p => path.StartsWith(p)))
                     {
+                        AddNoCacheHeaders(context);
                         await _next(context);
                         return;
                     }
@@ -97,5 +98,13 @@
 
             context.Response.Redirect("/auth/logout");
         }
+
+        private void AddNoCacheHeaders(HttpContext context)
+        {
+            context.Response.Headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0";
+            context.Response.Headers["Pragma"] = "no-cache";
+            context.Response.Headers["Expires"] = "0";
+        }
+
     }
 }

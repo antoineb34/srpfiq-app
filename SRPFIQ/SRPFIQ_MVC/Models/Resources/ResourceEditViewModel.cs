@@ -10,7 +10,7 @@
         public string? BusNearby { get; set; }
         public string BusinessHoursJson { get; set; } = "[]";
         public List<ResourceBusinessHoursViewModel> BusinessHours { get; set; } = new();
-        public int? ResourceCategoryIds { get; set; }
+        public List<int>? ResourceCategoryIds { get; set; }
     }
 
 }

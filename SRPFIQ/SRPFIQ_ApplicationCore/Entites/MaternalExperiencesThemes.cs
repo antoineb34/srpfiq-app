@@ -22,8 +22,5 @@ namespace SRPFIQ_ApplicationCore.Entites
         public bool IsPrenatal { get; set; }
 
         public ICollection<MaternalExperiences_MaternalExperiencesThemes> MaternalExperiences_MaternalExperiencesThemes { get; set; }
-
-
-
     }
 }

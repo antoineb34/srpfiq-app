@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using SRPFIQ_MVC.DTOs.Questionnaire;
 using SRPFIQ_MVC.Interfaces;
@@ -6,6 +7,7 @@ using System.Net.Http;
 
 namespace SRPFIQ_MVC.Controllers
 {
+    [Authorize(Roles = "5")]
     public class QuestionnaireDataSourceController : Controller
     {
         private readonly IQuestionnaireDataSource _questionnaireDataSource;
@@ -134,10 +136,31 @@ namespace SRPFIQ_MVC.Controllers
         [HttpPost]
         public async Task<IActionResult> AddOption(int id, string newOption)
         {
-            if (!string.IsNullOrWhiteSpace(newOption))
+            if (string.IsNullOrWhiteSpace(newOption))
             {
-                await _questionnaireDataSource.AddOptionAsync(id, newOption);
+                TempData["Error"] = "L'option ne peut pas être vide.";
+                return RedirectToAction("Manage", new { id });
             }
+
+            try
+            {
+                // Appel au service MVC qui va appeler l'API
+                var result = await _questionnaireDataSource.AddOptionAsync(id, newOption);
+
+                if (result != null)
+                {
+                    TempData["Success"] = "Option ajoutée avec succès.";
+                }
+                else
+                {
+                    TempData["Error"] = "Erreur lors de l'ajout de l'option.";
+                }
+            }
+            catch (Exception ex)
+            {
+                TempData["Error"] = $"Erreur : {ex.Message}";
+            }
+
             return RedirectToAction("Manage", new { id });
         }
 
