@@ -30,6 +30,5 @@ namespace SRPFIQ_MVC.DTOs.Resources
         public List<ResourceCategoriesDTO> ResourceCategories { get; set; } = new();
 
         public List<int> ResourceCategoryIds { get; set; } = new();
-        //public List<ResourceCategoriesDTO> ResourceCategories { get; set; }
     }
 }
