@@ -19,7 +19,6 @@ namespace SRPFIQ_ApplicationCore.Services
             _resourceBusinessHoursRepository = resourceBusinessHoursRepository;
         }
 
-        // CREATE
         public async Task<ResourceBusinessHoursDTO> CreateAsync(ResourceBusinessHoursDTO dto)
         {
             var resourceBusinessHours = _mapper.Map<ResourceBusinessHours>(dto);
@@ -30,7 +29,6 @@ namespace SRPFIQ_ApplicationCore.Services
             return _mapper.Map<ResourceBusinessHoursDTO>(resourceBusinessHours);
         }
 
-        // GET ALL (avec pagination)
         public async Task<List<ResourceBusinessHoursDTO>> GetAllByResourceAsync(int idResource)
         {
             var query = await _resourceBusinessHoursRepository.GetByCondition(r => r.IdResource == idResource).ToListAsync();
@@ -38,7 +36,6 @@ namespace SRPFIQ_ApplicationCore.Services
             return _mapper.Map<List<ResourceBusinessHoursDTO>>(query);
         }
 
-        // UPDATE
         public async Task<bool> UpdateAsync(int id, ResourceBusinessHoursDTO dto)
         {
             var resource = await _resourceBusinessHoursRepository.GetByIdAsync(id);
@@ -46,7 +43,6 @@ namespace SRPFIQ_ApplicationCore.Services
 
             _mapper.Map(dto, resource);
 
-            // Mettre à jour les catégories
             
             await _resourceBusinessHoursRepository.UpdateAsync(resource);
             await _resourceBusinessHoursRepository.SaveChangesAsync();
@@ -54,7 +50,6 @@ namespace SRPFIQ_ApplicationCore.Services
             return true;
         }
 
-        // DELETE
         public async Task<bool> DeleteAsync(int id)
         {
             var resource = await _resourceBusinessHoursRepository.GetByIdAsync(id);

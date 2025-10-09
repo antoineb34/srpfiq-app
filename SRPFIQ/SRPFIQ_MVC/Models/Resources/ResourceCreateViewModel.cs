@@ -16,10 +16,11 @@ namespace SRPFIQ_MVC.Models.Resources
         [Display(Name = "Adresse")]
         public string Address { get; set; }
         public string BusNearby { get; set; }
-        public string BusinessHoursJson { get; set; } = "[]";
+        public string? BusinessHoursJson { get; set; }
+
         public List<ResourceBusinessHoursViewModel> BusinessHours { get; set; } = new();
 
-        public int? ResourceCategoryIds { get; set; }
+        public List<int>? ResourceCategoryIds { get; set; }
 
     }
 }
