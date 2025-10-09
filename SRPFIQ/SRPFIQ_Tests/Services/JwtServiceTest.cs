@@ -26,9 +26,9 @@ namespace SRPFIQ_Tests.Services
                 UserRoles = [new() { ID = 1, Name = "Admin" }]
             };
 
-            var token = service.GenerateToken(user);
+            var token = service.GenerateAccessToken(user);
 
-            Assert.IsFalse(string.IsNullOrWhiteSpace(token));
+            Assert.IsFalse(string.IsNullOrWhiteSpace(token.Token));
         }
     }
 }

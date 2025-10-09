@@ -21,19 +21,18 @@
     </a>
 </div>
 <hr />
-<div>
+<div class="container">
     @foreach (var role in roles)
     {
         var stats = ViewData[$"meetings_" + role] as RapportTempsViewModel;
 
-        if (stats.NbMeetings != 0)
+        if (stats != null && stats.NbMeetings != 0)
         {
             <div class="card mb-4 shadow-sm">
                 <div class="card-header bg-success text-white fs-5">
                     @role
                 </div>
                 <div class="card-body">
-
                     <div class="row">
                         <div class="col-sm-6">
                             <div class="row d-flex align-items-center mb-4">

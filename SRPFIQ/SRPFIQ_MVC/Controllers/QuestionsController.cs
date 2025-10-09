@@ -1,19 +1,22 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using SRPFIQ_MVC.DTOs;
 using SRPFIQ_MVC.DTOs.Questionnaire;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Models.Questionnaire;
+using SRPFIQ_MVC.Services;
 
 namespace SRPFIQ_MVC.Controllers
 {
+    [Authorize(Roles = "5")]
     public class QuestionsController : Controller
     {
         private readonly IQuestionService _questionService;
         private readonly IQuestionnaireDataSource _dataSourceService;
 
-        public QuestionsController( IQuestionService questionService, IQuestionnaireDataSource dataSourceService)
+        public QuestionsController(IQuestionService questionService, IQuestionnaireDataSource dataSourceService)
         {
             _questionService = questionService;
             _dataSourceService = dataSourceService;
@@ -91,34 +94,116 @@ namespace SRPFIQ_MVC.Controllers
 
             if (!result)
                 return BadRequest("Impossible de supprimer : le questionnaire contient déjà des réponses.");
-            
+
             return RedirectToAction("Manage", new { id = questionnaireId });
         }
-        // GET: Questions/ManageQuestion/5
+
         [HttpGet]
-        public async Task<IActionResult> ManageQuestion()
+        public async Task<IActionResult> ManageQuestion(int id, int questionnaireId)
         {
-            var model = new QuestionManageVM();
-            model.DataSources = await GetDataSourcesAsync();
+            // Récupérer la question existante
+            var question = await _questionService.GetByIdAsync(id);
+            if (question == null)
+            {
+                return NotFound();
+            }
+
+            var model = new QuestionManageVM
+            {
+                ID = question.ID,
+                IdQuestionnaire = questionnaireId,
+                Nom = question.Name,
+                Titre = question.Title,
+                Active = question.Active,
+                TitreCourt = question.ShortTitle,
+                Instructions = question.Instructions,
+                Type = ConvertMainDataTypeToString((int)question.IdMainDataType),
+                SousType = question.IdSubDataType.HasValue
+                    ? ConvertSubDataTypeToString((int)question.IdSubDataType.Value)
+                    : null,
+                DataSourceId = question.IdMainDataSource,
+                SousDataSourceId = question.IdSubDataSource
+            };
+
+            model.DataSources = await GetDataSourcesAsync(model.DataSourceId);
             return View(model);
         }
-        // POST: Questions/ManageQuestion
+
+        // Méthode helper pour convertir IdMainDataType en string pour la vue
+        private string ConvertMainDataTypeToString(int idMainDataType)
+        {
+            return idMainDataType switch
+            {
+                1 => "Texte",
+                2 => "Radio",
+                3 => "Checkbox",
+                4 => "Liste",
+                5 => "MultiListe",
+                6 => "Tableau",
+                7 => "MultiTexte",
+                _ => "Texte"
+            };
+        }
+
+        // Méthode helper pour convertir IdSubDataType en string pour la vue
+        private string ConvertSubDataTypeToString(int? idSubDataType)
+        {
+            if (!idSubDataType.HasValue) return null;
+
+            return idSubDataType.Value switch
+            {
+                2 => "Radio",
+                3 => "Checkbox",
+                _ => null
+            };
+        }
+
         [HttpPost]
         public async Task<IActionResult> ManageQuestion(QuestionManageVM model)
         {
+            model.IdMainDataType = ConvertStringToMainDataType(model.Type);
+            model.IdSubDataType = ConvertStringToSubDataType(model.SousType);
+
             if (string.IsNullOrWhiteSpace(model.TitreCourt))
                 model.TitreCourt = model.Titre;
-
+            model.DataSources = await GetDataSourcesAsync(model.DataSourceId);
             if (!ModelState.IsValid)
             {
-                model.DataSources = await GetDataSourcesAsync(model.DataSourceId);
                 return View(model);
             }
 
             await _questionService.UpdateAsync(model);
-            return RedirectToAction("Index");
+            return RedirectToAction("Manage", new { id = model.IdQuestionnaire });
         }
 
+        // Méthode helper pour convertir string en IdMainDataType
+        private int ConvertStringToMainDataType(string type)
+        {
+            return type switch
+            {
+                "Texte" => 1,
+                "Radio" => 2,
+                "Checkbox" => 3,
+                "Liste" => 4,
+                "MultiListe" => 5,
+                "Tableau" => 6,
+                "MultiTexte" => 7,
+                _ => 1
+            };
+        }
+
+        // Méthode helper pour convertir string en IdSubDataType
+        private int? ConvertStringToSubDataType(string sousType)
+        {
+            if (string.IsNullOrEmpty(sousType)) return null;
+
+            return sousType switch
+            {
+                "Radio" => 2,
+                "Checkbox" => 3,
+                _ => null
+            };
+        }
         private async Task<List<SelectListItem>> GetDataSourcesAsync(int? currentId = null)
         {
             var dataSources = await _dataSourceService.GetAllQuestionnaireDataSource();

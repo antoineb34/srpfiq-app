@@ -22,6 +22,17 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
 
         public async Task<QuestionsDTO> CreateAsync(QuestionsDTO questionAjout)
         {
+            // Récupérer toutes les questions du questionnaire
+            var questions = await _repositoryQuestion.GetAllAsync();
+
+            // Calculer l'ordre maximum pour ce questionnaire
+            var maxOrder = questions
+                .Where(q => q.IdQuestionnaire == questionAjout.IdQuestionnaire)
+                .Max(q => (int?)q.Order) ?? 0;
+
+            // Définir l'ordre automatiquement
+            questionAjout.Order = maxOrder + 1;
+
             var entity = _mapper.Map<QuestionnaireQuestions>(questionAjout);
             await _repositoryQuestion.AddAsync(entity);
             await _repositoryQuestion.SaveChangesAsync();
@@ -139,8 +150,6 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
             existing.IdSubDataType = (int?)dto.IdSubDataType;
             existing.IdSubDataSource = dto.IdSubDataSource;
             existing.Active = dto.Active;
-            existing.Order = dto.Order;
-
             // Sauvegarder
             await _repositoryQuestion.UpdateAsync(existing);
             await _repositoryQuestion.SaveChangesAsync();

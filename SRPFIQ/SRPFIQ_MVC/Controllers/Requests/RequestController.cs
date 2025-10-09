@@ -1,5 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using SRPFIQ_MVC.DTOs.Questionnaire;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Interfaces.Meeting;
@@ -9,6 +9,7 @@ using System.Security.Claims;
 
 namespace SRPFIQ_MVC.Controllers
 {
+    [Authorize]
     public class RequestController : Controller
     {
         private readonly IRequestNoteService _requestNoteService;
@@ -52,6 +53,7 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         // GET: Request
+        [Authorize(Roles ="5")]
         public async Task<IActionResult> Search(string sortBy = "default", string sortDirection = "default", int start = 0, int limit = 10)
         {
             HttpContext.Session.SetString("sortBy", sortBy);
@@ -97,6 +99,7 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "5")]
         public IActionResult ResetSearch()
         {
             _requestService.ResetSearch();
@@ -137,43 +140,6 @@ namespace SRPFIQ_MVC.Controllers
             return View(request);
         }
 
-        // GET: Request/Create
-        public IActionResult Create()
-        {
-            return View();
-        }
-
-        // POST: Request/Create
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(RequestViewModel request)
-        {
-            if (!ModelState.IsValid) return View(request);
-
-            await _requestService.CreateAsync(request);
-            
-            return RedirectToAction(nameof(Index), new { mode="default", sortBy= "default", sortDirection="default" });
-        }
-
-        // GET: Request/Edit/5
-        public async Task<IActionResult> Edit(int id)
-        {
-            var request = await _requestService.GetByIdAsync(id);
-            if (request == null) return NotFound();
-            return View(request);
-        }
-
-        // POST: Request/Edit/5
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, RequestViewModel request)
-        {
-            if (!ModelState.IsValid) return View(request);
-
-            await _requestService.UpdateAsync(id, request);
-            return RedirectToAction(nameof(Index));
-        }
-
         [HttpPost]
         public async Task<ActionResult> ChangeStatusRequest(int id, RequestViewModel request, string status)
         {
@@ -183,23 +149,6 @@ namespace SRPFIQ_MVC.Controllers
             await _requestService.ChangeStatusRequestAsync(id, request);
             var url = Url.Action("Details", "Request", new { id = id });
             return Redirect(url);
-        }
-
-        // GET: Request/Delete/5
-        public async Task<ActionResult> Delete(int id)
-        {
-            var request = await _requestService.GetByIdAsync(id);
-            if (request == null) return NotFound();
-            return View(request);
-        }
-
-        // POST: Request/Delete/5
-        [HttpPost, ActionName("Delete")]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int id)
-        {
-            await _requestService.DeleteAsync(id);
-            return RedirectToAction(nameof(Index));
         }
     }
 }

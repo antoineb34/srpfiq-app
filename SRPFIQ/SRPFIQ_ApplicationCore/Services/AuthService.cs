@@ -13,38 +13,39 @@ namespace SRPFIQ_ApplicationCore.Services
 
         public async Task<UserLoginResponseDTO?> LoginAsync(UserLoginRequestDTO loginDto)
         {
-            var users = await _userRepo.GetAllAsync(
-                q => q.Include(u => u.UserRoles),
-                asNoTracking: false
-            );
+            var user = await _userRepo
+                .GetByCondition(u => u.Active && u.UserName == loginDto.UserName, u => u.UserRoles)
+                .FirstOrDefaultAsync();
 
-            // Find user by username first (don’t compare password yet)
-            var user = users.FirstOrDefault(u => u.UserName == loginDto.UserName);
+            if (user is null) return null;
 
-            if (user == null)
-                return null;
-
-            // Verify hashed password
             var hasher = new PasswordHasher<User>();
-            var result = hasher.VerifyHashedPassword(user, user.PasswordHash, loginDto.Password);
+            var verify = hasher.VerifyHashedPassword(user, user.PasswordHash, loginDto.Password);
+            if (verify == PasswordVerificationResult.Failed) return null;
 
-            if (result == PasswordVerificationResult.Failed)
-                return null;
+            if (user.MustChangePassword)
+            {
+                var reset = _jwtService.GeneratePasswordResetToken(user);
+                return new UserLoginResponseDTO
+                {
+                    RequiresPasswordReset = true,
+                    ResetToken = reset.Token,
+                    ResetTokenExpiresIn = reset.ExpiresInSeconds
+                };
+            }
 
-
-            user.LastLoginDate = DateTime.Now;
+            user.LastLoginDate = DateTime.UtcNow;
             await _userRepo.SaveChangesAsync();
 
-            // Generate token if password matches
-            var token = _jwtService.GenerateToken(user);
-            var expiresInSeconds = 3600;
-
+            var access = _jwtService.GenerateAccessToken(user);
             return new UserLoginResponseDTO
             {
-                Token = token,
+                RequiresPasswordReset = false,
+                Token = access.Token,
                 TokenType = "Bearer",
-                ExpiresIn = expiresInSeconds
+                ExpiresIn = access.ExpiresInSeconds
             };
         }
+
     }
 }

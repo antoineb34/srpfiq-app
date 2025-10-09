@@ -8,6 +8,8 @@ using SRPFIQ_ApplicationCore.DTO.Users;
 using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_ApplicationCore.Interfaces;
 using System.Net.Http.Headers;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 
 namespace SRPFIQ_ApplicationCore.Services
 {
@@ -15,11 +17,13 @@ namespace SRPFIQ_ApplicationCore.Services
         IRepositoryCRUD<User> repositoryUser,
         IRepositoryCRUD<UserRole> repositoryRoles,
         IPasswordHasher<User> passwordHasher,
+        IJwtService jwt,
         IMapper mapper) : IUserService
     {
         private readonly IRepositoryCRUD<User> _repositoryUser = repositoryUser;
         private readonly IRepositoryCRUD<UserRole> _repositoryRoles = repositoryRoles;
         private readonly IPasswordHasher<User> _passwordHasher = passwordHasher;
+        private readonly IJwtService _jwt = jwt;
         private readonly IMapper _mapper = mapper;
 
         public async Task<UserDTO?> CreateAsync(UserCreateDTO dto, CancellationToken ct)
@@ -41,11 +45,6 @@ namespace SRPFIQ_ApplicationCore.Services
         {
             var roles = await _repositoryRoles.GetAllAsync();
             return _mapper.Map<IEnumerable<UserRolesDTO>>(roles);
-        }
-
-        public Task<bool> DeleteAsync(int id)
-        {
-            throw new NotImplementedException();
         }
 
         public async Task<IEnumerable<UserDTO>> GetAllAsync(CancellationToken ct)
@@ -130,16 +129,45 @@ namespace SRPFIQ_ApplicationCore.Services
             return _mapper.Map<List<UserDTO>>(query);
         }
 
-        public Task<IEnumerable<UserDTO>> GetAllAsync()
-        {
-            throw new NotImplementedException();
-        }
-
         public async Task<UserDTO?> GetByIdAsync(int id)
         {
             var user = await _repositoryUser.GetByIdAsync(id, u => u.UserRoles);
 
             return _mapper.Map<UserDTO>(user);
+        }
+
+        public async Task<IEnumerable<UserDTO>> GetAllAsync(bool? active, CancellationToken ct)
+        {
+            var entities = await _repositoryUser.GetAllAsync(q =>
+            {
+                IQueryable<User> query = q;
+
+                if (active.HasValue)
+                    query = query.Where(u => u.Active == active.Value);
+
+                query = query.Include(u => u.UserRoles);
+
+                return query
+                    .OrderBy(u => u.LastName)
+                    .ThenBy(u => u.FirstName);
+            }, asNoTracking: true);
+
+            return _mapper.Map<IEnumerable<UserDTO>>(entities);
+        }
+
+        public async Task<bool> ChangePasswordAsync(string resetToken, string newPassword)
+        {
+            if (!_jwt.TryValidatePasswordResetToken(resetToken, out var userId)) return false;
+
+            var user = await _repositoryUser.GetByIdAsyncWithTracking(userId);
+            if (user is null) return false;
+
+            user.PasswordHash = _passwordHasher.HashPassword(user, newPassword);
+            user.MustChangePassword = false;
+
+            await _repositoryUser.UpdateAsync(user);
+            await _repositoryUser.SaveChangesAsync();
+            return true;
         }
     }
 }

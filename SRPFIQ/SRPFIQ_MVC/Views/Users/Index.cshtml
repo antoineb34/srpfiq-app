@@ -1,28 +1,25 @@
 @using System.Globalization
 @model IEnumerable<SRPFIQ_MVC.Models.Users.UserViewModel>
+
 @{
-    CultureInfo? frCA = CultureInfo.GetCultureInfo(name: "fr-CA");
-    ViewData[index: "Title"] = "Liste d'utilisateurs";
-    string? status = Context.Request.Query[key: "status"].ToString();
-    string? current = string.Equals(status, b: "inactive", StringComparison.OrdinalIgnoreCase) ? "inactive" : "active";
+    var frCA = CultureInfo.GetCultureInfo("fr-CA");
+    ViewData["Title"] = "Liste d'utilisateurs";
+
+    var q = Context.Request.Query["active"].ToString();
+    bool? activeParam = q.Equals("true", StringComparison.OrdinalIgnoreCase) ? true
+    : q.Equals("false", StringComparison.OrdinalIgnoreCase) ? false
+    : (bool?)null;
+    var state = activeParam == true ? "active" : activeParam == false ? "inactive" : "all";
+    var activeRoute = activeParam is null ? null : (activeParam.Value ? "true" : "false");
 }
 
 <div class="d-flex justify-content-end align-items-center mb-3 gap-2">
-    <div class="btn-group" role="group" aria-label="Filtrer par statut">
-        <a asp-action="Index"
-            class="btn btn-outline-secondary @(string.IsNullOrEmpty(current) || current == "all" ? "active" : null)">
-            Tous
-        </a>
-
-        <a asp-action="Index" asp-route-status="active"
-            class="btn btn-outline-secondary @(current == "active" ? "active" : null)">
-            Actifs
-        </a>
-
-        <a asp-action="Index" asp-route-status="inactive"
-            class="btn btn-outline-secondary @(current == "inactive" ? "active" : null)">
-            Inactifs
-        </a>
+    <div class="btn-group" role="group">
+        <a asp-action="Index" class="btn btn-outline-secondary @(state == "all" ? "active" : null)">Tous</a>
+        <a asp-action="Index" asp-route-active="true"
+            class="btn btn-outline-secondary @(state == "active" ? "active" : null)">Actifs</a>
+        <a asp-action="Index" asp-route-active="false"
+            class="btn btn-outline-secondary @(state == "inactive" ? "active" : null)">Inactifs</a>
     </div>
 
     <a asp-action="Create" class="btn btn-primary">
@@ -42,11 +39,8 @@
         </tr>
     </thead>
     <tbody>
-        @foreach (SRPFIQ_MVC.Models.Users.UserViewModel user in Model)
+        @foreach (var user in Model)
         {
-            if (current == "active" && !user.Active) { continue; }
-            if (current == "inactive" && user.Active) { continue; }
-
             <tr>
                 <td>
                     @if (!string.IsNullOrWhiteSpace(user.UserName))
@@ -65,7 +59,7 @@
                 <td>
                     @if (user.Roles?.Any() == true)
                     {
-                        foreach (string name in user.Roles)
+                        foreach (var name in user.Roles)
                         {
                             <label class="role-chip-select" title="@name">@name</label>
                         }
@@ -76,8 +70,6 @@
                         <span class="text-muted">—</span>
                     }
                 </td>
-
-
 
                 <td style="white-space: nowrap;">
                     @if (user.LastLoginDate is DateTime dt)
@@ -98,6 +90,7 @@
                     }
                     else
                     {
+
                         <span class="badge bg-secondary">Non</span>
                     }
                 </td>
@@ -110,16 +103,17 @@
 
                         @if (user.Active)
                         {
-                            <form asp-action="Deactivate" asp-route-id="@user.Id" asp-route-status="@current" method="post"
+                            <form asp-action="Deactivate" asp-route-id="@user.Id" asp-route-active="@activeRoute" method="post"
                                 class="d-inline">
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="userName" value="@user.UserName" />
-                                <button type="submit" class="btn btn-sm btn-secondary-alternative action-btn">Désactiver</button>
+                                <button type="submit"
+                                    class="btn btn-sm btn-secondary-alternative action-btn">Désactiver</button>
                             </form>
                         }
                         else
                         {
-                            <form asp-action="Activate" asp-route-id="@user.Id" asp-route-status="@current" method="post"
+                            <form asp-action="Activate" asp-route-id="@user.Id" asp-route-active="@activeRoute" method="post"
                                 class="d-inline">
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="userName" value="@user.UserName" />

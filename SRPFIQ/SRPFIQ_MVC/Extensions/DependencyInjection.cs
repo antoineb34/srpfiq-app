@@ -13,10 +13,15 @@ namespace SRPFIQ_MVC.Extensions
     {
         public static IServiceCollection AddExternalApiServices(this IServiceCollection services, string apiBaseUrl, string clientName)
         {
+            services.AddHttpContextAccessor();
+
+            services.AddTransient<JwtAttachHandler>();
             services.AddHttpClient(clientName, c =>
             {
                 c.BaseAddress = new Uri(apiBaseUrl);
-            });
+            })
+            .AddHttpMessageHandler<JwtAttachHandler>();
+
             services.AddAutoMapper(Assembly.GetExecutingAssembly());
             services.AddScoped<IApiClientService, ApiClientService>();
 
@@ -26,6 +31,7 @@ namespace SRPFIQ_MVC.Extensions
 
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<IAuthService, AuthService>();
+            services.AddScoped<ITokenStoreService, TokenStoreService>();
 
             services.AddScoped<IMedicalNoteService, MedicalNoteService>();
             services.AddScoped<IMaternalExperiencesService, MaternalExperiencesService>();

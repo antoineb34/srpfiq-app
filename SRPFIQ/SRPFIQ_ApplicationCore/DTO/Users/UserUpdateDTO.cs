@@ -23,7 +23,7 @@ namespace SRPFIQ_ApplicationCore.DTO.Users
         [MinLength(1, ErrorMessage = "Vous devez sélectionner au moins un rôle.")]
         public List<int> UserRoleIds { get; set; } = [];
 
-        public bool Active { get; set; }
+        public bool IsActive { get; set; }
 
         public bool MustChangePassword { get; set; }
     }

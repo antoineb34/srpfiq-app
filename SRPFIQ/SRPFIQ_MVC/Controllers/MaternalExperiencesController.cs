@@ -1,10 +1,12 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Models.MaternalExperiences;
 namespace SRPFIQ_MVC.Controllers
 {
+    [Authorize(Roles = "1,2,5")]
     public class MaternalExperiencesController : Controller
     {
         private readonly IMaternalExperiencesService _maternalExperiencesService;
@@ -37,6 +39,10 @@ namespace SRPFIQ_MVC.Controllers
         {
             var maternalExperiencesService = await _maternalExperiencesService.GetMaternalExperiencesByIdAsync(id);
             if (maternalExperiencesService == null) return NotFound();
+            ViewBag.BirthPlaces = await _birthPlaces.GetBirthPlacesAsync();
+            ViewBag.MedicalTransferReasons = await _medicalTransferReason.GetMedicalTransferReasonsAsync();
+            ViewBag.PreNatalMaternalExperiencesThemes = await _maternalExperiencesThemes.GetMaternalExperiencesThemesByIdRequestAsync(maternalExperiencesService.IdRequest, true);
+            ViewBag.PostNatalMaternalExperiencesThemes = await _maternalExperiencesThemes.GetMaternalExperiencesThemesByIdRequestAsync(maternalExperiencesService.IdRequest, false);
             return View(maternalExperiencesService);
         }
 

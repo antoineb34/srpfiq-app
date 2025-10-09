@@ -4,9 +4,11 @@ using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.DTOs.Questionnaire;
 using System.Security.Claims;
 using AutoMapper;
+using Microsoft.AspNetCore.Authorization;
 
 namespace SRPFIQ_MVC.Controllers
 {
+    [Authorize(Roles = "5")]
     public class QuestionnairesController : Controller
     {
         private readonly IQuestionnaireService _questionnaireService;
@@ -92,7 +94,7 @@ namespace SRPFIQ_MVC.Controllers
 
             // Charger les options pour les questions qui ont une source de données
             foreach (var question in firstPageQuestions.Where(q => q.IdMainDataSource.HasValue))
-                question.Options = await _questionnaireDataSource.GetOptionsByDataSourceIdAsync(question.IdMainDataSource.Value);
+                question.Options = await _questionnaireDataSource.GetActiveOptionsByDataSourceIdAsync(question.IdMainDataSource.Value);
 
             ViewBag.RequestId = id;
             ViewBag.TotalQuestions = questionnaire.Questions.Count();
@@ -158,7 +160,7 @@ namespace SRPFIQ_MVC.Controllers
 
             // Charger les options pour les questions avec source de données
             foreach (var question in pagedQuestions.Where(q => q.IdMainDataSource.HasValue))
-                question.Options = await _questionnaireDataSource.GetOptionsByDataSourceIdAsync(question.IdMainDataSource.Value);
+                question.Options = await _questionnaireDataSource.GetActiveOptionsByDataSourceIdAsync(question.IdMainDataSource.Value);
 
             // Préparer les réponses existantes
             var existingAnswers = questionnaireAnswer.Answers

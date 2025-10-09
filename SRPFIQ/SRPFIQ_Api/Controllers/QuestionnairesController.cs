@@ -8,7 +8,7 @@ using SRPFIQ_ApplicationCore.Interfaces.Questionnaire;
 
 namespace SRPFIQ_Api.Controllers
 {
-    [Authorize(Roles = "5")]
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class QuestionnairesController : ControllerBase
@@ -22,6 +22,7 @@ namespace SRPFIQ_Api.Controllers
 
         // GET: api/<QuestionnairesController>
         [HttpGet]
+        [Authorize(Roles = "5")]
         public async Task<ActionResult<List<QuestionnaireDTO>>> GetAll()
         {
             return Ok(await _questionnaireService.GetAllQuestionnaireDTOAsync());
@@ -34,6 +35,8 @@ namespace SRPFIQ_Api.Controllers
             if (questionnaire == null) return NotFound();
             return Ok(questionnaire);
         }
+
+        [Authorize(Roles = "5")]
         [HttpGet("{id}")]
         public async Task<ActionResult<QuestionnaireDTO>> GetByIdAsync(int id)
         {
@@ -42,6 +45,7 @@ namespace SRPFIQ_Api.Controllers
             return Ok(questionnaire);
         }
 
+        [Authorize(Roles = "5")]
         [HttpPost("{id}/activer")]
         public async Task<IActionResult> Activer(int id)
         {
@@ -54,6 +58,7 @@ namespace SRPFIQ_Api.Controllers
 
 
         // POST api/<QuestionnairesController>
+        [Authorize(Roles = "5")]
         [HttpPost]
         public async Task<ActionResult<QuestionnaireDTO>> Create(QuestionnaireDTO model)
         {
@@ -62,6 +67,7 @@ namespace SRPFIQ_Api.Controllers
         }
 
         // DELETE api/<QuestionnairesController>/5
+        [Authorize(Roles = "5")]
         [HttpDelete("{id}")]
         public async Task<ActionResult> Delete(int id)
         {
@@ -71,6 +77,7 @@ namespace SRPFIQ_Api.Controllers
         /// <summary>
         /// Récupère le questionnaire actif avec ses questions
         /// </summary>
+        [Authorize(Roles = "5")]
         [HttpGet("questionnaireActive")]
         public async Task<ActionResult<QuestionnaireDTO>> GetActiveWithQuestions()
         {

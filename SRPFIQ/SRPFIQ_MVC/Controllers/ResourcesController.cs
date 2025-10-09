@@ -4,9 +4,11 @@ using SRPFIQ_MVC.Models.Resources;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
+using Microsoft.AspNetCore.Authorization;
 
 namespace SRPFIQ_MVC.Controllers
 {
+    [Authorize]
     public class ResourcesController : Controller
     {
         private readonly IResourcesService _resourcesService;
@@ -23,6 +25,7 @@ namespace SRPFIQ_MVC.Controllers
             return View(resources);
         }
 
+        [Authorize(Roles = "5")]
         // GET: Resources/Create
         public async Task<IActionResult> Create()
         {
@@ -38,6 +41,7 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         // POST: Resources/Create
+        [Authorize(Roles = "5")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(ResourceCreateViewModel model)
@@ -88,6 +92,7 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         // GET: Resources/Edit/5
+        [Authorize(Roles = "5")]
         public async Task<IActionResult> Edit(int id)
         {
             var resource = await _resourcesService.GetByIdAsync(id);
@@ -123,6 +128,7 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         // POST: Resources/Edit/5
+        [Authorize(Roles = "5")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, ResourceEditViewModel model)
@@ -169,6 +175,7 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         // GET: Resources/Details/5
+        [Authorize(Roles = "5")]
         public async Task<IActionResult> Details(int id)
         {
             var resource = await _resourcesService.GetByIdAsync(id);
@@ -177,6 +184,7 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         // GET: Resources/Delete/5
+        [Authorize(Roles = "5")]
         public async Task<IActionResult> Delete(int id)
         {
             var resource = await _resourcesService.GetByIdAsync(id);
@@ -185,6 +193,7 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         // POST: Resources/Delete/5
+        [Authorize(Roles = "5")]
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
@@ -199,6 +208,7 @@ namespace SRPFIQ_MVC.Controllers
         /// Représentation d’une ligne d’horaire envoyée par le JS (Create/Edit).
         /// opening/closing au format "HH:mm", days = [0..6].
         /// </summary>
+        // Classe interne pour désérialiser les horaires envoyés par le JS
         private class ScheduleRow
         {
             public string opening { get; set; } = "";
@@ -209,6 +219,7 @@ namespace SRPFIQ_MVC.Controllers
         /// <summary>
         /// Transforme "HH:mm" en (hour, minute)
         /// </summary>
+        // Helper local : transforme "HH:mm" en (hour, minute)
         private static (int h, int m) ParseHm(string hhmm)
         {
             var parts = hhmm.Split(':', StringSplitOptions.RemoveEmptyEntries);
