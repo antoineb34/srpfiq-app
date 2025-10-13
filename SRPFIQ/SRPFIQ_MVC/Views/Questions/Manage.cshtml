@@ -70,7 +70,7 @@
                                         <form asp-action="Desactiver" asp-controller="Questions" method="post" class="d-inline">
                                             <input type="hidden" name="id" value="@question.ID" />
                                             <input type="hidden" name="questionnaireId" value="@ViewData["QuestionnaireId"]" />
-                                            <button type="submit" class="btn btn-warning btn-sm">Désactiver</button>
+                                            <button type="submit" class="btn btn-secondary-alternative btn-sm">Désactiver</button>
                                         </form>
                                     }
                                     else
@@ -78,7 +78,7 @@
                                         <form asp-action="Activer" asp-controller="Questions" method="post" class="d-inline">
                                             <input type="hidden" name="id" value="@question.ID" />
                                             <input type="hidden" name="questionnaireId" value="@ViewData["QuestionnaireId"]" />
-                                            <button type="submit" class="btn btn-primary btn-sm">Activer</button>
+                                            <button type="submit" class="btn btn-primary-light btn-sm">Activer</button>
                                         </form>
                                     }
                                 </div>
@@ -88,7 +88,7 @@
                                         <form asp-controller="Questions" asp-action="Monter" method="post" class="w-100">
                                             <input type="hidden" name="id" value="@question.ID" />
                                             <input type="hidden" name="questionnaireId" value="@ViewData["QuestionnaireId"]" />
-                                            <button type="submit" class="btn btn-sm btn-secondary-light w-100">Monter</button>
+                                            <button type="submit" class="btn btn-sm btn-secondary-light"><span class="fa fa-arrow-up"></span></button>
                                         </form>
                                     }
                                 </div>
@@ -98,7 +98,7 @@
                                         <form asp-controller="Questions" asp-action="Descendre" method="post" class="w-100">
                                             <input type="hidden" name="id" value="@question.ID" />
                                             <input type="hidden" name="questionnaireId" value="@ViewData["QuestionnaireId"]" />
-                                            <button type="submit" class="btn btn-sm btn-secondary-alternative w-100">Descendre</button>
+                                            <button type="submit" class="btn btn-sm btn-secondary-alternative"><span class="fa fa-arrow-down"></span></button>
                                         </form>
                                     }
                                 </div>
