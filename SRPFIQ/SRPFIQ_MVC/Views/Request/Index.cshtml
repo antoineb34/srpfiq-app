@@ -33,6 +33,14 @@
     colSpanTdSi0Retour += roles.Intersect(new[] { "1", "5" }).Any() ? 2 : 0;
     colSpanTdSi0Retour += roles.Contains("3") ? 1 : 0;
     colSpanTdSi0Retour += roles.Contains("5") ? 2 : 0;
+    
+    //Masque les colonnes en deça d'un certain point
+    var expandDPA = roles.Contains("5") ? "md" : "sm";
+    var expandLastMeeting = roles.Contains("5") ? "lg" : "sm";
+    var expandStatus = roles.Contains("5") ? "md" : "sm";
+    var expandUsers = roles.Contains("5") ? "md" : "sm";
+    var expandNbChild = roles.Contains("5") || roles.Count() != 1 ? "md" : "sm";
+    var expandEvaluationAndMaternalExperiences = roles.Contains("5") ? "lg" : roles.Contains("2") ? "sm" : "md";
 }
 
 <div class="d-flex justify-content-end align-items-center mb-3 gap-2">
@@ -58,7 +66,7 @@
     <table id="tableRequetes" class="w-100">
         <thead>
             <tr>
-                <th class="d-none d-sm-table-cell">
+                <th>
                     @{
                         direction = sortBy != "ID" ? "asc" : @newSortDirection;
                         newSortBy = sortBy == "ID" && newSortDirection == "default" ? "default" : "ID";
@@ -98,7 +106,8 @@
                         }
                     </a>
                 </th>
-                <th class="d-none d-md-table-cell">
+                
+                <th class="d-none d-@expandDPA-table-cell">
                     @{
                         direction = sortBy != "EstimatedDeliveryDate" ? "asc" : @newSortDirection;
                         newSortBy = sortBy == "EstimatedDeliveryDate" && newSortDirection == "default" ? "default" :
@@ -120,7 +129,7 @@
                 </th>
                 @if (roles.Contains("3"))
                 {
-                    <th>
+                    <th class="d-none d-@expandNbChild-table-cell">
                         @{
                             direction = sortBy != "NbChilds" ? "asc" : @newSortDirection;
                             newSortBy = sortBy == "NbChilds" && newSortDirection == "default" ? "default" : "NbChilds";
@@ -141,7 +150,7 @@
                 }
                 @if (roles.Intersect(new[] { "1", "5" }).Any())
                 {
-                    <th class="d-none d-xl-table-cell">
+                    <th class="d-none d-@expandLastMeeting-table-cell">
                         @{
                             direction = sortBy != "LastMeeting" ? "asc" : @newSortDirection;
                             newSortBy = sortBy == "LastMeeting" && newSortDirection == "default" ? "default" : "LastMeeting";
@@ -159,7 +168,7 @@
                             }
                         </a>
                     </th>
-                    <th class="d-none d-xxl-table-cell">
+                    <th class="d-none d-@expandEvaluationAndMaternalExperiences-table-cell">
                         @{
                             direction = sortBy != "Evaluation" ? "asc" : @newSortDirection;
                             newSortBy = sortBy == "Evaluation" && newSortDirection == "default" ? "default" : "Evaluation";
@@ -180,7 +189,7 @@
                 }
                 @if (roles.Intersect(new[] { "1", "2", "5" }).Any())
                 {
-                    <th class="d-none d-xxl-table-cell">
+                    <th class="d-none d-@expandEvaluationAndMaternalExperiences-table-cell">
                         @{
                             direction = sortBy != "MaternalExperiences" ? "asc" : @newSortDirection;
                             newSortBy = sortBy == "MaternalExperiences" && newSortDirection == "default" ? "default" :
@@ -202,7 +211,7 @@
                 }
                 @if (roles.Contains("5"))
                 {
-                    <th class="d-none d-md-table-cell">
+                    <th class="d-none d-@expandStatus-table-cell">
                         @{
                             direction = sortBy != "Status" ? "asc" : @newSortDirection;
                             newSortBy = sortBy == "Status" && newSortDirection == "default" ? "default" : "Status";
@@ -220,7 +229,7 @@
                             }
                         </a>
                     </th>
-                    <th class="d-none d-lg-table-cell">
+                    <th class="d-none d-@expandUsers-table-cell">
                         @{
                             direction = sortBy != "UserId" ? "asc" : @newSortDirection;
                             newSortBy = sortBy == "UserId" && newSortDirection == "default" ? "default" : "UserId";
@@ -248,7 +257,7 @@
                 @foreach (var item in Model.Items)
                 {
                     <tr>
-                        <td class="d-none d-sm-table-cell">
+                        <td>
                             @Html.DisplayFor(modelItem => item.ID)
                         </td>
 
@@ -256,22 +265,22 @@
                             @Html.DisplayFor(modelItem => item.FullName)
                         </td>
 
-                        <td class="d-none d-md-table-cell">
+                        <td class="d-none d-@expandDPA-table-cell">
                             @Html.DisplayFor(modelItem => item.EstimatedDeliveryDate)
                         </td>
                         @if (roles.Contains("3"))
                         {
-                            <td>
+                            <td class="d-none d-@expandNbChild-table-cell">
                                 @Html.DisplayFor(modelItem => item.NbChilds)
                             </td>
                         }
                         @if (roles.Intersect(new[] { "1", "5" }).Any())
                         {
-                            <td class="d-none d-xl-table-cell">
+                            <td class="d-none d-@expandLastMeeting-table-cell">
                                 @(item.LastMeeting?.ToString("yyyy-MM-dd"))
                             </td>
-                            <td class="d-none d-xxl-table-cell">
-                                @if (item.QuestionnaireAnswers.FirstOrDefault() == null)
+                            <td class="d-none d-@expandEvaluationAndMaternalExperiences-table-cell">
+                                @if (item.QuestionnaireAnswers?.FirstOrDefault() == null)
                                 {
                                     <span>À faire</span>
                                 }
@@ -287,7 +296,7 @@
                         }
                         @if (roles.Intersect(new[] { "1", "2", "5" }).Any())
                         {
-                            <td class="d-none d-xxl-table-cell">
+                            <td class="d-none d-@expandEvaluationAndMaternalExperiences-table-cell">
                                 @if (item.MaternalExperiences == null || !item.MaternalExperiences.Any())
                                 {
                                     <span>À faire</span>
@@ -304,7 +313,7 @@
                         }
                         @if (roles.Contains("5"))
                         {
-                            <td class="d-none d-md-table-cell">
+                            <td class="d-none d-@expandStatus-table-cell">
                                 @if (item.ClosedDate == null)
                                 {
                                     <span>En cours</span>
@@ -314,7 +323,7 @@
                                     <span>Clôturé</span>
                                 }
                             </td>
-                            <td class="d-none d-lg-table-cell">
+                            <td class="d-none d-@expandUsers-table-cell">
                                 @{
                                     var sortedUsers = item.Users.OrderBy(u => u.LastName).ThenBy(u => u.FirstName).ToList();
                                     var lastUser = sortedUsers.Last();
@@ -334,7 +343,6 @@
                                 
                                     if(roles.Contains("5"))
                                     {
-
                                         tailleColBoutonAction = Model.Items.All(m => m.QuestionnaireAnswers == null 
                                             || !m.QuestionnaireAnswers.Any()
                                         && Model.Items.All(m => m.LastMeeting == null)) ? "12" 
@@ -358,7 +366,7 @@
                                     }
                                 }
 
-                                <div class="col-sm-@tailleColBoutonAction mb-1 mb-sm-0">
+                                <div class="col-sm-@tailleColBoutonAction col-lg-12 col-xxl-@tailleColBoutonAction mb-1 mb-sm-0 mb-lg-1 mb-xxl-0">
                                     <a asp-action="Details" asp-route-id="@item.ID"
                                         class="btn btn-primary btn-sm d-flex p-3 align-items-center justify-content-center">
                                         Consulter
@@ -368,7 +376,7 @@
                                 {
                                     @if (item.QuestionnaireAnswers != null && item.QuestionnaireAnswers.Any())
                                     {
-                                        <div class="col-sm-@tailleColBoutonAction mb-1 mb-sm-0">
+                                        <div class="col-sm-@tailleColBoutonAction col-lg-12 col-xxl-@tailleColBoutonAction mb-1 mb-sm-0 mb-lg-1 mb-xxl-0">
                                             <a asp-controller="QuestionnaireAnswers" asp-action="Details" asp-route-id="@item.QuestionnaireAnswers.First().ID" class="btn btn-secondary-light btn-sm p-3 d-flex align-items-center justify-content-center">
                                                 Rapport Évaluation
                                             </a>
@@ -376,12 +384,12 @@
                                     }
                                     else if (item.LastMeeting != null && Model.Items.Any(m => m.QuestionnaireAnswers != null && m.QuestionnaireAnswers.Any()))
                                     {
-                                        <div class="col-sm-@tailleColBoutonAction mb-1 mb-sm-0"></div>
+                                        <div class="col-sm-@tailleColBoutonAction col-lg-12 col-xxl-@tailleColBoutonAction mb-1 mb-sm-0 mb-lg-1 mb-xxl-0"></div>
                                     }
 
                                     @if (item.LastMeeting != null)
                                     {
-                                        <div class="col-sm-@tailleColBoutonAction mb-1 mb-sm-0">
+                                        <div class="col-sm-@tailleColBoutonAction col-lg-12 col-xxl-@tailleColBoutonAction mb-1 mb-sm-0 mb-lg-1 mb-xxl-0">
                                             <a asp-controller="Meetings" asp-action="RapportTemps" asp-route-id="@item.ID" class="btn btn-secondary-alternative btn-sm p-3 d-flex align-items-center justify-content-center">
                                                 Rapport Temps
                                             </a>
