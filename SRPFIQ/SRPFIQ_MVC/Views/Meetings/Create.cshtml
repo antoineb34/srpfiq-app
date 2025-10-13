@@ -29,7 +29,7 @@
             <span asp-validation-for="IdUser" class="text-danger"></span>
         </div>
 
-        <div class="row mb-4">
+        <div class="row mb-4 justify-content-center justify-content-sm-start">
             <div class="row col-sm-6 mb-4 mb-sm-0 col-xl-5">
                 <label class="col-sm-5" asp-for="EventDate"></label>
                 <input class="col-sm-7" asp-for="EventDate" type="date" value="@DateTime.Now.ToString("yyyy-MM-dd")" />
@@ -40,46 +40,50 @@
                 <div class="col-sm-7 p-0">
                     <select asp-for="IdMeetingType" class="form-select" id="selectType"
                         asp-items="Html.GetEnumSelectList<MeetingType>()">
-                        <option value="" selected disabled> -- Type de rencontre --</option>
+                        <option value="" selected disabled> --  Type de rencontre --</option>
                     </select>
                 </div>
                 <span asp-validation-for="IdMeetingType" class="text-danger"></span>
             </div>
         </div>
-        <div class="row mb-4 col-sm-5">
-            <label class="col-sm-5" asp-for="Amount" id="labelAmount"></label>
-            <input class="col-sm-7" asp-for="Amount" min="0" />
-            <span asp-validation-for="Amount" class="text-danger"></span>
-        </div>
-        <div class="row mb-4">
-            <label class="col-sm-2" asp-for="Note"></label>
-            <textarea class="col-sm-10" asp-for="Note" rows="5" placeholder="Rédigez la note ici."></textarea>
-            <span asp-validation-for="Note" class="text-danger"></span>
-        </div>
+        <div class="row mb-4 justify-content-center justify-content-sm-start">
+            <div class="row mb-4 col-sm-6 col-xl-5">
+                <label class="col-sm-5" asp-for="Amount" id="labelAmount"></label>
+                <input class="col-sm-7" asp-for="Amount" min="0" />
+                <span asp-validation-for="Amount" class="text-danger"></span>
+            </div>
+            <div class="row mb-4">
+                <label class="col-sm-2" asp-for="Note"></label>
+                <textarea class="col-sm-10" asp-for="Note" rows="5" placeholder="Rédigez la note ici."></textarea>
+                <span asp-validation-for="Note" class="text-danger"></span>
+            </div>
 
-        <div class="row mb-4">
-            <label class="col-sm-2" asp-for="Action"></label>
-            <textarea class="col-sm-10" asp-for="Action" rows="5" placeholder="Rédigez l'action ici. (optionnel)"></textarea>
-            <span asp-validation-for="Action" class="text-danger"></span>
-        </div>
-        <div class="row mb-4">
-            <label class="col-sm-2" asp-for="Delay"></label>
-            <textarea class="col-sm-10" asp-for="Delay" rows="5" placeholder="Rédigez le délais ici. (optionnel)"></textarea>
-            <span asp-validation-for="Delay" class="text-danger"></span>
-        </div>
-        <div class="form-group hidden">
-            <label class="col-sm-5" asp-for="CreatedDate"></label>
-            <input class="col-sm-7" asp-for="CreatedDate" value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" />
-            <span asp-validation-for="CreatedDate" class="text-danger"></span>
-        </div>
-        <div class="form-group hidden">
-            <label class="col-sm-5" asp-for="LastModifiedDate" class="control-label"></label>
-            <input class="col-sm-7" asp-for="LastModifiedDate" class="form-control"
-                value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" />
-            <span asp-validation-for="LastModifiedDate" class="text-danger"></span>
-        </div>
-        <div class="row offset-md-10">
-            <input class="btn btn-primary" type="submit" value="Sauvegarder" />
+            <div class="row mb-4">
+                <label class="col-sm-2" asp-for="Action"></label>
+                <textarea class="col-sm-10" asp-for="Action" rows="5" placeholder="Rédigez l'action ici. (optionnel)"></textarea>
+                <span asp-validation-for="Action" class="text-danger"></span>
+            </div>
+            <div class="row mb-4">
+                <label class="col-sm-2" asp-for="Delay"></label>
+                <textarea class="col-sm-10" asp-for="Delay" rows="5" placeholder="Rédigez le délais ici. (optionnel)"></textarea>
+                <span asp-validation-for="Delay" class="text-danger"></span>
+            </div>
+            <div class="form-group hidden">
+                <label class="col-sm-5" asp-for="CreatedDate"></label>
+                <input class="col-sm-7" asp-for="CreatedDate" value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" />
+                <span asp-validation-for="CreatedDate" class="text-danger"></span>
+            </div>
+            <div class="form-group hidden">
+                <label class="col-sm-5" asp-for="LastModifiedDate" class="control-label"></label>
+                <input class="col-sm-7" asp-for="LastModifiedDate" class="form-control"
+                    value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" />
+                <span asp-validation-for="LastModifiedDate" class="text-danger"></span>
+            </div>
+            <div class="row justify-content-end">
+                <div class="col-sm-6 col-md-4 col-xl-3">
+                    <input class="btn btn-primary w-100" type="submit" value="Sauvegarder" />
+                </div>
+            </div>
         </div>
     </form>
 </div>

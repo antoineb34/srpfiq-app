@@ -257,8 +257,8 @@
                 </div>
             }
             <div class="table-responsive">
-                <table id="tableMeetingDetail" class="w-100">
-                    <thead class="">
+                <table id="tableMeetingDetail">
+                    <thead>
                         <tr>
                             <th class="p-2"># Suivi</th>
                             <th class="d-none d-sm-table-cell">Date du suivi</th>
@@ -387,7 +387,7 @@
         }
 
         <div class="table-responsive">
-            <table class="w-100">
+            <table>
                 <thead>
                     <tr>
                         <th class="p-2"># Intervention</th>
@@ -402,7 +402,7 @@
                     {
                         @foreach (var note in medicalNotes)
                         {
-                                <tr>
+                            <tr>
                                 <td>@numMedicalNote</td>
                                 <td class="d-none d-sm-table-cell">@note.EventDateOnly</td>
                                 <td class="d-none d-sm-table-cell">@note.EventTimeOnly</td>
@@ -421,7 +421,9 @@
                     }
                     else
                     {
-                        <td colspan="5">Il n'y aucune note médicale</td>
+                        <tr>
+                            <td colspan="5">Il n'y aucune note médicale</td>
+                        </tr>
                     }
                 </tbody>
             </table>
