@@ -17,7 +17,7 @@
     <title>@ViewData["Title"] - SRPFIQ_MVC</title>
 
     <!-- Bootstrap CSS -->
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="@Url.Content("~/lib/bootstrap/dist/css/bootstrap.min.css")" />
 
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
@@ -36,11 +36,11 @@
 
 <body class="@(ViewData["BodyClass"] ?? "")">
     <header>
-        <nav class="navbar navbar-expand-lg navbar-custom">
+        <nav class="navbar navbar-expand-xl navbar-custom">
             <div class="container-fluid">
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
                     aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
+                    <i class="bi bi-list" style="font-size: 1.5rem;"></i>
                 </button>
 
                 <!-- BRAND: always rendered -->
@@ -84,7 +84,7 @@
                                         <ul class="submenu" role="menu" aria-label="Demandes">
                                             <li><a class="dropdown-item" asp-controller="Request" asp-action="Index"
                                                     role="menuitem">Mes demandes</a></li>
-                                            <li><a class="dropdown-item" asp-controller="Request" asp-action="Search"
+                                            <li><a class="dropdown-item" asp-controller="Request" asp-action="ResetSearch"
                                                     role="menuitem">Recherche</a></li>
                                         </ul>
                                     </li>
@@ -103,7 +103,7 @@
                                             </span>
                                         </a>
                                         <ul class="submenu" role="menu" aria-label="Ressources">
-                                            <li><a class="dropdown-item" asp-controller="Resources" asp-action="Index"
+                                            <li><a class="dropdown-item" asp-controller="Resources" asp-action="ResetSearch"
                                                     role="menuitem">Liste des ressources</a></li>
                                             <li><a class="dropdown-item" asp-controller="ResourceCategories" asp-action="Index"
                                                     role="menuitem">Categories</a></li>

@@ -56,6 +56,7 @@ namespace SRPFIQ_MVC.Controllers
         [Authorize(Roles ="5")]
         public async Task<IActionResult> Search(string sortBy = "default", string sortDirection = "default", int start = 0, int limit = 10)
         {
+
             HttpContext.Session.SetString("sortBy", sortBy);
             HttpContext.Session.SetString("sortDirection", sortDirection);
             HttpContext.Session.SetString("returnAction", "Search");
@@ -74,7 +75,7 @@ namespace SRPFIQ_MVC.Controllers
             {
                 form = new FormCollection(new Dictionary<string, Microsoft.Extensions.Primitives.StringValues>
                 {
-                    { "requestStatus", "default" },
+                    { "requestStatus", HttpContext.Session.GetString("requestStatus") ?? "default" },
                     { "evalStatus", new Microsoft.Extensions.Primitives.StringValues(Array.Empty<string>()) },
                     { "FolioNumber", "" },
                     { "FirstName", "" },
@@ -98,7 +99,6 @@ namespace SRPFIQ_MVC.Controllers
             return View(requests);
         }
 
-        [HttpPost]
         [Authorize(Roles = "5")]
         public IActionResult ResetSearch()
         {
