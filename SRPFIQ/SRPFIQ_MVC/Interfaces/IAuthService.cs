@@ -1,9 +1,10 @@
+using SRPFIQ_MVC.DTOs;
 using SRPFIQ_MVC.Models.Users;
 
 namespace SRPFIQ_MVC.Interfaces
 {
     public interface IAuthService
     {
-        Task<UserLoginResponseViewModel?> LoginAsync(UserLoginViewModel model);
+        Task<UserLoginResponseDTO?> LoginAsync(UserLoginViewModel model);
     }
 }

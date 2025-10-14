@@ -4,9 +4,11 @@ using SRPFIQ_MVC.DTOs;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Models.Questionnaire;
 using System.Net.Http;
+using Microsoft.AspNetCore.Authorization;
 
 namespace SRPFIQ_MVC.Services
 {
+    [Authorize]
     public class QuestionnaireAnswerService : IQuestionnaireAnswerService
     {
         private readonly IApiClientService _apiClient;

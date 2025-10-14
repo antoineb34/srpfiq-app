@@ -6,7 +6,9 @@
     ViewData["Title"] = "Évaluation pour demande # " + ViewBag.RequestId;
     int currentPage = ViewBag.CurrentPage;
     int totalPages = ViewBag.TotalPages;
-    var existingAnswers = ViewBag.ExistingAnswers as Dictionary<int, string[]> ?? new Dictionary<int, string[]>();
+    var existingValueAnswers = ViewBag.ExistingValueAnswers as Dictionary<int, string[]> ?? new Dictionary<int,string[]>();
+    var existingListValuesAnswers = ViewBag.ExistingListValuesAnswers as Dictionary<int, List<string>[]> ?? new Dictionary<int, List<string>[]>();
+    var existingCompositeValuesAnswers = ViewBag.ExistingCompositeValuesAnswers as Dictionary<int, List<CompositeAnswerDTO>[]> ?? new Dictionary<int,  List<CompositeAnswerDTO>[]>();
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
@@ -38,7 +40,7 @@
                     case MainDataType.TextField:
                         <input type="text" class="form-control mb-2"
                                name="answers[@question.ID][]"
-                               value="@(existingAnswers.ContainsKey(question.ID) ? existingAnswers[question.ID].FirstOrDefault() : "")" />
+                               value="@(existingValueAnswers.ContainsKey(question.ID) ? existingValueAnswers[question.ID].FirstOrDefault() : "")" />
                         break;
 
                     case MainDataType.RadioButton:
@@ -49,7 +51,7 @@
                                     <input class="form-check-input" type="radio"
                                            name="answers[@question.ID][]"
                                            value="@opt.DisplayText"
-                                           @(existingAnswers.ContainsKey(question.ID) && existingAnswers[question.ID].Contains(opt.DisplayText) ? "checked" : "") />
+                                           @(existingValueAnswers.ContainsKey(question.ID) && existingValueAnswers[question.ID].Contains(opt.DisplayText) ? "checked" : "") />
                                     <label class="form-check-label">@opt.DisplayText</label>
                                 </div>
                             }
@@ -64,7 +66,7 @@
                                     <input class="form-check-input" type="checkbox"
                                            name="answers[@question.ID][]"
                                            value="@opt.DisplayText"
-                                           @(existingAnswers.ContainsKey(question.ID) && existingAnswers[question.ID].Contains(opt.DisplayText) ? "checked" : "") />
+                                           @(existingValueAnswers.ContainsKey(question.ID) && existingValueAnswers[question.ID].Contains(opt.DisplayText) ? "checked" : "") />
                                     <label class="form-check-label">@opt.DisplayText</label>
                                 </div>
                             }
@@ -77,7 +79,7 @@
                             @foreach (var opt in opts)
                             {
                                 string selectedAttr = "";
-                                if (existingAnswers.ContainsKey(question.ID) && existingAnswers[question.ID].Contains(opt.DisplayText))
+                                if (existingValueAnswers.ContainsKey(question.ID) && existingValueAnswers[question.ID].Contains(opt.DisplayText))
                                 {
                                     selectedAttr = "selected";
                                 }
@@ -99,7 +101,7 @@
                                         <li>
                                             <label class="dropdown-item">
                                                 <input type="checkbox" class="me-2" value="@opt.DisplayText" data-questionid="@question.ID"
-                                                    @(existingAnswers.ContainsKey(question.ID) && existingAnswers[question.ID].Contains(opt.DisplayText) ? "checked" : "") />
+                                                    @(existingListValuesAnswers.ContainsKey(question.ID) && existingListValuesAnswers[question.ID].SelectMany(v => v).Contains(opt.DisplayText) ? "checked" : "") />
                                                 @opt.DisplayText
                                             </label>
                                         </li>
@@ -113,12 +115,15 @@
                                     <tr><th>Thèmes</th><th>Actions</th></tr>
                                 </thead>
                                 <tbody>
-                                @foreach (var val in existingAnswers.ContainsKey(question.ID) ? existingAnswers[question.ID] : Array.Empty<string>())
+                                @if(existingListValuesAnswers.ContainsKey(question.ID))
                                 {
-                                    <tr data-value="@val">
-                                        <td>@val<input type="hidden" name="answers[@question.ID][]" value="@val" /></td>
-                                        <td><button type="button" class="btn btn-sm btn-danger" onclick="this.closest('tr').remove()">Retirer</button></td>
-                                    </tr>
+                                    @foreach (var val in existingListValuesAnswers[question.ID].FirstOrDefault() ?? new List<string>())
+                                    {
+                                        <tr data-value="@val">
+                                            <td>@val<input type="hidden" name="answers[@question.ID][]" value="@val" /></td>
+                                            <td><button type="button" class="btn btn-sm btn-danger" onclick="this.closest('tr').remove()">Retirer</button></td>
+                                        </tr>
+                                    }
                                 }
                                 </tbody>
                             </table>
@@ -146,14 +151,17 @@
                                 </tr>
                             </thead>
                             <tbody>
-                            @foreach (var val in existingAnswers.ContainsKey(question.ID) ? existingAnswers[question.ID] : Array.Empty<string>())
+                            @if (existingCompositeValuesAnswers.ContainsKey(question.ID))
                             {
-                                <tr data-value="@val">
-                                    <td>@val<input type="hidden" name="answers[@question.ID][]" value="@val" /></td>
-                                    <td class="text-center"><input type="checkbox" name="answers[@question.ID][]" value="Nommé" /></td>
-                                    <td class="text-center"><input type="checkbox" name="answers[@question.ID][]" value="Comblé" /></td>
-                                    <td><button type="button" class="btn btn-sm btn-danger" onclick="this.closest('tr').remove()">Retirer</button></td>
-                                </tr>
+                                @foreach (var val in existingCompositeValuesAnswers[question.ID].FirstOrDefault() ?? new List<CompositeAnswerDTO>())
+                                {
+                                    <tr data-value="@val.Value">
+                                        <td>@val.Value<input type="hidden" name="answers[@question.ID][]" value="@val.Value" /></td>
+                                            <td class="text-center"><input type="checkbox" name="answers[@question.ID][]" value="Nommé" @(val.Nomme ? "checked" : "") /></td>
+                                            <td class="text-center"><input type="checkbox" name="answers[@question.ID][]" value="Comblé"  @(val.Comble ? "checked" : "")/></td>
+                                        <td><button type="button" class="btn btn-sm btn-danger" onclick="this.closest('tr').remove()">Retirer</button></td>
+                                    </tr>
+                                }
                             }
                             </tbody>
                         </table>
@@ -169,12 +177,15 @@
                                 <tr><th>Besoins</th><th>Actions</th></tr>
                             </thead>
                             <tbody>
-                            @foreach (var val in existingAnswers.ContainsKey(question.ID) ? existingAnswers[question.ID] : Array.Empty<string>())
+                            @if(existingListValuesAnswers.ContainsKey(question.ID))
                             {
-                                <tr data-value="@val">
-                                    <td>@val<input type="hidden" name="answers[@question.ID][]" value="@val" /></td>
-                                    <td><button type="button" class="btn btn-sm btn-danger" onclick="this.closest('tr').remove()">Retirer</button></td>
-                                </tr>
+                                @foreach (var val in existingListValuesAnswers[question.ID].FirstOrDefault() ?? new List<string>())
+                                {
+                                    <tr data-value="@val">
+                                        <td>@val<input type="hidden" name="answers[@question.ID][]" value="@val" /></td>
+                                        <td><button type="button" class="btn btn-sm btn-danger" onclick="this.closest('tr').remove()">Retirer</button></td>
+                                    </tr>
+                                }
                             }
                             </tbody>
                         </table>
@@ -209,6 +220,12 @@
 </form>
 
 <script>
+
+document.querySelectorAll('.dropdown-menu .dropdown-item').forEach(item => {
+  item.addEventListener('click', function (e) {
+    e.stopPropagation(); // Empêche le menu de se fermer
+  });
+});
 function addSelected(questionId) {
     const checkboxes = document.querySelectorAll(`input[data-questionid='${questionId}']:checked`);
     const tableBody = document.querySelector(`#selectedTable_${questionId} tbody`);

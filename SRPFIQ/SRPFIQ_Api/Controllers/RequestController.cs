@@ -3,11 +3,10 @@ using Microsoft.AspNetCore.Mvc;
 using SRPFIQ_ApplicationCore.DTO.ChangeStatusRequest;
 using SRPFIQ_ApplicationCore.DTO.Requests;
 using SRPFIQ_ApplicationCore.Interfaces.Requests;
-using System.Security.Claims;
 
 namespace SRPFIQ_API.Controllers
 {
-    //[Authorize]
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class RequestsController : ControllerBase
@@ -28,9 +27,11 @@ namespace SRPFIQ_API.Controllers
         }
 
         //api/Request
+        [Authorize(Roles="5")]
         [HttpGet("search")]
         public async Task<ActionResult<IEnumerable<RequestDTO>>> GetSearch(string sortBy, string sortDirection, int start = 0, int limit = 10, [FromQuery] Dictionary<string, string[]> search = null)
         {
+            //Mise en variable « excludedKeyx » des clefs à sortir des filtres de le recherche
             var excludedKeys = new List<string> { "sortBy", "sortDirection", "start", "limit", "__RequestVerificationToken" };
 
             if (search.ContainsKey("FolioNumber") && string.IsNullOrWhiteSpace(search["FolioNumber"][0]))
@@ -68,10 +69,12 @@ namespace SRPFIQ_API.Controllers
                 excludedKeys.Add("UserId");
             }
 
+            //Retrait des clefs à retirer de la recherche.
             var filteredSearch = search?
             .Where(kvp => !excludedKeys.Contains(kvp.Key, StringComparer.OrdinalIgnoreCase))
             .ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
 
+            //Appel à la recherche
             var result = await _requestService.GetSearchAsync(sortBy, sortDirection, start, limit, filteredSearch);
             return Ok(result);
         }
@@ -87,6 +90,7 @@ namespace SRPFIQ_API.Controllers
             return Ok(request);
         }
 
+        [Authorize(Roles = "1,5")]
         [HttpPut("ChangeStatusRequest/{id}")]
         public async Task<ActionResult> ChangeStatusRequest(int id, ChangeStatusRequestDTO dto)
         {

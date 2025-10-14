@@ -13,7 +13,7 @@
 </div>
 <hr />
 
-<div class="col-md-10 offset-md-1">
+<div class="col-lg-10 offset-lg-1">
     <form asp-action="Create" method="post" class="mb-4 p-4 rounded shadow-sm bg-white">
         <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
@@ -47,7 +47,7 @@
             <div class="form-group col-md-6 col-xl-4">
                 <div class="row align-items-center">
                     <div class="col-md-4">
-                        <label asp-for="BirthDate" class="col-form-label"></label>
+                        <label asp-for="BirthDate" class="col-form-label breakWordLabel"></label>
                     </div>
                     <div class="col">
                         <input type="date" asp-for="BirthDate" class="form-control" />
@@ -75,7 +75,8 @@
                     </div>
                     <div class="col">
                         <select asp-for="BabyGender" class="form-select">
-                            <option disabled selected>-- Choisissez le sexe--</option>
+                            <option disabled selected>-- Choisissez le sexe --</option>
+                            <option value=""></option>
                             <option value="F">Fille</option>
                             <option value="G">Garçon</option>
                         </select>
@@ -88,11 +89,12 @@
             <div class="form-group col-md-6 col-xl-4">
                 <div class="row align-items-center">
                     <div class="col-md-4">
-                        <label asp-for="IdBirthPlace" class="col-form-label"></label>
+                        <label asp-for="IdBirthPlace" class="col-form-label breakWordLabel"></label>
                     </div>
                     <div class="col">
                         <select asp-for="IdBirthPlace" class="form-select" id="lieuAccouchement">
                             <option disabled selected>-- Choisissez un lieu --</option>
+                            <option value=""></option>
                             @foreach (var place in ViewBag.BirthPlaces)
                             {
                                 <option value="@place.ID">@place.Name</option>
@@ -116,163 +118,194 @@
         </div>
         <hr class="my-5" />
         <div class="row mb-2">
-            <div class="form-group form-check col-md-4 mb-3">
-                <label class="form-check-label">
-                    <input class="form-check-input" asp-for="IsNaturalDelivery" /> @Html.DisplayNameFor(model =>
-                                        model.IsNaturalDelivery)
-                </label>
+            <div class="row align-items-center mb-3">
+                <div class="form-group form-check col-md-4 mb-3">
+                    <label class="form-check-label d-flex align-items-center gap-2">
+                        <input class="form-check-input" asp-for="IsNaturalDelivery" /> @Html.DisplayNameFor(model =>model.IsNaturalDelivery)
+                    </label>
+                </div>
+                <div class="form-group form-check col-md-4 mb-3">
+                    <label class="form-check-label d-flex align-items-center gap-2">
+                        <input class="form-check-input" asp-for="HadInductionLabor" /> @Html.DisplayNameFor(model =>model.HadInductionLabor)
+                    </label>
+                </div>
+                <div class="form-group form-check col-md-4 mb-3">
+                    <label class="form-check-label d-flex align-items-center gap-2">
+                        <input class="form-check-input" asp-for="HadNaturalReliefs" /> @Html.DisplayNameFor(model => model.HadNaturalReliefs)
+                    </label>
+                </div>
             </div>
-            <div class="form-group form-check col-md-4 mb-3">
-                <label class="form-check-label">
-                    <input class="form-check-input" asp-for="HadInductionLabor" /> @Html.DisplayNameFor(model =>
-                                        model.HadInductionLabor)
-                </label>
+            <div class="row align-items-center mb-3">
+                <div class="form-group form-check col-md-4 mb-3">
+                    <label class="form-check-label d-flex align-items-center gap-2">
+                        <input class="form-check-input" asp-for="HadPsychologicalSupport" /> @Html.DisplayNameFor(model =>model.HadPsychologicalSupport)
+                    </label>
+                </div>
+                <div class="form-group form-check col-md-4 mb-3">
+                    <label class="form-check-label d-flex align-items-center gap-2">
+                        <input class="form-check-input" asp-for="HadMembranesRupture" /> @Html.DisplayNameFor(model =>model.HadMembranesRupture)
+                    </label>
+                </div>
+                <div class="form-group form-check col-md-4 mb-3">
+                    <label class="form-check-label d-flex align-items-center gap-2">
+                        <input class="form-check-input" asp-for="HadEpidural" /> @Html.DisplayNameFor(model =>model.HadEpidural)
+                    </label>
+                </div>
             </div>
-            <div class="form-group form-check col-md-4 mb-3">
-                <label class="form-check-label">
-                    <input class="form-check-input" asp-for="HadNaturalReliefs" /> @Html.DisplayNameFor(model =>
-                                        model.HadNaturalReliefs)
-                </label>
-            </div>
-            <div class="form-group form-check col-md-4 mb-3">
-                <label class="form-check-label">
-                    <input class="form-check-input" asp-for="HadPsychologicalSupport" /> @Html.DisplayNameFor(model =>
-                                        model.HadPsychologicalSupport)
-                </label>
-            </div>
-            <div class="form-group form-check col-md-4 mb-3">
-                <label class="form-check-label">
-                    <input class="form-check-input" asp-for="HadMembranesRupture" /> @Html.DisplayNameFor(model =>
-                                        model.HadMembranesRupture)
-                </label>
-            </div>
-            <div class="form-group form-check col-md-4 mb-3">
-                <label class="form-check-label">
-                    <input class="form-check-input" asp-for="HadEpidural" /> @Html.DisplayNameFor(model =>
-                                        model.HadEpidural)
-                </label>
-            </div>
-            <div class="form-group form-check col-md-4 mb-3">
-                <label class="form-check-label">
-                    <input class="form-check-input" asp-for="HadOtherAnesthetic" /> @Html.DisplayNameFor(model =>
-                                        model.HadOtherAnesthetic)
-                </label>
-            </div>
-            <div class="form-group form-check col-md-4 mb-3">
-                <label class="form-check-label">
-                    <input class="form-check-input" asp-for="HadEpisiotomy" /> @Html.DisplayNameFor(model =>
-                                        model.HadEpisiotomy)
-                </label>
-            </div>
-            <div class="form-group form-check col-md-4 mb-3">
-                <label class="form-check-label">
+            <div class="row align-items-center mb-3">
+                <div class="form-group form-check col-md-4 mb-3">
+                    <label class="form-check-label d-flex align-items-center gap-2">
+                        <input class="form-check-input" asp-for="HadOtherAnesthetic" /> @Html.DisplayNameFor(model =>
+                                            model.HadOtherAnesthetic)
+                    </label>
+                </div>
+                <div class="form-group form-check col-md-4 mb-3">
+                    <label class="form-check-label d-flex align-items-center gap-2">
+                        <input class="form-check-input" asp-for="HadEpisiotomy" /> @Html.DisplayNameFor(model =>
+                                            model.HadEpisiotomy)
+                    </label>
+                </div>
+                <div class="form-group form-check col-md-4 mb-3">
+                <label class="form-check-label d-flex align-items-center gap-2">
                     <input class="form-check-input" asp-for="HadSuctionCupsForceps" /> @Html.DisplayNameFor(model =>
                                         model.HadSuctionCupsForceps)
                 </label>
             </div>
-            <div class="form-group form-check col-md-4 mb-3">
-                <label class="form-check-label">
-                    <input class="form-check-input" asp-for="HadPlannedCesarean" /> @Html.DisplayNameFor(model =>
-                                        model.HadPlannedCesarean)
-                </label>
             </div>
-            <div class="form-group form-check col-md-4 mb-3">
-                <label class="form-check-label">
-                    <input class="form-check-input" asp-for="HadUnplannedCesarean" /> @Html.DisplayNameFor(model =>
-                                        model.HadUnplannedCesarean)
-                </label>
-            </div>
-            <div class="form-group form-check col-md-4 mb-3">
-                <label class="form-check-label">
-                    <input class="form-check-input" asp-for="HadDeceased" /> @Html.DisplayNameFor(model =>
-                                        model.HadDeceased)
-                </label>
-            </div>
-            <div class="form-group form-check col-md-4 mb-3">
-                <label class="form-check-label">
-                    <input class="form-check-input" id="allaitementNaissance" asp-for="IsBreastFeedingAtBirth" />
-                    @Html.DisplayNameFor(model => model.IsBreastFeedingAtBirth)
-                </label>
-            </div>
-            <div class="form-group form-check col-md-4 mb-3">
-                <label class="form-check-label">
-                    <input class="form-check-input" id="allaitementSixSemaines" asp-for="IsBreastFeedingSixWeeks" />
-                    @Html.DisplayNameFor(model => model.IsBreastFeedingSixWeeks)
-                </label>
-            </div>
-            <div class="form-group col-md-4 row" id="noteAllaitement">
-                <div class="col-md-4">
-                    <label asp-for="BreastFeedingNotes" class="col-form-label"></label>
-                </div>
-                <div class="col">
-                    <input asp-for="BreastFeedingNotes" class="form-control" />
-                </div>
-                <span asp-validation-for="BreastFeedingNotes" class="text-danger"></span>
-            </div>
-            <div class="row">
+            <div class="row align-items-center mb-3">
                 <div class="form-group form-check col-md-4 mb-3">
-                    <label class="form-check-label">
+                    <label class="form-check-label d-flex align-items-center gap-2">
+                        <input class="form-check-input" asp-for="HadPlannedCesarean" /> @Html.DisplayNameFor(model =>
+                                            model.HadPlannedCesarean)
+                    </label>
+                </div>
+                <div class="form-group form-check col-md-4 mb-3">
+                    <label class="form-check-label d-flex align-items-center gap-2">
+                        <input class="form-check-input" asp-for="HadUnplannedCesarean" /> @Html.DisplayNameFor(model =>
+                                            model.HadUnplannedCesarean)
+                    </label>
+                </div>
+                <div class="form-group form-check col-md-4 mb-3">
+                    <label class="form-check-label d-flex align-items-center gap-2">
+                        <input class="form-check-input" asp-for="HadDeceased" /> @Html.DisplayNameFor(model =>
+                                            model.HadDeceased)
+                    </label>
+                </div>
+            </div>
+            <div class="row align-items-center mb-3">
+                <div class="form-group form-check col-md-4">
+                    <div class="row align-items-center">
+                    <label class="form-check-label d-flex align-items-center gap-2">
+                        <input class="form-check-input" id="allaitementNaissance" asp-for="IsBreastFeedingAtBirth" />
+                        @Html.DisplayNameFor(model => model.IsBreastFeedingAtBirth)
+                    </label>
+                    </div>
+                </div>
+                <div class="form-group form-check col-md-4">
+                    <div class="row align-items-center">
+                    <label class="form-check-label d-flex align-items-center gap-2">
+                        <input class="form-check-input" id="allaitementSixSemaines" asp-for="IsBreastFeedingSixWeeks" />
+                        @Html.DisplayNameFor(model => model.IsBreastFeedingSixWeeks)
+                    </label>
+                    </div>
+                </div>
+                <div class="form-group col-md-4" id="noteAllaitement">
+                    <div class="row align-items-center">
+                        <div class="col-md-4">
+                            <label asp-for="BreastFeedingNotes" class="col-form-label"></label>
+                        </div>
+                        <div class="col">
+                            <input asp-for="BreastFeedingNotes" class="form-control" />
+                        </div>
+                    </div>
+                    <span asp-validation-for="BreastFeedingNotes" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="row align-items-center">
+                <div class="form-group form-check col-md-4">
+                    <div class="row align-items-center">
+                    <label class="form-check-label d-flex align-items-center gap-2">
                         <input class="form-check-input" id="transfert" asp-for="HasBeenTransfered" />
                         @Html.DisplayNameFor(model => model.HasBeenTransfered)
                     </label>
+                    </div>
                 </div>
                 <div class="form-group col-md-4 row" id="raisonTranfert">
-                    <div class="col-md-4">
-                        <label class="col-form-label">Précisez</label>
+                    <div class="row align-items-center">
+                        <div class="col-md-4">
+                            <label class="col-form-label">Précisez</label>
+                        </div>
+                        <div class="col">
+                            <select asp-for="IdMedicalTransferReason" class="form-select">
+                                <option disabled selected>-- Choisissez une catégorie --</option>
+                                <option value=""></option>
+                                @foreach (var raisons in ViewBag.MedicalTransferReasons)
+                                {
+                                    <option value="@raisons.ID">@raisons.Name</option>
+                                }
+                            </select>
+                        </div>
+                        <span asp-validation-for="IdMedicalTransferReason" class="text-danger"></span>
                     </div>
-                    <div class="col">
-                        <select asp-for="IdMedicalTransferReason" class="form-select">
-                            <option disabled>-- Choisissez une catégorie --</option>
-                            @foreach (var raisons in ViewBag.MedicalTransferReasons)
-                            {
-                                <option value="@raisons.ID">@raisons.Name</option>
-                            }
-                        </select>
-                    </div>
-                    <span asp-validation-for="IdMedicalTransferReason" class="text-danger"></span>
                 </div>
             </div>
         </div>
 
         <hr class="my-5" />
-
-        <div class="row mb-5">
-            <div class="form-group col-md-6 row">
-                <div class="col-md-5">
-                    <label class="col-form-label">Thèmes abordés en prénatal</label>
+        <div class="row">
+            <div class="row mb-5">
+                <div class="col-xl-6 mb-3">
+                    <div class="form-group row align-items-center mb-3">
+                    <div class="col-lg-5">
+                        <label class="col-form-label">Thèmes abordés en prénatal</label>
+                    </div>
+                    <div class="col-10 col-lg-5">
+                        <select class="form-select" id="selectPreNatal">
+                            <option disabled selected>-- Choisissez un thème --</option>
+                            @foreach (var maternalExperiencesTheme in ViewBag.PreNatalMaternalExperiencesThemes)
+                            {
+                                <option value="@maternalExperiencesTheme.ID">@maternalExperiencesTheme.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-2">
+                        <button type="button" class="btn btn-secondary-light shadow rounded-pill"
+                            id="boutonAjoutPreNatal"><span class="bi bi-plus"></span>
+                        </button>
+                    </div>
                 </div>
-                <div class="col-md-5">
-                    <select class="form-select mb-5" id="selectPreNatal">
-                        <option disabled selected>-- Choisissez un thème --</option>
-                        @foreach (var maternalExperiencesTheme in ViewBag.PreNatalMaternalExperiencesThemes)
-                        {
-                            <option value="@maternalExperiencesTheme.ID">@maternalExperiencesTheme.Name</option>
-                        }
-                    </select>
-                    <ul id="donneesPreNatal" class="bg-white p-3 border border-dark"></ul>
+                    <div class="row">
+                        <div>
+                            <div id="donneesPreNatal" class="p-3 border border-dark"></div>
+                        </div>
+                    </div>
                 </div>
-                <div class="col-2">
-                    <button type="button" class="btn btn-secondary-light shadow rounded-pill"
-                        id="boutonAjoutPreNatal"><span class="bi bi-plus"></span></button>
+                <div class="col-xl-6">
+                    <div class="form-group row align-items-center mb-3">
+                        <div class="col-lg-5">
+                            <label class="col-form-label">Thèmes abordés en postnatal</label>
+                        </div>
+                        <div class="col-10 col-lg-5">
+                            <select class="form-select" id="selectPostNatal">
+                                <option disabled selected>-- Choisissez un thème --</option>
+                                @foreach (var maternalExperiencesTheme in ViewBag.PostNatalMaternalExperiencesThemes)
+                                {
+                                    <option value="@maternalExperiencesTheme.ID">@maternalExperiencesTheme.Name</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-2">
+                            <button type="button" class="btn btn-secondary-light shadow rounded-pill"
+                            id="boutonAjoutPostNatal"><span class="bi bi-plus"></span></button>
+                        </div>
+                    </div>
+                    <div class="row">
+                    <div class="mb-2">
+                        <div>
+                            <div id="donneesPostNatal" class="bg-white p-3 border border-dark"></div>
+                        </div>
+                    </div>
                 </div>
-            </div>
-            <div class="form-group col-md-6 row">
-                <div class="col-md-5">
-                    <label class="col-form-label">Thèmes abordés en postnatal</label>
-                </div>
-                <div class="col-md-5">
-                    <select class="form-select mb-5" id="selectPostNatal">
-                        <option disabled selected>-- Choisissez un thème --</option>
-                        @foreach (var maternalExperiencesTheme in ViewBag.PostNatalMaternalExperiencesThemes)
-                        {
-                            <option value="@maternalExperiencesTheme.ID">@maternalExperiencesTheme.Name</option>
-                        }
-                    </select>
-                    <ul id="donneesPostNatal" class="bg-white p-3 border border-dark"></ul>
-                </div>
-                <div class="col-2">
-                    <button type="button" class="btn btn-secondary-light shadow rounded-pill"
-                        id="boutonAjoutPostNatal"><span class="bi bi-plus"></span></button>
                 </div>
             </div>
         </div>
@@ -289,7 +322,7 @@
         <div class="row mb-5">
             <div class="form-group col-md-6 row"></div>
             <div class="form-group col-md-6 row">
-                <div class="col-md-5 offset-md-5">
+                <div class="col-md-7 offset-md-5">
                     <input type="submit" value="Sauvegarder" class="btn btn-primary w-100" />
                 </div>
             </div>

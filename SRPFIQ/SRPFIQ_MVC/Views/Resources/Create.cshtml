@@ -12,14 +12,11 @@
     string[] jours = new[] { "Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi" };
 }
 
-<div class="btnReturnParent">
-    <a asp-action="Index" class="btn btn-primary btnReturn">
+    <a asp-action="Index" class="btn btn-primary mb-2">
         <i class="fa fa-long-arrow-alt-left me-2"></i>
         <span class="d-none d-sm-inline">Retour</span>
     </a>
-</div>
 
-<!-- ✅ fond blanc, pas d'ombre -->
 <form asp-action="Create" method="post" class="container p-4 rounded shadow-sm bg-white">
     <div class="row g-3">
         <!-- Ligne 1 : Nom / Téléphone / Quartiers -->
@@ -62,13 +59,25 @@
             <input type="hidden" asp-for="BusNearby" id="BusNearby" />
         </div>
 
+        <!-- Catégories multi-sélection (style bus) -->
         <div class="col-md-4">
-            <label asp-for="ResourceCategoryIds" class="form-label fw-bold">Catégories</label>
-            <select asp-for="ResourceCategoryIds" class="form-select"
-                    asp-items="@(new SelectList(categoriesList, "ID", "Name"))">
-                <option value="">-- Sélectionner une catégorie --</option>
-            </select>
-            <span asp-validation-for="ResourceCategoryIds" class="text-danger small"></span>
+            <label class="form-label fw-bold">Catégories</label>
+            <div class="input-group mb-2">
+                <select id="categorySelect" class="form-select">
+                    <option value="">-- Sélectionner une catégorie --</option>
+                    @foreach (var c in categoriesList.OrderBy(x => x.Name))
+                    {
+                        <option value="@c.ID">@c.Name</option>
+                    }
+                </select>
+                <button type="button" id="addCategory" class="btn btn-outline-primary">+</button>
+            </div>
+
+            <ul id="categoryList" class="list-group small"></ul>
+
+            <div id="categoryHiddenInputs"></div>
+
+            <span class="text-danger small" data-valmsg-for="ResourceCategoryIds" data-valmsg-replace="true"></span>
         </div>
 
         <!-- Ligne 3 : Horaires -->
@@ -120,8 +129,8 @@
                 <tbody></tbody>
             </table>
 
-            <!-- Champ caché pour envoyer au backend -->
-            <!-- <input type="hidden" asp-for="BusinessHours" id="BusinessHours" /> -->
+            <!-- Horaires en JSON envoyés au contrôleur -->
+            <input type="hidden" asp-for="BusinessHoursJson" id="BusinessHours" />
         </div>
     </div>
 
@@ -172,6 +181,59 @@
 
         busInput.addEventListener("keyup", (e) => { if (e.key === "Enter") addBusBtn.click(); });
 
+
+        const addCategoryBtn = document.getElementById("addCategory");
+        const categorySelect = document.getElementById("categorySelect");
+        const categoryList = document.getElementById("categoryList");
+        const categoryHidden = document.getElementById("categoryHiddenInputs");
+
+        let selectedCategories = [];
+
+        function refreshCategoryUI() {
+            categoryList.innerHTML = "";
+            selectedCategories.forEach((id, index) => {
+                const option = categorySelect.querySelector(`option[value="${id}"]`);
+                const label = option ? option.textContent : ("Catégorie #" + id);
+
+                const li = document.createElement("li");
+                li.className = "list-group-item d-flex justify-content-between align-items-center";
+                li.innerHTML = `<span>${label}</span>`;
+
+                const btn = document.createElement("button");
+                btn.className = "btn btn-sm btn-danger";
+                btn.textContent = "×";
+                btn.onclick = () => {
+                    selectedCategories = selectedCategories.filter(x => x !== id);
+                    refreshCategoryUI();
+                };
+
+                li.appendChild(btn);
+                categoryList.appendChild(li);
+            });
+
+            categoryHidden.innerHTML = "";
+            selectedCategories.forEach(id => {
+                const input = document.createElement("input");
+                input.type = "hidden";
+                input.name = "ResourceCategoryIds";
+                input.value = id;
+                categoryHidden.appendChild(input);
+            });
+        }
+
+        addCategoryBtn.addEventListener("click", () => {
+            const value = categorySelect.value;
+            if (!value) return;
+            const id = parseInt(value);
+
+            if (!selectedCategories.includes(id)) {
+                selectedCategories.push(id);
+                refreshCategoryUI();
+            }
+            categorySelect.value = "";
+        });
+
+
         // === Gestion Horaires ===
         const scheduleTable = document.getElementById("scheduleTable").querySelector("tbody");
         const openingInput = document.getElementById("openingTime");
@@ -221,6 +283,7 @@
         });
     </script>
 }
+
 
 
 

@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using SRPFIQ_MVC.DTOs.Questionnaire;
 using SRPFIQ_MVC.Interfaces;
@@ -6,6 +7,7 @@ using System.Net.Http;
 
 namespace SRPFIQ_MVC.Controllers
 {
+    [Authorize(Roles = "1,5")]
     public class QuestionnaireDataSourceController : Controller
     {
         private readonly IQuestionnaireDataSource _questionnaireDataSource;

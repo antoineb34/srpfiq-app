@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace SRPFIQ_Api.Controllers
 {
-    [Authorize]
+    //[Authorize]
     [ApiController]
     [Route("api/[controller]")]
     public class ResourcesController : ControllerBase
@@ -44,6 +44,34 @@ namespace SRPFIQ_Api.Controllers
             return Ok(resources);
         }
 
+        [HttpGet("search")]
+        public async Task<ActionResult<IEnumerable<ResourcesDTO>>> GetSearch(int start = 0, int limit = 10, [FromQuery] Dictionary<string, string[]> search = null)
+        {
+            var excludedKeys = new List<string> { "start", "limit", "__RequestVerificationToken" };
+
+            if (search.ContainsKey("service") && string.IsNullOrWhiteSpace(search["service"][0]))
+            {
+                excludedKeys.Add("service");
+            }
+
+            if (search.ContainsKey("quartier") && string.IsNullOrWhiteSpace(search["quartier"][0]))
+            {
+                excludedKeys.Add("quartier");
+            }
+
+            if (search.ContainsKey("bus") && string.IsNullOrWhiteSpace(search["bus"][0]))
+            {
+                excludedKeys.Add("bus");
+            }
+
+            var filteredSearch = search?
+            .Where(kvp => !excludedKeys.Contains(kvp.Key, StringComparer.OrdinalIgnoreCase))
+            .ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
+
+            var result = await _resourceService.GetSearchAsync(start, limit, filteredSearch);
+            return Ok(result);
+        }
+
         // GET: api/Resources/5
         [HttpGet("{id}")]
         public async Task<ActionResult<ResourcesDTO>> GetById(int id)
@@ -56,7 +84,7 @@ namespace SRPFIQ_Api.Controllers
         }
 
         // POST: api/Resources
-        [Authorize(Roles = "5")]
+        //[Authorize(Roles = "5")]
         [HttpPost]
         public async Task<ActionResult<ResourcesDTO>> Create([FromBody] ResourcesDTO resourceDto)
         {
@@ -75,7 +103,7 @@ namespace SRPFIQ_Api.Controllers
         }
 
         // PUT: api/Resources/5
-        [Authorize(Roles = "5")]
+        //[Authorize(Roles = "5")]
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(int id, [FromBody] ResourcesDTO resourceDto)
         {
@@ -93,7 +121,7 @@ namespace SRPFIQ_Api.Controllers
         }
 
         // DELETE: api/Resources/5
-        [Authorize(Roles = "5")]
+        //[Authorize(Roles = "5")]
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {

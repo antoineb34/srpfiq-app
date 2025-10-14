@@ -20,22 +20,20 @@ namespace SRPFIQ_ApplicationCore.Services
             _mapper = mapper;
         }
 
-        // CREATE
         public async Task<ResourceCategoriesDTO> CreateAsync(CreateResourceCategoriesDTO dto)
         {
-            var resourceCities = _mapper.Map<ResourceCategories>(dto);
-            await _repositoryCRUD.AddAsync(resourceCities);
+            var resourceCategories = _mapper.Map<ResourceCategories>(dto);
+            await _repositoryCRUD.AddAsync(resourceCategories);
             await _repositoryCRUD.SaveChangesAsync();
 
-            return _mapper.Map<ResourceCategoriesDTO>(resourceCities);
+            return _mapper.Map<ResourceCategoriesDTO>(resourceCategories);
         }
 
-        // GET ALL (avec pagination)
         public async Task<List<ResourceCategoriesDTO>> GetAllAsync()
         {
-            var resourceCities = await _repositoryCRUD.GetByCondition(rc => true, rc => rc.Resources).ToListAsync();
+            var resourceCategories = await _repositoryCRUD.GetByCondition(rc => true, rc => rc.Resources).ToListAsync();
 
-            return _mapper.Map<List<ResourceCategoriesDTO>>(resourceCities);
+            return _mapper.Map<List<ResourceCategoriesDTO>>(resourceCategories);
         }
 
         public async Task<ResourceCategoriesDTO?> GetByIdAsync(int id)

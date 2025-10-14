@@ -10,7 +10,6 @@ namespace SRPFIQ_ApplicationCore.MappingProfiles
     {
         public ResourceCitiesProfile()
         {  
-            // City
             CreateMap<ResourceCities, ResourceCitiesDTO>();
             CreateMap<ResourceCitiesDTO, ResourceCities>();
             CreateMap<ResourceCities, CreateResourceCitiesDTO>();

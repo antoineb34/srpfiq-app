@@ -11,7 +11,8 @@
         <button type="submit" class="btn btn-primary rounded-circle"><span class="fa fa-plus"></span></button>
     </div>
 </form>
-<table>
+<div class="table-responsive">
+    <table>
     <thead>
         <tr>
             <th>
@@ -20,10 +21,10 @@
             <th>
                 @Html.DisplayNameFor(model => model.CreatedDate)
             </th>
-            <th>
+            <th class="d-none d-sm-table-cell">
                 @Html.DisplayNameFor(model => model.Active)
             </th>
-            <th></th>
+            <th>Action</th>
         </tr>
     </thead>
     <tbody>
@@ -36,7 +37,7 @@
                 <td>
                     @item.CreatedDate.ToString("yyyy-MM-dd")
                 </td>
-                <td>
+                <td class="d-none d-sm-table-cell">
                     @if (item.Active)
                     {
                         <span class="badge bg-success">Oui</span>
@@ -82,3 +83,4 @@
         }
     </tbody>
 </table>
+</div>

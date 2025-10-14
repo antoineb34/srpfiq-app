@@ -6,7 +6,7 @@ using SRPFIQ_ApplicationCore.Interfaces;
 
 namespace SRPFIQ_Api.Controllers
 {
-    //[Authorize(Roles = "5")]
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class QuestionnaireAnswerController : ControllerBase
@@ -19,6 +19,7 @@ namespace SRPFIQ_Api.Controllers
 
         // GET: QuestionnaireAnswerController
         [HttpGet("ByRequest/{idRequest}")]
+        [Authorize(Roles = "1,5")]
         public async Task<ActionResult>GetAll(int idRequest)
         {
             var QuestionnaireAnswerService = await _questionnaireAnswersService.GetByIdRequestAsync(idRequest);
@@ -36,6 +37,7 @@ namespace SRPFIQ_Api.Controllers
 
         // POST: QuestionnaireAnswerController/Delete/5
         [HttpDelete("{id}")]
+        [Authorize(Roles = "5")]
         public async Task<ActionResult> ConfirmDelete(int id)
         {
             var questionnaireAnswer = await _questionnaireAnswersService.GetByIdAsync(id);
@@ -57,6 +59,7 @@ namespace SRPFIQ_Api.Controllers
         }
 
         [HttpPost("getOrCreate")]
+        [Authorize(Roles = "1,5")]
         public async Task<IActionResult> GetOrCreate([FromBody] StartQuestionnaireDTO dto)
         {
             if (dto == null)
@@ -71,6 +74,7 @@ namespace SRPFIQ_Api.Controllers
         /// <summary>
         /// Sauvegarder les réponses d'une page
         /// </summary>
+        [Authorize(Roles = "1,5")]
         [HttpPost("save-page/{questionnaireAnswerId}")]
         public async Task<IActionResult> SavePage(int questionnaireAnswerId, [FromBody] List<UserReponseDTO> responses)
         {
@@ -81,6 +85,7 @@ namespace SRPFIQ_Api.Controllers
         /// <summary>
         /// Soumettre le questionnaire (le marquer comme terminé)
         /// </summary>
+        [Authorize(Roles = "1,5")]
         [HttpPost("submit/{questionnaireAnswerId}")]
         public async Task<IActionResult> Submit(int questionnaireAnswerId)
         {
@@ -98,7 +103,9 @@ namespace SRPFIQ_Api.Controllers
 
             return Ok(result);
         }
+
         // GET: api/QuestionnaireAnswer/get-with-results/5
+        [Authorize(Roles = "1,5")]
         [HttpGet("get-with-results/{questionnaireAnswerId}")]
         public async Task<IActionResult> GetWithResults(int questionnaireAnswerId)
         {

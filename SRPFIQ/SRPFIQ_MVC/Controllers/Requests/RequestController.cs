@@ -1,5 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using SRPFIQ_MVC.DTOs.Questionnaire;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Interfaces.Meeting;
@@ -9,6 +9,7 @@ using System.Security.Claims;
 
 namespace SRPFIQ_MVC.Controllers
 {
+    [Authorize]
     public class RequestController : Controller
     {
         private readonly IRequestNoteService _requestNoteService;
@@ -35,32 +36,41 @@ namespace SRPFIQ_MVC.Controllers
         // GET: Request
         public async Task<IActionResult> Index(string requestStatus="default", string sortBy="default", string sortDirection="default", int start = 0, int limit = 10)
         {
+            //Passe en session les informations du statut des dossiers cherchés, de tri de colonnes et la page sur laquelle le bouton de retour doit ramener.
             HttpContext.Session.SetString("requestStatus", requestStatus);
             HttpContext.Session.SetString("sortBy", sortBy);
             HttpContext.Session.SetString("sortDirection", sortDirection);
             HttpContext.Session.SetString("returnAction", "Index");
 
-            string id = User?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            //Récupère l'id de l'utilisateur connecté
+            string id = User.FindFirst(ClaimTypes.NameIdentifier)!.Value;
 
+            //Récupère les rôles de l'utilisateur connecté
             var roles = User.Claims
             .Where(c => c.Type == ClaimTypes.Role)
             .Select(c => c.Value)
             .ToList();
 
+            //Appel au service pour récupérer les demandes triées et paginées que l'on passe à la vue.
             var requests = await _requestService.GetAllAsync(requestStatus, sortBy, sortDirection, id, roles, start, limit);
             return View(requests);
         }
 
         // GET: Request
+        [Authorize(Roles ="5")]
         public async Task<IActionResult> Search(string sortBy = "default", string sortDirection = "default", int start = 0, int limit = 10)
         {
+            //Passe en session les informations de tri de colonnes et la page sur laquelle le bouton de retour doit ramener.
             HttpContext.Session.SetString("sortBy", sortBy);
             HttpContext.Session.SetString("sortDirection", sortDirection);
             HttpContext.Session.SetString("returnAction", "Search");
 
-            string requestStatus = string.IsNullOrEmpty(HttpContext.Session.GetString("requestStatus")) ? "default" : HttpContext.Session.GetString("requestStatus");
+            string? requestStatus = string.IsNullOrEmpty(HttpContext.Session.GetString("requestStatus")) ? "default" : HttpContext.Session.GetString("requestStatus");
             
             IFormCollection form;
+
+            /*Si une recherche a été effectuée, on récupère ces données dans le formulaire,
+                sinon on lui passe des valeurs par défaut*/
             if (Request.Method == "POST" && Request.HasFormContentType)
             {
                 form = Request.Form;
@@ -72,7 +82,7 @@ namespace SRPFIQ_MVC.Controllers
             {
                 form = new FormCollection(new Dictionary<string, Microsoft.Extensions.Primitives.StringValues>
                 {
-                    { "requestStatus", "default" },
+                    { "requestStatus", HttpContext.Session.GetString("requestStatus") ?? "default" },
                     { "evalStatus", new Microsoft.Extensions.Primitives.StringValues(Array.Empty<string>()) },
                     { "FolioNumber", "" },
                     { "FirstName", "" },
@@ -81,24 +91,30 @@ namespace SRPFIQ_MVC.Controllers
                     { "UserId", "" }
                 });
             }
-            HttpContext.Session.SetString("requestStatus", requestStatus);
 
+            //passe en seesion le statut des dossiers recherchés (en cours (default), terminés, ou tous)
+            HttpContext.Session.SetString("requestStatus", requestStatus ?? "default");
+
+            //Appel au service de recherche des requêtes selon les filtres indiqués
             var requests = await _requestService.GetSearchAsync(form, sortBy, sortDirection, start, limit);
            
-            var users = await _userService.GetActualAssignedUsersAsync(requestStatus);
+            //Récupère les dossiers recherchés assignés à l'utilisateur connecté et les place en viewbag
+            var users = await _userService.GetActualAssignedUsersAsync(requestStatus ?? "default");
             ViewBag.Users = users;
 
+            //Récupère l' id du bénévole recherché et, s'il existe, le récupère intégralement pour passer son nom complet au viewbag
             var userId = HttpContext.Session.GetString("UserId") ?? "";
             var benevoleRecherche = !string.IsNullOrEmpty(userId) ? users.FirstOrDefault(u => u.Id.ToString() == userId) : null;
-
             var fullname = benevoleRecherche != null ? $"{benevoleRecherche.LastName} {benevoleRecherche.FirstName}" : "";
             ViewBag.FullName = fullname;
+
             return View(requests);
         }
 
-        [HttpPost]
+        [Authorize(Roles = "5")]
         public IActionResult ResetSearch()
         {
+            //Appel le service qui va supprimer les informations de recherche en session
             _requestService.ResetSearch();
             return RedirectToAction("Search");
         }
@@ -106,24 +122,36 @@ namespace SRPFIQ_MVC.Controllers
         // GET: Request/Details/5
         public async Task<IActionResult> Details(int id)
         {
+            //Récupère le dossier par son id
             var request = await _requestService.GetByIdAsync(id);
             if (request == null) return NotFound();
+
+            //Récupère les rôles de l'utilisateur connecté
             var roles = User.Claims
             .Where(c => c.Type == ClaimTypes.Role)
             .Select(c => c.Value)
             .ToList();
 
+            /* pour le dossier demandé, place en viewbag :
+             - les notes médicales
+             - le vécu maternel
+             - les notes de suivis
+             - le nombre de notes de dossier
+             - la liste des utilisateurs
+             - les informations de session à transmettre au bouton retour : page de retour, statut du dossier, informations de tri*/
+
             ViewBag.MedicalNotes = await _medicalNotesService.GetAllMedicalNotesByIdRequestAsync(id);
             ViewBag.MaternalExperiences = await _maternalExperiencesService.GetAllMaternalExperiencesByIdRequestAsync(id);
             ViewBag.Meetings = await _meetingService.GetAllByIdRequestAsync(id, roles);
-            ViewBag.Users = await _userService.GetAllAsync();
             ViewBag.NbNotes = await _requestNoteService.GetNotesCountAsync(id, roles);
+            ViewBag.Users = await _userService.GetAllAsync();
+
             ViewBag.ReturnAction = HttpContext.Session.GetString("returnAction");
             ViewBag.RequestStatus = HttpContext.Session.GetString("requestStatus");
             ViewBag.SortBy = HttpContext.Session.GetString("sortBy");
             ViewBag.SortDirection = HttpContext.Session.GetString("sortDirection");
 
-            //Récupérer le questionnaire actif
+            //Récupére le questionnaire actif
             var activeQuestionnaire = await _questionnaireService.GetActiveQuestionnaireAsync();
             QuestionnaireAnswersDTO? questionnaireAnswer = null;
 
@@ -137,69 +165,18 @@ namespace SRPFIQ_MVC.Controllers
             return View(request);
         }
 
-        // GET: Request/Create
-        public IActionResult Create()
-        {
-            return View();
-        }
-
-        // POST: Request/Create
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(RequestViewModel request)
-        {
-            if (!ModelState.IsValid) return View(request);
-
-            await _requestService.CreateAsync(request);
-            
-            return RedirectToAction(nameof(Index), new { mode="default", sortBy= "default", sortDirection="default" });
-        }
-
-        // GET: Request/Edit/5
-        public async Task<IActionResult> Edit(int id)
-        {
-            var request = await _requestService.GetByIdAsync(id);
-            if (request == null) return NotFound();
-            return View(request);
-        }
-
-        // POST: Request/Edit/5
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, RequestViewModel request)
-        {
-            if (!ModelState.IsValid) return View(request);
-
-            await _requestService.UpdateAsync(id, request);
-            return RedirectToAction(nameof(Index));
-        }
-
         [HttpPost]
         public async Task<ActionResult> ChangeStatusRequest(int id, RequestViewModel request, string status)
         {
-            string idUserClosedBy = status == "close" ? User?.FindFirst(ClaimTypes.NameIdentifier)?.Value : null;
-            request.IdUserClosedBy = status == "close" ? Int32.Parse(idUserClosedBy) : null;
+            //Récupère l'id de l'utilisateur ayant demandé la fermeture du dossier et le passe au requestViewmodel
+            string? idUserClosedBy = status == "close" ? User?.FindFirst(ClaimTypes.NameIdentifier)?.Value : null;
+            request.IdUserClosedBy = status == "close" && idUserClosedBy!=null ? Int32.Parse(idUserClosedBy) : null;
 
+            //Appel le service de fermeture du dossier
             await _requestService.ChangeStatusRequestAsync(id, request);
+
             var url = Url.Action("Details", "Request", new { id = id });
-            return Redirect(url);
-        }
-
-        // GET: Request/Delete/5
-        public async Task<ActionResult> Delete(int id)
-        {
-            var request = await _requestService.GetByIdAsync(id);
-            if (request == null) return NotFound();
-            return View(request);
-        }
-
-        // POST: Request/Delete/5
-        [HttpPost, ActionName("Delete")]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int id)
-        {
-            await _requestService.DeleteAsync(id);
-            return RedirectToAction(nameof(Index));
+            return Redirect(url!);
         }
     }
 }

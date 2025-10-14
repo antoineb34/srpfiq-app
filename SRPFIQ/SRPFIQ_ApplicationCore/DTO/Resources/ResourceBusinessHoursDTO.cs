@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel;
+using System.Text.Json.Serialization;
 
 namespace SRPFIQ_ApplicationCore.DTO.Resources
 {
@@ -10,7 +11,8 @@ namespace SRPFIQ_ApplicationCore.DTO.Resources
         public int IdResource { get; set; }
 
         [Description("La ressource associée.")]
-        public ResourcesDTO Resource { get; set; }
+        [JsonIgnore]
+        public ResourcesDTO? Resource { get; set; }
 
         [Description("Jour de la semaine (0 = dimanche, 6 = samedi).")]
         public int DayOfWeek { get; set; }

@@ -1,12 +1,13 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using SRPFIQ_MVC.Interfaces.Requests;
 using SRPFIQ_MVC.Models.Requests;
 using System.Security.Claims;
-//using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace SRPFIQ_MVC.Controllers
 {
+    [Authorize]
     public class RequestNoteController : Controller
     {
         private readonly IRequestNoteService _requestNoteService;
@@ -115,14 +116,14 @@ namespace SRPFIQ_MVC.Controllers
                 try
                 {
                     var updated = await _requestNoteService.UpdateAsync(id, requestNote);
-                    TempData["Toast.Message"] = $"La note # {id} a été mise à jour.";
+                    TempData["Toast.Message"] = $"La note a été mise à jour.";
                     TempData["Toast.Type"] = "success";
                 }
                 catch (KeyNotFoundException)
                 {
-                    TempData["Toast.Message"] = $"La note # {id} n'a pas été trouvée.";
+                    TempData["Toast.Message"] = $"La note n'a pas été trouvée.";
                     TempData["Toast.Type"] = "danger";
-                    return RedirectToAction(nameof(Index));
+                    return RedirectToAction(actionName: "Index", controllerName: "RequestNote", routeValues: new { idRequest = requestNote.IdRequest }, fragment: "Notes");
                 }
                 catch (Exception)
                 {
@@ -132,27 +133,10 @@ namespace SRPFIQ_MVC.Controllers
                     return View(requestNote);
                 }
 
-                return RedirectToAction(nameof(Edit));
+                return RedirectToAction(actionName: "Index", controllerName: "RequestNote", routeValues: new { idRequest = requestNote.IdRequest }, fragment: "Notes"); ;
             }
 
             return View(requestNote);
-        }
-
-        // GET: RequestNote/Delete/5
-        public async Task<IActionResult> Delete(int id)
-        {
-            var note = await _requestNoteService.GetByIdAsync(id);
-            if (note == null) return NotFound();
-            return View(note);
-        }
-
-        // POST: RequestNote/Delete/5
-        [HttpPost, ActionName("Delete")]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int id)
-        {
-            await _requestNoteService.DeleteAsync(id);
-            return RedirectToAction(nameof(Index));
         }
     }
 }
