@@ -72,7 +72,7 @@
             <div class="input-group mb-2">
                 <select id="categorySelect" class="form-select">
                     <option value="">-- Sélectionner une catégorie --</option>
-                    @foreach (var c in categoriesList.OrderBy(x => x.Name))
+                    @foreach (var c in categoriesList.Where(r=>r.Active).OrderBy(x => x.Name))
                     {
                         <option value="@c.ID">@c.Name</option>
                     }
@@ -223,7 +223,7 @@
         function refreshCategoryUI() {
             categoryList.innerHTML = "";
             selectedCategories.forEach((id) => {
-                const opt = categorySelect.querySelector(`option[value="${id}"]`);
+                const opt = categorySelect.querySelector(@categoriesList.FirstOrDefault()?.ID);
                 const label = opt ? opt.textContent : `Catégorie #${id}`;
 
                 const li = document.createElement("li");

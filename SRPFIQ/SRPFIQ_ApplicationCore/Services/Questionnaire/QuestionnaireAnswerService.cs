@@ -88,6 +88,7 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
         }
         public async Task SavePageAsync(int questionnaireAnswerId, List<UserReponseDTO> responses)
         {
+           
             foreach (var r in responses)
             {
                 if (r.Values != null && r.Values.Any())
@@ -112,7 +113,7 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
                 else if (!string.IsNullOrEmpty(r.Value))
                 {
                     var existing = _repositoryResults
-                        .GetByCondition(x => x.IdQuestionnaireAnswer == questionnaireAnswerId && x.IdQuestion == r.QuestionId)
+                        .GetByCondition(x => x.IdQuestionnaireAnswer == questionnaireAnswerId && x.IdQuestion == r.QuestionId && x.Value == r.Value)
                         .FirstOrDefault();
 
                     if (existing != null)

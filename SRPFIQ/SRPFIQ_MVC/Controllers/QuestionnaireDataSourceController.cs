@@ -7,7 +7,7 @@ using System.Net.Http;
 
 namespace SRPFIQ_MVC.Controllers
 {
-    [Authorize(Roles = "5")]
+    [Authorize(Roles = "1,5")]
     public class QuestionnaireDataSourceController : Controller
     {
         private readonly IQuestionnaireDataSource _questionnaireDataSource;

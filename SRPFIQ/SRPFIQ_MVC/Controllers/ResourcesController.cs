@@ -88,6 +88,7 @@ namespace SRPFIQ_MVC.Controllers
                 .ToList();
 
             ViewBag.Categories = (await _resourcesService.GetAllCategoriesAsync())
+                .Where(c=>c.Active)
                 .OrderBy(c => c.Name)
                 .ToList();
 

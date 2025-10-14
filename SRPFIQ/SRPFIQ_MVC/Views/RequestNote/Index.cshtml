@@ -53,7 +53,10 @@
                             {
                                 <span>Vous</span>
                             }
-                            @item.User?.FirstName @item.User?.LastName
+                            else
+                            {
+                                @item.User?.FirstName @item.User?.LastName
+                            }
                         </td>
                         <td>
                             @Html.DisplayFor(modelItem => item.Note)

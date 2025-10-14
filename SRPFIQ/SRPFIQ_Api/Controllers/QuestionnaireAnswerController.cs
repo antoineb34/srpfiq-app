@@ -19,7 +19,7 @@ namespace SRPFIQ_Api.Controllers
 
         // GET: QuestionnaireAnswerController
         [HttpGet("ByRequest/{idRequest}")]
-        [Authorize(Roles = "5")]
+        [Authorize(Roles = "1,5")]
         public async Task<ActionResult>GetAll(int idRequest)
         {
             var QuestionnaireAnswerService = await _questionnaireAnswersService.GetByIdRequestAsync(idRequest);
@@ -49,7 +49,7 @@ namespace SRPFIQ_Api.Controllers
         }
 
         [HttpPost("getOrCreate")]
-        [Authorize(Roles = "5")]
+        [Authorize(Roles = "1,5")]
         public async Task<IActionResult> GetOrCreate([FromBody] StartQuestionnaireDTO dto)
         {
             if (dto == null)
@@ -64,7 +64,7 @@ namespace SRPFIQ_Api.Controllers
         /// <summary>
         /// Sauvegarder les réponses d'une page
         /// </summary>
-        [Authorize(Roles = "5")]
+        [Authorize(Roles = "1,5")]
         [HttpPost("save-page/{questionnaireAnswerId}")]
         public async Task<IActionResult> SavePage(int questionnaireAnswerId, [FromBody] List<UserReponseDTO> responses)
         {
@@ -75,7 +75,7 @@ namespace SRPFIQ_Api.Controllers
         /// <summary>
         /// Soumettre le questionnaire (le marquer comme terminé)
         /// </summary>
-        [Authorize(Roles = "5")]
+        [Authorize(Roles = "1,5")]
         [HttpPost("submit/{questionnaireAnswerId}")]
         public async Task<IActionResult> Submit(int questionnaireAnswerId)
         {
