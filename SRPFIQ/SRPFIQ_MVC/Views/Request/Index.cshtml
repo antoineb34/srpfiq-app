@@ -28,6 +28,7 @@
     .Select(c => c.Value)
     .ToList();
 
+    //Calcul du nombre de colonnes dans le tableau pour connaitre le nombre à associer au colspan si retour liste vide.
     var colSpanTdSi0Retour = 4;
     colSpanTdSi0Retour += roles.Intersect(new[] { "1", "2", "5" }).Any() ? 1 : 0;
     colSpanTdSi0Retour += roles.Intersect(new[] { "1", "5" }).Any() ? 2 : 0;
@@ -127,6 +128,8 @@
                         }
                     </a>
                 </th>
+               
+                <!--Si l'utilisateur a un rôle de « gardienne »-->
                 @if (roles.Contains("3"))
                 {
                     <th class="d-none d-@expandNbChild-table-cell">
@@ -148,6 +151,8 @@
                         </a>
                     </th>
                 }
+
+                <!--Si l'utilisateur a un rôle de « maman-relais »  ou de « super maman-relais » -->
                 @if (roles.Intersect(new[] { "1", "5" }).Any())
                 {
                     <th class="d-none d-@expandLastMeeting-table-cell">
@@ -187,6 +192,8 @@
                         </a>
                     </th>
                 }
+
+                <!--Si l'utilisateur a un rôle de « maman-relais », de « doulas »  ou de « super maman-relais » -->
                 @if (roles.Intersect(new[] { "1", "2", "5" }).Any())
                 {
                     <th class="d-none d-@expandEvaluationAndMaternalExperiences-table-cell">
@@ -209,6 +216,8 @@
                         </a>
                     </th>
                 }
+
+                <!--Si l'utilisateur a un rôle de « super maman-relais » -->
                 @if (roles.Contains("5"))
                 {
                     <th class="d-none d-@expandStatus-table-cell">
@@ -268,12 +277,16 @@
                         <td class="d-none d-@expandDPA-table-cell">
                             @Html.DisplayFor(modelItem => item.EstimatedDeliveryDate)
                         </td>
+                        
+                        <!--Si l'utilisateur a un rôle de « gardienne »-->
                         @if (roles.Contains("3"))
                         {
                             <td class="d-none d-@expandNbChild-table-cell">
                                 @Html.DisplayFor(modelItem => item.NbChilds)
                             </td>
                         }
+                        
+                        <!--Si l'utilisateur a un rôle de « maman-relais »  ou de « super maman-relais » -->
                         @if (roles.Intersect(new[] { "1", "5" }).Any())
                         {
                             <td class="d-none d-@expandLastMeeting-table-cell">
@@ -294,6 +307,8 @@
                                 }
                             </td>
                         }
+                        
+                        <!--Si l'utilisateur a un rôle de « maman-relais », de « doulas »  ou de « super maman-relais » -->
                         @if (roles.Intersect(new[] { "1", "2", "5" }).Any())
                         {
                             <td class="d-none d-@expandEvaluationAndMaternalExperiences-table-cell">
@@ -311,6 +326,8 @@
                                 }
                             </td>
                         }
+                        
+                        <!--Si l'utilisateur a un rôle de « super maman-relais » -->
                         @if (roles.Contains("5"))
                         {
                             <td class="d-none d-@expandStatus-table-cell">
@@ -340,9 +357,12 @@
                             <div class="row align-items-stretch">
                                 @{
                                     string tailleColBoutonAction = "12";
-                                
+
+                                    <!--Si l'utilisateur a un rôle de « super maman-relais » -->
                                     if(roles.Contains("5"))
                                     {
+                                        /*Calcul de la largeur des boutons selon qu'il y n'ait aucune ligne avec un rapport,
+                                            au moins une avec les deux rapports, ou au moins une avec un seul rapport*/
                                         tailleColBoutonAction = Model.Items.All(m => m.QuestionnaireAnswers == null 
                                             || !m.QuestionnaireAnswers.Any()
                                         && Model.Items.All(m => m.LastMeeting == null)) ? "12" 
@@ -351,11 +371,15 @@
                                     }
                                     else if (roles.Contains("1") || roles.Contains("2"))
                                     {
+                                        //Si l'utilisateur a un rôle de « doulas »  ou de « maman-relais »
                                         switch(requestStatus)
                                         {
+                                           //Le bouton prend la moitié de l'espace sur la recherche des dossiers en cours.
                                             case "default":
                                                 tailleColBoutonAction = "6";
                                                 break;
+                                            /*Le bouton prend la moitié de l'espace sur la recherche des dossiers en cours et terminés,
+                                                si au moins un des dossier est en cours.*/
                                             case "toutes":
                                                 if(Model.Items.Any(m => m.ClosedDate == null))
                                                 {
@@ -372,6 +396,7 @@
                                         Consulter
                                     </a>
                                 </div>
+                                <!--Affiche les boutons « consulter » et, si existent, les rapports temps et évaluation.-->
                                 @if (roles.Contains("5"))
                                 {
                                     @if (item.QuestionnaireAnswers != null && item.QuestionnaireAnswers.Any())
@@ -384,6 +409,7 @@
                                     }
                                     else if (item.LastMeeting != null && Model.Items.Any(m => m.QuestionnaireAnswers != null && m.QuestionnaireAnswers.Any()))
                                     {
+                                        //met un espace vide si seul le deuxième rapport doit paraitre.
                                         <div class="col-sm-@tailleColBoutonAction col-md-12 col-xxl-@tailleColBoutonAction mb-1 mb-sm-0 mb-md-1 mb-xxl-0"></div>
                                     }
 
@@ -398,6 +424,8 @@
                                 }
                                 else if (roles.Contains("1") && item.ClosedDate == null)
                                 {
+                                    //Si le dossier est encours, affiche un raccourci vers la création d'un suivi pour la « maman-relais »
+
                                     <div class="col-sm-@tailleColBoutonAction col-md-12 col-xxl-@tailleColBoutonAction mb-1 mb-sm-0 mb-md-1 mb-xxl-0">
                                         <a asp-controller="Meetings" asp-action="Create" asp-route-idRequest="@item.ID" class="btn btn-secondary-light btn-sm p-3 d-flex align-items-center justify-content-center">
                                             Ajouter un suivi
@@ -406,6 +434,7 @@
                                 }
                                 else if (roles.Contains("2") && item.ClosedDate == null)
                                 {
+                                   //Si le dossier est encours, affiche un raccourci vers la création d'une note médicale pour la « doulas »
                                     <div class="col-sm-@tailleColBoutonAction col-md-12 col-xxl-@tailleColBoutonAction mb-1 mb-sm-0 mb-md-1 mb-xxl-0">
                                         <a asp-controller="MedicalNotes" asp-action="Create" asp-route-idRequest="@item.ID" class="btn btn-secondary-light btn-sm p-3 d-flex align-items-center justify-content-center">
                                             Ajouter une intervention médicale
@@ -419,6 +448,7 @@
             }
             else
             {
+                // Afficher un message si aucun dossier n'est à afficher.
                 <tr>
                     <td colspan="@colSpanTdSi0Retour">Aucune demande ne répond à vos critères</td>
                 </tr>

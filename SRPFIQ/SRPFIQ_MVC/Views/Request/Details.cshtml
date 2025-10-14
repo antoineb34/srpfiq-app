@@ -93,7 +93,7 @@
                         @{
                             var texteMonoparental = Model.IsMonoparental ? "Oui" : "Non";
                         }
-                        <div class="col-sm-5">
+                        <div class="col-sm-5 breakWordLabel">
                             @Html.DisplayNameFor(model => model.IsMonoparental)
                         </div>
                         <div class="col-sm-7 bg-light border border-2">
@@ -101,7 +101,7 @@
                         </div>
                     </div>
                     <div class="row mb-4">
-                        <div class="col-sm-5">
+                        <div class="col-sm-5 breakWordLabel">
                             @Html.DisplayNameFor(model => model.EstimatedDeliveryDate)
                         </div>
                         <div class="col-sm-7 bg-light border border-2">
@@ -194,8 +194,8 @@
         else if(roles.Contains("3"))
         {
             <!-- Sinon, si l'utilisateur a le rôle de  « Gardienne »-->
-            <div class="col-5">
-                <div class="row mb-4">
+            <div class="col-sm-5">
+                <div class="row mb-4 align-items-center">
                     <div class="col-sm-5">
                         @Html.DisplayNameFor(model => model.FullName)
                     </div>
@@ -203,7 +203,7 @@
                         @Html.DisplayFor(model => model.FullName)
                     </div>
                 </div>
-                <div class="row mb-4">
+                <div class="row mb-4 align-items-center">
                     <div class="col-sm-5">
                         @Html.DisplayNameFor(model => model.Address)
                     </div>
@@ -212,8 +212,8 @@
                         <div>@Html.DisplayFor(model => model.ZipCode)</div>
                     </div>
                 </div>
-                <div class="row mb-4">
-                    <div class="col-sm-5">
+                <div class="row mb-4 align-items-center">
+                    <div class="col-sm-5 breakWordLabel">
                         @Html.DisplayNameFor(model => model.PhoneNumber)
                     </div>
                     <div class="col-sm-7 bg-light border border-2">
@@ -221,8 +221,8 @@
                     </div>
                 </div>
             </div>
-            <div class="offset-2 col-sm-5">
-                <div class="row mb-4">
+            <div class="offset-sm-2 col-sm-5">
+                <div class="row mb-4 align-items-center">
                     <div class="col-sm-5">
                         @Html.DisplayNameFor(model => model.NbChilds)
                     </div>
@@ -230,8 +230,8 @@
                         @Html.DisplayFor(model => model.NbChilds)
                     </div>
                 </div>
-                <div class="row mb-4">
-                    <div class="col-sm-5">
+                <div class="row mb-4 align-items-center">
+                    <div class="col-sm-5 breakWordLabel">
                         @Html.DisplayNameFor(model => model.EstimatedDeliveryDate)
                     </div>
                     <div class="col-sm-7 bg-light border border-2">
@@ -275,7 +275,7 @@
                             {
                                 string fullName;
                                 var user = users?.FirstOrDefault(u => u.Id == suivi.IdUser);
-                                if (user?.Id == int.Parse(userIdClaim))
+                                if (userIdClaim != null && user?.Id == int.Parse(userIdClaim))
                                 {
                                     fullName = "Vous";
                                 }
@@ -290,7 +290,7 @@
                                     <td class="d-none d-sm-table-cell">@suivi.IdMeetingType</td>
                                     <td class="d-none d-sm-table-cell">@suivi.Amount</td>
                                     <td class="d-none d-sm-table-cell">@fullName</td>
-                                    @if ((Model.ClosedDate == null && suivi.IdUser == user.Id) || roles.Contains("5")){
+                                    @if ((Model.ClosedDate == null && suivi.IdUser == user?.Id) || roles.Contains("5")){
                                         <td>@Html.ActionLink("Consulter", "Edit", "Meetings", new { id = suivi.ID }, new {@class ="btn btn-primary col-12" })</td>
                                     }
                                     else
@@ -303,7 +303,9 @@
                         }
                         else
                         {
-                            <td colspan="6">Il n'y aucune note de suivi</td>
+                            <tr>
+                                <td colspan="6">Il n'y aucune note de suivi</td>
+                            </tr>
                         }
                     </tbody>
                 </table>
@@ -361,7 +363,7 @@
             }
             else
             {
-                <form id="myFormQuestionnaireAnswer" class="d-inline-block" asp-action="Details" asp-controller="QuestionnaireAnswers" asp-route-id="@questionnaireAnswer.ID" method="get">
+                <form id="myFormQuestionnaireAnswer" class="d-inline-block" asp-action="Details" asp-controller="QuestionnaireAnswers" asp-route-id="@questionnaireAnswer?.ID" method="get">
                     <button type="submit" class="btn btn-outline-primary">
                         <span class="bi bi-arrow-repeat"> </span>
                     </button>
@@ -468,7 +470,7 @@
                 }
                 else
                 {
-                    <form id="myFormMaternalExperiences" class="d-inline-block" asp-action="Edit" asp-controller="MaternalExperiences" asp-route-id="@maternalExperiences.ID" method="get">
+                    <form id="myFormMaternalExperiences" class="d-inline-block" asp-action="Edit" asp-controller="MaternalExperiences" asp-route-id="@maternalExperiences?.ID" method="get">
                         <button type="submit" class="btn btn-outline-primary">
                             <span class="bi bi-arrow-repeat"> </span>
                         </button>
@@ -477,7 +479,7 @@
             }
             else
             {
-                <form id="myFormMaternalExperiences" class="d-inline-block" asp-action="Details" asp-controller="MaternalExperiences" asp-route-id="@maternalExperiences.ID" method="get">
+                <form id="myFormMaternalExperiences" class="d-inline-block" asp-action="Details" asp-controller="MaternalExperiences" asp-route-id="@maternalExperiences?.ID" method="get">
                     <button type="submit" class="btn btn-outline-primary">
                         <span class="bi bi-arrow-repeat"> </span>
                     </button>

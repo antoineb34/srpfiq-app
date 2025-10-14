@@ -13,7 +13,7 @@
 </div>
 <hr />
 
-<div class="col-md-10 offset-md-1">
+<div class="col-lg-10 offset-lg-1">
     <form asp-action="Create" method="post" class="mb-4 p-4 rounded shadow-sm bg-white">
         <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
@@ -47,7 +47,7 @@
             <div class="form-group col-md-6 col-xl-4">
                 <div class="row align-items-center">
                     <div class="col-md-4">
-                        <label asp-for="BirthDate" class="col-form-label"></label>
+                        <label asp-for="BirthDate" class="col-form-label breakWordLabel"></label>
                     </div>
                     <div class="col">
                         <input type="date" asp-for="BirthDate" class="form-control" />
@@ -89,7 +89,7 @@
             <div class="form-group col-md-6 col-xl-4">
                 <div class="row align-items-center">
                     <div class="col-md-4">
-                        <label asp-for="IdBirthPlace" class="col-form-label"></label>
+                        <label asp-for="IdBirthPlace" class="col-form-label breakWordLabel"></label>
                     </div>
                     <div class="col">
                         <select asp-for="IdBirthPlace" class="form-select" id="lieuAccouchement">

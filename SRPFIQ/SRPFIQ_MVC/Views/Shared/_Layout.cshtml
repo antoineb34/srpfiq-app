@@ -38,10 +38,7 @@
     <header>
         <nav class="navbar navbar-expand-xl navbar-custom">
             <div class="container-fluid">
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
-                    aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-                    <i class="bi bi-list" style="font-size: 1.5rem;"></i>
-                </button>
+                
 
                 <!-- BRAND: always rendered -->
                 <a class="navbar-brand fw-bold" asp-controller="Request" asp-action="@brandAction">
@@ -59,9 +56,13 @@
                         </svg>
                     </span>
                 </a>
-
+                
                 @if (isAuthed && !mustChangePassword)
                 {
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                            aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                        <i class="bi bi-list" style="font-size: 1.5rem;"></i>
+                    </button>
                     <div class="collapse navbar-collapse" id="navbarNav">
                         <!-- CENTERED NAV GROUP -->
                         <div class="nav-center">

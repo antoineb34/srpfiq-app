@@ -12,23 +12,25 @@
     </a>
 </div>
 <hr />
-<div>
-    <div class="row mb-4">
-        <div class="col-5">
-            <label asp-for="EventDateOnly" class="control-label col-3">Date</label>
-            <input asp-for="EventDateOnly" type="date" value="@Model.EventDateOnly" class="col-8 p-2" disabled />
+<div class="col-md-10 offset-md-1">
+    <div class="mb-4 p-4 rounded shadow-sm bg-white">
+        <div class="row mb-4">
+            <div class="col-sm-6 col-xl-5 col-xxl-3 mb-2 mb-sm-0">
+                <label asp-for="EventDateOnly" class="control-label col-3">Date</label>
+                <input asp-for="EventDateOnly" type="date" value="@Model.EventDateOnly" class="col-8 p-2" disabled />
+            </div>
+            <div class="col-sm-6 col-xl-5 col-xxl-3">
+                <label asp-for="EventTimeOnly" class="control-label col-3">Heure</label>
+                <input asp-for="EventTimeOnly" type="time" value="@Model.EventTimeOnly" class="col-8 p-2" disabled />
+            </div>
         </div>
-        <div class="col-5">
-            <label asp-for="EventTimeOnly" class="control-label col-3">Heure</label>
-            <input asp-for="EventTimeOnly" type="time" value="@Model.EventTimeOnly" class="col-8 p-2" disabled />
+        <div class="row mb-4">
+            <label asp-for="Description" class="control-label">Intervention</label>
+            <textarea asp-for="Description" rows="10" class="form-control" disabled></textarea>
         </div>
-    </div>
-    <div class="row mb-4">
-        <label asp-for="Description" class="control-label">Intervention</label>
-        <textarea asp-for="Description" rows="10" class="form-control" disabled></textarea>
-    </div>
-    <div class="row mb-4">
-        <label asp-for="Notes" class="control-label"></label>
-        <textarea asp-for="Notes" rows="10" class="form-control" disabled></textarea>
+        <div class="row mb-4">
+            <label asp-for="Notes" class="control-label"></label>
+            <textarea asp-for="Notes" rows="10" class="form-control" disabled></textarea>
+        </div>
     </div>
 </div>

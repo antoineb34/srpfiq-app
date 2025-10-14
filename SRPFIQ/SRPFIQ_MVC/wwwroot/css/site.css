@@ -528,6 +528,14 @@ td form button {
 {
     flex-shrink:0;
 }
+
+.breakWordLabel {
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: break-word;
+    hyphens: auto;
+    display: block;
+}
 /* Base button with gradient capability (no :root) */
 .btn {
     /* local tokens */

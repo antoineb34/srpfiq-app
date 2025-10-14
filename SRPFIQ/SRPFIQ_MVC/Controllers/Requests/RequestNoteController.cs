@@ -117,12 +117,12 @@ namespace SRPFIQ_MVC.Controllers
                 try
                 {
                     var updated = await _requestNoteService.UpdateAsync(id, requestNote);
-                    TempData["Toast.Message"] = $"La note # {id} a été mise à jour.";
+                    TempData["Toast.Message"] = $"La note a été mise à jour.";
                     TempData["Toast.Type"] = "success";
                 }
                 catch (KeyNotFoundException)
                 {
-                    TempData["Toast.Message"] = $"La note # {id} n'a pas été trouvée.";
+                    TempData["Toast.Message"] = $"La note n'a pas été trouvée.";
                     TempData["Toast.Type"] = "danger";
                     return RedirectToAction(nameof(Index));
                 }

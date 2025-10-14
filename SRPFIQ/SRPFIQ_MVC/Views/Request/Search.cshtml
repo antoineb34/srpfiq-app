@@ -53,6 +53,7 @@
     .Select(c => c.Value)
     .ToList();
 
+    //Calcul du nombre de colonnes dans le tableau pour connaitre le nombre à associer au colspan si retour liste vide.
     var colSpanTdSi0Retour = 4;
     colSpanTdSi0Retour += roles.Intersect(new[] { "1", "2", "5" }).Any() ? 1 : 0;
     colSpanTdSi0Retour += roles.Intersect(new[] { "1", "5" }).Any() ? 2 : 0;
@@ -70,12 +71,13 @@
 
 <form id="searchForm" class="p-3 mb-3 bg-white" asp-action="Search" asp-route-sortBy="@sortBy" asp-route-sortDirection="@sortDirection" method="post">
     <div class="row mb-4 d-flex">
-        <div class="row col-xxl-4 align-items-center mb-4 mb-xxl-0">
+        <div class="row col-md-6 col-xxl-4 align-items-center mb-4 mb-xxl-0">
             <label class="col-sm-5"># dossier</label>
             <div class="col-sm-7">
                 <input class="form-control" name="FolioNumber" value="@FolioNumber" />
             </div>
         </div>
+        <div class="col-md-12 d-xxl-none"></div>
         <div class="row col-md-6 offset-xxl-1 col-xxl-3 align-items-center mb-sm-4 mb-md-0">
             <label class="col-sm-5">Nom</label>
             <div class="col-sm-7">
@@ -234,6 +236,8 @@
                         }
                     </a>
                 </th>
+
+                <!--Si l'utilisateur a un rôle de « gardienne »-->
                 @if (roles.Contains("3"))
                 {
                     <th class="d-none d-@expandNbChild-table-cell">
@@ -256,6 +260,8 @@
                         </a>
                     </th>
                 }
+
+                <!--Si l'utilisateur a un rôle de « maman-relais »  ou de « super maman-relais » -->
                 @if (roles.Intersect(new[] { "1", "5" }).Any())
                 {
                     <th class="d-none d-@expandLastMeeting-table-cell">
@@ -296,7 +302,9 @@
                         </a>
                     </th>
                 }
-                @if (roles.Intersect(new[] { "1", "2", "4", "5" }).Any())
+
+                <!--Si l'utilisateur a un rôle de « maman-relais », de « doulas »  ou de « super maman-relais » -->
+                @if (roles.Intersect(new[] { "1", "2", "5" }).Any())
                 {
                     <th class="d-none d-@expandEvaluationAndMaternalExperiences-table-cell">
                         @{
@@ -318,6 +326,8 @@
                         </a>
                     </th>
                 }
+
+                <!--Si l'utilisateur a un rôle de « super maman-relais » -->
                 @if (roles.Contains("5"))
                 {
                     <th class="d-none d-@expandStatus-table-cell">
@@ -356,140 +366,155 @@
                             </a>
                         </th>
                     }
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @if (Model.Items.Count() > 0)
-                    {
-                        @foreach (var item in Model.Items) 
-                        {
-                            <tr>
-                                <td>
-                                    @Html.DisplayFor(modelItem => item.FolioNumber)
-                                </td>
-          
-                                <td>
-                                    @Html.DisplayFor(modelItem => item.FullName)
-                                </td>
 
-                                <td class="d-none d-@expandDPA-table-cell">
-                                    @Html.DisplayFor(modelItem => item.EstimatedDeliveryDate)
-                                </td>
-                                @if (roles.Contains("3"))
-                                {
-                                    <td class="d-none d-@expandNbChild"-table-cell">
-                                        @Html.DisplayFor(modelItem => item.NbChilds)
-                                    </td>
-                                }
-                                @if (roles.Intersect(new[] { "1", "5" }).Any())
-                                {
-                                    <td class="d-none d-@expandLastMeeting-table-cell">
-                                        @(item.LastMeeting?.ToString("yyyy-MM-dd"))
-                                    </td>
-
-                                    <td class="d-none d-@expandEvaluationAndMaternalExperiences-table-cell">
-                                        @if (item.QuestionnaireAnswers.FirstOrDefault() == null)
-                                        {
-                                            <span>À faire</span>
-                                        }
-                                        else if (item.IdStatus == 2)
-                                        {
-                                            <span>Terminé </span>
-                                        }
-                                        else
-                                        {
-                                            <span>En cours</span>
-                                        }
-                                    </td>
-                                }
-                                @if (roles.Intersect(new[] { "1", "2", "4", "5" }).Any())
-                                {
-                                    <td class="d-none d-@expandEvaluationAndMaternalExperiences-table-cell">
-                                        @if (item.MaternalExperiences == null || !item.MaternalExperiences.Any())
-                                        {
-                                            <span>À faire</span>
-                                        }
-                                        else if (item.BirthDate != null)
-                                        {
-                                            <span>Terminé </span>
-                                        }
-                                        else
-                                        {
-                                            <span>En cours</span>
-                                        }
-                                    </td>
-                                }
-                                @if (roles.Contains("5"))
-                                {
-                                    <td class="d-none d-@expandStatus-table-cell">
-                                        @if(item.ClosedDate==null)
-                                        {
-                                            <span>En cours</span>
-                                        }
-                                        else
-                                        {
-                                            <span>Clôturé</span>
-                                        }
-                                    </td>
-                                    <td class="d-none d-@expandUsers-table-cell">
-                                        @{
-                                            var sortedUsers = item.Users.OrderBy(u => u.LastName).ThenBy(u => u.FirstName).ToList();
-                                        }
-                                        @foreach(UserViewModel benevole in sortedUsers)
-                                        {
-                                            <div class="mb-2"> @(benevole.FirstName+' '+benevole.LastName) </div>
-                                        }
-                                    </td>
-                                }
-                                <td>
-                                    @{
-                                        //Gere la taille des boutons en col-* selon qu'il y ait les deux rapports sur au moins une ligne (4), un seul des deux (6) ou aucun (12)
-                                        string tailleColBoutonActions = 
-                                        Model.Items.Any(m => m.QuestionnaireAnswers != null && m.QuestionnaireAnswers.Any()) && Model.Items.Any(m => m.LastMeeting != null)
-                                        ? "4" :
-                                        Model.Items.Any(m => m.QuestionnaireAnswers != null && m.QuestionnaireAnswers.Any()) || Model.Items.Any(m => m.LastMeeting != null) ? "6" : "12";
-                                    }
-                                    <div class="row align-items-stretch">
-                                        <div class="col-sm-@tailleColBoutonActions col-md-12 col-xxl-@tailleColBoutonActions mb-1 mb-sm-0 mb-md-1 mb-xxl-0">
-                                            <a asp-action="Details" asp-route-id="@item.ID" class="btn btn-primary btn-sm p-3 d-flex align-items-center justify-content-center">
-                                                Consulter
-                                            </a>
-                                        </div>
-                                        @if (item.QuestionnaireAnswers != null && item.QuestionnaireAnswers.Any())
-                                        {
-                                            <div class="col-sm-@tailleColBoutonActions col-md-12 col-xxl-@tailleColBoutonActions mb-1 mb-sm-0 mb-md-1 mb-xxl-0">
-                                                <a asp-controller="QuestionnaireAnswers" asp-action="Details" asp-route-id="@item.QuestionnaireAnswers.First().ID" class="btn btn-secondary-light btn-sm p-3 d-flex align-items-center justify-content-center">
-                                                    Rapport Évaluation
-                                                </a>
-                                            </div>
-                                        }
-                                        else if (item.LastMeeting != null && Model.Items.Any(m => m.QuestionnaireAnswers != null && m.QuestionnaireAnswers.Any()))
-                                        {
-                                            <div class="col-sm-@tailleColBoutonActions col-md-12 col-xxl-@tailleColBoutonActions mb-1 mb-sm-0 mb-md-1 mb-xxl-0"></div>
-                                        }
-                                        @if (item.LastMeeting != null)
-                                        {
-                                            <div class="col-sm-@tailleColBoutonActions col-md-12 col-xxl-@tailleColBoutonActions mb-1 mb-sm-0 mb-md-1 mb-xxl-0">
-                                                <a asp-controller="Meetings" asp-action="RapportTemps" asp-route-id="@item.ID" class="btn btn-secondary-alternative btn-sm d-flex p-3 align-items-center justify-content-center">
-                                                    Rapport Temps
-                                                </a>
-                                            </div>
-                                        }
-                                    </div>
-                                </td>
-                            </tr>
-                        }
-                    }
-                    else
-                    {
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Items.Count() > 0)
+            {
+                @foreach (var item in Model.Items) 
+                {
                     <tr>
-                        <td colspan="@colSpanTdSi0Retour">Aucune demande ne répond à vos critères</td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.FolioNumber)
+                        </td>
+          
+                        <td>
+                            @Html.DisplayFor(modelItem => item.FullName)
+                        </td>
+
+                        <td class="d-none d-@expandDPA-table-cell">
+                            @Html.DisplayFor(modelItem => item.EstimatedDeliveryDate)
+                        </td>
+
+                        <!--Si l'utilisateur a un rôle de « gardienne »-->
+                        @if (roles.Contains("3"))
+                        {
+                            <td class="d-none d-@expandNbChild"-table-cell">
+                                @Html.DisplayFor(modelItem => item.NbChilds)
+                            </td>
+                        }
+
+                        <!--Si l'utilisateur a un rôle de « maman-relais »  ou de « super maman-relais » -->
+                        @if (roles.Intersect(new[] { "1", "5" }).Any())
+                        {
+                            <td class="d-none d-@expandLastMeeting-table-cell">
+                                @(item.LastMeeting?.ToString("yyyy-MM-dd"))
+                            </td>
+
+                            <td class="d-none d-@expandEvaluationAndMaternalExperiences-table-cell">
+                                @if (item.QuestionnaireAnswers.FirstOrDefault() == null)
+                                {
+                                    <span>À faire</span>
+                                }
+                                else if (item.IdStatus == 2)
+                                {
+                                    <span>Terminé </span>
+                                }
+                                else
+                                {
+                                    <span>En cours</span>
+                                }
+                            </td>
+                        }
+
+                        <!--Si l'utilisateur a un rôle de « maman-relais », de « doulas »  ou de « super maman-relais » -->
+                        @if (roles.Intersect(new[] { "1", "2", "4", "5" }).Any())
+                        {
+                            <td class="d-none d-@expandEvaluationAndMaternalExperiences-table-cell">
+                                @if (item.MaternalExperiences == null || !item.MaternalExperiences.Any())
+                                {
+                                    <span>À faire</span>
+                                }
+                                else if (item.BirthDate != null)
+                                {
+                                    <span>Terminé </span>
+                                }
+                                else
+                                {
+                                    <span>En cours</span>
+                                }
+                            </td>
+                        }
+
+                        <!--Si l'utilisateur a un rôle de « super maman-relais » -->
+                        @if (roles.Contains("5"))
+                        {
+                            <td class="d-none d-@expandStatus-table-cell">
+                                @if(item.ClosedDate==null)
+                                {
+                                    <span>En cours</span>
+                                }
+                                else
+                                {
+                                    <span>Clôturé</span>
+                                }
+                            </td>
+                            <td class="d-none d-@expandUsers-table-cell">
+                                @{
+                                    var sortedUsers = item.Users.OrderBy(u => u.LastName).ThenBy(u => u.FirstName).ToList();
+                                }
+                                @foreach(UserViewModel benevole in sortedUsers)
+                                {
+                                    <div class="mb-2"> @(benevole.FirstName+' '+benevole.LastName) </div>
+                                }
+                            </td>
+                        }
+                        <td>
+                            @{
+                                //Gere la taille des boutons selon qu'il y ait les deux rapports sur au moins une ligne (4), un seul des deux (6) ou aucun (12)
+                                string tailleColBoutonActions = 
+                                Model.Items.Any(m => m.QuestionnaireAnswers != null && m.QuestionnaireAnswers.Any()) && Model.Items.Any(m => m.LastMeeting != null)
+                                ? "4" :
+                                Model.Items.Any(m => m.QuestionnaireAnswers != null && m.QuestionnaireAnswers.Any()) || Model.Items.Any(m => m.LastMeeting != null) ? "6" : "12";
+                            }
+                            <div class="row align-items-stretch">
+                                <div class="col-sm-@tailleColBoutonActions col-md-12 col-xxl-@tailleColBoutonActions mb-1 mb-sm-0 mb-md-1 mb-xxl-0">
+                                    <a asp-action="Details" asp-route-id="@item.ID" class="btn btn-primary btn-sm p-3 d-flex align-items-center justify-content-center">
+                                        Consulter
+                                    </a>
+                                </div>
+
+                                <!--Affiche les boutons « consulter » et, si existe, le « rapport évaluation ».-->
+                                @if (item.QuestionnaireAnswers != null && item.QuestionnaireAnswers.Any())
+                                {
+                                    <div class="col-sm-@tailleColBoutonActions col-md-12 col-xxl-@tailleColBoutonActions mb-1 mb-sm-0 mb-md-1 mb-xxl-0">
+                                        <a asp-controller="QuestionnaireAnswers" asp-action="Details" asp-route-id="@item.QuestionnaireAnswers.First().ID" class="btn btn-secondary-light btn-sm p-3 d-flex align-items-center justify-content-center">
+                                            Rapport Évaluation
+                                        </a>
+                                    </div>
+                                }
+                                else if (item.LastMeeting != null && Model.Items.Any(m => m.QuestionnaireAnswers != null && m.QuestionnaireAnswers.Any()))
+                                {
+                                    //met un espace vide si seul le deuxième rapport doit paraitre
+                                    <div class="col-sm-@tailleColBoutonActions col-md-12 col-xxl-@tailleColBoutonActions mb-1 mb-sm-0 mb-md-1 mb-xxl-0"></div>
+                                }
+
+                                <!--Affiche le « rapport temps ».-->
+                                @if (item.LastMeeting != null)
+                                {
+                                    <div class="col-sm-@tailleColBoutonActions col-md-12 col-xxl-@tailleColBoutonActions mb-1 mb-sm-0 mb-md-1 mb-xxl-0">
+                                        <a asp-controller="Meetings" asp-action="RapportTemps" asp-route-id="@item.ID" class="btn btn-secondary-alternative btn-sm d-flex p-3 align-items-center justify-content-center">
+                                            Rapport Temps
+                                        </a>
+                                    </div>
+                                }
+                            </div>
+                        </td>
                     </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
+                }
+            }
+            else
+            {
+                // Afficher un message si aucun dossier n'est à afficher.
+                <tr>
+                    <td colspan="@colSpanTdSi0Retour">Aucune demande ne répond à vos critères</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
 @if (Model.TotalPages > 1)
 {
     <div class="text-end">

@@ -72,7 +72,7 @@ namespace SRPFIQ_MVC.Controllers
 
             var meetings = await _meetingsService.GetAllByIdRequestAsync(meeting.IdRequest, roles, 0, 9999);
             meeting.MeetingNumber = meetings.Count() + 1;
-            meeting.IdUser = Int32.Parse(User?.FindFirst(ClaimTypes.NameIdentifier)?.Value);
+            meeting.IdUser = Int32.Parse(User!.FindFirst(ClaimTypes.NameIdentifier)!.Value);
 
             if (ModelState.IsValid)
             {
