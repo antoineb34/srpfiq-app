@@ -34,12 +34,12 @@
             <span asp-validation-for="IdUser" class="text-danger"></span>
         </div>
         <div class="row mb-4">
-            <div class="col-5">
+            <div class="col-sm-6 col-xl-5 col-xxl-3 mb-2 mb-sm-0">
                 <label asp-for="EventDateOnly" class="control-label col-3">Date</label>
                 <input asp-for="EventDateOnly" type="date" value="@Model.EventDateOnly" class="col-8 p-2" />
                 <span asp-validation-for="EventDate" class="text-danger"></span>
             </div>
-            <div class="col-5">
+            <div class="col-sm-6 col-xl-5 col-xxl-3">
                 <label asp-for="EventTimeOnly" class="control-label col-3">Heure</label>
                 <input asp-for="EventTimeOnly" type="time" value="@Model.EventTimeOnly" class="col-8 p-2" />
                 <span asp-validation-for="EventDate" class="text-danger"></span>
@@ -60,8 +60,10 @@
             <input asp-for="LastModifiedDate" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" />
             <span asp-validation-for="LastModifiedDate" class="text-danger"></span>
         </div>
-        <div class="row offset-md-10">
-            <input class="btn btn-primary " type="submit" value="Sauvegarder" />
+        <div class="row justify-content-end">
+            <div class="col-sm-6 col-md-4 col-xl-3">
+                <input class="btn btn-primary w-100" type="submit" value="Sauvegarder" />
+            </div>
         </div>
     </form>
 </div>

@@ -31,6 +31,7 @@ namespace SRPFIQ_API.Controllers
         [HttpGet("search")]
         public async Task<ActionResult<IEnumerable<RequestDTO>>> GetSearch(string sortBy, string sortDirection, int start = 0, int limit = 10, [FromQuery] Dictionary<string, string[]> search = null)
         {
+            //Mise en variable « excludedKeyx » des clefs à sortir des filtres de le recherche
             var excludedKeys = new List<string> { "sortBy", "sortDirection", "start", "limit", "__RequestVerificationToken" };
 
             if (search.ContainsKey("FolioNumber") && string.IsNullOrWhiteSpace(search["FolioNumber"][0]))
@@ -68,10 +69,12 @@ namespace SRPFIQ_API.Controllers
                 excludedKeys.Add("UserId");
             }
 
+            //Retrait des clefs à retirer de la recherche.
             var filteredSearch = search?
             .Where(kvp => !excludedKeys.Contains(kvp.Key, StringComparer.OrdinalIgnoreCase))
             .ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
 
+            //Appel à la recherche
             var result = await _requestService.GetSearchAsync(sortBy, sortDirection, start, limit, filteredSearch);
             return Ok(result);
         }

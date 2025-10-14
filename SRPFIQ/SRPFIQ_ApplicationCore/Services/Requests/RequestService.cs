@@ -31,16 +31,6 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
             return _mapper.Map<RequestDTO>(request);
         }
 
-        public async Task<bool> DeleteAsync(int id)
-        {
-            var request = await _repositoryCRUD.GetByIdAsync(id);
-            if (request == null) return false;
-
-            await _repositoryCRUD.DeleteAsync(request);
-            await _repositoryCRUD.SaveChangesAsync();
-            return true;
-        }
-
         public async Task<PaginatedResponse<RequestDTO>> GetAllAsync(string requestStatus, string sortBy, string sortDirection, string id, List<string> roles, int start, int limit)
         {
             int userId = Int32.Parse(id);
@@ -52,15 +42,23 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
                 r => r.Meetings
             );
 
-            // 🔍 Ajout des filtres dynamiques
+            DateTime seuil = DateTime.Now.AddMonths(-3);
+
+            // Ajout des filtres dynamiques
             if (requestStatus == "terminees")
             {
-                DateTime seuil = DateTime.Now.AddMonths(-3);
+               //récupération des dossiers terminés depuis moins de trois mois
                 query = query.Where(r => r.ClosedDate != null && r.ClosedDate >= seuil);
             }
             else if(requestStatus == "default")
             {
+                //récupération des dossiers en cours
                 query = query.Where(r => r.ClosedDate == null);
+            }
+            else if(requestStatus == "toutes")
+            {
+                //récupération des dossiers en cours et terminés depuis moins de trois mois
+                query = query.Where(r => (r.ClosedDate != null && r.ClosedDate >= seuil) || r.ClosedDate==null);
             }
 
             // Tri dynamique côté SQL
@@ -69,6 +67,7 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
                 query = TrierQuery(query, sortDirection, sortBy);
             }
 
+            //Pagination des résultats
             var baseQuery = query
             .ProjectTo<RequestDTO>(_mapper.ConfigurationProvider);
 
@@ -107,6 +106,8 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
                 query = query.OrderBy(r => r.ID);
             }
 
+
+            //pagination
             var baseQuery = query
             .ProjectTo<RequestDTO>(_mapper.ConfigurationProvider);
 
@@ -161,18 +162,27 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
                 switch (item.Key)
                 {
                     case "requestStatus":
+                        DateTime seuil = DateTime.Now.AddMonths(-3);
+
                         if (value[0] == "terminees")
                         {
-                            DateTime seuil = DateTime.Now.AddMonths(-3);
+                            //récupération des dossiers terminés depuis moins de trois mois
                             query = query.Where(r => r.ClosedDate != null && r.ClosedDate >= seuil);
                         }
                         else if(value[0] == "default")
                         {
+                            //récupération des dossiers en cours
                             query = query.Where(r => r.ClosedDate == null);
+                        }
+                        else if (value[0] == "toutes")
+                        {
+                            //récupération des dossiers en cours et terminés depuis moins de trois mois
+                            query = query.Where(r => (r.ClosedDate != null && r.ClosedDate >= seuil) || r.ClosedDate == null);
                         }
                         break;
 
                     case "evalStatus":
+                        //Récupère les dossiers dont le questionnaire d'autonomie est à faire (0), en cours (1) et/ou terminé (2).
                         query = query.Where(r =>
                             (value.Contains("0") && !r.QuestionnaireAnswers.Any()) ||
                             (value.Contains("1") && r.QuestionnaireAnswers.Any(m => m.Request.ClosedDate == null)) ||
@@ -181,7 +191,7 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
                         break;
 
                     case "MaternalExperiences":
-
+                        //Récupère les dossiers dont le vécu maternel est à faire (0), en cours (1) et/ou terminé (2).
                         query = query.Where(r =>
                             (value.Contains("0") && !r.MaternalExperiences.Any()) ||
                             (value.Contains("1") && r.MaternalExperiences.Any(m => m.BirthDate == null)) ||

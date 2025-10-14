@@ -28,46 +28,52 @@
         </a>
     </div>
 }
-<table class="w-100">
-    <thead>
-        <tr>
-            <th>
-                Nom du rédacteur
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Items.First().Note)
-            </th>
+<div class="table-responsive">
+    <table class="w-100">
+        <thead>
+            <tr>
+                <th class="d-none d-sm-table-cell">
+                    Nom du rédacteur
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.Items.First().Note)
+                </th>
 
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-        @if (Model.Items.Count() > 0)
-        {
-            @foreach (var item in Model.Items)
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Items.Count() > 0)
             {
-                <tr>
-                    <td>
-                        @item.User.FirstName @item.User.LastName
-                    </td>
-                    <td>
-                        @Html.DisplayFor(modelItem => item.Note)
-                    </td>
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td class="d-none d-sm-table-cell">
+                            @if (item.IdUser == Int32.Parse(User?.FindFirst(ClaimTypes.NameIdentifier)?.Value))
+                            {
+                                <span>Vous</span>
+                            }
+                            @item.User?.FirstName @item.User?.LastName
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.Note)
+                        </td>
 
-                    @if ((!closed && item.IdUser == Int32.Parse(idUser)) || roles.Contains("5"))
-                    {
-                        <td>@Html.ActionLink("Consulter", "Edit", "requestNote", new { id = item.ID }, new { @class = "btn btn-primary col-12" })</td>
-                    }
-                    else
-                    {
-                        <td>@Html.ActionLink("Consulter", "Details", "requestNote", new { id = item.ID }, new { @class = "btn btn-primary col-12" })</td>
-                    }
-                </tr>
+                        @if ((!closed && item.IdUser == Int32.Parse(idUser)) || roles.Contains("5"))
+                        {
+                            <td>@Html.ActionLink("Consulter", "Edit", "requestNote", new { id = item.ID }, new { @class = "btn btn-primary col-12" })</td>
+                        }
+                        else
+                        {
+                            <td>@Html.ActionLink("Consulter", "Details", "requestNote", new { id = item.ID }, new { @class = "btn btn-primary col-12" })</td>
+                        }
+                    </tr>
+                }
             }
-        }
-        else
-        {
-            <td colspan="3">Il n'y a aucune note.</td>
-        }
-    </tbody>
-</table>
+            else
+            {
+                <td colspan="3">Il n'y a aucune note.</td>
+            }
+        </tbody>
+    </table>
+</div>

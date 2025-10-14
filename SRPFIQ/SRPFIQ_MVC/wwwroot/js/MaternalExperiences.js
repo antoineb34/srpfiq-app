@@ -25,7 +25,7 @@ window.addEventListener("DOMContentLoaded", () => {
     allaitementSixSemaines.addEventListener("click", gererAllaitement);
 
     if (allaitementNaissance.checked || allaitementSixSemaines.checked) {
-        const noteAllaitement = document.getElementById("noteAllaitement").classList.add("hidden");
+        const noteAllaitement = document.getElementById("noteAllaitement").classList.add("invisible");
     }
     boutonAjoutPreNatal.addEventListener("click", gererThemesAbordes);
     boutonAjoutPostNatal.addEventListener("click", gererThemesAbordes);

@@ -70,11 +70,11 @@ namespace SRPFIQ_MVC.Controllers
             {
                 form = new FormCollection(new Dictionary<string, Microsoft.Extensions.Primitives.StringValues>
                 {
-                    { "service", "" },
-                    { "quartier", "" },
-                    { "bus", "" }
+                    { "service", HttpContext.Session.GetString("Service") ?? "" },
+                    { "quartier", HttpContext.Session.GetString("Quartier") ?? "" },
+                    { "bus", HttpContext.Session.GetString("Bus") ?? "" }
                 });
-                var resources = await _resourcesService.GetAllAsync(start, limit);
+                var resources = await _resourcesService.GetSearchAsync(form, start, limit);
                 return View(resources);
             }
         }
@@ -244,6 +244,13 @@ namespace SRPFIQ_MVC.Controllers
             var resource = await _resourcesService.GetByIdAsync(id);
             if (resource == null) return NotFound();
             return View(resource);
+        }
+
+        [HttpGet]
+        public IActionResult ResetSearch()
+        {
+            _resourcesService.ResetSearch();
+            return RedirectToAction("Index");
         }
 
         // POST: Resources/Delete/5

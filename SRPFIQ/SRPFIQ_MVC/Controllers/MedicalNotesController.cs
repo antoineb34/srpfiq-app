@@ -60,7 +60,7 @@ namespace SRPFIQ_MVC.Controllers
             {
                 try
                 {
-                    medicalNote.IdUser = Int32.Parse(User?.FindFirst(ClaimTypes.NameIdentifier)?.Value);
+                    medicalNote.IdUser = Int32.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
                     await _MedicalNotesService.CreateMedicalNotesAsync(medicalNote);
                     TempData["Toast.Message"] = "Votre note médicale a été ajoutée.";
                     TempData["Toast.Type"] = "success";
@@ -83,11 +83,6 @@ namespace SRPFIQ_MVC.Controllers
         // GET: MedicalNotesController/Edit/5
         public async Task<ActionResult> Edit(int id, int numMedicalNote)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
             var medicalNote = await _MedicalNotesService.GetMedicalNotesByIdAsync(id);
             if (medicalNote == null) return NotFound();
 
@@ -128,27 +123,6 @@ namespace SRPFIQ_MVC.Controllers
                 return RedirectToAction(actionName: "Detail", controllerName: "Request", routeValues: new { idRequest = medicalNote.IdRequest }, fragment: "interventions");
             }
             return View(medicalNote);
-        }
-
-        // GET: MedicalNotesController/Delete/5
-        public async Task<ActionResult>Delete(int id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var medicalNote = await _MedicalNotesService.GetMedicalNotesByIdAsync(id);
-            if (medicalNote == null) return NotFound();
-            return View(medicalNote);
-        }
-
-        // POST: MedicalNotesController/Delete/5
-        [HttpPost]
-        public async Task<ActionResult> ConfirmDelete(int id)
-        {
-            var medicalNote = await _MedicalNotesService.GetMedicalNotesByIdAsync(id);
-            return RedirectToAction(nameof(Index), "MedicalNotes");
         }
     }
 }
