@@ -56,6 +56,17 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
 
             return true;
         }
+        public async Task<bool> DeleteAnswerResultAsync(int id)
+        {
+            var questionnaireAnswerResult = await _repositoryResults.GetByIdAsync(id);
+            if (questionnaireAnswerResult == null)
+                return false;
+
+            await _repositoryResults.DeleteAsync(questionnaireAnswerResult);
+            await _repositoryResults.SaveChangesAsync();
+
+            return true;
+        }
 
         public async Task<QuestionnaireAnswersDTO> GetByIdRequestAsync(int idRequest)
         {

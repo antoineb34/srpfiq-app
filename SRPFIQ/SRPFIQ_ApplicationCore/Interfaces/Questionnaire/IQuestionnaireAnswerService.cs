@@ -1,5 +1,6 @@
 ﻿using SRPFIQ_ApplicationCore.DTO.Questionnaire;
 using SRPFIQ_ApplicationCore.Entites;
+using System.Threading.Tasks;
 
 namespace SRPFIQ_ApplicationCore.Interfaces
 {
@@ -15,5 +16,6 @@ namespace SRPFIQ_ApplicationCore.Interfaces
         Task<QuestionnaireAnswersDTO?> GetByRequestAndQuestionnaireAsync(int requestId, int questionnaireId);
         Task<QuestionnaireDTOWithAnswers> GetWithResultsAsync(int questionnaireAnswerId);
         Task<QuestionnaireDTO> GetByIdWithQuestionsAsync(int id);
+        Task<bool> DeleteAnswerResultAsync(int id);
     }
 }

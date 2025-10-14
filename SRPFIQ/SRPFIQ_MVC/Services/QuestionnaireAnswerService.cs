@@ -26,6 +26,10 @@ namespace SRPFIQ_MVC.Services
         {
             await _apiClient.DeleteAsync($"{_answersApiUrl}{id}");
         }
+        public async Task DeleteAnswerResultAsync(int id)
+        {
+            await _apiClient.DeleteAsync($"{_answersApiUrl}Result/{id}");
+        }
 
         public async Task<List<QuestionnaireAnswersViewModel>> GetAllAsync()
         {

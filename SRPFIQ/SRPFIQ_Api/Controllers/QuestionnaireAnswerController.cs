@@ -45,6 +45,16 @@ namespace SRPFIQ_Api.Controllers
             await _questionnaireAnswersService.DeleteAsync(id);
             return NoContent();
         }
+        [HttpDelete("Result/{id}")]
+        public async Task<ActionResult> DeleteAnswerResult(int id)
+        {
+            var questionnaireAnswer = await _questionnaireAnswersService.GetByIdAsync(id);
+            if (questionnaireAnswer == null)
+                return NotFound();
+
+            await _questionnaireAnswersService.DeleteAnswerResultAsync(id);
+            return NoContent();
+        }
 
         [HttpPost("getOrCreate")]
         public async Task<IActionResult> GetOrCreate([FromBody] StartQuestionnaireDTO dto)
