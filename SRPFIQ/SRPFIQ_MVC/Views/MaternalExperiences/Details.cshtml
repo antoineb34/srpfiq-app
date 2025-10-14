@@ -23,6 +23,7 @@
     <hr class="my-5" />
 
     <div class="col-md-10 offset-md-1">
+        <div class="mb-4 p-4 rounded shadow-sm bg-white">
             <div class="row mb-2">
                 <div class="form-group col-md-6 col-xl-4">
                     <div class="row align-items-center">
@@ -109,148 +110,162 @@
             </div>
             <hr class="my-5" />
             <div class="row mb-2">
-                <div class="form-group form-check col-md-4 mb-3">
-                    <label class="form-check-label">
-                        <input class="form-check-input" asp-for="IsNaturalDelivery" disabled/> @Html.DisplayNameFor(model => model.IsNaturalDelivery)
-                    </label>
-                </div>
-                <div class="form-group form-check col-md-4 mb-3">
-                    <label class="form-check-label">
-                        <input class="form-check-input" asp-for="HadInductionLabor" disabled /> @Html.DisplayNameFor(model => model.HadInductionLabor)
-                    </label>
-                </div>
-                <div class="form-group form-check col-md-4 mb-3">
-                    <label class="form-check-label">
-                        <input class="form-check-input" asp-for="HadNaturalReliefs" disabled /> @Html.DisplayNameFor(model => model.HadNaturalReliefs)
-                    </label>
-                </div>
-                <div class="form-group form-check col-md-4 mb-3">
-                    <label class="form-check-label">
-                        <input class="form-check-input" asp-for="HadPsychologicalSupport" disabled /> @Html.DisplayNameFor(model => model.HadPsychologicalSupport)
-                    </label>
-                </div>
-                <div class="form-group form-check col-md-4 mb-3">
-                    <label class="form-check-label">
-                        <input class="form-check-input" asp-for="HadMembranesRupture" disabled /> @Html.DisplayNameFor(model => model.HadMembranesRupture)
-                    </label>
-                </div>
-                <div class="form-group form-check col-md-4 mb-3">
-                    <label class="form-check-label">
-                        <input class="form-check-input" asp-for="HadEpidural" disabled /> @Html.DisplayNameFor(model => model.HadEpidural)
-                    </label>
-                </div>
-                <div class="form-group form-check col-md-4 mb-3">
-                    <label class="form-check-label">
-                        <input class="form-check-input" asp-for="HadOtherAnesthetic" disabled /> @Html.DisplayNameFor(model => model.HadOtherAnesthetic)
-                    </label>
-                </div>
-                <div class="form-group form-check col-md-4 mb-3">
-                    <label class="form-check-label">
-                        <input class="form-check-input" asp-for="HadEpisiotomy" disabled /> @Html.DisplayNameFor(model => model.HadEpisiotomy)
-                    </label>
-                </div>
-                <div class="form-group form-check col-md-4 mb-3">
-                    <label class="form-check-label">
-                        <input class="form-check-input" asp-for="HadSuctionCupsForceps" disabled /> @Html.DisplayNameFor(model => model.HadSuctionCupsForceps)
-                    </label>
-                </div>
-                <div class="form-group form-check col-md-4 mb-3">
-                    <label class="form-check-label">
-                        <input class="form-check-input" asp-for="HadPlannedCesarean" disabled /> @Html.DisplayNameFor(model => model.HadPlannedCesarean)
-                    </label>
-                </div>
-                <div class="form-group form-check col-md-4 mb-3">
-                    <label class="form-check-label">
-                        <input class="form-check-input" asp-for="HadUnplannedCesarean" disabled /> @Html.DisplayNameFor(model => model.HadUnplannedCesarean)
-                    </label>
-                </div>
-                <div class="form-group form-check col-md-4 mb-3">
-                    <label class="form-check-label">
-                        <input class="form-check-input" asp-for="HadDeceased" disabled /> @Html.DisplayNameFor(model => model.HadDeceased)
-                    </label>
-                </div>
-                
-                @if(Model.IsBreastFeedingAtBirth || Model.IsBreastFeedingSixWeeks)
-                {
+                <div class="row align-items-center mb-3">
                     <div class="form-group form-check col-md-4 mb-3">
-                        <label class="form-check-label">
-                            <input class="form-check-input" id="allaitementNaissance" asp-for="IsBreastFeedingAtBirth" disabled /> @Html.DisplayNameFor(model => model.IsBreastFeedingAtBirth)
+                        <label class="form-check-label d-flex align-items-center gap-2">
+                            <input class="form-check-input" asp-for="IsNaturalDelivery" disabled/> @Html.DisplayNameFor(model => model.IsNaturalDelivery)
                         </label>
                     </div>
                     <div class="form-group form-check col-md-4 mb-3">
-                        <label class="form-check-label">
-                            <input class="form-check-input" id="allaitementSixSemaines" asp-for="IsBreastFeedingSixWeeks" disabled /> @Html.DisplayNameFor(model => model.IsBreastFeedingSixWeeks)
+                        <label class="form-check-label d-flex align-items-center gap-2">
+                            <input class="form-check-input" asp-for="HadInductionLabor" disabled /> @Html.DisplayNameFor(model => model.HadInductionLabor)
                         </label>
                     </div>
-                }
-                else
-                {
                     <div class="form-group form-check col-md-4 mb-3">
-                        <div class="row">
-                            <div class="col-md-4">
-                                <label asp-for="BreastFeedingNotes" class="col-form-label">Allaitement</label>
-                            </div>
-                            <div class="col">
-                                <input asp-for="BreastFeedingNotes" class="form-control" disabled />
-                            </div>
-                        </div>
-                    </div>
-                }
-                <div class="row">
-                    <div class="form-group form-check col-md-4 mb-3">
-                        <label class="form-check-label">
-                            <input class="form-check-input" id="transfert" asp-for="HasBeenTransfered" disabled /> @Html.DisplayNameFor(model => model.HasBeenTransfered)
+                        <label class="form-check-label d-flex align-items-center gap-2">
+                            <input class="form-check-input" asp-for="HadNaturalReliefs" disabled /> @Html.DisplayNameFor(model => model.HadNaturalReliefs)
                         </label>
                     </div>
-                    @if(Model.HasBeenTransfered)
+                </div>
+                <div class="row align-items-center mb-3">
+                    <div class="form-group form-check col-md-4 mb-3">
+                        <label class="form-check-label d-flex align-items-center gap-2">
+                            <input class="form-check-input" asp-for="HadPsychologicalSupport" disabled /> @Html.DisplayNameFor(model => model.HadPsychologicalSupport)
+                        </label>
+                    </div>
+                    <div class="form-group form-check col-md-4 mb-3">
+                        <label class="form-check-label d-flex align-items-center gap-2">
+                            <input class="form-check-input" asp-for="HadMembranesRupture" disabled /> @Html.DisplayNameFor(model => model.HadMembranesRupture)
+                        </label>
+                    </div>
+                    <div class="form-group form-check col-md-4 mb-3">
+                        <label class="form-check-label d-flex align-items-center gap-2">
+                            <input class="form-check-input" asp-for="HadEpidural" disabled /> @Html.DisplayNameFor(model => model.HadEpidural)
+                        </label>
+                    </div>
+                </div>
+                <div class="row align-items-center mb-3">
+                    <div class="form-group form-check col-md-4 mb-3">
+                        <label class="form-check-label d-flex align-items-center gap-2">
+                            <input class="form-check-input" asp-for="HadOtherAnesthetic" disabled /> @Html.DisplayNameFor(model => model.HadOtherAnesthetic)
+                        </label>
+                    </div>
+                    <div class="form-group form-check col-md-4 mb-3">
+                        <label class="form-check-label d-flex align-items-center gap-2">
+                            <input class="form-check-input" asp-for="HadEpisiotomy" disabled /> @Html.DisplayNameFor(model => model.HadEpisiotomy)
+                        </label>
+                    </div>
+                    <div class="form-group form-check col-md-4 mb-3">
+                        <label class="form-check-label d-flex align-items-center gap-2">
+                            <input class="form-check-input" asp-for="HadSuctionCupsForceps" disabled /> @Html.DisplayNameFor(model => model.HadSuctionCupsForceps)
+                        </label>
+                    </div>
+                </div>
+                <div class="row align-items-center mb-3">
+                    <div class="form-group form-check col-md-4 mb-3">
+                        <label class="form-check-label d-flex align-items-center gap-2">
+                            <input class="form-check-input" asp-for="HadPlannedCesarean" disabled /> @Html.DisplayNameFor(model => model.HadPlannedCesarean)
+                        </label>
+                    </div>
+                    <div class="form-group form-check col-md-4 mb-3">
+                        <label class="form-check-label d-flex align-items-center gap-2">
+                            <input class="form-check-input" asp-for="HadUnplannedCesarean" disabled /> @Html.DisplayNameFor(model => model.HadUnplannedCesarean)
+                        </label>
+                    </div>
+                    <div class="form-group form-check col-md-4 mb-3">
+                        <label class="form-check-label d-flex align-items-center gap-2">
+                            <input class="form-check-input" asp-for="HadDeceased" disabled /> @Html.DisplayNameFor(model => model.HadDeceased)
+                        </label>
+                    </div>
+                </div>
+                <div class="row align-items-center mb-3">
+                    @if(Model.IsBreastFeedingAtBirth || Model.IsBreastFeedingSixWeeks)
                     {
-                        <div class="form-group col-md-4 row" id="raisonTranfert">
-                            <div class="col-md-4">
-                                <label class="col-form-label">Précisez</label>
-                            </div>
-                            <div class="col">
-                                <select asp-for="IdMedicalTransferReason" class="form-select" disabled>
-                                    <option disabled>-- Choisissez une catégorie --</option>
-                                    <option value=""></option>
-                                    @foreach (var raisons in ViewBag.MedicalTransferReasons)
-                                    {
-                                        <option value="@raisons.ID">@raisons.Name</option>
-                                    }
-                                </select>
+                        <div class="form-group form-check col-md-4 mb-3">
+                            <label class="form-check-label d-flex align-items-center gap-2">
+                                <input class="form-check-input" id="allaitementNaissance" asp-for="IsBreastFeedingAtBirth" disabled /> @Html.DisplayNameFor(model => model.IsBreastFeedingAtBirth)
+                            </label>
+                        </div>
+                        <div class="form-group form-check col-md-4 mb-3">
+                            <label class="form-check-label d-flex align-items-center gap-2">
+                                <input class="form-check-input" id="allaitementSixSemaines" asp-for="IsBreastFeedingSixWeeks" disabled /> @Html.DisplayNameFor(model => model.IsBreastFeedingSixWeeks)
+                            </label>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="form-group form-check col-md-4 mb-3">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <label asp-for="BreastFeedingNotes" class="col-form-label">Allaitement</label>
+                                </div>
+                                <div class="col">
+                                    <input asp-for="BreastFeedingNotes" class="form-control" disabled />
+                                </div>
                             </div>
                         </div>
                     }
+                </div>
+                <div class="row align-items-center mb-3">
+                    <div class="row">
+                        <div class="form-group form-check col-md-4 mb-3">
+                            <label class="form-check-label d-flex align-items-center gap-2">
+                                <input class="form-check-input" id="transfert" asp-for="HasBeenTransfered" disabled /> @Html.DisplayNameFor(model => model.HasBeenTransfered)
+                            </label>
+                        </div>
+                        @if(Model.HasBeenTransfered)
+                        {
+                            <div class="form-group col-md-4 row" id="raisonTranfert">
+                                <div class="col-md-4">
+                                    <label class="col-form-label">Précisez</label>
+                                </div>
+                                <div class="col">
+                                    <select asp-for="IdMedicalTransferReason" class="form-select" disabled>
+                                        <option disabled>-- Choisissez une catégorie --</option>
+                                        <option value=""></option>
+                                        @foreach (var raisons in ViewBag.MedicalTransferReasons)
+                                        {
+                                            <option value="@raisons.ID">@raisons.Name</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                        }
+                    </div>
                 </div>
             </div>
 
             <hr class="my-5" />
 
-            <div class="row mb-5">
-                <div class="form-group col-md-6 row">
-                    <div class="col-md-5">
-                        <label class="col-form-label">Thèmes abordés en prénatal</label>
-                    </div>
-                    <div class="col-md-5">
-                        <div id="donneesPreNatal" class="p-3 border border-dark">
-                            @if (preNatalMaternalExperiencesThemes !=null && preNatalMaternalExperiencesThemes.Any())
-                            {
-                                @foreach (var preNatalMaternalExperiencesTheme in preNatalMaternalExperiencesThemes)
+            <div class="row mb-5 align-items-center">
+                <div class="col-lg-6 mb-3">
+                    <div class="form-group row align-items-center mb-3">
+                        <div class="col-lg-6">
+                            <label class="col-form-label">Thèmes abordés en prénatal</label>
+                        </div>
+                        <div class="col-10 col-lg-6">
+                            <div id="donneesPreNatal" class="p-3 border border-dark">
+                                @if (preNatalMaternalExperiencesThemes !=null && preNatalMaternalExperiencesThemes.Any())
                                 {
-                                    <div class="my-1">@preNatalMaternalExperiencesTheme.Name</div>
+                                    @foreach (var preNatalMaternalExperiencesTheme in preNatalMaternalExperiencesThemes)
+                                    {
+                                        <div class="my-1">@preNatalMaternalExperiencesTheme.Name</div>
+                                    }
                                 }
-                            }
-                            else
-                            {
-                                <span>Aucun</span>
-                            }
+                                else
+                                {
+                                    <span>Aucun</span>
+                                }
+                            </div>
                         </div>
                     </div>
                 </div>
-                <div class="form-group col-md-6 row">
-                    <div class="col-md-5">
-                        <label class="col-form-label">Thèmes abordés en postnatal</label>
-                    </div>
-                    <div class="col-md-5">
+                <div class="col-lg-6 mb-3">
+                    <div class="form-group row align-items-center mb-3">
+                        <div class="col-lg-6">
+                            <label class="col-form-label">Thèmes abordés en postnatal</label>
+                        </div>
+                        <div class="col-10 col-lg-6">
                         <div id="donneesPostNatal" class="p-3 border border-dark">
                             @if (postNatalMaternalExperiencesThemes !=null && postNatalMaternalExperiencesThemes.Any())
                             {
@@ -265,6 +280,8 @@
                             }
                         </div>
                     </div>
+                    </div>
                 </div>
             </div>
         </div>
+    </div>

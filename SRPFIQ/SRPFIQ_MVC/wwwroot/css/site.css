@@ -382,9 +382,9 @@ header .navbar { position: relative; z-index:1}  /* centering context */
         color: var(--brand-green);
     }
 
-        a:hover {
-            color: var(--brand-light-orange);
-        }
+    a:hover {
+        color: var(--brand-light-orange);
+    }
 
     textarea {
         resize: none;
@@ -414,154 +414,158 @@ h1 {
   text-align: center;
 } */
 
-    h2 {
-        text-decoration-thickness: 3px;
+h2 {
+    text-decoration-thickness: 3px;
+}
+
+hr {
+    border: none;
+    border-top: 0.2rem solid var(--brand-green);
+    width: 90%;
+    margin: 2rem auto;
+}
+
+.hr {
+    border: none;
+    background-color: var(--brand-light-orange);
+    width: 75%;
+    margin: 1rem auto;
+    height: 0.1rem;
+}
+
+table {
+    width: 100%;
+    border: 1px solid #e7eddc;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 10px 24px rgba(0,0,0,.06);
+}
+
+thead th {
+    background: linear-gradient(180deg, #a1da73 0%, #6bbf3c 38%, #3a7d00 100%);
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: .02em;
+    line-height: 1.25;
+    height: 45px;
+    border-bottom: 2px solid #d9e8cc;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 0 -1px 0 rgba(0,0,0,.08);
+    text-shadow: 0 1px 0 rgba(0,0,0,.25);
+    text-align: center;
+    vertical-align: middle;
+}
+
+thead th + th {
+    box-shadow: inset 1px 0 0 rgba(255,255,255,.18);
+}
+
+thead th:first-child {
+    border-top-left-radius: 10px;
+}
+
+thead th:last-child {
+    border-top-right-radius: 10px;
+}
+
+tbody tr:nth-child(odd) td {
+    background: #fffef9;
+}
+
+tbody tr:nth-child(even) td {
+    background: #fff8ec;
+}
+
+tbody tr:hover {
+    background: transparent;
+}
+
+tbody tr:hover td {
+    background-color: rgba(127, 224, 37, 0.17);
+}
+
+tbody td {
+    transition: background-color .12s ease, color .12s ease;
+}
+
+tbody td {
+    border-top: 1px solid #eef2ea;
+}
+
+    tbody td + td {
+        box-shadow: inset 1px 0 0 #f4f7f0;
     }
 
-    hr {
-        border: none;
-        border-top: 0.2rem solid var(--brand-green);
-        width: 90%;
-        margin: 2rem auto;
-    }
+td, th {
+    text-align: center;
+    padding: 0.5rem;
+    line-height: 1.25;
+}
 
-    .hr {
-        border: none;
-        background-color: var(--brand-light-orange);
-        width: 75%;
-        margin: 1rem auto;
-        height: 0.1rem;
-    }
+th a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    color: inherit;
+    text-decoration: none;
+}
 
-    table {
-        width: 100%;
-        border: 1px solid #e7eddc;
-        border-radius: 12px;
-        overflow: hidden;
-        box-shadow: 0 10px 24px rgba(0,0,0,.06);
-    }
+th a:hover {
+    text-decoration: underline;
+}
 
-    thead th {
-        background: linear-gradient(180deg, #a1da73 0%, #6bbf3c 38%, #3a7d00 100%);
-        color: #fff;
-        font-weight: 800;
-        letter-spacing: .02em;
-        line-height: 1.25;
-        height: 45px;
-        border-bottom: 2px solid #d9e8cc;
-        box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 0 -1px 0 rgba(0,0,0,.08);
-        text-shadow: 0 1px 0 rgba(0,0,0,.25);
-        text-align: center;
-        vertical-align: middle;
-    }
+td form button {
+    width: 100%;
+    height: 100%;
+}
 
-        thead th + th {
-            box-shadow: inset 1px 0 0 rgba(255,255,255,.18);
-        }
+#searchForm {
+    border: 1px solid var(--brand-light-green);
+}
 
-        thead th:first-child {
-            border-top-left-radius: 10px;
-        }
-
-        thead th:last-child {
-            border-top-right-radius: 10px;
-        }
-
-    tbody tr:nth-child(odd) td {
-        background: #fffef9;
-    }
-
-    tbody tr:nth-child(even) td {
-        background: #fff8ec;
-    }
-
-    tbody tr:hover {
-        background: transparent;
-    }
-
-        tbody tr:hover td {
-            background-color: rgba(127, 224, 37, 0.17);
-        }
-
-    tbody td {
-        transition: background-color .12s ease, color .12s ease;
-    }
-
-    tbody td {
-        border-top: 1px solid #eef2ea;
-    }
-
-        tbody td + td {
-            box-shadow: inset 1px 0 0 #f4f7f0;
-        }
-
-    td, th {
-        text-align: center;
-        padding: 0.5rem;
-        line-height: 1.25;
-    }
-
-        th a {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 100%;
-            height: 100%;
-            color: inherit;
-            text-decoration: none;
-        }
-
-            th a:hover {
-                text-decoration: underline;
-            }
-
-        td form button {
-            width: 100%;
-            height: 100%;
-        }
-
-    #searchForm {
-        border: 1px solid var(--brand-light-green);
-    }
-
-    /* Base button with gradient capability (no :root) */
-    .btn {
-        /* local tokens */
-        --btn-radius: 12px;
-        --btn-py: .625rem;
-        --btn-px: 1rem;
-        --btn-fw: 600;
-        /* core colors (overridden by variants) */
-        --btn-text: #111;
-        --btn-border: transparent;
-        --btn-bg: #f6f7f8;
-        --btn-bg-hover: #eee;
-        --btn-bg-active: #e6e7e8;
-        /* gradient overlays (overridden by variants) */
-        --btn-grad: linear-gradient(180deg, rgba(255,255,255,.25), rgba(0,0,0,.06));
-        --btn-grad-hover: linear-gradient(180deg, rgba(255,255,255,.20), rgba(0,0,0,.10));
-        --btn-grad-active: linear-gradient(180deg, rgba(255,255,255,.12), rgba(0,0,0,.14));
-        /* focus ring */
-        --btn-ring: rgba(0,0,0,.15);
-        appearance: none;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: .5rem;
-        padding: var(--btn-py) var(--btn-px);
-        border-radius: var(--btn-radius);
-        border: 1px solid var(--btn-border);
-        color: var(--btn-text);
-        font-weight: var(--btn-fw);
-        line-height: 1.2;
-        background-color: var(--btn-bg);
-        background-image: var(--btn-grad);
-        background-origin: border-box;
-        background-clip: padding-box, border-box;
-        transition: background-color .2s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease, transform .12s ease;
-        box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 4px 12px rgba(0,0,0,.06);
-        cursor: pointer;
-    }
+.form-check-input
+{
+    flex-shrink:0;
+}
+/* Base button with gradient capability (no :root) */
+.btn {
+    /* local tokens */
+    --btn-radius: 12px;
+    --btn-py: .625rem;
+    --btn-px: 1rem;
+    --btn-fw: 600;
+    /* core colors (overridden by variants) */
+    --btn-text: #111;
+    --btn-border: transparent;
+    --btn-bg: #f6f7f8;
+    --btn-bg-hover: #eee;
+    --btn-bg-active: #e6e7e8;
+    /* gradient overlays (overridden by variants) */
+    --btn-grad: linear-gradient(180deg, rgba(255,255,255,.25), rgba(0,0,0,.06));
+    --btn-grad-hover: linear-gradient(180deg, rgba(255,255,255,.20), rgba(0,0,0,.10));
+    --btn-grad-active: linear-gradient(180deg, rgba(255,255,255,.12), rgba(0,0,0,.14));
+    /* focus ring */
+    --btn-ring: rgba(0,0,0,.15);
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    padding: var(--btn-py) var(--btn-px);
+    border-radius: var(--btn-radius);
+    border: 1px solid var(--btn-border);
+    color: var(--btn-text);
+    font-weight: var(--btn-fw);
+    line-height: 1.2;
+    background-color: var(--btn-bg);
+    background-image: var(--btn-grad);
+    background-origin: border-box;
+    background-clip: padding-box, border-box;
+    transition: background-color .2s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease, transform .12s ease;
+    box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 4px 12px rgba(0,0,0,.06);
+    cursor: pointer;
+}
 
         .btn:hover {
             background-color: var(--btn-bg-hover);

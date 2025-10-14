@@ -398,18 +398,16 @@
                                 }
                                 else if (roles.Contains("1") && item.ClosedDate == null)
                                 {
-                                    <div class="col-sm-6 mb-1 mb-sm-0">
-                                        <a asp-controller="Meetings" asp-action="Create" asp-route-idRequest="@item.ID"
-                                            class="btn btn-secondary-light btn-sm">
+                                    <div class="col-sm-@tailleColBoutonAction col-md-12 col-xxl-@tailleColBoutonAction mb-1 mb-sm-0 mb-md-1 mb-xxl-0">
+                                        <a asp-controller="Meetings" asp-action="Create" asp-route-idRequest="@item.ID" class="btn btn-secondary-light btn-sm p-3 d-flex align-items-center justify-content-center">
                                             Ajouter un suivi
                                         </a>
                                     </div>
                                 }
                                 else if (roles.Contains("2") && item.ClosedDate == null)
                                 {
-                                    <div class="col-sm-6 mb-1 mb-sm-0">
-                                        <a asp-controller="MedicalNotes" asp-action="Create" asp-route-idRequest="@item.ID"
-                                            class="btn btn-secondary-light btn-sm">
+                                    <div class="col-sm-@tailleColBoutonAction col-md-12 col-xxl-@tailleColBoutonAction mb-1 mb-sm-0 mb-md-1 mb-xxl-0">
+                                        <a asp-controller="MedicalNotes" asp-action="Create" asp-route-idRequest="@item.ID" class="btn btn-secondary-light btn-sm p-3 d-flex align-items-center justify-content-center">
                                             Ajouter une intervention médicale
                                         </a>
                                     </div>
