@@ -10,7 +10,7 @@ using SRPFIQ_MVC.Services;
 
 namespace SRPFIQ_MVC.Controllers
 {
-    [Authorize(Roles = "5")]
+    [Authorize(Roles = "1,5")]
     public class QuestionsController : Controller
     {
         private readonly IQuestionService _questionService;

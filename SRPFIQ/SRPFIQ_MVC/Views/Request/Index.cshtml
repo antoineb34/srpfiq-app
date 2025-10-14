@@ -390,7 +390,7 @@
                                     }
                                 }
 
-                                <div class="col-sm-@tailleColBoutonAction col-md-12 col-xxl-@tailleColBoutonAction mb-1 mb-sm-0 mb-md-1 mb-xxl-0">
+                                <div class="col-sm-@tailleColBoutonAction col-sm-12 col-lg-@tailleColBoutonAction mb-1 mb-md-1 mb-xxl-0">
                                     <a asp-action="Details" asp-route-id="@item.ID"
                                         class="btn btn-primary btn-sm d-flex p-3 align-items-center justify-content-center">
                                         Consulter
@@ -426,7 +426,7 @@
                                 {
                                     //Si le dossier est encours, affiche un raccourci vers la création d'un suivi pour la « maman-relais »
 
-                                    <div class="col-sm-@tailleColBoutonAction col-md-12 col-xxl-@tailleColBoutonAction mb-1 mb-sm-0 mb-md-1 mb-xxl-0">
+                                    <div class="col-sm-@tailleColBoutonAction col-sm-12 col-lg-@tailleColBoutonAction mb-1 mb-sm-0 mb-lg-1 mb-xxl-0">
                                         <a asp-controller="Meetings" asp-action="Create" asp-route-idRequest="@item.ID" class="btn btn-secondary-light btn-sm p-3 d-flex align-items-center justify-content-center">
                                             Ajouter un suivi
                                         </a>
@@ -435,7 +435,7 @@
                                 else if (roles.Contains("2") && item.ClosedDate == null)
                                 {
                                    //Si le dossier est encours, affiche un raccourci vers la création d'une note médicale pour la « doulas »
-                                    <div class="col-sm-@tailleColBoutonAction col-md-12 col-xxl-@tailleColBoutonAction mb-1 mb-sm-0 mb-md-1 mb-xxl-0">
+                                    <div class="col-sm-@tailleColBoutonAction col-sm-12 col-lg-@tailleColBoutonAction mb-1 mb-sm-0 mb-md-1 mb-xxl-0">
                                         <a asp-controller="MedicalNotes" asp-action="Create" asp-route-idRequest="@item.ID" class="btn btn-secondary-light btn-sm p-3 d-flex align-items-center justify-content-center">
                                             Ajouter une intervention médicale
                                         </a>

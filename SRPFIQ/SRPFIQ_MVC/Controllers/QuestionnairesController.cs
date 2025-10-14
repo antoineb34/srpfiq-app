@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace SRPFIQ_MVC.Controllers
 {
-    [Authorize(Roles = "5")]
+    [Authorize(Roles = "1, 5")]
     public class QuestionnairesController : Controller
     {
         private readonly IQuestionnaireService _questionnaireService;
@@ -163,13 +163,30 @@ namespace SRPFIQ_MVC.Controllers
                 question.Options = await _questionnaireDataSource.GetActiveOptionsByDataSourceIdAsync(question.IdMainDataSource.Value);
 
             // Préparer les réponses existantes
-            var existingAnswers = questionnaireAnswer.Answers
+            var existingValueAnswers = questionnaireAnswer.Answers
                 .GroupBy(r => r.QuestionId)
                 .ToDictionary(
                     g => g.Key,
                     g => g.Select(r => r.Value).ToArray()
                 );
-            ViewBag.ExistingAnswers = existingAnswers;
+
+            var existingListValuesAnswers = questionnaireAnswer.Answers
+               .GroupBy(r => r.QuestionId)
+               .ToDictionary(
+                   g => g.Key,
+                   g => g.Select(r => r.Values).ToArray()
+               ); 
+            
+            var existingCompositeValuesAnswers = questionnaireAnswer.Answers
+                .GroupBy(r => r.QuestionId)
+                .ToDictionary(
+                    g => g.Key,
+                    g => g.Select(r => r.CompositeValues).ToArray()
+                );
+
+            ViewBag.ExistingValueAnswers = existingValueAnswers;
+            ViewBag.ExistingListValuesAnswers = existingListValuesAnswers;
+            ViewBag.ExistingCompositeValuesAnswers = existingCompositeValuesAnswers;
             ViewBag.RequestId = questionnaireAnswer.QuestionnaireAnswer.IdRequest;
             ViewBag.QuestionnaireAnswerId = questionnaireAnswer.QuestionnaireAnswer.ID;
             ViewBag.CurrentPage = page;

@@ -94,14 +94,14 @@
         <a asp-action="ResetSearch" class="btn btn-secondary">Réinitialiser</a>
     </div>
 </form>
-
-<table style="width:100%; border-collapse:collapse; text-align:left;">
+<div class="table-responsive">
+    <table>
     <thead>
         <tr style="background-color:#f2f2f2; font-weight:bold;">
             <th>Nom</th>
             <th>Service</th>
-            <th># de téléphone</th>
-            <th>Quartier</th>
+            <th class="d-none d-md-table-cell"># de téléphone</th>
+            <th class="d-none d-md-table-cell">Quartier</th>
             <th>Adresse</th>
             <th>Autobus</th>
             <th>Horaire</th>
@@ -113,7 +113,9 @@
     </thead>
 
     <tbody>
-        @foreach (var item in Model.Items)
+        @if(Model.Items != null && Model.Items.Any())
+        {
+            @foreach (var item in Model.Items)
         {
             <tr>
                 <td>@item.Name</td>
@@ -127,8 +129,8 @@
                         <span>Aucun</span>
                     }
                 </td>
-                <td>@item.PhoneNumber</td>
-                <td>@item.City?.Name</td>
+                <td class="d-none d-md-table-cell">@item.PhoneNumber</td>
+                        <td class="d-none d-md-table-cell">@item.City?.Name</td>
                 <td>@item.Address</td>
                 <td>
                     @if (!string.IsNullOrWhiteSpace(item.BusNearby))
@@ -165,8 +167,8 @@
                         {
                             var joursTexte = string.Join(", ", g.Days.Select(d => jours[d]));
                             <div class="row mb-3 align-items-center">
-                                <div class="col-6">@joursTexte</div>
-                                <div class="col-6">@g.Hours</div>
+                                <div class="col-xl-6">@joursTexte</div>
+                                <div class="col-xl-6">@g.Hours</div>
                             </div>
                         }
                     }
@@ -180,24 +182,35 @@
                     </td>
                 }   
             </tr>
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="7">Aucune ressource n'a été trouvée</td>
+            </tr>
         }
     </tbody>
 </table>
-
-<div class="text-end">
-    <div style="margin-top:10px;">
-        <span>Page @Model.CurrentPage / @Model.TotalPages</span>
-    </div>
-
-    <div style="margin-top:5px;">
-        @if (Model.HasPreviousPage)
-        {
-            <a href="?start=@((Model.CurrentPage - 2) * Model.Limit)&limit=@Model.Limit">Précédent</a>
-        }
-
-        @if (Model.HasNextPage)
-        {
-            <a href="?start=@(Model.CurrentPage* Model.Limit)&limit=@Model.Limit">Suivant</a>
-        }
-    </div>
 </div>
+
+@if (Model.TotalPages > 1)
+{
+    <div class="text-end">
+        <div style="margin-top:10px;">
+            <span>Page @Model.CurrentPage / @Model.TotalPages</span>
+        </div>
+
+        <div style="margin-top:5px;">
+            @if (Model.HasPreviousPage)
+            {
+                <a href="?start=@((Model.CurrentPage - 2) * Model.Limit)&limit=@Model.Limit">Précédent</a>
+            }
+
+            @if (Model.HasNextPage)
+            {
+                <a href="?start=@(Model.CurrentPage* Model.Limit)&limit=@Model.Limit">Suivant</a>
+            }
+        </div>
+    </div>
+}
