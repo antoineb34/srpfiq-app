@@ -99,15 +99,15 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
         }
         public async Task SavePageAsync(int questionnaireAnswerId, List<UserReponseDTO> responses)
         {
-           
             foreach (var r in responses)
             {
+                // CAS 1 — Plusieurs valeurs simples
                 if (r.Values != null && r.Values.Any())
                 {
                     foreach (var val in r.Values)
                     {
                         var existing = _repositoryResults
-                            .GetByCondition(x => x.IdQuestionnaireAnswer == questionnaireAnswerId && x.IdQuestion == r.QuestionId && x.Value == val)
+                            .GetByCondition(x => x.IdQuestionnaireAnswer == questionnaireAnswerId && x.IdQuestion == r.QuestionId && x.Value == val.Value)
                             .FirstOrDefault();
 
                         if (existing == null)
@@ -116,11 +116,12 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
                             {
                                 IdQuestionnaireAnswer = questionnaireAnswerId,
                                 IdQuestion = r.QuestionId,
-                                Value = val
+                                Value = val.Value
                             });
                         }
                     }
                 }
+                // CAS 2 — Réponse simple (texte, numérique, booléen, etc.)
                 else if (!string.IsNullOrEmpty(r.Value))
                 {
                     var existing = _repositoryResults
@@ -142,6 +143,22 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
                         });
                     }
                 }
+                // CAS 3 — Table composite (CompositeTable)
+                else if (r.CompositeValues != null && r.CompositeValues.Any())
+                {
+                    // Ajouter les nouvelles valeurs composites
+                    foreach (var composite in r.CompositeValues)
+                    {
+                        var compositeString = $"{composite.Value}|Nommé:{composite.Nomme}|Comblé:{composite.Comble}";
+
+                        await _repositoryResults.AddAsync(new QuestionnaireAnswerResults
+                        {
+                            IdQuestionnaireAnswer = questionnaireAnswerId,
+                            IdQuestion = r.QuestionId,
+                            Value = compositeString
+                        });
+                    }
+                }
             }
 
             await _repositoryResults.SaveChangesAsync();
@@ -159,6 +176,7 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
             await _repositoryCRUD.UpdateAsync(qa);
             await _repositoryCRUD.SaveChangesAsync();
         }
+
         public async Task<List<UserReponseDTO>> GetAnswersAsync(int questionnaireAnswerId)
         {
             var answers = await _repositoryResults
@@ -172,33 +190,47 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
                     var dto = new UserReponseDTO
                     {
                         QuestionId = g.Key,
-                        Values = new List<string>(),
+                        Values = new List<AnswerValueDTO>(),
                         CompositeValues = new List<CompositeAnswerDTO>()
                     };
 
                     foreach (var answer in g)
                     {
+                        var dataType = (MainDataType)answer.QuestionnairesQuestions.IdMainDataType;
+
                         // Cas normal (texte ou multi-select)
-                        if ((MainDataType)answer.QuestionnairesQuestions.IdMainDataType == MainDataType.MultiSelectList || (MainDataType)answer.QuestionnairesQuestions.IdMainDataType == MainDataType.MultiTextFieldInt)
+                        if (dataType == MainDataType.MultiSelectList || dataType == MainDataType.MultiTextFieldInt)
                         {
-                            dto.Values.Add(answer.Value);
+                            dto.Values.Add(new AnswerValueDTO
+                            {
+                                Id = answer.ID,
+                                Value = answer.Value
+                            });
                         }
                         // Cas CompositeTable
-                        else if ((MainDataType)answer.QuestionnairesQuestions.IdMainDataType == MainDataType.CompositeTable)
+                        else if (dataType == MainDataType.CompositeTable)
                         {
-                            var composite = dto.CompositeValues
-                                .FirstOrDefault(c => c.Value == answer.Value);
+                            var parts = answer.Value.Split('|');
+                            var value = parts[0];
+                            bool nomme = parts.Any(p => p.StartsWith("Nommé:") && p.EndsWith("True"));
+                            bool comble = parts.Any(p => p.StartsWith("Comblé:") && p.EndsWith("True"));
 
+                            var composite = dto.CompositeValues.FirstOrDefault(c => c.Value == value);
                             if (composite == null)
                             {
-                                composite = new CompositeAnswerDTO { Value = answer.Value };
-                                dto.CompositeValues.Add(composite);
+                                dto.CompositeValues.Add(new CompositeAnswerDTO
+                                {
+                                    Id = answer.ID,
+                                    Value = value,
+                                    Nomme = nomme,
+                                    Comble = comble
+                                });
                             }
-
-                            if (answer.Value == "Nommé")
-                                composite.Nomme = true;
-                            if (answer.Value == "Comblé")
-                                composite.Comble = true;
+                            else
+                            {
+                                composite.Nomme |= nomme;
+                                composite.Comble |= comble;
+                            }
                         }
                         // Cas simple
                         else
@@ -213,7 +245,6 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
 
             return grouped;
         }
-
 
         public async Task<int> GetOrCreateQuestionnaireAnswerAsync(int questionnaireId, int requestId, int userId)
         {
@@ -278,14 +309,14 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
             var mamanRelaisNames = users
                 .Where(u => u.UserRoles.Any(ur =>
                  ur.Active &&
-                (ur.Name == "Maman-Relais" || ur.Name == "Super Maman-Relais")))
+                (ur.ID == 1 || ur.ID == 5)))
                 .Select(u => $"{u.FirstName} {u.LastName}")
                 .Distinct()
                 .ToList();
 
             string mamanRelaisConcat = mamanRelaisNames.Any()
                 ? string.Join(" / ", mamanRelaisNames)
-                : null;
+                : "Aucune Maman-Relais assignée";
 
             // Statistiques Meeting pour la demande
             var meetingStats = new StatsMeetingDTO();

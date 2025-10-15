@@ -7,7 +7,7 @@
     int currentPage = ViewBag.CurrentPage;
     int totalPages = ViewBag.TotalPages;
     var existingValueAnswers = ViewBag.ExistingValueAnswers as Dictionary<int, string[]> ?? new Dictionary<int,string[]>();
-    var existingListValuesAnswers = ViewBag.ExistingListValuesAnswers as Dictionary<int, List<string>[]> ?? new Dictionary<int, List<string>[]>();
+    var existingListValuesAnswers = ViewBag.ExistingListValuesAnswers as Dictionary<int, List<AnswerValueDTO>[]> ?? new Dictionary<int, List<AnswerValueDTO>[]>();
     var existingCompositeValuesAnswers = ViewBag.ExistingCompositeValuesAnswers as Dictionary<int, List<CompositeAnswerDTO>[]> ?? new Dictionary<int,  List<CompositeAnswerDTO>[]>();
 }
 
@@ -101,7 +101,7 @@
                                         <li>
                                             <label class="dropdown-item">
                                                 <input type="checkbox" class="me-2" value="@opt.DisplayText" data-questionid="@question.ID"
-                                                    @(existingListValuesAnswers.ContainsKey(question.ID) && existingListValuesAnswers[question.ID].SelectMany(v => v).Contains(opt.DisplayText) ? "checked" : "") />
+                                                    @(existingListValuesAnswers.ContainsKey(question.ID) && existingListValuesAnswers[question.ID].SelectMany(v => v).Any(answerValue => answerValue.Value == opt.DisplayText) ? "checked" : "") />
                                                 @opt.DisplayText
                                             </label>
                                         </li>
@@ -117,11 +117,14 @@
                                 <tbody>
                                 @if(existingListValuesAnswers.ContainsKey(question.ID))
                                 {
-                                    @foreach (var val in existingListValuesAnswers[question.ID].FirstOrDefault() ?? new List<string>())
+                                    @foreach (var val in existingListValuesAnswers[question.ID].FirstOrDefault() ?? new List<AnswerValueDTO>())
                                     {
-                                        <tr data-value="@val">
-                                            <td>@val<input type="hidden" name="answers[@question.ID][]" value="@val" /></td>
-                                            <td><button type="button" class="btn btn-sm btn-danger" onclick="this.closest('tr').remove()">Retirer</button></td>
+                                        <tr data-value="@val.Value">
+                                            <td>@val.Value<input type="hidden" name="answers[@question.ID][]" value="@val.Value" /></td>
+                                            <td><a class="btn btn-sm btn-danger" asp-controller="QuestionnaireAnswers" asp-action="DeleteResult" asp-route-id="@val.Id" asp-route-questionnaireAnswerId="@ViewBag.QuestionnaireAnswerId" class="d-inline">   
+                                                Retirer
+                                                </a>
+                                            </td>
                                         </tr>
                                     }
                                 }
@@ -156,10 +159,23 @@
                                 @foreach (var val in existingCompositeValuesAnswers[question.ID].FirstOrDefault() ?? new List<CompositeAnswerDTO>())
                                 {
                                     <tr data-value="@val.Value">
-                                        <td>@val.Value<input type="hidden" name="answers[@question.ID][]" value="@val.Value" /></td>
-                                            <td class="text-center"><input type="checkbox" name="answers[@question.ID][]" value="Nommé" @(val.Nomme ? "checked" : "") /></td>
-                                            <td class="text-center"><input type="checkbox" name="answers[@question.ID][]" value="Comblé"  @(val.Comble ? "checked" : "")/></td>
-                                        <td><button type="button" class="btn btn-sm btn-danger" onclick="this.closest('tr').remove()">Retirer</button></td>
+                                        <td>
+                                            @val.Value
+                                            <input type="hidden" name="answers[@question.ID][value][]" value="@val.Value" />
+                                        </td>
+                                        <td class="text-center">
+                                            <input type="hidden" name="answers[@question.ID][nomme][]" value="false" />
+                                            <input type="checkbox" name="answers[@question.ID][nomme][]" value="true" @(val.Nomme ? "checked" : "") />
+                                        </td>
+                                        <td class="text-center">
+                                            <input type="hidden" name="answers[@question.ID][comble][]" value="false" />
+                                            <input type="checkbox" name="answers[@question.ID][comble][]" value="true" @(val.Comble ? "checked" : "") />
+                                        </td>
+                                        <td>
+                                        <a class="btn btn-sm btn-danger" asp-controller="QuestionnaireAnswers" asp-action="DeleteResult" asp-route-id="@val.Id" asp-route-questionnaireAnswerId="@ViewBag.QuestionnaireAnswerId" class="d-inline">   
+                                                Retirer
+                                        </a>
+                                        </td>
                                     </tr>
                                 }
                             }
@@ -179,11 +195,13 @@
                             <tbody>
                             @if(existingListValuesAnswers.ContainsKey(question.ID))
                             {
-                                @foreach (var val in existingListValuesAnswers[question.ID].FirstOrDefault() ?? new List<string>())
+                                @foreach (var val in existingListValuesAnswers[question.ID].FirstOrDefault() ?? new List<AnswerValueDTO>())
                                 {
                                     <tr data-value="@val">
-                                        <td>@val<input type="hidden" name="answers[@question.ID][]" value="@val" /></td>
-                                        <td><button type="button" class="btn btn-sm btn-danger" onclick="this.closest('tr').remove()">Retirer</button></td>
+                                        <td>@val.Value<input type="hidden" name="answers[@question.ID][]" value="@val.Value" /></td>
+                                        <td><a class="btn btn-sm btn-danger" asp-controller="QuestionnaireAnswers" asp-action="DeleteResult" asp-route-id="@val.Id" asp-route-questionnaireAnswerId="@ViewBag.QuestionnaireAnswerId" class="d-inline">   
+                                                Retirer
+                                        </a></td>
                                     </tr>
                                 }
                             }
@@ -242,7 +260,6 @@ function addSelected(questionId) {
         cb.checked = false;
     });
 }
-
 function addCompositeRow(questionId) {
     const select = document.getElementById(`compositeSelect_${questionId}`);
     const value = select.value;

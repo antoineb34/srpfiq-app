@@ -5,6 +5,7 @@ using SRPFIQ_MVC.DTOs.Questionnaire;
 using System.Security.Claims;
 using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
+using SRPFIQ_MVC.Models.Questionnaire;
 
 namespace SRPFIQ_MVC.Controllers
 {
@@ -15,34 +16,33 @@ namespace SRPFIQ_MVC.Controllers
         private readonly IQuestionnaireDataSource _questionnaireDataSource;
         private readonly IQuestionnaireAnswerService _questionnaireAnswerService;
         private readonly IMapper _mapper;
-        public QuestionnairesController(IQuestionnaireService service,IQuestionnaireDataSource questionnaireDataSource, IQuestionnaireAnswerService questionnaireAnswerService, IMapper mapper)
+
+        public QuestionnairesController(
+            IQuestionnaireService service,
+            IQuestionnaireDataSource questionnaireDataSource,
+            IQuestionnaireAnswerService questionnaireAnswerService,
+            IMapper mapper)
         {
             _questionnaireService = service;
             _questionnaireDataSource = questionnaireDataSource;
             _questionnaireAnswerService = questionnaireAnswerService;
             _mapper = mapper;
         }
-        // GET: QuestionnairesController
+
         public async Task<IActionResult> Index()
         {
             var questionnairesDTO = await _questionnaireService.GetAllQuestionnaireDTOAsync();
             return View(questionnairesDTO);
         }
-        // GET: Questionnaires/Create
-        public IActionResult Create()
-        {
-            return View();
-        }
 
-        // POST: Questionnaires/Create
+        public IActionResult Create() => View();
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Models.Questionnaire.Questionnaires dto)
         {
             if (!ModelState.IsValid)
-            {
                 return View(dto);
-            }
 
             try
             {
@@ -63,23 +63,22 @@ namespace SRPFIQ_MVC.Controllers
                 return View(dto);
             }
         }
+
         [HttpPost]
         public async Task<IActionResult> Activer(int id)
         {
-            var result = await _questionnaireService.ActivateAsync(id);
-
-            return RedirectToAction(nameof(Index)); 
-        }
-        public async Task<IActionResult> Supprimer(int id)
-        {
-            // Appelle le service MVC
-            var result = await _questionnaireService.DeleteAsync(id);
-
-            if (!result)
-                return BadRequest("Impossible de supprimer : le questionnaire contient déjà des réponses.");
-
+            await _questionnaireService.ActivateAsync(id);
             return RedirectToAction(nameof(Index));
         }
+
+        public async Task<IActionResult> Supprimer(int id)
+        {
+            var result = await _questionnaireService.DeleteAsync(id);
+            if (!result)
+                return BadRequest("Impossible de supprimer : le questionnaire contient déjà des réponses.");
+            return RedirectToAction(nameof(Index));
+        }
+
         [HttpGet]
         public async Task<IActionResult> Remplir(int id)
         {
@@ -88,11 +87,9 @@ namespace SRPFIQ_MVC.Controllers
             var questionnaire = await _questionnaireService.GetActiveWithQuestionsAsync();
             if (questionnaire == null) return NotFound("Aucun questionnaire actif.");
 
-            // Récupérer uniquement les 3 premières questions (page 1)
             int pageSize = 3;
             var firstPageQuestions = questionnaire.Questions.Take(pageSize).ToList();
 
-            // Charger les options pour les questions qui ont une source de données
             foreach (var question in firstPageQuestions.Where(q => q.IdMainDataSource.HasValue))
                 question.Options = await _questionnaireDataSource.GetActiveOptionsByDataSourceIdAsync(question.IdMainDataSource.Value);
 
@@ -119,30 +116,18 @@ namespace SRPFIQ_MVC.Controllers
             var questionnaire = await _questionnaireService.GetActiveWithQuestionsAsync();
             if (questionnaire == null) return NotFound("Aucun questionnaire actif.");
 
-            // Créer le QuestionnaireAnswer
             int questionnaireAnswerId = await _questionnaireAnswerService.GetOrCreateQuestionnaireAnswerAsync(
                 questionnaire.ID, requestId, userId);
 
-            // Mapper et sauvegarder les réponses de la page 1
-            var mappedAnswers = (answers ?? new Dictionary<int, string[]>())
-                .SelectMany(kvp => kvp.Value
-                .Where(v => !string.IsNullOrWhiteSpace(v))
-                .Select(v => new UserReponseDTO
-                {
-                    QuestionId = kvp.Key,
-                    Value = v
-                })).ToList();
-
+            var mappedAnswers = MapAnswers(questionnaire, answers);
             await _questionnaireAnswerService.SavePageAsync(questionnaireAnswerId, mappedAnswers);
 
-            // Rediriger vers Edit page 2
             return RedirectToAction("Edit", new { id = questionnaireAnswerId, page = 2 });
         }
 
         [HttpGet]
         public async Task<IActionResult> Edit(int id, int page = 2)
         {
-            // id = questionnaireAnswerId
             var questionnaireAnswer = await _questionnaireAnswerService.GetWithResultsAsync(id);
             if (questionnaireAnswer == null) return NotFound();
 
@@ -158,10 +143,8 @@ namespace SRPFIQ_MVC.Controllers
 
             var pagedQuestions = allQuestions.Skip((page - 1) * pageSize).Take(pageSize).ToList();
 
-            // Charger les options pour les questions avec source de données
             foreach (var question in pagedQuestions.Where(q => q.IdMainDataSource.HasValue))
                 question.Options = await _questionnaireDataSource.GetActiveOptionsByDataSourceIdAsync(question.IdMainDataSource.Value);
-
             // Préparer les réponses existantes
             var existingValueAnswers = questionnaireAnswer.Answers
                 .GroupBy(r => r.QuestionId)
@@ -171,12 +154,12 @@ namespace SRPFIQ_MVC.Controllers
                 );
 
             var existingListValuesAnswers = questionnaireAnswer.Answers
-               .GroupBy(r => r.QuestionId)
-               .ToDictionary(
-                   g => g.Key,
+                .GroupBy(r => r.QuestionId)
+                .ToDictionary(
+                    g => g.Key,
                    g => g.Select(r => r.Values).ToArray()
-               ); 
-            
+                );
+
             var existingCompositeValuesAnswers = questionnaireAnswer.Answers
                 .GroupBy(r => r.QuestionId)
                 .ToDictionary(
@@ -194,42 +177,95 @@ namespace SRPFIQ_MVC.Controllers
             ViewBag.TotalQuestions = totalQuestions;
 
             questionnaireDto.Questions = pagedQuestions;
-
             return View(questionnaireDto);
         }
 
         [HttpPost]
         public async Task<IActionResult> Edit(int questionnaireAnswerId, string action, Dictionary<int, string[]>? answers, int page, int requestId)
         {
-            // Mapper et sauvegarder les réponses
-            var mappedAnswers = (answers ?? new Dictionary<int, string[]>())
-                .SelectMany(kvp => kvp.Value
-                .Where(v => !string.IsNullOrWhiteSpace(v))
-                .Select(v => new UserReponseDTO
-                {
-                    QuestionId = kvp.Key,
-                    Value = v
-                })).ToList();
+            var questionnaire = await _questionnaireService.GetActiveWithQuestionsAsync();
+            if (questionnaire == null)
+                return NotFound("Aucun questionnaire actif.");
 
+            var mappedAnswers = MapAnswers(questionnaire, answers);
             await _questionnaireAnswerService.SavePageAsync(questionnaireAnswerId, mappedAnswers);
 
-            if (action == "Suivant")
-            {
-                page++;
-                return RedirectToAction("Edit", new { id = questionnaireAnswerId, page = page });
-            }
-            else if (action == "Précédent")
-            {
-                page--;
-                return RedirectToAction("Edit", new { id = questionnaireAnswerId, page = page });
-            }
-            else if (action == "Soumettre")
+            if (action == "Suivant") return RedirectToAction("Edit", new { id = questionnaireAnswerId, page = page + 1 });
+            if (action == "Précédent") return RedirectToAction("Edit", new { id = questionnaireAnswerId, page = page - 1 });
+            if (action == "Soumettre")
             {
                 await _questionnaireAnswerService.SubmitAsync(questionnaireAnswerId);
                 return RedirectToAction(nameof(Index), "Request");
             }
 
-            return RedirectToAction("Edit", new { id = questionnaireAnswerId, page = page });
+            return RedirectToAction("Edit", new { id = questionnaireAnswerId, page });
+        }
+
+        //MAPPING LOGIQUE COMMUNE
+        private List<UserReponseDTO> MapAnswers(QuestionnaireDTO questionnaire, Dictionary<int, string[]>? answers)
+        {
+            var mappedAnswers = new List<UserReponseDTO>();
+
+            foreach (var kvp in answers ?? new Dictionary<int, string[]>())
+            {
+                var question = questionnaire.Questions.FirstOrDefault(q => q.ID == kvp.Key);
+                if (question == null) continue;
+
+                if (question.IdMainDataType == MainDataType.CompositeTable)
+                {
+                    var values = kvp.Value?.Where(v => !string.IsNullOrWhiteSpace(v)).ToList() ?? new();
+                    var compositeList = new List<CompositeAnswerDTO>();
+
+                    // Identifier chaque trio dynamiquement
+                    for (int i = 0; i < values.Count;)
+                    {
+                        string baseValue = values[i];
+                        bool nomme = false;
+                        bool comble = false;
+
+                        // Chercher les options suivantes sans dépendre d’un ordre strict
+                        var subset = values.Skip(i).Take(2).ToList();
+
+                        if (subset.Contains("Nommé")) nomme = true;
+                        if (subset.Contains("Comblé")) comble = true;
+
+                        // Ignorer les flags pour la valeur principale
+                        string? effectiveValue = subset.FirstOrDefault(v =>
+                            v != "Nommé" && v != "Comblé");
+
+                        if (!string.IsNullOrEmpty(effectiveValue))
+                        {
+                            compositeList.Add(new CompositeAnswerDTO
+                            {
+                                Value = effectiveValue,
+                                Nomme = nomme,
+                                Comble = comble
+                            });
+                        }
+
+                        i += subset.Count;
+                    }
+
+                    mappedAnswers.Add(new UserReponseDTO
+                    {
+                        QuestionId = kvp.Key,
+                        CompositeValues = compositeList
+                    });
+                }
+                else
+                {
+                    var normalAnswers = kvp.Value
+                        .Where(v => !string.IsNullOrWhiteSpace(v))
+                        .Select(v => new UserReponseDTO
+                        {
+                            QuestionId = kvp.Key,
+                            Value = v
+                        });
+                    mappedAnswers.AddRange(normalAnswers);
+                }
+            }
+
+            return mappedAnswers;
         }
     }
 }

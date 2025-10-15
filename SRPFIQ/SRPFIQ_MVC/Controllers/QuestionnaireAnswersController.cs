@@ -119,11 +119,11 @@ namespace SRPFIQ_MVC.Controllers
             var questionnaireAnswer = await _QuestionnaireAnswersService.GetByIdAsync(id);
             return RedirectToAction(nameof(Index), "QuestionnaireAnswers");
         }
-        [HttpPost]
-        public async Task<ActionResult> DeleteResult(int id)
+        [Authorize(Roles = "1,5")]
+        public async Task<IActionResult> DeleteResult(int id, int questionnaireAnswerId)
         {
             await _QuestionnaireAnswersService.DeleteAnswerResultAsync(id);
-            return RedirectToAction(nameof(Index), "QuestionnaireAnswers");
+            return RedirectToAction(actionName: "Edit", controllerName: "Questionnaires", new { id = questionnaireAnswerId });
         }
     }
 }
