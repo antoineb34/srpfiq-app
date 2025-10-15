@@ -12,7 +12,7 @@ namespace SRPFIQ_ApplicationCore.Interfaces
                 Task<UserDTO> UpdateAsync(int id, UserUpdateDTO dto);
                 Task<bool> DeactivateAsync(int id);
                 Task<bool> ActivateAsync(int id);
-                Task<bool> HardDeleteAsync(int id);
+                Task<string?> ReinitialiserMotDePasseAsync(int id);
                 Task<IEnumerable<UserRolesDTO>> GetUserRoles();
                 Task<bool> ChangePasswordAsync(string resetToken, string newPassword);
         }

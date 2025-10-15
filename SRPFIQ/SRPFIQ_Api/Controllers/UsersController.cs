@@ -85,6 +85,14 @@ namespace SRPFIQ_Api.Controllers
             return ok ? NoContent() : NotFound();
         }
 
+        [Authorize(Roles = "5")]
+        [HttpPatch("{id:int}/reinitialiser")]
+        public async Task<IActionResult> ReinitialiserMotDePasse(int id)
+        {
+            var motDePasse = await _userService.ReinitialiserMotDePasseAsync(id);
+            return Ok(new { motDePasse });
+        }
+
         [HttpPatch("change-password")]
         public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequestDTO dto)
         {

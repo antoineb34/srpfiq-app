@@ -1,5 +1,7 @@
 @model SRPFIQ_MVC.Models.Users.UserEditViewModel
-
+@{
+    var motDePasse = TempData["NouveauMotDePasse"];
+}
 <div class="page-center">
     <div class="brand-card">
         <a asp-action="Index" class="btn btn-primary">
@@ -64,12 +66,22 @@
                 </div>
                 <span asp-validation-for="UserRoleIds" class="field__error"></span>
             </div>
-
             <div class="actions">
                 <button type="submit" class="btn btn-primary btn-lg">Enregistrer</button>
-                <a asp-action="Index" class="btn btn-outline-secondary btn-lg">Annuler</a>
+                <button formaction="@Url.Action("ReinitialiserMotDePasse")" class="btn btn-outline-secondary btn-lg" type="submit">Réinitialiser le mot de passe</button>
             </div>
         </form>
+        @if (motDePasse != null)
+        {
+            <div class="mt-5 text-center alert alert-warning p-3">Le mot de passe temporaire à transmettre au bénévole est : 
+                <div class="d-flex justify-content-center text-success align-items-center">
+                    <span id="motDePasseTemp"> @motDePasse</span>
+                    <button id="btnCopier" class="btn btn-light btn-sm border ms-2">
+                        Copier
+                    </button>
+                </div>
+                </div>
+        }
     </div>
 </div>
 
@@ -78,3 +90,17 @@
         await Html.RenderPartialAsync(partialViewName: "_ValidationScriptsPartial");
     }
 }
+<script>
+    document.getElementById('btnCopier')?.addEventListener('click', () => {
+        const texte = document.getElementById('motDePasseTemp').textContent;
+        navigator.clipboard.writeText(texte).then(() => {
+            const btn = document.getElementById('btnCopier');
+            btn.textContent = "Copié ✓";
+            btn.disabled = true;
+            setTimeout(() => {
+                btn.textContent = "Copier";
+                btn.disabled = false;
+            }, 1500);
+        });
+    });
+</script>

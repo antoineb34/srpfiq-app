@@ -12,6 +12,7 @@ namespace SRPFIQ_MVC.Interfaces
         Task<IEnumerable<UserRolesDTO>> GetRolesAsync();
         Task<bool> ActivateAsync(int id);
         Task<bool> DeactivateAsync(int id);
+        Task<string?> ReinitialiserMotDePasse(int id);
         Task<UserViewModel> UpdateAsync(int id, UserEditViewModel user);
         Task<bool> ChangePasswordAsync(string newPassword);
         bool HasResetToken();

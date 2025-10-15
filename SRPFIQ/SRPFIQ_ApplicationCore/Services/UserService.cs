@@ -10,6 +10,8 @@ using SRPFIQ_ApplicationCore.Interfaces;
 using System.Net.Http.Headers;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Text;
+using System.ComponentModel.DataAnnotations;
 
 namespace SRPFIQ_ApplicationCore.Services
 {
@@ -102,10 +104,43 @@ namespace SRPFIQ_ApplicationCore.Services
             return true;
         }
 
-
-        public Task<bool> HardDeleteAsync(int id)
+        public async Task<string?> ReinitialiserMotDePasseAsync(int id)
         {
-            throw new NotImplementedException();
+            var user = await _repositoryUser.GetByIdAsync(id);
+
+            if (user is null) return null;
+
+            const int length = 8;
+            const string upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            const string lower = "abcdefghijklmnopqrstuvwxyz";
+            const string digits = "0123456789";
+            const string special = "!@#$%&*()-_=+[]{}<>?/";
+
+            var rand = new Random();
+
+            // Garantir au moins un caractère de chaque type
+            var password = new StringBuilder();
+            password.Append(upper[rand.Next(upper.Length)]);
+            password.Append(lower[rand.Next(lower.Length)]);
+            password.Append(digits[rand.Next(digits.Length)]);
+            password.Append(special[rand.Next(special.Length)]);
+
+            // Remplir le reste avec un mélange
+            string allChars = upper + lower + digits + special;
+            for (int i = password.Length; i < length; i++)
+            {
+                password.Append(allChars[rand.Next(allChars.Length)]);
+            }
+
+            // Mélanger les caractères pour éviter les motifs prévisibles
+            var nouveauMotDePasse = new string(password.ToString().OrderBy(c => rand.Next()).ToArray());
+
+            user.MustChangePassword = true;
+            user.PasswordHash = _passwordHasher.HashPassword(user, nouveauMotDePasse);
+
+            await _repositoryUser.UpdateAsync(user);
+            await _repositoryUser.SaveChangesAsync();
+            return nouveauMotDePasse;
         }
 
         public async Task<List<UserDTO>> GetAllAssignedAsync(string requestStatus)

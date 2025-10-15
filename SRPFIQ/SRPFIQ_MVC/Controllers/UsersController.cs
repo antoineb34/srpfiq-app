@@ -197,5 +197,27 @@ namespace SRPFIQ_MVC.Controllers
             return RedirectToAction("Login", "Auth");
         }
 
+        [Authorize(Policy = "SuperMamanRelais")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ReinitialiserMotDePasse(UserViewModel user)
+        {
+            if (!ModelState.IsValid) return View(user);
+
+            var motDePasse = await _userService.ReinitialiserMotDePasse(user.Id);
+            if (motDePasse == null)
+            {
+                TempData["Toast.Message"] = "Échec de réinitialisation du mot de passe.";
+                TempData["Toast.Type"] = "danger";
+                return RedirectToAction("Edit", "Users", new { id = user.Id });
+            }
+
+            TempData["Toast.Message"] = "Le mot de passe a été réinitialisé.";
+            TempData["Toast.Type"] = "success";
+
+            TempData["NouveauMotDePasse"] = motDePasse;
+            return RedirectToAction("Edit", "Users", new { id = user.Id });
+        }
+
     }
 }
