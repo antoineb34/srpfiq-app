@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace SRPFIQ_MVC.Controllers
 {
@@ -84,6 +85,7 @@ namespace SRPFIQ_MVC.Controllers
         public async Task<IActionResult> Create()
         {
             ViewBag.Cities = (await _resourcesService.GetAllCitiesAsync())
+                .Where(c=>c.Active)
                 .OrderBy(c => c.Name)
                 .ToList();
 
@@ -105,6 +107,8 @@ namespace SRPFIQ_MVC.Controllers
             {
                 ViewBag.Cities = await _resourcesService.GetAllCitiesAsync();
                 ViewBag.Categories = await _resourcesService.GetAllCategoriesAsync();
+                TempData["Toast.Message"] = $"La ressource « {model.Name} » n'a pas pu être ajouté.";
+                TempData["Toast.Type"] = "danger";
                 return View(model);
             }
 
@@ -142,7 +146,11 @@ namespace SRPFIQ_MVC.Controllers
                 }
             }
 
-            await _resourcesService.CreateAsync(model);
+            var nouvelleRessource = await _resourcesService.CreateAsync(model);
+            TempData["Toast.Message"] = nouvelleRessource != null
+                 ? $"La ressource « {nouvelleRessource.Name} » a été ajoutée"
+                 : $"La ressource « {model.Name} » n'a pas pu être ajoutée.";
+            TempData["Toast.Type"] = nouvelleRessource != null ? "success" : "danger";
             return RedirectToAction(nameof(Index));
         }
 
@@ -153,7 +161,7 @@ namespace SRPFIQ_MVC.Controllers
             var resource = await _resourcesService.GetByIdAsync(id);
             if (resource == null) return NotFound();
 
-            ViewBag.Cities = await _resourcesService.GetAllCitiesAsync();
+            ViewBag.Cities = (await _resourcesService.GetAllCitiesAsync()).Where(c => c.Active || c.ID == resource.IdResourceCity).OrderBy(c => c.Name).ToList() ;
             ViewBag.Categories = await _resourcesService.GetAllCategoriesAsync();
 
             var editModel = new ResourceEditViewModel
@@ -224,8 +232,11 @@ namespace SRPFIQ_MVC.Controllers
 
             model.ResourceCategoryIds ??= new List<int>();
 
-            await _resourcesService.UpdateAsync(id, model);
-
+            var ressource = await _resourcesService.UpdateAsync(id, model);
+            TempData["Toast.Message"] = ressource != null
+                 ? $"La ressource « { ressource.Name} » a été modifiée"
+                 : $"La ressource « {model.Name} » n'a pas pu être modifiée.";
+            TempData["Toast.Type"] = ressource != null ? "success" : "danger";
             return RedirectToAction(nameof(Index));
         }
 

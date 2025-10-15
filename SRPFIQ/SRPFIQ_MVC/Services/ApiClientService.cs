@@ -178,6 +178,21 @@ namespace SRPFIQ_MVC.Services
                 Console.WriteLine($"PATCH {url} -> {(int)response.StatusCode} {response.ReasonPhrase}");
                 if (!string.IsNullOrWhiteSpace(body)) Console.WriteLine($"Response body:\n{body}");
 
+                // Gérer les erreurs AVANT EnsureSuccessStatusCode
+                if (!response.IsSuccessStatusCode)
+                {
+                    if (!string.IsNullOrWhiteSpace(body))
+                    {
+                        try
+                        {
+                            return JsonSerializer.Deserialize<TResponse>(body, JsonOpts);
+                        }
+                        catch { /* JSON pas valide ? pas grave */ }
+                    }
+                    // Si on ne peut pas désérialiser, on laisse l'exception se produire
+                    response.EnsureSuccessStatusCode();
+                }
+
                 response.EnsureSuccessStatusCode();
 
                 if (response.StatusCode == System.Net.HttpStatusCode.NoContent || string.IsNullOrWhiteSpace(body))

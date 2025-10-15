@@ -85,6 +85,14 @@ namespace SRPFIQ_Api.Controllers
             return ok ? NoContent() : NotFound();
         }
 
+        [Authorize(Roles = "5")]
+        [HttpPatch("{id:int}/reinitialiser")]
+        public async Task<IActionResult> ReinitialiserMotDePasse(int id)
+        {
+            var motDePasse = await _userService.ReinitialiserMotDePasseAsync(id);
+            return Ok(new { motDePasse });
+        }
+
         [HttpPatch("change-password")]
         public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequestDTO dto)
         {
@@ -92,9 +100,14 @@ namespace SRPFIQ_Api.Controllers
                 return BadRequest();
 
             var ok = await _userService.ChangePasswordAsync(dto.ResetToken, dto.NewPassword);
-            if (!ok) return Unauthorized(new { code = "invalid_reset_token", message = "Invalid or expired reset token." });
-
-            return NoContent();
+            return ok switch
+            {
+                "user_not_found" => NotFound(new { code = ok, message = "Utilisateur introuvable." }),
+                "password_unchanged" => BadRequest(new { code = ok, message = "Mot de passe identique." }),
+                "invalid_reset_token" => Unauthorized(new { code = ok, message = "Jeton invalide ou expiré." }),
+                "success" => NoContent(),
+                _ => StatusCode(500, new { code = "unexpected_error", message = "Erreur inconnue." })
+            };
         }
     }
 }

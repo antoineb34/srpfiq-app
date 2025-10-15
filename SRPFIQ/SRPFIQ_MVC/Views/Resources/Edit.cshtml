@@ -1,4 +1,5 @@
-﻿@model SRPFIQ_MVC.Models.Resources.ResourceEditViewModel
+﻿@using System.Text.Json
+@model SRPFIQ_MVC.Models.Resources.ResourceEditViewModel
 
 @{
     ViewData["Title"] = "Modifier une ressource";
@@ -7,10 +8,12 @@
 
     var categoriesList = ViewBag.Categories as List<SRPFIQ_MVC.Models.Resources.ResourceCategoriesViewModel>
                          ?? new List<SRPFIQ_MVC.Models.Resources.ResourceCategoriesViewModel>();
+    var categoriesJson = JsonSerializer.Serialize(categoriesList);
+
 
     var citiesList = ViewBag.Cities as List<SRPFIQ_MVC.Models.Resources.ResourceCitiesViewModel>
                      ?? new List<SRPFIQ_MVC.Models.Resources.ResourceCitiesViewModel>();
-
+    
     string[] jours = new[] { "Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi" };
 
     var schedulesB64 = (string)(ViewBag.ExistingSchedulesB64 ?? "");
@@ -38,7 +41,6 @@
             <input asp-for="PhoneNumber" class="form-control" />
             <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
         </div>
-
         <div class="col-md-4">
             <label asp-for="IdResourceCity" class="form-label fw-bold">Quartier</label>
             <select asp-for="IdResourceCity" class="form-select"
@@ -125,25 +127,25 @@
                     </button>
                 </div>
             </div>
-
-            <table class="table table-bordered text-center" id="scheduleTable">
-                <thead>
-                    <tr>
-                        <th>Ouverture</th>
-                        <th>Fermeture</th>
-                        <th>Dim</th>
-                        <th>Lun</th>
-                        <th>Mar</th>
-                        <th>Mer</th>
-                        <th>Jeu</th>
-                        <th>Ven</th>
-                        <th>Sam</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody></tbody>
-            </table>
-
+            <div class="table-responsive">
+                <table class="table table-bordered text-center" id="scheduleTable">
+                    <thead>
+                        <tr>
+                            <th>Ouverture</th>
+                            <th>Fermeture</th>
+                            <th>Dim</th>
+                            <th>Lun</th>
+                            <th>Mar</th>
+                            <th>Mer</th>
+                            <th>Jeu</th>
+                            <th>Ven</th>
+                            <th>Sam</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
             <input type="hidden" asp-for="BusinessHoursJson" id="BusinessHours" />
         </div>
     </div>
@@ -221,10 +223,13 @@
         }
 
         function refreshCategoryUI() {
+            
+            const categoriesList = @Html.Raw(categoriesJson);
+            console.log(categoriesList);
             categoryList.innerHTML = "";
             selectedCategories.forEach((id) => {
-                const opt = categorySelect.querySelector(@categoriesList.FirstOrDefault()?.ID);
-                const label = opt ? opt.textContent : `Catégorie #${id}`;
+                const opt = categoriesList.find(c => c.ID==parseInt(id));
+                const label = opt ? opt.Name : `Catégorie #${id}`;
 
                 const li = document.createElement("li");
                 li.className = "list-group-item d-flex justify-content-between align-items-center";
