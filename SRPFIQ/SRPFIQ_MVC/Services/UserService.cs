@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using SRPFIQ_MVC.DTOs;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Models.Users;
+using System.Text.Json;
 
 namespace SRPFIQ_MVC.Services
 {
@@ -149,19 +150,33 @@ namespace SRPFIQ_MVC.Services
             };
         }
 
-        public async Task<bool> ChangePasswordAsync(string newPassword)
+        public async Task<string> ChangePasswordAsync(string newPassword)
         {
             var token = _tokens.GetRefreshToken();
-            if (string.IsNullOrWhiteSpace(token)) return false;
+            if (string.IsNullOrWhiteSpace(token)) return "invalid_reset_token";
 
             var payload = new ChangePasswordRequestDTO { ResetToken = token, NewPassword = newPassword };
 
-            var ok = await _apiClient.PatchAsync<ChangePasswordRequestDTO, bool>(
+            var result = await _apiClient.PatchAsync<ChangePasswordRequestDTO, JsonElement>(
                 "api/Users/change-password", payload);
 
-            if (ok) _tokens.Clear();
-            return ok;
-        }
+            // Si la réponse est vide (NoContent), c'est un succès
+            if (result.ValueKind == JsonValueKind.Undefined)
+            {
+                _tokens.Clear();
+                return "success";
+            }
 
+            // Extraire le "code" du JSON
+            if (result.TryGetProperty("code", out var codeElement))
+            {
+                var code = codeElement.GetString();
+                if (code == "success")
+                    _tokens.Clear();
+                return code ?? "unexpected_error";
+            }
+
+            return "unexpected_error";
+        }
     }
 }

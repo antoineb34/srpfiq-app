@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using NuGet.DependencyResolver;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Models.Users;
 
@@ -185,10 +186,16 @@ namespace SRPFIQ_MVC.Controllers
         {
             if (!ModelState.IsValid) return View(vm);
 
-            var ok = await _userService.ChangePasswordAsync(vm.NewPassword);
-            if (!ok)
+            var result = await _userService.ChangePasswordAsync(vm.NewPassword);
+            if (result != "success")
             {
-                ModelState.AddModelError("", "Échec de la réinitialisation (jeton invalide/expiré).");
+                ModelState.AddModelError("", result switch
+                {
+                    "invalid_reset_token" => "Jeton invalide ou expiré.",
+                    "password_unchanged" => "Le nouveau mot de passe doit être différent.",
+                    "user_not_found" => "Utilisateur introuvable.",
+                    _ => "Erreur inconnue."
+                });
                 return View(vm);
             }
 
