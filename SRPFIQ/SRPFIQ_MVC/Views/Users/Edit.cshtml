@@ -2,6 +2,7 @@
 @{
     var motDePasse = TempData["NouveauMotDePasse"];
 }
+
 <div class="page-center">
     <div class="brand-card">
         <a asp-action="Index" class="btn btn-primary">
@@ -67,21 +68,45 @@
                 <span asp-validation-for="UserRoleIds" class="field__error"></span>
             </div>
             <div class="actions">
+                <button id="buttonReinitialisation" formaction="@Url.Action("ReinitialiserMotDePasse")" class="btn btn-secondary-alternative btn-lg" type="button">Réinitialiser le mot de passe</button>
                 <button type="submit" class="btn btn-primary btn-lg">Enregistrer</button>
-                <button formaction="@Url.Action("ReinitialiserMotDePasse")" class="btn btn-outline-secondary btn-lg" type="submit">Réinitialiser le mot de passe</button>
             </div>
         </form>
         @if (motDePasse != null)
         {
             <div class="mt-5 text-center alert alert-warning p-3">Le mot de passe temporaire à transmettre au bénévole est : 
-                <div class="d-flex justify-content-center text-success align-items-center">
-                    <span id="motDePasseTemp"> @motDePasse</span>
+                <div class="d-flex justify-content-center fw-bolder align-items-center">
+                    <span id="motDePasseTemp" class="px-3 py-1 bg-warning text-dark rounded fs-4 border border-dark">@motDePasse</span>
                     <button id="btnCopier" class="btn btn-light btn-sm border ms-2">
-                        Copier
+                        <span class="fa fa-copy me-1"></span>Copier
                     </button>
                 </div>
-                </div>
+            </div>
         }
+    </div>
+</div>
+
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-black">
+                <h5 class="modal-title">Confirmer la réinititialisation du mot de passe</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-3">
+                    Souhaitez-vous réinitialiser le mot de passe de l'utilisateur ?
+                    Cela annulera IMMÉDIATEMENT son mot de passe actuel.
+                </p>
+                <p>
+                    Vous devrez lui transmettre le nouveau.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary-light" id="confirmBtn">Réinitialiser</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -92,15 +117,69 @@
 }
 <script>
     document.getElementById('btnCopier')?.addEventListener('click', () => {
-        const texte = document.getElementById('motDePasseTemp').textContent;
+        const texte = document.getElementById('motDePasseTemp').textContent.trim();
         navigator.clipboard.writeText(texte).then(() => {
             const btn = document.getElementById('btnCopier');
             btn.textContent = "Copié ✓";
             btn.disabled = true;
             setTimeout(() => {
-                btn.textContent = "Copier";
+                btn.innerHTML = '<span class="fa fa-copy me-1"></span>Copier';
                 btn.disabled = false;
-            }, 1500);
+            }, 4500);
         });
+    });
+
+
+    const buttonReinitialisation = document.getElementById("buttonReinitialisation");
+
+    function ouvrirConfirm() {
+        return new Promise((resolve) => {
+            const modalEl = document.getElementById('confirmModal');
+            const modal = new bootstrap.Modal(modalEl);
+
+            // Si l'utilisateur clique sur "Confirmer"
+            const confirmBtn = document.getElementById('confirmBtn');
+            const onConfirm = () => {
+                resolve(true);
+                modal.hide();
+                cleanup();
+            };
+
+            // Si l'utilisateur ferme ou annule
+            const onCancel = () => {
+                resolve(false);
+                cleanup();
+            };
+
+            function cleanup() {
+                confirmBtn.removeEventListener('click', onConfirm);
+                modalEl.removeEventListener('hidden.bs.modal', onCancel);
+            }
+
+            confirmBtn.addEventListener('click', onConfirm);
+            modalEl.addEventListener('hidden.bs.modal', onCancel);
+
+            modal.show();
+        });
+    }
+
+   buttonReinitialisation.addEventListener("click", async () => {
+        const confirme = await ouvrirConfirm();
+        if (confirme) {
+            //Appeler l'action du controller
+            const form = document.createElement("form");
+            form.method = "post";
+            form.action = "@Url.Action("ReinitialiserMotDePasse", "Users")";
+            document.body.appendChild(form);
+            // Ajouter l'ID utilisateur
+            const inputId = document.createElement("input");
+            inputId.type = "hidden";
+            inputId.name = "idUser";
+            inputId.value = "@Model.Id";
+            form.appendChild(inputId);
+
+            form.submit();
+
+        }
     });
 </script>

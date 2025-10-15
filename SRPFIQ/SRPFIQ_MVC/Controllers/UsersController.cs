@@ -199,9 +199,9 @@ namespace SRPFIQ_MVC.Controllers
 
         [Authorize(Policy = "SuperMamanRelais")]
         [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ReinitialiserMotDePasse(UserViewModel user)
+        public async Task<IActionResult> ReinitialiserMotDePasse(int idUser)
         {
+            var user = await _userService.GetById(idUser);
             if (!ModelState.IsValid) return View(user);
 
             var motDePasse = await _userService.ReinitialiserMotDePasse(user.Id);
@@ -216,7 +216,7 @@ namespace SRPFIQ_MVC.Controllers
             TempData["Toast.Type"] = "success";
 
             TempData["NouveauMotDePasse"] = motDePasse;
-            return RedirectToAction("Edit", "Users", new { id = user.Id });
+            return RedirectToAction("Edit", "Users", new { id = user.Id }, fragment: "buttonReinitialisation");
         }
 
     }

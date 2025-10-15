@@ -12,6 +12,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using System.ComponentModel.DataAnnotations;
+using System.Collections.Generic;
 
 namespace SRPFIQ_ApplicationCore.Services
 {
@@ -190,19 +191,23 @@ namespace SRPFIQ_ApplicationCore.Services
             return _mapper.Map<IEnumerable<UserDTO>>(entities);
         }
 
-        public async Task<bool> ChangePasswordAsync(string resetToken, string newPassword)
+        public async Task<string> ChangePasswordAsync(string resetToken, string newPassword)
         {
-            if (!_jwt.TryValidatePasswordResetToken(resetToken, out var userId)) return false;
+            if (!_jwt.TryValidatePasswordResetToken(resetToken, out var userId)) return "invalid_reset_token";
 
             var user = await _repositoryUser.GetByIdAsyncWithTracking(userId);
-            if (user is null) return false;
+            if (user is null) return "user_not_found";
+
+            var hasher = new PasswordHasher<User>();
+            var verify = hasher.VerifyHashedPassword(user, user.PasswordHash, newPassword);
+            if (verify == PasswordVerificationResult.Success) return "password_unchanged";
 
             user.PasswordHash = _passwordHasher.HashPassword(user, newPassword);
             user.MustChangePassword = false;
 
             await _repositoryUser.UpdateAsync(user);
             await _repositoryUser.SaveChangesAsync();
-            return true;
+            return "success";
         }
     }
 }
