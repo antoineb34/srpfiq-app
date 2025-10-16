@@ -19,7 +19,7 @@
                     <label>TitreCourt</label>
                     <input asp-for="TitreCourt" class="form-control" />
                     <label>Type</label>
-                    <select asp-for="Type" class="form-control" id="TypeSelect">
+                    <select asp-for="Type" class="form-select" id="TypeSelect">
                         <option value="Texte">Texte</option>
                         <option value="Liste">Liste déroulante</option>
                         <option value="Radio">Bouton radio</option>
@@ -29,7 +29,7 @@
                     </select>
                     <div id="SousTypeDiv" style="display:none;">
                         <label>Sous-Type</label>
-                        <select asp-for="SousType" class="form-control">
+                        <select asp-for="SousType" class="form-select">
                             <option value="Radio">Bouton radio</option>
                             <option value="Checkbox">Case à cocher</option>
                         </select>
@@ -42,11 +42,11 @@
                     <textarea asp-for="Instructions" class="form-control"></textarea>
                     <div id="DataSourceDiv" style="display:none;">
                         <label>Source de données</label>
-                        <select asp-for="DataSourceId" asp-items="Model.DataSources" class="form-control"></select>
+                        <select asp-for="DataSourceId" asp-items="Model.DataSources" class="form-select"></select>
                     </div>
                     <div id="SousDataSourceDiv" style="display:none;">
                         <label>Source de données (Sous-Type)</label>
-                        <select asp-for="SousDataSourceId" asp-items="Model.DataSources" class="form-control"></select>
+                        <select asp-for="SousDataSourceId" asp-items="Model.DataSources" class="form-select"></select>
                     </div>
                 </div>
             </div>

@@ -344,9 +344,9 @@
                         </button>
                     </form>
                 }
-                else if (questionnaireAnswer?.IdStatus == 1)
+                else if (questionnaireAnswer?.IdStatus == 1 || roles.Contains("5"))
                 {
-                    <form id="myFormQuestionnaireAnswer" class="d-inline-block" asp-action="Edit" asp-controller="Questionnaires" asp-route-id="@questionnaireAnswer.ID" method="get">
+                    <form id="myFormQuestionnaireAnswer" class="d-inline-block" asp-action="Edit" asp-controller="Questionnaires" asp-route-id="@questionnaireAnswer.ID" asp-route-page="1" method="get">
                         <button type="submit" class="btn btn-outline-primary">
                             <span class="bi bi-arrow-repeat"> </span>
                         </button>
@@ -354,9 +354,9 @@
                 }
                 else if (questionnaireAnswer?.IdStatus == 2)
                 {
-                    <form id="myFormQuestionnaireAnswer" class="d-inline-block" asp-action="Details" asp-controller="QuestionnaireAnswers" asp-route-id="@questionnaireAnswer.ID" method="get">
+                    <form id="myFormQuestionnaireAnswer" class="d-inline-block" asp-action="Edit" asp-controller="QuestionnaireAnswers" asp-route-id="@questionnaireAnswer.ID" asp-route-page="1" method="get">
                         <button type="submit" class="btn btn-outline-primary">
-                            <span class="bi bi-eye"> </span>
+                            <span class="bi bi-arrow-repeat"> </span>
                         </button>
                     </form>
                 }
@@ -365,7 +365,7 @@
             {
                 <form id="myFormQuestionnaireAnswer" class="d-inline-block" asp-action="Details" asp-controller="QuestionnaireAnswers" asp-route-id="@questionnaireAnswer?.ID" method="get">
                     <button type="submit" class="btn btn-outline-primary">
-                        <span class="bi bi-arrow-repeat"> </span>
+                        <span class="bi bi-eye"> </span>
                     </button>
                 </form>
             }
@@ -481,7 +481,7 @@
             {
                 <form id="myFormMaternalExperiences" class="d-inline-block" asp-action="Details" asp-controller="MaternalExperiences" asp-route-id="@maternalExperiences?.ID" method="get">
                     <button type="submit" class="btn btn-outline-primary">
-                        <span class="bi bi-arrow-repeat"> </span>
+                        <span class="bi bi-eye"> </span>
                     </button>
                 </form>
             }

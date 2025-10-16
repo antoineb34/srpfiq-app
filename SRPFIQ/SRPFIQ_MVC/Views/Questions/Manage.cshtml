@@ -61,17 +61,17 @@
                         </td>
                         <td>
                             <div class="row">
-                                <div class="col-md-2 d-flex align-items-center">
+                                <div class="col-md-4 d-flex align-items-center">
                                     <a asp-action="ManageQuestion" asp-controller="Questions" asp-route-id="@question.ID" asp-route-questionnaireId="@ViewData["QuestionnaireId"]" class="btn btn-sm btn-primary w-100">Gérer</a>
                                 </div>
-                                <div class="col-md-2 d-flex align-items-center">
+                                <div class="col-md-4 d-flex align-items-center">
                                     @if (question.PeutEtreSupprime)
                                     {
                                         <a asp-action="Supprimer" asp-route-id="@question.ID" asp-route-questionnaireId="@ViewData["QuestionnaireId"]" class="btn btn-sm btn-danger w-100">Supprimer</a>
                                     }
                                     else if (question.Active)
                                     {
-                                        <form asp-action="Desactiver" asp-controller="Questions" method="post" class="d-inline">
+                                        <form asp-action="Desactiver" asp-controller="Questions" method="post" class="w-100">
                                             <input type="hidden" name="id" value="@question.ID" />
                                             <input type="hidden" name="questionnaireId" value="@ViewData["QuestionnaireId"]" />
                                             <button type="submit" class="btn btn-secondary-alternative btn-sm">Désactiver</button>
@@ -79,32 +79,34 @@
                                     }
                                     else
                                     {
-                                        <form asp-action="Activer" asp-controller="Questions" method="post" class="d-inline">
+                                        <form asp-action="Activer" asp-controller="Questions" method="post" class="w-100">
                                             <input type="hidden" name="id" value="@question.ID" />
                                             <input type="hidden" name="questionnaireId" value="@ViewData["QuestionnaireId"]" />
                                             <button type="submit" class="btn btn-primary-light btn-sm">Activer</button>
                                         </form>
                                     }
                                 </div>
-                                <div class="col-md-2 d-flex align-items-center">
-                                    @if (i > 0)
-                                    {
-                                        <form asp-controller="Questions" asp-action="Monter" method="post" class="w-100">
-                                            <input type="hidden" name="id" value="@question.ID" />
-                                            <input type="hidden" name="questionnaireId" value="@ViewData["QuestionnaireId"]" />
-                                            <button type="submit" class="btn btn-sm btn-secondary-light"><span class="fa fa-arrow-up"></span></button>
-                                        </form>
-                                    }
-                                </div>
-                                <div class="col-md-2 d-flex align-items-center">
-                                    @if (i < questions.Count - 1)
-                                    {
-                                        <form asp-controller="Questions" asp-action="Descendre" method="post" class="w-100">
-                                            <input type="hidden" name="id" value="@question.ID" />
-                                            <input type="hidden" name="questionnaireId" value="@ViewData["QuestionnaireId"]" />
-                                            <button type="submit" class="btn btn-sm btn-secondary-alternative"><span class="fa fa-arrow-down"></span></button>
-                                        </form>
-                                    }
+                                <div class="col-md-4 d-flex align-items-center gap-2">
+                                    <div class="col-6">
+                                        @if (i > 0)
+                                        {
+                                            <form asp-controller="Questions" asp-action="Monter" method="post">
+                                                <input type="hidden" name="id" value="@question.ID" />
+                                                <input type="hidden" name="questionnaireId" value="@ViewData["QuestionnaireId"]" />
+                                                <button type="submit" class="btn btn-sm btn-secondary-light"><span class="fa fa-arrow-up"></span></button>
+                                            </form>
+                                        }  
+                                    </div>
+                                    <div class="col-6">
+                                        @if (i < questions.Count - 1)
+                                        {
+                                            <form asp-controller="Questions" asp-action="Descendre" method="post" class="">
+                                                <input type="hidden" name="id" value="@question.ID" />
+                                                <input type="hidden" name="questionnaireId" value="@ViewData["QuestionnaireId"]" />
+                                                <button type="submit" class="btn btn-sm btn-secondary-alternative"><span class="fa fa-arrow-down"></span></button>
+                                            </form>
+                                        }
+                                    </div>
                                 </div>
                             </div>
                         </td>
