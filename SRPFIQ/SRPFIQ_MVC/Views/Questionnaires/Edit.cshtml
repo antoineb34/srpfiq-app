@@ -154,31 +154,31 @@
                                 </tr>
                             </thead>
                             <tbody>
-                            @if (existingCompositeValuesAnswers.ContainsKey(question.ID))
-                            {
-                                @foreach (var val in existingCompositeValuesAnswers[question.ID].FirstOrDefault() ?? new List<CompositeAnswerDTO>())
+                                @if (existingCompositeValuesAnswers.ContainsKey(question.ID))
                                 {
+                                    @foreach (var val in existingCompositeValuesAnswers[question.ID].FirstOrDefault() ?? new List<CompositeAnswerDTO>())
+                                    {
                                     <tr data-value="@val.Value">
-                                        <td>
-                                            @val.Value
+                                            <td>
+                                                @val.Value
                                             <input type="hidden" name="answers[@question.ID][value][]" value="@val.Value" />
-                                        </td>
-                                        <td class="text-center">
+                                            </td>
+                                            <td class="text-center">
                                             <input type="hidden" name="answers[@question.ID][nomme][]" value="false" />
                                             <input type="checkbox" name="answers[@question.ID][nomme][]" value="true" @(val.Nomme ? "checked" : "") />
-                                        </td>
-                                        <td class="text-center">
+                                            </td>
+                                            <td class="text-center">
                                             <input type="hidden" name="answers[@question.ID][comble][]" value="false" />
                                             <input type="checkbox" name="answers[@question.ID][comble][]" value="true" @(val.Comble ? "checked" : "") />
-                                        </td>
-                                        <td>
+                                            </td>
+                                            <td>
                                         <a class="btn btn-sm btn-danger" asp-controller="QuestionnaireAnswers" asp-action="DeleteResult" asp-route-id="@val.Id" asp-route-questionnaireAnswerId="@ViewBag.QuestionnaireAnswerId" class="d-inline">   
-                                                Retirer
-                                        </a>
-                                        </td>
-                                    </tr>
+                                                    Retirer
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
                                 }
-                            }
                             </tbody>
                         </table>
                         break;

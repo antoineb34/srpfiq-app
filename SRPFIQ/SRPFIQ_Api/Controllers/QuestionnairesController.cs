@@ -72,7 +72,7 @@ namespace SRPFIQ_Api.Controllers
         public async Task<ActionResult> Delete(int id)
         {
             var result = await _questionnaireService.DeleteAsync(id);
-            return result ? Ok() : BadRequest("Ce questionnaire contient déjà des réponses.");
+            return result ? Ok() : BadRequest("Ce questionnaire contient déjà des questions.");
         }
         /// <summary>
         /// Récupère le questionnaire actif avec ses questions

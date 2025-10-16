@@ -369,6 +369,23 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
 
             return dto;
         }
+        public async Task UpdateCompositeAnswersAsync(CompositeAnswerDTO dto)
+        {
+            var entity = await _repositoryResults.GetByIdAsync(dto.Id);
+            if (entity == null) return;
 
+            entity.Value = $"{dto.Value}|Nommé:{dto.Nomme}|Comblé:{dto.Comble}";
+            await _repositoryResults.UpdateAsync(entity);
+            await _repositoryResults.SaveChangesAsync();
+        }
+
+        public async Task<CompositeAnswerDTO?> GetByIdResultAsync(int id)
+        {
+            var questionnaireAnswer = await _repositoryResults.GetByIdAsync(id);
+            if (questionnaireAnswer == null)
+                return null;
+
+            return _mapper.Map<CompositeAnswerDTO>(questionnaireAnswer);
+        }
     }
 }

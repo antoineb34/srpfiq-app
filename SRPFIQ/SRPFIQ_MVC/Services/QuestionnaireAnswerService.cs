@@ -99,5 +99,10 @@ namespace SRPFIQ_MVC.Services
 
             return await _apiClient.GetAsync<QuestionnaireDTOWithAnswers>(url);
         }
+
+        public async Task<CompositeAnswerDTO> UpdateCompositeAnswersAsync(int id, CompositeAnswerDTO compositeAnswers)
+        {
+            return await _apiClient.PutAsync<CompositeAnswerDTO, CompositeAnswerDTO>($"{_answersApiUrl}Result/{id}", compositeAnswers);
+        }
     }
 }

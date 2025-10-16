@@ -39,7 +39,7 @@ namespace SRPFIQ_MVC.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Models.Questionnaire.Questionnaires dto)
+        public async Task<IActionResult> Create(QuestionnaireDTO dto)
         {
             if (!ModelState.IsValid)
                 return View(dto);
@@ -70,7 +70,7 @@ namespace SRPFIQ_MVC.Controllers
             await _questionnaireService.ActivateAsync(id);
             return RedirectToAction(nameof(Index));
         }
-
+        
         public async Task<IActionResult> Supprimer(int id)
         {
             var result = await _questionnaireService.DeleteAsync(id);

@@ -37,21 +37,25 @@
                             <span class="badge bg-secondary">Non</span>
                         }
                     </td>
-                    <td class="text-end">
+                    <td class="row">
+                        <div class="col-4">
                         <a asp-controller="Questions" asp-action="Manage" asp-route-id="@item.ID"
                             class="btn btn-sm btn-primary me-1">Gérer</a>
-
+                        </div>
+                        <div class="col-4">
                         @if (!item.Active)
                         {
-                            <form asp-action="Activer" asp-route-id="@item.ID" method="post" class="d-inline">
+                            <form asp-action="Activer" asp-route-id="@item.ID" method="post">
                                 <button type="submit" class="btn btn-sm btn-primary-light me-1">Activer</button>
                             </form>
                         }
-
+                        </div>
+                        <div class="col-4">
                         @if (item.PeutEtreSupprime)
                         {
                             <a asp-action="Supprimer" asp-route-id="@item.ID" class="btn btn-sm btn-danger">Supprimer</a>
                         }
+                        </div>
                     </td>
                 </tr>
             }

@@ -19,5 +19,6 @@ namespace SRPFIQ_MVC.Interfaces
         Task<int> GetOrCreateQuestionnaireAnswerAsync(int questionnaireId, int requestId, int userId);
         Task<QuestionnaireAnswersDTO?> GetByRequestAndQuestionnaireAsync(int id, int iD);
         Task<QuestionnaireDTOWithAnswers> GetWithResultsAsync(int questionnaireAnswerId);
+        Task <CompositeAnswerDTO>UpdateCompositeAnswersAsync(int id, CompositeAnswerDTO compositeAnswers);
     }
 }
