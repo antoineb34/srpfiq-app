@@ -47,6 +47,13 @@ namespace SRPFIQ_Api.Controllers
             await _questionnaireAnswersService.DeleteAsync(id);
             return NoContent();
         }
+        [Authorize(Roles = "5")]
+        [HttpDelete("Result/{id}")]
+        public async Task<ActionResult> DeleteAnswerResult(int id)
+        {
+            await _questionnaireAnswersService.DeleteAnswerResultAsync(id);
+            return NoContent();
+        }
 
         [HttpPost("getOrCreate")]
         [Authorize(Roles = "1,5")]

@@ -13,6 +13,7 @@ namespace SRPFIQ_MVC.Interfaces
         Task<QuestionnaireAnswersViewModel> CreateAsync(QuestionnaireAnswersViewModel resource);
         Task<QuestionnaireAnswersViewModel> UpdateAsync(int id, QuestionnaireAnswersViewModel resource);
         Task DeleteAsync(int id);
+        Task DeleteAnswerResultAsync(int id);
         Task SavePageAsync(int questionnaireAnswerId, List<UserReponseDTO> answers);
         Task SubmitAsync(int questionnaireAnswerId);
         Task<int> GetOrCreateQuestionnaireAnswerAsync(int questionnaireId, int requestId, int userId);
