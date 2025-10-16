@@ -126,7 +126,7 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Edit(int id, int page = 2)
+        public async Task<IActionResult> Edit(int id, int page = 1)
         {
             var questionnaireAnswer = await _questionnaireAnswerService.GetWithResultsAsync(id);
             if (questionnaireAnswer == null) return NotFound();
