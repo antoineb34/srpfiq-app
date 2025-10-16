@@ -404,7 +404,7 @@
                             </td>
 
                             <td class="d-none d-@expandEvaluationAndMaternalExperiences-table-cell">
-                                @if (item.QuestionnaireAnswers.FirstOrDefault() == null)
+                                @if (item.QuestionnaireAnswers?.FirstOrDefault() == null)
                                 {
                                     <span>À faire</span>
                                 }

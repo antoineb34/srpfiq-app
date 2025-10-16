@@ -5,7 +5,7 @@
 @{
     ViewData["Title"] = "Évaluation pour demande # " + ViewBag.RequestId;
 }
-<a asp-action="Index" class="btn btn-primary">
+<a asp-action="Details" asp-controller="Request" asp-route-id="@ViewBag.RequestId" class="btn btn-primary">
     <i class="fa fa-long-arrow-alt-left me-2"></i>
     <span class="d-none d-sm-inline">Retour</span>
 </a>

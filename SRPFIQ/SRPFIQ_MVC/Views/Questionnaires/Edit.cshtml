@@ -10,11 +10,10 @@
     var existingListValuesAnswers = ViewBag.ExistingListValuesAnswers as Dictionary<int, List<AnswerValueDTO>[]> ?? new Dictionary<int, List<AnswerValueDTO>[]>();
     var existingCompositeValuesAnswers = ViewBag.ExistingCompositeValuesAnswers as Dictionary<int, List<CompositeAnswerDTO>[]> ?? new Dictionary<int,  List<CompositeAnswerDTO>[]>();
 }
-
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h1>Évaluation pour demande # @ViewBag.RequestId</h1>
-</div>
-
+<a asp-action="Details" asp-controller="Request" asp-route-id="@ViewBag.RequestId" class="btn btn-primary">
+    <i class="fa fa-long-arrow-alt-left me-2"></i>
+    <span class="d-none d-sm-inline">Retour</span>
+</a>
 <form asp-action="Edit" method="post">
     <input type="hidden" name="questionnaireAnswerId" value="@ViewBag.QuestionnaireAnswerId" />
     <input type="hidden" name="page" value="@ViewBag.CurrentPage" />
@@ -50,9 +49,10 @@
                                 <div class="form-check form-check-inline">
                                     <input class="form-check-input" type="radio"
                                            name="answers[@question.ID][]"
+                                           id="answers[@question.ID][]-@opt.ID"
                                            value="@opt.DisplayText"
                                            @(existingValueAnswers.ContainsKey(question.ID) && existingValueAnswers[question.ID].Contains(opt.DisplayText) ? "checked" : "") />
-                                    <label class="form-check-label">@opt.DisplayText</label>
+                                    <label class="form-check-label" for="answers[@question.ID][]-@opt.ID">@opt.DisplayText</label>
                                 </div>
                             }
                         </fieldset>
@@ -65,9 +65,10 @@
                                 <div class="form-check">
                                     <input class="form-check-input" type="checkbox"
                                            name="answers[@question.ID][]"
+                                           id="answers[@question.ID][]-@opt.ID"
                                            value="@opt.DisplayText"
                                            @(existingValueAnswers.ContainsKey(question.ID) && existingValueAnswers[question.ID].Contains(opt.DisplayText) ? "checked" : "") />
-                                    <label class="form-check-label">@opt.DisplayText</label>
+                                    <label class="form-check-label" for="answers[@question.ID][]-@opt.ID">@opt.DisplayText</label>
                                 </div>
                             }
                         </fieldset>
@@ -231,7 +232,7 @@
             }
             else
             {
-                <button type="submit" class="btn btn-success ms-2" name="action" value="Soumettre">Soumettre</button>
+                <button type="submit" class="btn btn-primary ms-2" name="action" value="Soumettre">Soumettre</button>
             }
         </div>
     </div>
