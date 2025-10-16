@@ -185,8 +185,8 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
                         //Récupère les dossiers dont le questionnaire d'autonomie est à faire (0), en cours (1) et/ou terminé (2).
                         query = query.Where(r =>
                             (value.Contains("0") && !r.QuestionnaireAnswers.Any()) ||
-                            (value.Contains("1") && r.QuestionnaireAnswers.Any(m => m.Request.ClosedDate == null)) ||
-                            (value.Contains("2") && r.QuestionnaireAnswers.Any(m => m.Request.ClosedDate != null))
+                            (value.Contains("1") && r.QuestionnaireAnswers.Any(m => m.IdStatus == 1)) ||
+                            (value.Contains("2") && r.QuestionnaireAnswers.Any(m => m.IdStatus == 2))
                         );
                         break;
 

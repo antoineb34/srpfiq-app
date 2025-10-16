@@ -195,7 +195,7 @@ namespace SRPFIQ_MVC.Controllers
             if (action == "Soumettre")
             {
                 await _questionnaireAnswerService.SubmitAsync(questionnaireAnswerId);
-                return RedirectToAction(nameof(Index), "Request");
+                return RedirectToAction("Details", "Request", new {id=requestId }, fragment: "questionnaireAnswer");
             }
 
             return RedirectToAction("Edit", new { id = questionnaireAnswerId, page });
