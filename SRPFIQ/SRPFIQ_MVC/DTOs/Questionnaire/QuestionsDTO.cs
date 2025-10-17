@@ -1,6 +1,7 @@
 ﻿using SRPFIQ_MVC.Models.Questionnaire;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -28,5 +29,15 @@ namespace SRPFIQ_MVC.DTOs.Questionnaire
         public bool PeutEtreSupprime { get; set; }
         public List<QuestionnaireDataSourceOptions> Options { get; set; } = new();
 
+        // Récupère la description de l'énumération
+        public string TypeDescription =>
+            Type.HasValue ? GetEnumDescription(Type.Value) : string.Empty;
+
+        private static string GetEnumDescription(Enum value)
+        {
+            var field = value.GetType().GetField(value.ToString());
+            var attribute = (DescriptionAttribute?)Attribute.GetCustomAttribute(field, typeof(DescriptionAttribute));
+            return attribute?.Description ?? value.ToString();
+        }
     }
 }

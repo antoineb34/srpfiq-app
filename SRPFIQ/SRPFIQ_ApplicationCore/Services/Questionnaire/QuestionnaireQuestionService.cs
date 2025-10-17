@@ -32,7 +32,7 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
 
             // Définir l'ordre automatiquement
             questionAjout.Order = maxOrder + 1;
-
+            questionAjout.Active = true;
             var entity = _mapper.Map<QuestionnaireQuestions>(questionAjout);
             await _repositoryQuestion.AddAsync(entity);
             await _repositoryQuestion.SaveChangesAsync();

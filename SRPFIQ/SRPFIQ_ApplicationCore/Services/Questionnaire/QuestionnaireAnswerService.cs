@@ -101,16 +101,29 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
         {
             foreach (var r in responses)
             {
-                // CAS 1 — Plusieurs valeurs simples
-                if (r.Values != null && r.Values.Any())
-                {
-                    foreach (var val in r.Values)
-                    {
-                        var existing = _repositoryResults
-                            .GetByCondition(x => x.IdQuestionnaireAnswer == questionnaireAnswerId && x.IdQuestion == r.QuestionId && x.Value == val.Value)
-                            .FirstOrDefault();
+                // Récupérer la question pour déterminer son type
+                var question = await _questions.GetByIdAsync(r.QuestionId);
+                if (question == null) continue;
 
-                        if (existing == null)
+                var dataType = (MainDataType)question.IdMainDataType;
+
+                // CAS - CheckBox ou MultiSelectList (plusieurs valeurs possibles)
+                if (dataType == MainDataType.CheckBox || dataType == MainDataType.MultiSelectList || dataType == MainDataType.MultiTextFieldInt)
+                {
+                    var oldAnswers = _repositoryResults
+                        .GetByCondition(x => x.IdQuestionnaireAnswer == questionnaireAnswerId
+                            && x.IdQuestion == r.QuestionId)
+                        .ToList();
+
+                    foreach (var old in oldAnswers)
+                    {
+                        await _repositoryResults.DeleteAsync(old);
+                    }
+
+                    // Ajouter les nouvelles valeurs
+                    if (r.Values != null && r.Values.Any())
+                    {
+                        foreach (var val in r.Values)
                         {
                             await _repositoryResults.AddAsync(new QuestionnaireAnswerResults
                             {
@@ -121,41 +134,58 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
                         }
                     }
                 }
-                // CAS 2 — Réponse simple (texte, numérique, booléen, etc.)
+                // CAS — CompositeTable
+                else if (dataType == MainDataType.CompositeTable)
+                {
+                    // SUPPRIMER toutes les anciennes réponses pour cette question
+                    var oldAnswers = _repositoryResults
+                        .GetByCondition(x => x.IdQuestionnaireAnswer == questionnaireAnswerId
+                            && x.IdQuestion == r.QuestionId)
+                        .ToList();
+
+                    foreach (var old in oldAnswers)
+                    {
+                        await _repositoryResults.DeleteAsync(old);
+                    }
+
+                    // Ajouter les nouvelles valeurs composites
+                    if (r.CompositeValues != null && r.CompositeValues.Any())
+                    {
+                        foreach (var composite in r.CompositeValues)
+                        {
+                            var compositeString = $"{composite.Value}|Nommé:{composite.Nomme}|Comblé:{composite.Comble}";
+
+                            await _repositoryResults.AddAsync(new QuestionnaireAnswerResults
+                            {
+                                IdQuestionnaireAnswer = questionnaireAnswerId,
+                                IdQuestion = r.QuestionId,
+                                Value = compositeString
+                            });
+                        }
+                    }
+                }
+                // CAS 3 — Réponse simple (TextField, RadioButton, DropdownList)
                 else if (!string.IsNullOrEmpty(r.Value))
                 {
                     var existing = _repositoryResults
-                        .GetByCondition(x => x.IdQuestionnaireAnswer == questionnaireAnswerId && x.IdQuestion == r.QuestionId && x.Value == r.Value)
+                        .GetByCondition(x => x.IdQuestionnaireAnswer == questionnaireAnswerId
+                            && x.IdQuestion == r.QuestionId)
                         .FirstOrDefault();
 
                     if (existing != null)
                     {
+                        // Mettre à jour la valeur existante
                         existing.Value = r.Value;
                         await _repositoryResults.UpdateAsync(existing);
                     }
                     else
                     {
+                        // Créer une nouvelle entrée
                         await _repositoryResults.AddAsync(new QuestionnaireAnswerResults
                         {
                             IdQuestionnaireAnswer = questionnaireAnswerId,
                             IdQuestion = r.QuestionId,
                             Value = r.Value
-                        });
-                    }
-                }
-                // CAS 3 — Table composite (CompositeTable)
-                else if (r.CompositeValues != null && r.CompositeValues.Any())
-                {
-                    // Ajouter les nouvelles valeurs composites
-                    foreach (var composite in r.CompositeValues)
-                    {
-                        var compositeString = $"{composite.Value}|Nommé:{composite.Nomme}|Comblé:{composite.Comble}";
-
-                        await _repositoryResults.AddAsync(new QuestionnaireAnswerResults
-                        {
-                            IdQuestionnaireAnswer = questionnaireAnswerId,
-                            IdQuestion = r.QuestionId,
-                            Value = compositeString
                         });
                     }
                 }
@@ -199,7 +229,7 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
                         var dataType = (MainDataType)answer.QuestionnairesQuestions.IdMainDataType;
 
                         // Cas normal (texte ou multi-select)
-                        if (dataType == MainDataType.MultiSelectList || dataType == MainDataType.MultiTextFieldInt)
+                        if (dataType == MainDataType.MultiSelectList || dataType == MainDataType.MultiTextFieldInt || dataType == MainDataType.CheckBox)
                         {
                             dto.Values.Add(new AnswerValueDTO
                             {
@@ -283,29 +313,31 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
 
             return _mapper.Map<QuestionnaireAnswersDTO>(entity);
         }
-        
+
         public async Task<QuestionnaireDTOWithAnswers> GetWithResultsAsync(int questionnaireAnswerId)
         {
             var questionnaireAnswer = await _repositoryCRUD.GetByIdAsync(questionnaireAnswerId);
             if (questionnaireAnswer == null) return null;
 
-            // Charger le questionnaire avec ses questions
-            var questionnaireDto = await GetByIdWithQuestionsAsync(questionnaireAnswer.IdQuestionnaire);
+            // Récupérer le questionnaire avec toutes les questions (actives et inactives avec réponses)
+            var questionnaireDto = await GetByIdWithAllRelevantQuestionsAsync(
+                questionnaireAnswer.IdQuestionnaire,
+                questionnaireAnswerId
+            );
+
             var results = await GetAnswersAsync(questionnaireAnswerId);
 
-            // Charger User
             var users = _userRepository
                 .GetByCondition(u => u.Request.Any(r => r.ID == questionnaireAnswer.IdRequest))
                 .Include(u => u.UserRoles)
                 .ToList();
 
-            // Charger Request
             var requestEntity = _requestRepository
                 .GetByCondition(r => r.ID == questionnaireAnswer.IdRequest)
                 .FirstOrDefault();
-            
+
             var requestDto = requestEntity != null ? _mapper.Map<RequestDTO>(requestEntity) : null;
-            // Construire la chaîne des noms "Julie Smith / Alicia Smith"
+
             var mamanRelaisNames = users
                 .Where(u => u.UserRoles.Any(ur =>
                  ur.Active &&
@@ -318,22 +350,21 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
                 ? string.Join(" / ", mamanRelaisNames)
                 : "Aucune Maman-Relais assignée";
 
-            // Statistiques Meeting pour la demande
             var meetingStats = new StatsMeetingDTO();
 
             if (requestEntity != null)
             {
-                // Récupérer les Meeting liés à la demande
                 var meetings = _meeting
                     .GetByCondition(m => m.IdRequest == questionnaireAnswer.IdRequest
                                          && m.User.UserRoles.Any(ur =>
                                              ur.Name == "Maman-Relais" || ur.Name == "Super Maman-Relais"))
                     .ToList();
 
-                meetingStats.NbRencontres = meetings.Count(m => m.IdMeetingType == 3); //Rencontre
-                meetingStats.NbTextos = meetings.Count(m => m.IdMeetingType == 2); //"Texto"
+                meetingStats.NbRencontres = meetings.Count(m => m.IdMeetingType == 3);
+                meetingStats.NbTextos = meetings.Count(m => m.IdMeetingType == 2);
                 meetingStats.TotalDureeMinutes = meetings.Sum(m => m.Amount);
             }
+
             return new QuestionnaireDTOWithAnswers
             {
                 Questionnaire = questionnaireDto,
@@ -348,11 +379,53 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
             };
         }
 
+        // Récupère toutes les questions 
+        private async Task<QuestionnaireDTO> GetByIdWithAllRelevantQuestionsAsync(
+            int questionnaireId,
+            int questionnaireAnswerId)
+        {
+            var questionnaire = await _questionnaireService.GetByIdAsync(questionnaireId);
+            if (questionnaire == null) return null;
+
+            // Récupérer les IDs des questions qui ont des réponses
+            var questionIdsWithAnswers = _repositoryResults
+                .GetByCondition(r => r.IdQuestionnaireAnswer == questionnaireAnswerId)
+                .Select(r => r.IdQuestion)
+                .Distinct()
+                .ToList();
+
+            // Récupérer toutes les questions (actives + celles ayant des réponses même si désactivées)
+            var questions = _questions
+                .GetByCondition(q => q.IdQuestionnaire == questionnaireId
+                    && (q.Active || questionIdsWithAnswers.Contains(q.ID)))
+                .ToList();
+
+            var questionsDto = _mapper.Map<List<QuestionsDTO>>(questions);
+            var options = await _questionsDataSourceOptions.ListAsync();
+
+            foreach (var questionDto in questionsDto)
+            {
+                var questionHasAnswers = questionIdsWithAnswers.Contains(questionDto.ID);
+
+                // Inclure les options désactivées si la question a des réponses
+                questionDto.Options = options
+                    .Where(o => o.IdQuestionnaireDataSource == questionDto.IdMainDataSource
+                        && (o.Active || questionHasAnswers))
+                    .ToList();
+            }
+
+            var dto = _mapper.Map<QuestionnaireDTO>(questionnaire);
+            dto.Questions = questionsDto;
+
+            return dto;
+        }
+
         public async Task<QuestionnaireDTO> GetByIdWithQuestionsAsync(int questionnaireId)
         {
             var questionnaire = await _questionnaireService.GetByIdAsync(questionnaireId);
             if (questionnaire == null) return null;
 
+            // Mode création : seulement les questions actives
             var questions = _questions.GetByCondition(q => q.IdQuestionnaire == questionnaireId && q.Active);
             var questionsDto = _mapper.Map<List<QuestionsDTO>>(questions);
 
@@ -360,8 +433,9 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
 
             foreach (var questionDto in questionsDto)
             {
-                // Filtrer en mémoire pour les options actives uniquement
-                questionDto.Options = options.Where(o => o.IdQuestionnaireDataSource == questionDto.IdMainDataSource && o.Active).ToList();
+                questionDto.Options = options
+                    .Where(o => o.IdQuestionnaireDataSource == questionDto.IdMainDataSource && o.Active)
+                    .ToList();
             }
 
             var dto = _mapper.Map<QuestionnaireDTO>(questionnaire);

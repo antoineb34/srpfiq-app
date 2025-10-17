@@ -48,7 +48,7 @@ namespace SRPFIQ_ApplicationCore.Entites
         [Description("Champ texte")]
         TextField = 1,
 
-        [Description("Radio Bouton")]
+        [Description("Bouton Radio")]
         RadioButton = 2,
 
         [Description("Case à cocher")]
