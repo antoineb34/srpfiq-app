@@ -126,7 +126,7 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Edit(int id, int page = 2)
+        public async Task<IActionResult> Edit(int id, int page = 1)
         {
             var questionnaireAnswer = await _questionnaireAnswerService.GetWithResultsAsync(id);
             if (questionnaireAnswer == null) return NotFound();
@@ -195,7 +195,7 @@ namespace SRPFIQ_MVC.Controllers
             if (action == "Soumettre")
             {
                 await _questionnaireAnswerService.SubmitAsync(questionnaireAnswerId);
-                return RedirectToAction(nameof(Index), "Request");
+                return RedirectToAction("Details", "Request", new {id=requestId }, fragment: "questionnaireAnswer");
             }
 
             return RedirectToAction("Edit", new { id = questionnaireAnswerId, page });

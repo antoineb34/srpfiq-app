@@ -164,7 +164,7 @@
     </div>
     <div class="row d-flex justify-content-center justify-content-lg-end">
         <div class="col-sm-6 col-md-4 col-lg-3 col-xxl-2 mb-1 mb-sm-0 align-items-center">
-            <input id="inputReinitialisation" type="submit" value="Réinitialiser" formaction="@Url.Action("ResetSearch")" class="btn btn-danger w-100" />
+            <button id="buttonReinitialisation" type="button" data-url-reset="@Url.Action("ResetSearch", "Request")" class="btn btn-danger w-100">Réinitialiser</button> 
         </div>
         <div class="col-sm-6 col-md-4 col-lg-3 col-xxl-2 align-items-center">
             <input type="submit" value="Rechercher" class="btn btn-primary w-100" />
@@ -404,7 +404,7 @@
                             </td>
 
                             <td class="d-none d-@expandEvaluationAndMaternalExperiences-table-cell">
-                                @if (item.QuestionnaireAnswers.FirstOrDefault() == null)
+                                @if (item.QuestionnaireAnswers?.FirstOrDefault() == null)
                                 {
                                     <span>À faire</span>
                                 }
@@ -535,6 +535,26 @@
         </div>
     </div>
 }
+
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-black">
+                <h5 class="modal-title">Confirmer la réinititialisation de la recherche</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-3">
+                    Souhaitez-vous réinitialiser les données du formulaire ?
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary-light" id="confirmBtn">Réinitialiser</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+            </div>
+        </div>
+    </div>
+</div>
 <!-- #endregion -->
 @section Scripts {
     @{

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using NuGet.DependencyResolver;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Models.Users;
 
@@ -185,16 +186,44 @@ namespace SRPFIQ_MVC.Controllers
         {
             if (!ModelState.IsValid) return View(vm);
 
-            var ok = await _userService.ChangePasswordAsync(vm.NewPassword);
-            if (!ok)
+            var result = await _userService.ChangePasswordAsync(vm.NewPassword);
+            if (result != "success")
             {
-                ModelState.AddModelError("", "Échec de la réinitialisation (jeton invalide/expiré).");
+                ModelState.AddModelError("", result switch
+                {
+                    "invalid_reset_token" => "Jeton invalide ou expiré.",
+                    "password_unchanged" => "Le nouveau mot de passe doit être différent.",
+                    "user_not_found" => "Utilisateur introuvable.",
+                    _ => "Erreur inconnue."
+                });
                 return View(vm);
             }
 
             TempData["Toast.Message"] = "Mot de passe réinitialisé. Connecte-toi.";
             TempData["Toast.Type"] = "success";
             return RedirectToAction("Login", "Auth");
+        }
+
+        [Authorize(Policy = "SuperMamanRelais")]
+        [HttpPost]
+        public async Task<IActionResult> ReinitialiserMotDePasse(int idUser)
+        {
+            var user = await _userService.GetById(idUser);
+            if (!ModelState.IsValid) return View(user);
+
+            var motDePasse = await _userService.ReinitialiserMotDePasse(user.Id);
+            if (motDePasse == null)
+            {
+                TempData["Toast.Message"] = "Échec de réinitialisation du mot de passe.";
+                TempData["Toast.Type"] = "danger";
+                return RedirectToAction("Edit", "Users", new { id = user.Id });
+            }
+
+            TempData["Toast.Message"] = "Le mot de passe a été réinitialisé.";
+            TempData["Toast.Type"] = "success";
+
+            TempData["NouveauMotDePasse"] = motDePasse;
+            return RedirectToAction("Edit", "Users", new { id = user.Id }, fragment: "buttonReinitialisation");
         }
 
     }

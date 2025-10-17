@@ -40,7 +40,11 @@
                             <a asp-action="Manage" asp-route-id="@ds.ID" class="btn btn-sm btn-primary w-100">Gérer</a>
                         </div>
                         <div class="col-md-4 d-flex align-items-center">
-                            @if (ds.Active)
+                            @if (ds.PeutEtreSupprime)
+                            {
+                                <a asp-action="Delete" asp-route-id="@ds.ID" class="btn btn-sm btn-danger w-100">Supprimer</a>
+                            }
+                            else if (ds.Active)
                             {
                                 <form asp-action="Desactiver" asp-route-id="@ds.ID" method="post" class="w-100">
                                     <button type="submit" class="btn btn-sm btn-secondary-alternative w-100">Désactiver</button>
@@ -51,12 +55,6 @@
                                 <form asp-action="Activer" asp-route-id="@ds.ID" method="post" class="w-100">
                                     <button type="submit" class="btn btn-sm btn-primary-light w-100">Activer</button>
                                 </form>
-                            }
-                        </div>
-                        <div class="col-md-4 d-flex align-items-center">
-                            @if (ds.PeutEtreSupprime)
-                            {
-                                <a asp-action="Delete" asp-route-id="@ds.ID" class="btn btn-sm btn-danger w-100">Supprimer</a>
                             }
                         </div>
                     </div>

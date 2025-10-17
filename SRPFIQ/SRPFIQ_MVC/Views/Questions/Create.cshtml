@@ -40,7 +40,7 @@
 
             <div class="mb-3">
                 <label asp-for="Type" class="form-label">Type de question</label>
-                <select asp-for="Type" class="form-control" asp-items="ViewBag.TypeList">
+                <select asp-for="Type" class="form-select" asp-items="ViewBag.TypeList">
                     <option value="">-- Sélectionner un type --</option>
                 </select>
                 <span asp-validation-for="Type" class="text-danger"></span>

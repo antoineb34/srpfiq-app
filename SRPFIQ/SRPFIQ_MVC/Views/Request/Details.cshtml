@@ -304,7 +304,7 @@
                         else
                         {
                             <tr>
-                                <td colspan="6">Il n'y aucune note de suivi</td>
+                                <td colspan="6">Il n'y a aucune note de suivi</td>
                             </tr>
                         }
                     </tbody>
@@ -323,7 +323,7 @@
                 {
                     <span>(<i>À faire</i>)</span>
                 }
-                else if (questionnaireAnswer?.IdStatus == 1)
+                else if (questionnaireAnswer?.IdStatus == 2)
                 {
                     <span>(<i>Terminée</i>)</span>
                 }
@@ -344,17 +344,17 @@
                         </button>
                     </form>
                 }
-                else if (questionnaireAnswer?.IdStatus == 0)
+                else if (questionnaireAnswer?.IdStatus == 1 || roles.Contains("5"))
                 {
-                    <form id="myFormQuestionnaireAnswer" class="d-inline-block" asp-action="Edit" asp-controller="Questionnaires" asp-route-id="@questionnaireAnswer.ID" method="get">
+                    <form id="myFormQuestionnaireAnswer" class="d-inline-block" asp-action="Edit" asp-controller="Questionnaires" asp-route-id="@questionnaireAnswer.ID" asp-route-page="1" method="get">
                         <button type="submit" class="btn btn-outline-primary">
                             <span class="bi bi-arrow-repeat"> </span>
                         </button>
                     </form>
                 }
-                else if (questionnaireAnswer?.IdStatus == 1)
+                else if (questionnaireAnswer?.IdStatus == 2)
                 {
-                    <form id="myFormQuestionnaireAnswer" class="d-inline-block" asp-action="Details" asp-controller="QuestionnaireAnswers" asp-route-id="@questionnaireAnswer.ID" method="get">
+                    <form id="myFormQuestionnaireAnswer" class="d-inline-block" asp-action="Edit" asp-controller="QuestionnaireAnswers" asp-route-id="@questionnaireAnswer.ID" asp-route-page="1" method="get">
                         <button type="submit" class="btn btn-outline-primary">
                             <span class="bi bi-arrow-repeat"> </span>
                         </button>
@@ -365,7 +365,7 @@
             {
                 <form id="myFormQuestionnaireAnswer" class="d-inline-block" asp-action="Details" asp-controller="QuestionnaireAnswers" asp-route-id="@questionnaireAnswer?.ID" method="get">
                     <button type="submit" class="btn btn-outline-primary">
-                        <span class="bi bi-arrow-repeat"> </span>
+                        <span class="bi bi-eye"> </span>
                     </button>
                 </form>
             }
@@ -424,7 +424,7 @@
                     else
                     {
                         <tr>
-                            <td colspan="5">Il n'y aucune note médicale</td>
+                            <td colspan="5">Il n'y a aucune note médicale</td>
                         </tr>
                     }
                 </tbody>
@@ -481,7 +481,7 @@
             {
                 <form id="myFormMaternalExperiences" class="d-inline-block" asp-action="Details" asp-controller="MaternalExperiences" asp-route-id="@maternalExperiences?.ID" method="get">
                     <button type="submit" class="btn btn-outline-primary">
-                        <span class="bi bi-arrow-repeat"> </span>
+                        <span class="bi bi-eye"> </span>
                     </button>
                 </form>
             }
@@ -493,6 +493,25 @@
     }
 </section>
 
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-black">
+                <h5 class="modal-title">Confirmer @(Model.ClosedDate != null ? "l'ouverture" : "la fermeture") du dossier</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-3">
+                    Souhaitez-vous  @(Model.ClosedDate != null ? "réouvrir" : "clôturer") cette demande ?
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary-light" id="confirmBtn">@(Model.ClosedDate != null ? "Réouvrir" : "Clôturer")</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+            </div>
+        </div>
+    </div>
+</div>
 @section Scripts {
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");

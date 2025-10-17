@@ -110,25 +110,25 @@
                     </button>
                 </div>
             </div>
-
-            <table class="table table-bordered text-center" id="scheduleTable">
-                <thead style="background-color:#fff; color:black;">
-                    <tr>
-                        <th>Ouverture</th>
-                        <th>Fermeture</th>
-                        <th>Dim</th>
-                        <th>Lun</th>
-                        <th>Mar</th>
-                        <th>Mer</th>
-                        <th>Jeu</th>
-                        <th>Ven</th>
-                        <th>Sam</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody></tbody>
-            </table>
-
+            <div class="table-responsive">
+                <table id="scheduleTable">
+                    <thead style="background-color:#fff; color:black;">
+                        <tr>
+                            <th>Ouverture</th>
+                            <th>Fermeture</th>
+                            <th>Dim</th>
+                            <th>Lun</th>
+                            <th>Mar</th>
+                            <th>Mer</th>
+                            <th>Jeu</th>
+                            <th>Ven</th>
+                            <th>Sam</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
             <!-- Horaires en JSON envoyés au contrôleur -->
             <input type="hidden" asp-for="BusinessHoursJson" id="BusinessHours" />
         </div>

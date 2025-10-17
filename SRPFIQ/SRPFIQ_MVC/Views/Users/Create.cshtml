@@ -41,7 +41,8 @@
                 <div class="input-group field__group">
                     <input asp-for="Password" type="password" class="form-control field__control" id="PasswordInput"
                         autocomplete="new-password" />
-                    <button type="button" class="btn btn-outline-secondary" onclick="togglePassword()">Afficher</button>
+                    <div class="col-12 d-sm-none"> <button type="button" class="mt-2 col-12 btn btn-outline-secondary" onclick="togglePassword()">Afficher</button></div>
+                    <button type="button" class="d-none d-sm-block btn btn-outline-secondary" onclick="togglePassword()">Afficher</button>
                 </div>
                 <span asp-validation-for="Password" class="field__error"></span>
             </div>
@@ -49,7 +50,7 @@
             <div class="field">
                 <label class="field__label d-block">Roles</label>
                 <div class="hint">Choississez au moins un rôle.</div>
-                <div class="roles-cell mt-2 d-flex">
+                <div class="roles-cell mt-2 d-flex flex-wrap gap-2">
                     @foreach (SelectListItem role in (Model?.Roles ?? Enumerable.Empty<SelectListItem>()))
                     {
                         string? id = $"role_{role.Value}";
@@ -67,7 +68,6 @@
 
             <div class="actions">
                 <button type="submit" class="btn btn-primary btn-lg">Enregistrer</button>
-                <a asp-action="Index" class="btn btn-outline-secondary btn-lg">Annuler</a>
             </div>
         </form>
     </div>
@@ -84,7 +84,6 @@
         if (!input) return;
         const show = input.type === 'password';
         input.type = show ? 'text' : 'password';
-        event.currentTarget.textContent = show ? 'Hide' : 'Show';
+        event.currentTarget.textContent = show ? 'Masquer' : 'Afficher';
     }
 </script>
-}

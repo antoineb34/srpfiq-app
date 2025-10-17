@@ -170,7 +170,7 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
             var qa = await _repositoryCRUD.GetByIdAsync(questionnaireAnswerId);
             if (qa == null) throw new Exception("Réponse non trouvée");
 
-            qa.IdStatus = 1; // 1 = Terminé
+            qa.IdStatus = 2; // 2 = Terminé
             qa.LastModifiedDate = DateTime.Now;
 
             await _repositoryCRUD.UpdateAsync(qa);
@@ -248,12 +248,12 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
 
         public async Task<int> GetOrCreateQuestionnaireAnswerAsync(int questionnaireId, int requestId, int userId)
         {
-            // Chercher une réponse existante non soumise (IdStatus = 0)
+            // Chercher une réponse existante non soumise (IdStatus = 1)
             var existing = _repositoryCRUD
                 .GetByCondition(q => q.IdQuestionnaire == questionnaireId
                                   && q.IdRequest == requestId
                                   && q.IdUser == userId
-                                  && q.IdStatus == 0)
+                                  && q.IdStatus == 1)
                 .FirstOrDefault();
 
             if (existing != null)
@@ -265,7 +265,7 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
                 IdQuestionnaire = questionnaireId,
                 IdRequest = requestId,
                 IdUser = userId,
-                IdStatus = 0, // En cours
+                IdStatus = 1, // En cours
                 CreatedDate = DateTime.UtcNow,
                 LastModifiedDate = DateTime.UtcNow
             };

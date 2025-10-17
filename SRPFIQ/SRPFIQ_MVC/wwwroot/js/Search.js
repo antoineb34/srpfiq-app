@@ -18,14 +18,62 @@ function recupererId(e)
 
     userId.value = selectedId;
 }
+function ouvrirConfirm() {
+    return new Promise((resolve) => {
+        const modalEl = document.getElementById('confirmModal');
+        const modal = new bootstrap.Modal(modalEl);
 
-const inputReinitialisation = document.getElementById("inputReinitialisation");
-const form = inputReinitialisation.closest("form"); // récupère le formulaire parent
+        // Si l'utilisateur clique sur "Confirmer"
+        const confirmBtn = document.getElementById('confirmBtn');
+        const onConfirm = () => {
+            resolve(true);
+            modal.hide();
+            cleanup();
+        };
 
-inputReinitialisation.addEventListener("click", function (event) {
-    const userConfirmed = confirm("Souhaitez-vous réinitialiser les données du formulaire ?");
-    if (!userConfirmed) {
-        event.preventDefault(); // empêche l'envoi si l'utilisateur annule
-    }
-    // sinon, le submit continue normalement
+        // Si l'utilisateur ferme ou annule
+        const onCancel = () => {
+            resolve(false);
+            cleanup();
+        };
+
+        function cleanup() {
+            confirmBtn.removeEventListener('click', onConfirm);
+            modalEl.removeEventListener('hidden.bs.modal', onCancel);
+        }
+
+        confirmBtn.addEventListener('click', onConfirm);
+        modalEl.addEventListener('hidden.bs.modal', onCancel);
+
+        modal.show();
+    });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    const buttonReinitialisation = document.getElementById("buttonReinitialisation");
+
+    buttonReinitialisation.addEventListener("click", async () => {
+        const confirme = await ouvrirConfirm();
+        if (confirme) {
+            const url = buttonReinitialisation.dataset.urlReset;
+
+            const form = document.createElement("form");
+            form.method = "post";
+            form.action = url;
+
+            // Ajoute le token anti-CSRF si nécessaire
+            const token = document.querySelector('input[name="__RequestVerificationToken"]');
+            if (token) {
+                const csrf = document.createElement("input");
+                csrf.type = "hidden";
+                csrf.name = "__RequestVerificationToken";
+                csrf.value = token.value;
+                form.appendChild(csrf);
+            }
+
+            document.body.appendChild(form);
+            form.submit();
+        }
+    });
 });
+
