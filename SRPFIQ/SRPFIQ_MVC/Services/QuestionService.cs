@@ -58,6 +58,12 @@ namespace SRPFIQ_MVC.Services
 
         public async Task<bool> UpdateAsync(QuestionManageVM vm)
         {
+            if (vm.IdMainDataType != 6)
+            {
+                vm.IdSubDataType = null;
+                vm.SousDataSourceId = null;
+            }
+
             // Mappage du ViewModel vers le DTO attendu par l'API
             var dto = new QuestionsDTO
             {
@@ -68,7 +74,7 @@ namespace SRPFIQ_MVC.Services
                 Instructions = vm.Instructions,
                 IdMainDataType = (MainDataType)vm.IdMainDataType,
                 IdMainDataSource = vm.DataSourceId,
-                IdSubDataType = (MainDataType)vm.IdSubDataType,
+                IdSubDataType = vm.IdSubDataType.HasValue ? (MainDataType?)vm.IdSubDataType : null,
                 IdSubDataSource = vm.SousDataSourceId,
                 Active = vm.Active,
                 IdQuestionnaire = vm.IdQuestionnaire

@@ -39,7 +39,7 @@ namespace SRPFIQ_MVC.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Models.Questionnaire.Questionnaires dto)
+        public async Task<IActionResult> Create(QuestionnaireDTO dto)
         {
             if (!ModelState.IsValid)
                 return View(dto);
@@ -132,9 +132,11 @@ namespace SRPFIQ_MVC.Controllers
             if (questionnaireAnswer == null) return NotFound();
 
             var questionnaireDto = _mapper.Map<QuestionnaireDTO>(questionnaireAnswer.Questionnaire);
-
+            // Filtrer les questions actives pour la pagination
+            var allQuestions = questionnaireDto.Questions
+                .Where(q => q.Active)
+                .ToList();
             int pageSize = 3;
-            var allQuestions = questionnaireDto.Questions.ToList();
             int totalQuestions = allQuestions.Count;
             int totalPages = (int)Math.Ceiling((double)totalQuestions / pageSize);
 
@@ -195,7 +197,7 @@ namespace SRPFIQ_MVC.Controllers
             if (action == "Soumettre")
             {
                 await _questionnaireAnswerService.SubmitAsync(questionnaireAnswerId);
-                return RedirectToAction("Details", "Request", new {id=requestId }, fragment: "questionnaireAnswer");
+                return RedirectToAction("Details", "Request", new { id = requestId }, fragment: "questionnaireAnswer");
             }
 
             return RedirectToAction("Edit", new { id = questionnaireAnswerId, page });
@@ -211,9 +213,11 @@ namespace SRPFIQ_MVC.Controllers
                 var question = questionnaire.Questions.FirstOrDefault(q => q.ID == kvp.Key);
                 if (question == null) continue;
 
+                var values = kvp.Value?.Where(v => !string.IsNullOrWhiteSpace(v)).ToList() ?? new();
+
+                // CompositeTable
                 if (question.IdMainDataType == MainDataType.CompositeTable)
                 {
-                    var values = kvp.Value?.Where(v => !string.IsNullOrWhiteSpace(v)).ToList() ?? new();
                     var compositeList = new List<CompositeAnswerDTO>();
 
                     // Identifier chaque trio dynamiquement
@@ -252,16 +256,28 @@ namespace SRPFIQ_MVC.Controllers
                         CompositeValues = compositeList
                     });
                 }
+                // CheckBox ou MultiSelectList
+                else if (question.IdMainDataType == MainDataType.CheckBox
+                    || question.IdMainDataType == MainDataType.MultiSelectList
+                    || question.IdMainDataType == MainDataType.MultiTextFieldInt)
+                {
+                    mappedAnswers.Add(new UserReponseDTO
+                    {
+                        QuestionId = kvp.Key,
+                        Values = values.Select(v => new AnswerValueDTO { Value = v }).ToList()
+                    });
+                }
+                // Réponse simple (TextField, RadioButton, DropdownList)
                 else
                 {
-                    var normalAnswers = kvp.Value
-                        .Where(v => !string.IsNullOrWhiteSpace(v))
-                        .Select(v => new UserReponseDTO
+                    foreach (var val in values)
+                    {
+                        mappedAnswers.Add(new UserReponseDTO
                         {
                             QuestionId = kvp.Key,
-                            Value = v
+                            Value = val
                         });
-                    mappedAnswers.AddRange(normalAnswers);
+                    }
                 }
             }
 

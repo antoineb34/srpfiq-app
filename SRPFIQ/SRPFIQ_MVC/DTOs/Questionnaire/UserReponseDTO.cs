@@ -11,7 +11,7 @@ namespace SRPFIQ_MVC.DTOs.Questionnaire
         public int ID { get; set; }
         public int QuestionId { get; set; }
         public string? Value { get; set; }
-        // Pour gérer multiSelect ou MultiTextField
+        // Pour gérer multiSelect et MultiTextField
         public List<AnswerValueDTO> Values { get; set; } = new List<AnswerValueDTO>();
         // Pour gérer CompositeTable
         public List<CompositeAnswerDTO>? CompositeValues { get; set; } = new();

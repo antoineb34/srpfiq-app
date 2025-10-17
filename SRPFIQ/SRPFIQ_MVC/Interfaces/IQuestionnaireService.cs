@@ -11,7 +11,7 @@ namespace SRPFIQ_MVC.Interfaces
         Task<List<QuestionnaireDTO>> GetAllQuestionnaireDTOAsync();
         Task<Questionnaires?> GetByIdAsync(int id);
         Task<QuestionnaireDTO> GetByIdAsyncDTO(int id);
-        Task<Questionnaires> CreateAsync(Questionnaires resource);
+        Task<QuestionnaireDTO> CreateAsync(QuestionnaireDTO resource);
         Task<Questionnaires> UpdateAsync(int id, Questionnaires resource);
         Task<bool> DeleteAsync(int id);
         Task<Questionnaires?> GetActiveQuestionnaireAsync();

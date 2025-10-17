@@ -111,5 +111,20 @@ namespace SRPFIQ_Api.Controllers
 
             return Ok(result);
         }
+        [Authorize(Roles = "1,5")]
+        [HttpPut("Result/{id}")]
+        public async Task<IActionResult> UpdateCompositeResult(int id, [FromBody] CompositeAnswerDTO dto)
+        {
+            var existing = await _questionnaireAnswersService.GetByIdResultAsync(id);
+            if (existing == null)
+                return NotFound();
+
+            // Reconstruire la valeur
+            existing.Value = $"{dto.Value}|Nommé:{dto.Nomme}|Comblé:{dto.Comble}";
+            await _questionnaireAnswersService.UpdateCompositeAnswersAsync(existing);
+
+            return NoContent();
+        }
+
     }
 }

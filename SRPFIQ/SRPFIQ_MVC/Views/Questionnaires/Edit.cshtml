@@ -8,18 +8,23 @@
     int totalPages = ViewBag.TotalPages;
     var existingValueAnswers = ViewBag.ExistingValueAnswers as Dictionary<int, string[]> ?? new Dictionary<int,string[]>();
     var existingListValuesAnswers = ViewBag.ExistingListValuesAnswers as Dictionary<int, List<AnswerValueDTO>[]> ?? new Dictionary<int, List<AnswerValueDTO>[]>();
-    var existingCompositeValuesAnswers = ViewBag.ExistingCompositeValuesAnswers as Dictionary<int, List<CompositeAnswerDTO>[]> ?? new Dictionary<int,  List<CompositeAnswerDTO>[]>();
+    var existingCompositeValuesAnswers = ViewBag.ExistingCompositeValuesAnswers as Dictionary<int,  List<CompositeAnswerDTO>[]> ?? new Dictionary<int,  List<CompositeAnswerDTO>[]>();
+    
+    // Filtrage des questions ACTIVES pour l'édition
+    var activeQuestions = Model.Questions?.Where(q => q.Active).ToList() ?? new List<QuestionsDTO>();
 }
+
 <a asp-action="Details" asp-controller="Request" asp-route-id="@ViewBag.RequestId" class="btn btn-primary">
     <i class="fa fa-long-arrow-alt-left me-2"></i>
     <span class="d-none d-sm-inline">Retour</span>
 </a>
+
 <form asp-action="Edit" method="post">
     <input type="hidden" name="questionnaireAnswerId" value="@ViewBag.QuestionnaireAnswerId" />
     <input type="hidden" name="page" value="@ViewBag.CurrentPage" />
     <input type="hidden" name="requestId" value="@ViewBag.RequestId" />
 
-    @foreach (var question in Model.Questions ?? Enumerable.Empty<QuestionsDTO>())
+    @foreach (var question in activeQuestions)
     {
         <input type="hidden" name="answers[@question.ID][]" value="" />
         var opts = question.Options;
@@ -67,7 +72,7 @@
                                            name="answers[@question.ID][]"
                                            id="answers[@question.ID][]-@opt.ID"
                                            value="@opt.DisplayText"
-                                           @(existingValueAnswers.ContainsKey(question.ID) && existingValueAnswers[question.ID].Contains(opt.DisplayText) ? "checked" : "") />
+                                           @(existingListValuesAnswers.ContainsKey(question.ID) && existingListValuesAnswers[question.ID].SelectMany(v => v).Any(answerValue => answerValue.Value == opt.DisplayText) ? "checked" : "") />
                                     <label class="form-check-label" for="answers[@question.ID][]-@opt.ID">@opt.DisplayText</label>
                                 </div>
                             }
@@ -155,31 +160,29 @@
                                 </tr>
                             </thead>
                             <tbody>
-                            @if (existingCompositeValuesAnswers.ContainsKey(question.ID))
-                            {
-                                @foreach (var val in existingCompositeValuesAnswers[question.ID].FirstOrDefault() ?? new List<CompositeAnswerDTO>())
+                                @if (existingCompositeValuesAnswers.ContainsKey(question.ID))
                                 {
-                                    <tr data-value="@val.Value">
-                                        <td>
-                                            @val.Value
-                                            <input type="hidden" name="answers[@question.ID][value][]" value="@val.Value" />
-                                        </td>
-                                        <td class="text-center">
-                                            <input type="hidden" name="answers[@question.ID][nomme][]" value="false" />
-                                            <input type="checkbox" name="answers[@question.ID][nomme][]" value="true" @(val.Nomme ? "checked" : "") />
-                                        </td>
-                                        <td class="text-center">
-                                            <input type="hidden" name="answers[@question.ID][comble][]" value="false" />
-                                            <input type="checkbox" name="answers[@question.ID][comble][]" value="true" @(val.Comble ? "checked" : "") />
-                                        </td>
-                                        <td>
-                                        <a class="btn btn-sm btn-danger" asp-controller="QuestionnaireAnswers" asp-action="DeleteResult" asp-route-id="@val.Id" asp-route-questionnaireAnswerId="@ViewBag.QuestionnaireAnswerId" class="d-inline">   
-                                                Retirer
-                                        </a>
-                                        </td>
-                                    </tr>
+                                    @foreach (var val in existingCompositeValuesAnswers[question.ID].FirstOrDefault() ?? new List<CompositeAnswerDTO>())
+                                    {
+                                        <tr data-value="@val.Value">
+                                            <td>
+                                                @val.Value
+                                                <input type="hidden" name="answers[@question.ID][]" value="@val.Value" />
+                                            </td>
+                                            <td class="text-center">
+                                                <input type="checkbox" name="answers[@question.ID][]" value="Nommé" @(val.Nomme ? "checked" : "") />
+                                            </td>
+                                            <td class="text-center">
+                                                <input type="checkbox" name="answers[@question.ID][]" value="Comblé" @(val.Comble ? "checked" : "") />
+                                            </td>
+                                            <td>
+                                                <a class="btn btn-sm btn-danger" asp-controller="QuestionnaireAnswers" asp-action="DeleteResult" asp-route-id="@val.Id" asp-route-questionnaireAnswerId="@ViewBag.QuestionnaireAnswerId" class="d-inline">   
+                                                    Retirer
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
                                 }
-                            }
                             </tbody>
                         </table>
                         break;
@@ -239,12 +242,12 @@
 </form>
 
 <script>
-
 document.querySelectorAll('.dropdown-menu .dropdown-item').forEach(item => {
   item.addEventListener('click', function (e) {
-    e.stopPropagation(); // Empêche le menu de se fermer
+    e.stopPropagation();
   });
 });
+
 function addSelected(questionId) {
     const checkboxes = document.querySelectorAll(`input[data-questionid='${questionId}']:checked`);
     const tableBody = document.querySelector(`#selectedTable_${questionId} tbody`);
@@ -261,6 +264,7 @@ function addSelected(questionId) {
         cb.checked = false;
     });
 }
+
 function addCompositeRow(questionId) {
     const select = document.getElementById(`compositeSelect_${questionId}`);
     const value = select.value;

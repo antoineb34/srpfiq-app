@@ -7,6 +7,7 @@ using SRPFIQ_MVC.DTOs.Questionnaire;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Models.Questionnaire;
 using SRPFIQ_MVC.Services;
+using System.ComponentModel;
 
 namespace SRPFIQ_MVC.Controllers
 {
@@ -29,7 +30,7 @@ namespace SRPFIQ_MVC.Controllers
                 IdQuestionnaire = questionnaireId
             };
             ViewData["IdQuestionnaire"] = questionnaireId;
-            ViewBag.TypeList = new SelectList(Enum.GetValues(typeof(MainDataType)));
+            ViewBag.TypeList = new SelectList(GetEnumDescriptions<MainDataType>(), "Value", "Description");
             return View(dto);
         }
 
@@ -46,6 +47,8 @@ namespace SRPFIQ_MVC.Controllers
             try
             {
                 ViewData["TypeName"] = dto.TypeName;
+                dto.IdMainDataType = (MainDataType?)(int)dto.Type.Value;
+
                 var created = await _questionService.CreateAsync(dto);
 
                 if (created == null)
@@ -69,7 +72,6 @@ namespace SRPFIQ_MVC.Controllers
                 return BadRequest("ID du questionnaire invalide");
             var questions = await _questionService.GetQuestionsByQuestionnaireIdAsync(id);
             questions ??= new List<QuestionsDTO>();
-
             ViewData["QuestionnaireId"] = id;
             return View(questions);
         }
@@ -122,7 +124,8 @@ namespace SRPFIQ_MVC.Controllers
                     ? ConvertSubDataTypeToString((int)question.IdSubDataType.Value)
                     : null,
                 DataSourceId = question.IdMainDataSource,
-                SousDataSourceId = question.IdSubDataSource
+                SousDataSourceId = question.IdSubDataSource,
+                IdMainDataType = (int)question.IdMainDataType.Value
             };
 
             model.DataSources = await GetDataSourcesAsync(model.DataSourceId);
@@ -167,6 +170,11 @@ namespace SRPFIQ_MVC.Controllers
             if (string.IsNullOrWhiteSpace(model.TitreCourt))
                 model.TitreCourt = model.Titre;
             model.DataSources = await GetDataSourcesAsync(model.DataSourceId);
+            if (model.IdMainDataType != 6)
+            {
+                model.IdSubDataType = null;
+                model.SousDataSourceId = null;
+            }
             if (!ModelState.IsValid)
             {
                 return View(model);
@@ -258,5 +266,24 @@ namespace SRPFIQ_MVC.Controllers
             return RedirectToAction("Manage", new { id = questionnaireId });
         }
 
+        // Méthode utilitaire pour récupérer les descriptions d'un enum
+        private static List<object> GetEnumDescriptions<T>() where T : Enum
+        {
+            return Enum.GetValues(typeof(T))
+                .Cast<T>()
+                .Select(e => new
+                {
+                    Value = e, // la valeur envoyée au serveur
+                    Description = GetEnumDescription(e) // le texte affiché
+                })
+                .ToList<object>();
+        }
+
+        private static string GetEnumDescription(Enum value)
+        {
+            var field = value.GetType().GetField(value.ToString());
+            var attribute = (DescriptionAttribute?)Attribute.GetCustomAttribute(field, typeof(DescriptionAttribute));
+            return attribute?.Description ?? value.ToString();
+        }
     }
 }

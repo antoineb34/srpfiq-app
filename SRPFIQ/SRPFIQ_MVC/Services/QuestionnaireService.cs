@@ -14,16 +14,16 @@ namespace SRPFIQ_MVC.Services
             _apiClient = apiClient;
         }
 
-        public async Task<Questionnaires> CreateAsync(Questionnaires resource)
+        public async Task<QuestionnaireDTO> CreateAsync(QuestionnaireDTO resource)
         {
-           return await _apiClient.PostAsync< Questionnaires, Questionnaires>($"{_questionnaireApiUrl}", resource);
+           return await _apiClient.PostAsync< QuestionnaireDTO, QuestionnaireDTO>($"{_questionnaireApiUrl}", resource);
         }
 
         public async Task<bool> DeleteAsync(int id)
         {
             try
             {
-                await _apiClient.DeleteAsync($"api/Questionnaires/{id}");
+                await _apiClient.DeleteAsync($"{_questionnaireApiUrl}{id}");
                 return true; 
             }
             catch
