@@ -51,6 +51,7 @@ namespace SRPFIQ_ApplicationCore.Services.Questionnaire
 
         public async Task<QuestionnaireDataSourceDTO> CreateAsync(QuestionnaireDataSourceDTO questionnaireDataSourceAjout)
         {
+            questionnaireDataSourceAjout.Active = true;
             var entity = _mapper.Map<QuestionnaireDataSources>(questionnaireDataSourceAjout);
             await _repositoryDataSource.AddAsync(entity);
             await _repositoryDataSource.SaveChangesAsync();
