@@ -2,7 +2,7 @@
 @model SRPFIQ_MVC.Models.MaternalExperiences.MaternalExperiencesViewModel
 
 @{
-    ViewData["Title"] = $"Vécu maternel pour demande # {Model.IdRequest}";
+    ViewData["Title"] = $"Vécu maternel pour demande # {ViewBag.FolioNumber}";
     var birthPlaces = ViewBag.BirthPlaces as List<BirthPlacesViewModel>;
     var birthPlace = birthPlaces?.FirstOrDefault(p => p.ID == Model.IdBirthPlace);
 

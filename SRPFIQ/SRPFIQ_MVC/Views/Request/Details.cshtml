@@ -7,7 +7,7 @@
 @model SRPFIQ_MVC.Models.Request.RequestViewModel
 
 @{
-    ViewData["Title"] = "Demande # "+@Model.ID;
+    ViewData["Title"] = "Demande # "+@Model.FolioNumber;
     var medicalNotes = ViewBag.MedicalNotes as List<MedicalNotesViewModel>;
     var maternalExperiences = ViewBag.MaternalExperiences as MaternalExperiencesViewModel;
     var questionnaireAnswer = ViewBag.QuestionnaireAnswer;
@@ -354,7 +354,7 @@
                 }
                 else if (questionnaireAnswer?.IdStatus == 2)
                 {
-                    <form id="myFormQuestionnaireAnswer" class="d-inline-block" asp-action="Edit" asp-controller="QuestionnaireAnswers" asp-route-id="@questionnaireAnswer.ID" asp-route-page="1" method="get">
+                    <form id="myFormQuestionnaireAnswer" class="d-inline-block" asp-action="Details" asp-controller="QuestionnaireAnswers" asp-route-id="@questionnaireAnswer.ID" asp-route-page="1" method="get">
                         <button type="submit" class="btn btn-outline-primary">
                             <span class="bi bi-arrow-repeat"> </span>
                         </button>

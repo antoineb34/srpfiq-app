@@ -11,7 +11,7 @@ using System.Data;
 
 namespace SPRFIQ_API.Controllers
 {
-    //[Authorize(Roles = "1,2,5")]
+    [Authorize(Roles = "1,2,5")]
     [ApiController]
     [Route("api/[controller]")]
     public class MeetingsController : ControllerBase

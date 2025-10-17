@@ -10,7 +10,7 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace SRPFIQ_API.Controllers
 {
-    //[Authorize(Roles = "5")]
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class ResourceCitiesController : ControllerBase
@@ -29,9 +29,10 @@ namespace SRPFIQ_API.Controllers
             return Ok(cities);
         }
 
-        
+
 
         // POST: api/Resources
+        [Authorize(Roles = "5")]
         [HttpPost]
         public async Task<ActionResult<CreateResourceCitiesDTO>> Create([FromBody] CreateResourceCitiesDTO resourceCitiesDto)
         {
@@ -43,6 +44,7 @@ namespace SRPFIQ_API.Controllers
             return CreatedAtAction(nameof(Index), new { id = createdResource.ID }, createdResource);
         }
 
+        [Authorize(Roles = "5")]
         [HttpPatch("{id:int}/activate")]
         public async Task<IActionResult> Activate(int id)
         {
@@ -50,6 +52,7 @@ namespace SRPFIQ_API.Controllers
             return ok ? NoContent() : NotFound();
         }
 
+        [Authorize(Roles = "5")]
         [HttpPatch("{id:int}/deactivate")]
         public async Task<IActionResult> Deactivate(int id)
         {
@@ -57,6 +60,7 @@ namespace SRPFIQ_API.Controllers
             return ok ? NoContent() : NotFound();
         }
 
+        [Authorize(Roles = "5")]
         [HttpDelete("{id}")]
         public async Task<ActionResult> DeleteAsync(int id)
         {

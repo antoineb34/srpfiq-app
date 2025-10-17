@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace SRPFIQ_Api.Controllers
 {
-    //[Authorize]
+    [Authorize]
     [ApiController]
     [Route("api/[controller]")]
     public class ResourcesController : ControllerBase
@@ -73,6 +73,7 @@ namespace SRPFIQ_Api.Controllers
         }
 
         // GET: api/Resources/5
+        [Authorize(Roles = "5")]
         [HttpGet("{id}")]
         public async Task<ActionResult<ResourcesDTO>> GetById(int id)
         {
@@ -84,7 +85,7 @@ namespace SRPFIQ_Api.Controllers
         }
 
         // POST: api/Resources
-        //[Authorize(Roles = "5")]
+        [Authorize(Roles = "5")]
         [HttpPost]
         public async Task<ActionResult<ResourcesDTO>> Create([FromBody] ResourcesDTO resourceDto)
         {
@@ -103,7 +104,7 @@ namespace SRPFIQ_Api.Controllers
         }
 
         // PUT: api/Resources/5
-        //[Authorize(Roles = "5")]
+        [Authorize(Roles = "5")]
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(int id, [FromBody] ResourcesDTO resourceDto)
         {
@@ -121,7 +122,7 @@ namespace SRPFIQ_Api.Controllers
         }
 
         // DELETE: api/Resources/5
-        //[Authorize(Roles = "5")]
+        [Authorize(Roles = "5")]
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {

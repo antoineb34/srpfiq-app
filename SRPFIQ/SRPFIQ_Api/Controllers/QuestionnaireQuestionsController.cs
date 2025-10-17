@@ -72,7 +72,7 @@ namespace SRPFIQ_Api.Controllers
             var sources = await _service.GetActiveDataSourcesAsync();
             return Ok(sources);
         }
-        [HttpPut("{id}/desactiver")]
+        [HttpPatch("{id}/desactiver")]
         public async Task<IActionResult> Desactiver(int id)
         {
             var result = await _service.DesactiverQuestionAsync(id);
@@ -81,7 +81,7 @@ namespace SRPFIQ_Api.Controllers
 
             return Ok();
         }
-        [HttpPut("{id}/activer")]
+        [HttpPatch("{id}/activer")]
         public async Task<IActionResult> Activer(int id)
         {
             var result = await _service.ActiverQuestionAsync(id);

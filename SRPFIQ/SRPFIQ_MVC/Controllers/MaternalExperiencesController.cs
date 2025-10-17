@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using SRPFIQ_MVC.Interfaces;
+using SRPFIQ_MVC.Interfaces.Requests;
 using SRPFIQ_MVC.Models.MaternalExperiences;
 namespace SRPFIQ_MVC.Controllers
 {
@@ -13,14 +14,17 @@ namespace SRPFIQ_MVC.Controllers
         private readonly IBirthPlacesService _birthPlaces;
         private readonly IMedicalTransferReasonsService _medicalTransferReason;
         private readonly IMaternalExperiencesThemesService _maternalExperiencesThemes;
+        private readonly IRequestService _requestsService;
 
-        public MaternalExperiencesController(IMaternalExperiencesService maternalExperiencesService, IBirthPlacesService birthPlacesService, IMedicalTransferReasonsService medicalTransferReason, IMaternalExperiencesThemesService maternalExperiencesThemes)
+
+        public MaternalExperiencesController(IMaternalExperiencesService maternalExperiencesService, IBirthPlacesService birthPlacesService, IMedicalTransferReasonsService medicalTransferReason, IMaternalExperiencesThemesService maternalExperiencesThemes, IRequestService requestService)
         {
             _maternalExperiencesService = maternalExperiencesService ?? throw new ArgumentNullException(nameof(maternalExperiencesService));
             _birthPlaces = birthPlacesService ?? throw new ArgumentNullException(nameof(birthPlacesService));
             _medicalTransferReason = medicalTransferReason ?? throw new ArgumentNullException(nameof(medicalTransferReason));
             _maternalExperiencesThemes = maternalExperiencesThemes ?? throw new ArgumentNullException(nameof(maternalExperiencesThemes));
             _maternalExperiencesThemes = maternalExperiencesThemes;
+            _requestsService = requestService;
         }
 
         // GET: MaternalExperiencesController
@@ -39,10 +43,15 @@ namespace SRPFIQ_MVC.Controllers
         {
             var maternalExperiencesService = await _maternalExperiencesService.GetMaternalExperiencesByIdAsync(id);
             if (maternalExperiencesService == null) return NotFound();
+
+            var folioNumber = (await _requestsService.GetByIdAsync(maternalExperiencesService.IdRequest))?.FolioNumber;
+
             ViewBag.BirthPlaces = await _birthPlaces.GetBirthPlacesAsync();
             ViewBag.MedicalTransferReasons = await _medicalTransferReason.GetMedicalTransferReasonsAsync();
             ViewBag.PreNatalMaternalExperiencesThemes = await _maternalExperiencesThemes.GetMaternalExperiencesThemesByIdRequestAsync(maternalExperiencesService.IdRequest, true);
             ViewBag.PostNatalMaternalExperiencesThemes = await _maternalExperiencesThemes.GetMaternalExperiencesThemesByIdRequestAsync(maternalExperiencesService.IdRequest, false);
+            ViewBag.FolioNumber = folioNumber;
+
             return View(maternalExperiencesService);
         }
 
@@ -59,7 +68,9 @@ namespace SRPFIQ_MVC.Controllers
         {
             var idRequest = HttpContext.Session.GetInt32("IdRequest") ?? 0;
             var model = new MaternalExperiencesViewModel { IdRequest = idRequest };
+            var folioNumber = (await _requestsService.GetByIdAsync(idRequest))?.FolioNumber;
 
+            ViewBag.FolioNumber = folioNumber;
             ViewBag.BirthPlaces = await _birthPlaces.GetBirthPlacesAsync();
             ViewBag.MedicalTransferReasons = await _medicalTransferReason.GetMedicalTransferReasonsAsync();
             ViewBag.PreNatalMaternalExperiencesThemes = await _maternalExperiencesThemes.GetPreNatalMaternalExperiencesThemesAsync();
@@ -98,7 +109,6 @@ namespace SRPFIQ_MVC.Controllers
                     }
                 }
 
-
                 try
                 {
                     await _maternalExperiencesService.CreateMaternalExperiencesAsync(maternalExperience);
@@ -134,6 +144,10 @@ namespace SRPFIQ_MVC.Controllers
 
             var maternalExperience = await _maternalExperiencesService.GetMaternalExperiencesByIdAsync(id);
             if (maternalExperience == null) return NotFound();
+
+            var folioNumber = (await _requestsService.GetByIdAsync(maternalExperience.IdRequest))?.FolioNumber;
+
+            ViewBag.FolioNumber = folioNumber;
             ViewBag.BirthPlaces = await _birthPlaces.GetBirthPlacesAsync();
             ViewBag.MedicalTransferReasons = await _medicalTransferReason.GetMedicalTransferReasonsAsync();
             ViewBag.PreNatalMaternalExperiencesThemes = await _maternalExperiencesThemes.GetPreNatalMaternalExperiencesThemesAsync();

@@ -2,6 +2,7 @@
 using SRPFIQ_MVC.DTOs.MeetingStats;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Interfaces.Meeting;
+using SRPFIQ_MVC.Interfaces.Requests;
 using SRPFIQ_MVC.Models.MaternalExperiences;
 using SRPFIQ_MVC.Models.Meeting;
 using System.Data;
@@ -13,11 +14,13 @@ namespace SRPFIQ_MVC.Controllers
     {
         private readonly IMeetingsService _meetingsService;
         private readonly IUserService _usersService;
+        private readonly IRequestService _requestsService;
 
-        public MeetingsController(IMeetingsService meetingsService, IUserService userService)
+        public MeetingsController(IMeetingsService meetingsService, IUserService userService, IRequestService requestService)
         {
             _meetingsService = meetingsService ?? throw new ArgumentNullException(nameof(meetingsService));
             _usersService = userService ?? throw new ArgumentNullException(nameof(meetingsService));
+            _requestsService = requestService ?? throw new ArgumentNullException(nameof(requestService));
         }
 
         // GET: Meetings
@@ -144,6 +147,7 @@ namespace SRPFIQ_MVC.Controllers
         {
             var rolesDTO = await _usersService.GetRolesAsync();
             var roles = rolesDTO.Select(r => new { r.Id, r.Name }).Where(r => r.Id != 3 && r.Id != 4).ToList();
+            var folioNumber = (await _requestsService.GetByIdAsync(id))?.FolioNumber;
 
             foreach (var role in roles)
             {
@@ -156,6 +160,7 @@ namespace SRPFIQ_MVC.Controllers
                 Roles = roles.Select(r => r.Name).ToList()
             };
             ViewBag.ReturnAction = HttpContext.Session.GetString("returnAction");
+            ViewBag.FolioNumber = folioNumber;
 
             return View(model);
         }
