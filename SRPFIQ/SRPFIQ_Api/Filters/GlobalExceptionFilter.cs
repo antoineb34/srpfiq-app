@@ -15,6 +15,7 @@ namespace SRPFIQ_Api.Filters
                 ex is ArgumentException ? StatusCodes.Status400BadRequest :
                 ex is UnauthorizedAccessException ? StatusCodes.Status401Unauthorized :
                 ex is SecurityException ? StatusCodes.Status403Forbidden :
+                ex is KeyNotFoundException ? StatusCodes.Status404NotFound :
                 StatusCodes.Status500InternalServerError;
 
             var problem = new ProblemDetails
