@@ -1,9 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using SRPFIQ_MVC.DTOs.Resources;
 using SRPFIQ_MVC.Interfaces;
-using SRPFIQ_MVC.Middleware;
-using SRPFIQ_MVC.Models;
 using SRPFIQ_MVC.Models.Resources;
 
 namespace SRPFIQ_MVC.Controllers

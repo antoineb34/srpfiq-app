@@ -3,7 +3,7 @@
 @model QuestionnaireDTO
 
 @{
-    ViewData["Title"] = "Évaluation pour demande # " + ViewBag.RequestId;
+    ViewData["Title"] = "Évaluation pour demande # " + ViewBag.FolioNumber;
     int currentPage = ViewBag.CurrentPage;
     int totalPages = ViewBag.TotalPages;
     var existingValueAnswers = ViewBag.ExistingValueAnswers as Dictionary<int, string[]> ?? new Dictionary<int,string[]>();

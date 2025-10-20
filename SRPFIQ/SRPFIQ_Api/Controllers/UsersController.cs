@@ -29,8 +29,8 @@ namespace SRPFIQ_Api.Controllers
             return Ok(user);
         }
 
-        [Authorize(Roles = "5")]
         // GET: api/Users
+        [Authorize(Roles = "5")]
         [HttpGet("Assigned/{requestStatus}")]
         public async Task<ActionResult<IEnumerable<UserDTO>>> GetActualAssignedUsersAsync(string requestStatus)
         {
@@ -45,8 +45,8 @@ namespace SRPFIQ_Api.Controllers
             return Ok(roles);
         }
 
-        [Authorize(Roles = "5")]
         // POST: api/Users
+        [Authorize(Roles = "5")]
         [HttpPost]
         public async Task<ActionResult<UserDTO>> Create([FromBody] UserCreateDTO userDto, CancellationToken ct)
         {
@@ -69,6 +69,7 @@ namespace SRPFIQ_Api.Controllers
             catch (ArgumentException ex) { return BadRequest(ex.Message); }
         }
 
+        [Authorize(Roles = "5")]
         [Authorize(Roles = "5")]
         [HttpPatch("{id:int}/activate")]
         public async Task<IActionResult> Activate(int id)

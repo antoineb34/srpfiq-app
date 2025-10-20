@@ -77,7 +77,7 @@ namespace SRPFIQ_Api.Controllers
         /// <summary>
         /// Récupère le questionnaire actif avec ses questions
         /// </summary>
-        [Authorize(Roles = "5")]
+        [Authorize(Roles = "1,5")]
         [HttpGet("questionnaireActive")]
         public async Task<ActionResult<QuestionnaireDTO>> GetActiveWithQuestions()
         {

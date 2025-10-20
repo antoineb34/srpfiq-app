@@ -37,7 +37,7 @@ namespace SRPFIQ_MVC.Controllers
         public async Task<IActionResult> Index(string requestStatus="default", string sortBy="default", string sortDirection="default", int start = 0, int limit = 10)
         {
             //Passe en session les informations du statut des dossiers cherchés, de tri de colonnes et la page sur laquelle le bouton de retour doit ramener.
-            HttpContext.Session.SetString("requestStatus", requestStatus);
+            HttpContext.Session.SetString("RequestStatus", requestStatus);
             HttpContext.Session.SetString("sortBy", sortBy);
             HttpContext.Session.SetString("sortDirection", sortDirection);
             HttpContext.Session.SetString("returnAction", "Index");
@@ -58,6 +58,47 @@ namespace SRPFIQ_MVC.Controllers
 
         // GET: Request
         [Authorize(Roles ="5")]
+        public async Task<IActionResult> IndexSearch(string sortBy = "default", string sortDirection = "default", int start = 0, int limit = 10)
+        {
+            //Passe en session les informations de tri de colonnes et la page sur laquelle le bouton de retour doit ramener.
+            HttpContext.Session.SetString("sortBy", sortBy);
+            HttpContext.Session.SetString("sortDirection", sortDirection);
+            HttpContext.Session.SetString("returnAction", "Search");
+
+            string? requestStatus = string.IsNullOrEmpty(HttpContext.Session.GetString("RequestStatus")) ? "default" : HttpContext.Session.GetString("RequestStatus");
+            
+            IFormCollection form;
+
+            form = new FormCollection(new Dictionary<string, Microsoft.Extensions.Primitives.StringValues>
+            {
+                { "requestStatus", HttpContext.Session.GetString("RequestStatus") ?? "default" },
+                { "evalStatus", new Microsoft.Extensions.Primitives.StringValues((HttpContext.Session.GetString("EvalStatus") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries) ?? new Microsoft.Extensions.Primitives.StringValues(Array.Empty<string>())) },
+                { "FolioNumber", HttpContext.Session.GetString("FolioNumber") ?? "" },
+                { "FirstName", HttpContext.Session.GetString("FirstName") ?? "" },
+                { "LastName", HttpContext.Session.GetString("LastName") ?? "" },
+                { "MaternalExperiences", new Microsoft.Extensions.Primitives.StringValues((HttpContext.Session.GetString("MaternalExperiences") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries) ?? new Microsoft.Extensions.Primitives.StringValues(Array.Empty<string>())) },
+                { "UserId", HttpContext.Session.GetString("UserId") ?? "" }
+            });
+
+            //Appel au service de recherche des requêtes selon les filtres indiqués
+            var requests = await _requestService.GetSearchAsync(form, sortBy, sortDirection, start, limit);
+           
+            //Récupère les dossiers recherchés assignés à l'utilisateur connecté et les place en viewbag
+            var users = await _userService.GetActualAssignedUsersAsync(requestStatus ?? "default");
+            ViewBag.Users = users;
+
+            //Récupère l' id du bénévole recherché et, s'il existe, le récupère intégralement pour passer son nom complet au viewbag
+            var userId = HttpContext.Session.GetString("UserId") ?? "";
+            var benevoleRecherche = !string.IsNullOrEmpty(userId) ? users.FirstOrDefault(u => u.Id.ToString() == userId) : null;
+            var fullname = benevoleRecherche != null ? $"{benevoleRecherche.LastName} {benevoleRecherche.FirstName}" : "";
+            ViewBag.FullName = fullname;
+
+            return View("Search", requests);
+        }
+
+        // POST: Request
+        [HttpPost]
+        [Authorize(Roles = "5")]
         public async Task<IActionResult> Search(string sortBy = "default", string sortDirection = "default", int start = 0, int limit = 10)
         {
             //Passe en session les informations de tri de colonnes et la page sur laquelle le bouton de retour doit ramener.
@@ -65,39 +106,24 @@ namespace SRPFIQ_MVC.Controllers
             HttpContext.Session.SetString("sortDirection", sortDirection);
             HttpContext.Session.SetString("returnAction", "Search");
 
-            string? requestStatus = string.IsNullOrEmpty(HttpContext.Session.GetString("requestStatus")) ? "default" : HttpContext.Session.GetString("requestStatus");
-            
+            string? requestStatus = string.IsNullOrEmpty(HttpContext.Session.GetString("RequestStatus")) ? "default" : HttpContext.Session.GetString("RequestStatus");
+
             IFormCollection form;
 
-            /*Si une recherche a été effectuée, on récupère ces données dans le formulaire,
+            /*Si une recherche a été effectuée, on récupère ses données dans le formulaire,
                 sinon on lui passe des valeurs par défaut*/
-            if (Request.Method == "POST" && Request.HasFormContentType)
-            {
+            
                 form = Request.Form;
                 requestStatus = form["requestStatus"];
                 var maternalExperiences = form["MaternalExperiences"];
                 var evalStatus = form["evalStatus"];
-            }
-            else
-            {
-                form = new FormCollection(new Dictionary<string, Microsoft.Extensions.Primitives.StringValues>
-                {
-                    { "requestStatus", HttpContext.Session.GetString("requestStatus") ?? "default" },
-                    { "evalStatus", new Microsoft.Extensions.Primitives.StringValues(Array.Empty<string>()) },
-                    { "FolioNumber", "" },
-                    { "FirstName", "" },
-                    { "LastName", "" },
-                    { "MaternalExperiences", new Microsoft.Extensions.Primitives.StringValues(Array.Empty<string>()) },
-                    { "UserId", "" }
-                });
-            }
 
-            //passe en seesion le statut des dossiers recherchés (en cours (default), terminés, ou tous)
-            HttpContext.Session.SetString("requestStatus", requestStatus ?? "default");
+            //passe en session le statut des dossiers recherchés (en cours (default), terminés, ou tous) et les cases cochées
+            HttpContext.Session.SetString("RequestStatus", requestStatus ?? "default");
 
             //Appel au service de recherche des requêtes selon les filtres indiqués
             var requests = await _requestService.GetSearchAsync(form, sortBy, sortDirection, start, limit);
-           
+
             //Récupère les dossiers recherchés assignés à l'utilisateur connecté et les place en viewbag
             var users = await _userService.GetActualAssignedUsersAsync(requestStatus ?? "default");
             ViewBag.Users = users;
@@ -116,7 +142,7 @@ namespace SRPFIQ_MVC.Controllers
         {
             //Appel le service qui va supprimer les informations de recherche en session
             _requestService.ResetSearch();
-            return RedirectToAction("Search");
+            return RedirectToAction("IndexSearch");
         }
 
         // GET: Request/Details/5
@@ -147,7 +173,7 @@ namespace SRPFIQ_MVC.Controllers
             ViewBag.Users = await _userService.GetAllAsync();
 
             ViewBag.ReturnAction = HttpContext.Session.GetString("returnAction");
-            ViewBag.RequestStatus = HttpContext.Session.GetString("requestStatus");
+            ViewBag.RequestStatus = HttpContext.Session.GetString("RequestStatus");
             ViewBag.SortBy = HttpContext.Session.GetString("sortBy");
             ViewBag.SortDirection = HttpContext.Session.GetString("sortDirection");
 

@@ -56,6 +56,7 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         // POST: QuestionnaireDataSourceController/Delete/5
+        [HttpPost]
         public async Task<IActionResult> Delete(int id)
         {
             if (id <= 0)
@@ -69,6 +70,7 @@ namespace SRPFIQ_MVC.Controllers
             TempData["Success"] = "Source de données supprimée avec succès.";
             return RedirectToAction(nameof(Index));
         }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Desactiver(int id)

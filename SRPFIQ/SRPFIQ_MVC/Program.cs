@@ -1,13 +1,8 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.Authorization;
-using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using SRPFIQ_MVC.Extensions;
-using SRPFIQ_MVC.Interfaces;
-using SRPFIQ_MVC.Middleware;
-using SRPFIQ_MVC.Services;
-using System.IdentityModel.Tokens.Jwt;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -31,11 +26,11 @@ builder.Services.AddControllersWithViews(options =>
 });
 
 // Ajouter le service de session
-builder.Services.AddDistributedMemoryCache(); // n�cessaire pour stocker la session
+builder.Services.AddDistributedMemoryCache(); // necessaire pour stocker la session
 builder.Services.AddSession(options =>
 {
-    options.IdleTimeout = TimeSpan.FromMinutes(30); // dur�e de vie de la session
-    options.Cookie.HttpOnly = true;                // s�curit�
+    options.IdleTimeout = TimeSpan.FromMinutes(30); // duree de vie de la session
+    options.Cookie.HttpOnly = true;                // securite
     options.Cookie.IsEssential = true;             // requis pour GDPR
 });
 builder.Services.AddExternalApiServices(apiBaseUrl, clientName);
@@ -54,6 +49,7 @@ builder.Services.AddCors(options =>
                       });
 });
 
+//Gestion des acces selon les roles utilisateurs
 builder.Services.AddAuthorizationBuilder()
     .AddPolicy("MamanRelais", p => p.RequireAuthenticatedUser().RequireRole("1"))
     .AddPolicy("Doulas", p => p.RequireAuthenticatedUser().RequireRole("2"))
@@ -124,6 +120,18 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
+//gestion page 404
+app.UseStatusCodePages(async context =>
+{
+    var response = context.HttpContext.Response;
+
+    if (response.StatusCode == 404 &&
+        !context.HttpContext.Request.Path.StartsWithSegments("/api"))
+    {
+        response.Redirect("/Error/404");
+    }
+});
+
 // activer session
 app.UseSession();
 
@@ -141,7 +149,7 @@ app.MapGet("/", (HttpContext ctx) =>
 
     if (u?.Identity?.IsAuthenticated == true)
     {
-        if (u.IsInRole("5")) return Results.Redirect("/Request/Search");
+        if (u.IsInRole("5")) return Results.Redirect("/Request/IndexSearch");
         return Results.Redirect("/Request/Index");
     }
 

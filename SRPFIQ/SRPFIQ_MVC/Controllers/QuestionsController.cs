@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using SRPFIQ_MVC.DTOs;
@@ -8,6 +9,7 @@ using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Models.Questionnaire;
 using SRPFIQ_MVC.Services;
 using System.ComponentModel;
+using System.Reflection;
 
 namespace SRPFIQ_MVC.Controllers
 {
@@ -51,13 +53,11 @@ namespace SRPFIQ_MVC.Controllers
 
                 var created = await _questionService.CreateAsync(dto);
 
-                if (created == null)
-                {
-                    TempData["Error"] = "Impossible de créer la question.";
-                    return View(dto);
-                }
-                TempData["Success"] = "Question créée avec succès !";
-                return RedirectToAction("Manage", "Questions", new { id = dto.IdQuestionnaire });
+                //TempData["Toast.Message"] = created != null
+                // ? $"La question « {dto.Name} » a été crée"
+                // : $"La question « {dto.Name} » n'a pas pu être crée.";
+                //TempData["Toast.Type"] = created != null ? "success" : "danger";
+                return RedirectToAction("ManageQuestion", "Questions", new {id = created.ID, questionnaireId = dto.IdQuestionnaire });
             }
             catch
             {
@@ -96,6 +96,11 @@ namespace SRPFIQ_MVC.Controllers
 
             if (!result)
                 return BadRequest("Impossible de supprimer : le questionnaire contient déjà des réponses.");
+
+            TempData["Toast.Message"] = result
+                 ? $"La question # {id}  a été supprimée"
+                 : $"La question # {id} n'a pas pu être supprimée.";
+            TempData["Toast.Type"] = result ? "success" : "danger";
 
             return RedirectToAction("Manage", new { id = questionnaireId });
         }
@@ -179,8 +184,20 @@ namespace SRPFIQ_MVC.Controllers
             {
                 return View(model);
             }
+            try
+            {
+                var result = await _questionService.UpdateAsync(model);
 
-            await _questionService.UpdateAsync(model);
+                TempData["Toast.Message"] = $"La question « {model.Nom} » a été modifiée";
+                TempData["Toast.Type"] = "success";
+            }
+            catch (Exception)
+            {
+                TempData["Toast.Message"] = $"La question « {model.Nom} » n'a pas été modifiée";
+                TempData["Toast.Type"] = "danger";
+
+                return View(model);
+            }
             return RedirectToAction("Manage", new { id = model.IdQuestionnaire });
         }
 
@@ -235,14 +252,10 @@ namespace SRPFIQ_MVC.Controllers
 
             var success = await _questionService.DesactiverAsync(id);
 
-            if (!success)
-            {
-                TempData["Error"] = "Impossible de désactiver la question.";
-            }
-            else
-            {
-                TempData["Success"] = "Question désactivée avec succès.";
-            }
+            TempData["Toast.Message"] = success
+                ? $"La question # {id} # a été désactivée"
+                : $"La question # {id} # n'a pas pu être désactivée.";
+            TempData["Toast.Type"] = success ? "success" : "danger";
             return RedirectToAction("Manage", new { id = questionnaireId });
         }
 
@@ -255,14 +268,11 @@ namespace SRPFIQ_MVC.Controllers
 
             var success = await _questionService.ActiverAsync(id);
 
-            if (!success)
-            {
-                TempData["Error"] = "Impossible d'activer la question.";
-            }
-            else
-            {
-                TempData["Success"] = "Question activée avec succès.";
-            }
+            TempData["Toast.Message"] = success
+                ? $"La question # {id} # a été activée"
+                : $"La question # {id} # n'a pas pu être activée.";
+            TempData["Toast.Type"] = success ? "success" : "danger";
+
             return RedirectToAction("Manage", new { id = questionnaireId });
         }
 

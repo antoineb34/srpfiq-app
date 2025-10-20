@@ -1,16 +1,12 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using SRPFIQ_ApplicationCore.DTO.CreateResourceCategories;
 using SRPFIQ_ApplicationCore.DTO.Resources;
-using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_ApplicationCore.Interfaces;
-using SRPFIQ_Infrastructure.Data;
-using SRPFIQ_Infrastructure.Repositories;
 
 namespace SRPFIQ_API.Controllers
 {
-    [Authorize(Roles ="5")]
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class ResourceCategoriesController : ControllerBase
@@ -30,6 +26,7 @@ namespace SRPFIQ_API.Controllers
         }
 
         // POST: api/Resources
+        [Authorize(Roles = "5")]
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] CreateResourceCategoriesDTO resourceCategoriesDto)
         {
@@ -41,6 +38,7 @@ namespace SRPFIQ_API.Controllers
             return CreatedAtAction(nameof(GetAll), new { id = createdResource.ID }, createdResource);
         }
 
+        [Authorize(Roles = "5")]
         [HttpPatch("{id:int}/activate")]
         public async Task<IActionResult> Activate(int id)
         {
@@ -48,6 +46,7 @@ namespace SRPFIQ_API.Controllers
             return ok ? NoContent() : NotFound();
         }
 
+        [Authorize(Roles = "5")]
         [HttpPatch("{id:int}/deactivate")]
         public async Task<IActionResult> Deactivate(int id)
         {
@@ -55,6 +54,7 @@ namespace SRPFIQ_API.Controllers
             return ok ? NoContent() : NotFound();
         }
 
+        [Authorize(Roles = "5")]
         [HttpDelete("{id}")]
         public async Task<ActionResult> Delete(int id)
         {

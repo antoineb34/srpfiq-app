@@ -5,5 +5,18 @@ using Microsoft.AspNetCore.Mvc;
 public class ErrorController : Controller
 {
     [HttpGet]
-    public IActionResult AccessDenied() => View();
+    [Route("Error/404")]
+    public IActionResult Page404()
+    {
+        Response.StatusCode = 404;
+        return View();
+    }
+
+    [HttpGet]
+    [Route("Error/AccessDenied")]
+    public IActionResult AccessDenied()
+    {
+        Response.StatusCode = 403;
+        return View();
+    }
 }

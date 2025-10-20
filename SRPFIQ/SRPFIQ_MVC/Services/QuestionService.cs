@@ -80,8 +80,8 @@ namespace SRPFIQ_MVC.Services
                 IdQuestionnaire = vm.IdQuestionnaire
             };
 
-            var response = await _apiClient.PutAsync<QuestionsDTO, bool>($"{_questionApiUrl}{vm.ID}", dto);
-            return response;
+            var response = await _apiClient.PutAsync<QuestionsDTO, object>($"{_questionApiUrl}{vm.ID}", dto);
+            return response != null;
         }
         public async Task<IEnumerable<QuestionnaireDataSourceDTO>> GetActiveDataSourcesAsync()
         {
@@ -90,16 +90,14 @@ namespace SRPFIQ_MVC.Services
 
         public async Task<bool> DesactiverAsync(int id)
         {
-            var response = await _apiClient.PutAsync<object, bool>(
-                $"{_questionApiUrl}{id}/desactiver", null);
+            var response = await _apiClient.PatchAsync<object, bool>($"{_questionApiUrl}{id}/desactiver", new { });
 
             return response;
         }
 
         public async Task<bool> ActiverAsync(int id)
         {
-            var response = await _apiClient.PutAsync<object, bool>(
-                $"{_questionApiUrl}{id}/activer", null);
+            var response = await _apiClient.PatchAsync<object, bool>($"{_questionApiUrl}{id}/activer", new { });
 
             return response;
         }
