@@ -3,14 +3,14 @@
 @model QuestionnaireDTO
 
 @{
-    ViewData["Title"] = "Évaluation pour demande # " + ViewBag.RequestId;
+    ViewData["Title"] = "Évaluation pour demande # " + ViewBag.FolioNumber;
 }
 <a asp-action="Details" asp-controller="Request" asp-route-id="@ViewBag.RequestId" class="btn btn-primary">
     <i class="fa fa-long-arrow-alt-left me-2"></i>
     <span class="d-none d-sm-inline">Retour</span>
 </a>
 
-<form asp-action="Remplir" method="post">
+<form asp-action="Create" method="post">
     <input type="hidden" name="requestId" value="@ViewBag.RequestId" />
 
     @foreach (var question in Model.Questions ?? Enumerable.Empty<QuestionsDTO>())
