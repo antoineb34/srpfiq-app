@@ -48,13 +48,13 @@ namespace SRPFIQ_MVC.Services.Requests
             var userId = search["UserId"];
 
             // Ajouter dynamiquement les filtres du formulaire
-
-            _httpContextAccessor.HttpContext.Session.SetString("FolioNumber", folioNumber!);
+            _httpContextAccessor.HttpContext!.Session.SetString("FolioNumber", folioNumber!);
             _httpContextAccessor.HttpContext.Session.SetString("LastName", lastName!);
             _httpContextAccessor.HttpContext.Session.SetString("FirstName", firstName!);
-            _httpContextAccessor.HttpContext.Session.SetString("evalStatus", string.Join(",", evalStatus!));
+            _httpContextAccessor.HttpContext.Session.SetString("EvalStatus", string.Join(",", evalStatus));
             _httpContextAccessor.HttpContext.Session.SetString("UserId", userId!);
-            _httpContextAccessor.HttpContext.Session.SetString("MaternalExperiences", string.Join(",", maternalExperiences!));
+            _httpContextAccessor.HttpContext.Session.SetString("RequestStatus", requestStatus!);
+            _httpContextAccessor.HttpContext.Session.SetString("MaternalExperiences", string.Join(",", maternalExperiences));
 
             var qb = new QueryBuilder
             {
@@ -118,11 +118,11 @@ namespace SRPFIQ_MVC.Services.Requests
         public void ResetSearch()
         {
             //Supprime les éléments de recherche en session
-            _httpContextAccessor.HttpContext.Session.Remove("requestStatus");
+            _httpContextAccessor.HttpContext.Session.Remove("RequestStatus");
             _httpContextAccessor.HttpContext.Session.Remove("FolioNumber");
             _httpContextAccessor.HttpContext.Session.Remove("LastName");
             _httpContextAccessor.HttpContext.Session.Remove("FirstName");
-            _httpContextAccessor.HttpContext.Session.Remove("evalStatus");
+            _httpContextAccessor.HttpContext.Session.Remove("EvalStatus");
             _httpContextAccessor.HttpContext.Session.Remove("UserId");
             _httpContextAccessor.HttpContext.Session.Remove("MaternalExperiences");
 

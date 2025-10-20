@@ -149,7 +149,7 @@ app.MapGet("/", (HttpContext ctx) =>
 
     if (u?.Identity?.IsAuthenticated == true)
     {
-        if (u.IsInRole("5")) return Results.Redirect("/Request/Search");
+        if (u.IsInRole("5")) return Results.Redirect("/Request/IndexSearch");
         return Results.Redirect("/Request/Index");
     }
 

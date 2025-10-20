@@ -10,7 +10,7 @@
 @model PaginatedViewModel<SRPFIQ_MVC.Models.Request.RequestViewModel>
 
 @{
-    var requestStatus = Context.Session.GetString("requestStatus");
+    var requestStatus = Context.Session.GetString("RequestStatus");
     var requestStatusTitre = requestStatus == "default" ? "en cours" : (requestStatus == "terminees" ? "terminée" : "");
     ViewData["Title"] = "Recherche d'une demande " + requestStatusTitre;
 
@@ -18,7 +18,7 @@
     var FolioNumber = Context.Session.GetString("FolioNumber") ?? "";
     var FirstName = Context.Session.GetString("FirstName") ?? "";
     var LastName = Context.Session.GetString("LastName") ?? "";
-    var evalStatus = Context.Session.GetString("evalStatus") ?? "";
+    var evalStatus = Context.Session.GetString("EvalStatus") ?? "";
     var maternalExperiences = Context.Session.GetString("MaternalExperiences") ?? "";
     var userId = Context.Session.GetString("UserId") ?? "";
 
@@ -183,7 +183,7 @@
                         newSortBy = sortBy == "FolioNumber" && newSortDirection == "default" ? "default" : "FolioNumber";
                     }
 
-                    <a class="d-flex align-items-center" asp-controller="Request" asp-action="Search"
+                    <a class="d-flex align-items-center" asp-controller="Request" asp-action="IndexSearch"
                         asp-route-sortBy="@newSortBy" asp-route-sortDirection="@direction">
                         # demande
 
@@ -204,7 +204,7 @@
                         newSortBy = sortBy == "FullName" && newSortDirection == "default" ? "default" : "FullName";
                     }
 
-                    <a class="d-flex align-items-center" asp-controller="Request" asp-action="Search"
+                    <a class="d-flex align-items-center" asp-controller="Request" asp-action="IndexSearch"
                         asp-route-sortBy="@newSortBy" asp-route-sortDirection="@direction">@Html.DisplayNameFor(model =>
                                             sample.FullName)
                         @if (sortBy == "FullName")
@@ -224,7 +224,7 @@
                         "EstimatedDeliveryDate";
                     }
 
-                    <a class="d-flex align-items-center" asp-controller="Request" asp-action="Search"
+                    <a class="d-flex align-items-center" asp-controller="Request" asp-action="IndexSearch"
                         asp-route-sortBy="@newSortBy" asp-route-sortDirection="@direction">DPA
                         @if (sortBy == "EstimatedDeliveryDate")
                         {
@@ -246,7 +246,7 @@
                             newSortBy = sortBy == "NbChilds" && newSortDirection == "default" ? "default" : "NbChilds";
                         }
 
-                        <a class="d-flex align-items-center" asp-controller="Request" asp-action="Search"
+                        <a class="d-flex align-items-center" asp-controller="Request" asp-action="IndexSearch"
                             asp-route-sortBy="@newSortBy" asp-route-sortDirection="@direction">@Html.DisplayNameFor(model =>
                                                 sample.NbChilds)
                         @if (sortBy == "NbChilds")
@@ -270,7 +270,7 @@
                             newSortBy = sortBy == "LastMeeting" && newSortDirection == "default" ? "default" : "LastMeeting";
                         }
 
-                        <a class="d-flex align-items-center" asp-controller="Request" asp-action="Search"
+                        <a class="d-flex align-items-center" asp-controller="Request" asp-action="IndexSearch"
                            asp-route-sortBy="@newSortBy" asp-route-sortDirection="@direction">
                             Dernier suivi
                             @if (sortBy == "LastMeeting")
@@ -289,7 +289,7 @@
                             newSortBy = sortBy == "Evaluation" && newSortDirection == "default" ? "default" : "Evaluation";
                         }
 
-                        <a class="d-flex align-items-center" asp-controller="Request" asp-action="Search"
+                        <a class="d-flex align-items-center" asp-controller="Request" asp-action="IndexSearch"
                             asp-route-sortBy="@newSortBy" asp-route-sortDirection="@direction">Évaluation
                             @if (sortBy == "Evaluation")
                             {
@@ -313,7 +313,7 @@
                             "MaternalExperiences";
                         }
 
-                        <a class="d-flex align-items-center" asp-controller="Request" asp-action="Search"
+                        <a class="d-flex align-items-center" asp-controller="Request" asp-action="IndexSearch"
                             asp-route-sortBy="@newSortBy" asp-route-sortDirection="@direction">Vécu maternel
                             @if (sortBy == "MaternalExperiences")
                             {
@@ -336,7 +336,7 @@
                             newSortBy = sortBy == "Status" && newSortDirection == "default" ? "default" : "Status";
                         }
 
-                        <a class="d-flex align-items-center" asp-controller="Request" asp-action="Search"
+                        <a class="d-flex align-items-center" asp-controller="Request" asp-action="IndexSearch"
                             asp-route-sortBy="@newSortBy" asp-route-sortDirection="@direction">Statut
                             @if (sortBy == "Status")
                             {
@@ -353,8 +353,9 @@
                             direction = sortBy != "UserId" ? "asc" : @newSortDirection;
                             newSortBy = sortBy == "UserId" && newSortDirection == "default" ? "default" : "UserId";
                             }
-                        
-                            <a class="d-flex align-items-center" asp-controller="Request" asp-action="Search" asp-route-sortBy="@newSortBy" asp-route-sortDirection="@direction">Bénévoles
+
+                        <a class="d-flex align-items-center" asp-controller="Request" asp-action="IndexSearch" asp-route-sortBy="@newSortBy" asp-route-sortDirection="@direction">
+                            Bénévoles
                                 @if (sortBy == "UserId")
                                 {
                                     <span class="@sortIcon"></span>
@@ -525,12 +526,18 @@
         <div style="margin-top:5px;">
             @if (Model.HasPreviousPage)
             {
-                <a href="?start=@((Model.CurrentPage - 2) * Model.Limit)&limit=@Model.Limit&sortBy=@sortBy&sortDirection=@sortDirection">Précédent</a>
+                <a asp-action="IndexSearch" asp-route-start="@( (Model.CurrentPage - 2) * Model.Limit )"
+                   asp-route-limit="@Model.Limit" asp-route-sortBy="@sortBy" asp-route-sortDirection="@sortDirection">
+                    Précédent
+                </a>
             }
 
             @if (Model.HasNextPage)
             {
-                <a href="?start=@(Model.CurrentPage* Model.Limit)&limit=@Model.Limit&sortBy=@sortBy&sortDirection=@sortDirection">Suivant</a>
+                <a asp-action="IndexSearch" asp-route-start="@( Model.CurrentPage * Model.Limit )"
+                   asp-route-limit="@Model.Limit" asp-route-sortBy="@sortBy" asp-route-sortDirection="@sortDirection">
+                    Suivant
+                </a>
             }
         </div>
     </div>
