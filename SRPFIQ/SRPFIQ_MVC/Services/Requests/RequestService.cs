@@ -3,18 +3,21 @@ using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Interfaces.Requests;
 using SRPFIQ_MVC.Models.Pagination;
 using SRPFIQ_MVC.Models.Request;
+using System.Security.Claims;
 
 namespace SRPFIQ_MVC.Services.Requests
 {
     public class RequestService : IRequestService
     {
+        private readonly IUserService _userService;
         private readonly IApiClientService _apiClient;
         private readonly IHttpContextAccessor _httpContextAccessor;
 
-        public RequestService(IApiClientService apiClient, IHttpContextAccessor httpContextAccessor)
+        public RequestService(IApiClientService apiClient, IHttpContextAccessor httpContextAccessor, IUserService userService)
         {
             _apiClient = apiClient;
             _httpContextAccessor = httpContextAccessor;
+            _userService = userService;
         }
 
         public async Task<PaginatedViewModel<RequestViewModel>> GetAllAsync(string requestStatus, string sortBy, string sortDirection, string id, List<string> listeRoles, int start = 0, int limit = 10)
@@ -90,6 +93,11 @@ namespace SRPFIQ_MVC.Services.Requests
             return result;
         }
 
+        public async Task<bool> IsRequestAssignedToUser(int requestId, int idUser)
+        {
+            return await _apiClient.GetAsync<bool>($"api/requests/assigned/{idUser}/{requestId}");
+        }
+
         public async Task<RequestViewModel?> GetByIdAsync(int id)
         {
             return await _apiClient.GetAsync<RequestViewModel>($"api/requests/{id}");
@@ -126,6 +134,65 @@ namespace SRPFIQ_MVC.Services.Requests
             _httpContextAccessor.HttpContext.Session.Remove("UserId");
             _httpContextAccessor.HttpContext.Session.Remove("MaternalExperiences");
 
+        }
+
+        public async Task<AccessCheckCode> RequestAccessManagement(IRequestService requestService, int idRequest, ClaimsPrincipal user, string action, int? idRedacteur = null)
+        {
+            //Récupère les rôles de l'utilisateur connecté
+            var roles = user.Claims
+            .Where(c => c.Type == ClaimTypes.Role)
+            .Select(c => c.Value)
+            .ToList();
+
+            var request = await requestService.GetByIdAsync(idRequest);
+
+            // Vérifie si le dossier estclôturé depuis plus de 3 mois
+            if (request.ClosedDate < DateTime.Now.AddMonths(-3))
+            {
+                return AccessCheckCode.NotFound;
+            }
+
+            // Vérifie l'autorisation d'accès
+
+            if (!roles.Contains("5"))
+            {
+                // Vérifie si l'utilisateur est assigné au dossier
+                var idUser = Int32.Parse(user.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+                bool isAssigned = await requestService.IsRequestAssignedToUser(request.ID, idUser);
+                bool isAuthorized = true;
+
+                if (action == "edit" || action == "details")
+                {
+                    //Vérifie si le rédacteur a au moins un rôle en commun avec l'utilisateur connecté
+                    var redacteurNoteRoles = (await _userService.GetById((int)idRedacteur)).UserRoles.Select(r => r.Id).ToList();
+                    isAuthorized = redacteurNoteRoles.Any(r => roles.Contains(r.ToString()));
+                }
+
+                // Refusé l'accès si une des deux conditions n'est pas remplie
+                if (!isAssigned || !isAuthorized)
+                {
+                    return AccessCheckCode.AccessDenied;
+                }
+
+                //Renvoie sur la page d'édition si le dossier est en cours.
+                if (action == "details" && request.ClosedDate == null)
+                    return AccessCheckCode.RedirectAction;
+                else if (action == "edit" && request.ClosedDate != null)
+                    return AccessCheckCode.RedirectAction;
+            }
+            if (roles.Contains("5") && action == "details")
+            {
+                return AccessCheckCode.RedirectAction;
+            }
+            
+            return AccessCheckCode.Ok;
+        }
+        public enum AccessCheckCode
+        {
+            Ok = 0,
+            NotFound = 1,
+            AccessDenied = 2,
+            RedirectAction = 3,
         }
     }
 }

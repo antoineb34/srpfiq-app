@@ -5,6 +5,9 @@ using SRPFIQ_ApplicationCore.DTO.Pagination;
 using SRPFIQ_ApplicationCore.DTO.UpdateRequestNote;
 using SRPFIQ_ApplicationCore.Interfaces.Requests;
 using Microsoft.AspNetCore.Authorization;
+using System.Data;
+using System.Security.Claims;
+using SRPFIQ_ApplicationCore.Interfaces;
 
 namespace SRPFIQ_API.Controllers
 {
@@ -14,10 +17,14 @@ namespace SRPFIQ_API.Controllers
     public class RequestNotesController : ControllerBase
     {
         private readonly IRequestNoteService _requestNoteService;
+        private readonly IRequestService _requestService;
+        private readonly IUserService _userService;
 
-        public RequestNotesController(IRequestNoteService requestNoteService)
+        public RequestNotesController(IRequestNoteService requestNoteService, IRequestService requestService, IUserService userService)
         {
             _requestNoteService = requestNoteService;
+            _requestService = requestService;
+            _userService = userService;
         }
 
         [HttpGet("byRequest/{idRequest}")]

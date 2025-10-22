@@ -1,9 +1,14 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using SRPFIQ_ApplicationCore.Entites;
+using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Interfaces.Requests;
 using SRPFIQ_MVC.Models.Requests;
+using SRPFIQ_MVC.Services.Requests;
+using System.Data;
 using System.Security.Claims;
+using static SRPFIQ_MVC.Services.Requests.RequestService;
 
 namespace SRPFIQ_MVC.Controllers
 {
@@ -11,15 +16,29 @@ namespace SRPFIQ_MVC.Controllers
     public class RequestNoteController : Controller
     {
         private readonly IRequestNoteService _requestNoteService;
+        private readonly IRequestService _requestService;
+        private readonly IUserService _userService;
 
-        public RequestNoteController(IRequestNoteService requestNoteService)
+        public RequestNoteController(IRequestNoteService requestNoteService, IRequestService requestService, IUserService userService)
         {
             _requestNoteService = requestNoteService;
+            _requestService = requestService;
+            _userService = userService;
         }
 
         // GET: RequestNote
         public async Task<IActionResult> Index(int idRequest, string closed, int start = 0, int limit = 10)
         {
+            var access = await _requestService.RequestAccessManagement(_requestService, idRequest, User, "index");
+
+            // Gérer les redirections
+            if (access == AccessCheckCode.NotFound)
+                return RedirectToAction("404", "Error");
+
+            if (access == AccessCheckCode.AccessDenied)
+                return RedirectToAction("AccessDenied", "Error");
+
+            //Récupère les rôles de l'utilisateur connecté
             var roles = User.Claims
             .Where(c => c.Type == ClaimTypes.Role)
             .Select(c => c.Value)
@@ -27,7 +46,7 @@ namespace SRPFIQ_MVC.Controllers
 
             ViewBag.Roles = roles;
             ViewBag.IdRequest = idRequest;
-            ViewBag.Closed = closed == null ? false : true;
+            ViewBag.Closed = HttpContext.Session.GetString("isClosedRequest") == "True";
             ViewBag.IdUser = User.FindFirst(ClaimTypes.NameIdentifier).Value;
             var requestNotes = await _requestNoteService.GetAllAsync(idRequest, roles, start, limit);
 
@@ -52,7 +71,16 @@ namespace SRPFIQ_MVC.Controllers
         {
             var note = await _requestNoteService.GetByIdAsync(id);
             if (note == null) return NotFound();
-            return View(note);
+
+            var access = await _requestService.RequestAccessManagement(_requestService, note.IdRequest, User, "details", note.IdUser);
+
+            return access switch
+            {
+                AccessCheckCode.NotFound => RedirectToAction("404", "Error"),
+                AccessCheckCode.AccessDenied => RedirectToAction("AccessDenied", "Error"),
+                AccessCheckCode.RedirectAction => RedirectToAction("Edit", "RequestNote", new { id }),
+                _ => View(note) // Ok
+            };  
         }
 
         public async Task<ActionResult> CreateCleaner(int idRequest)
@@ -65,9 +93,16 @@ namespace SRPFIQ_MVC.Controllers
         public async Task<ActionResult> Create()
         {
             var idRequest = HttpContext.Session.GetInt32("IdRequest") ?? 0;
+
+            var access = await _requestService.RequestAccessManagement(_requestService, idRequest, User, "create");
             var requestNote = new RequestNoteViewModel { IdRequest = idRequest };
 
-            return View("Create", requestNote);
+            return access switch
+            {
+                AccessCheckCode.NotFound => RedirectToAction("404", "Error"),
+                AccessCheckCode.AccessDenied => RedirectToAction("AccessDenied", "Error"),
+                _ => View("Create", requestNote) // Ok
+            };  
         }
 
         // POST: RequestNote/Create
@@ -98,10 +133,17 @@ namespace SRPFIQ_MVC.Controllers
         public async Task<IActionResult> Edit(int id)
         {
             var requestNote = await _requestNoteService.GetByIdAsync(id);
-
             if (requestNote == null) return NotFound();
 
-            return View(requestNote);
+            var access = await _requestService.RequestAccessManagement(_requestService, requestNote.IdRequest, User, "edit", requestNote.IdUser);
+
+            return access switch
+            {
+                AccessCheckCode.NotFound => RedirectToAction("404", "Error"),
+                AccessCheckCode.AccessDenied => RedirectToAction("AccessDenied", "Error"),
+                AccessCheckCode.RedirectAction => RedirectToAction("Details", "RequestNote", new { id }),
+                _ => View(requestNote) // Ok
+            };
         }
 
         // POST: RequestNote/Edit/5

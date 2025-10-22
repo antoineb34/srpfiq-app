@@ -1,8 +1,8 @@
 ﻿using SRPFIQ_MVC.DTOs.Requests;
-using SRPFIQ_MVC.Models.Requests;
 using SRPFIQ_MVC.Models.Pagination;
 using SRPFIQ_MVC.Models.Request;
-using Microsoft.AspNetCore.Authorization.Infrastructure;
+using static SRPFIQ_MVC.Services.Requests.RequestService;
+using System.Security.Claims;
 
 namespace SRPFIQ_MVC.Interfaces.Requests
 {
@@ -16,5 +16,7 @@ namespace SRPFIQ_MVC.Interfaces.Requests
         Task<RequestViewModel> UpdateAsync(int id, RequestViewModel request);
         Task DeleteAsync(int id);
         Task<RequestViewModel> ChangeStatusRequestAsync(int id, RequestViewModel request);
+        Task<bool> IsRequestAssignedToUser(int id, int idUser);
+        Task<AccessCheckCode> RequestAccessManagement(IRequestService request, int idrequest, ClaimsPrincipal user, string action, int? idRedacteur=null);
     }
 }

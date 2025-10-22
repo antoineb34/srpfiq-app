@@ -10,7 +10,7 @@
 @model PaginatedViewModel<SRPFIQ_MVC.Models.Request.RequestViewModel>
 
 @{
-    var requestStatus = Context.Session.GetString("requestStatus") ?? "default";
+    var requestStatus = Context.Session.GetString("RequestStatus") ?? "default";
     var sortBy = Context.Session.GetString("sortBy");
     var direction = "";
     var newSortBy = "";
@@ -466,12 +466,12 @@
         <div style="margin-top:5px;">
             @if (Model.HasPreviousPage)
             {
-                <a href="?start=@((Model.CurrentPage - 2) * Model.Limit)&limit=@Model.Limit">Précédent</a>
+                <a href="?start=@((Model.CurrentPage - 2) * Model.Limit)&limit=@Model.Limit&sortBy=@sortBy&sortDirection=@sortDirection">Précédent</a>
             }
 
             @if (Model.HasNextPage)
             {
-                <a href="?start=@(Model.CurrentPage* Model.Limit)&limit=@Model.Limit">Suivant</a>
+                <a href="?start=@(Model.CurrentPage* Model.Limit)&limit=@Model.Limit&sortBy=@sortBy&sortDirection=@sortDirection">Suivant</a>
             }
         </div>
     </div>

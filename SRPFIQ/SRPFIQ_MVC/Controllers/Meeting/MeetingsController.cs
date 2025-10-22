@@ -23,19 +23,6 @@ namespace SRPFIQ_MVC.Controllers
             _requestsService = requestService ?? throw new ArgumentNullException(nameof(requestService));
         }
 
-        // GET: Meetings
-        [HttpGet]
-        public async Task<ActionResult> Index(int idRequest, int start = 0, int limit = 10)
-        {
-            var roles = User.Claims
-            .Where(c => c.Type == ClaimTypes.Role)
-            .Select(c => c.Value)
-            .ToList();
-
-            var paginatedMeetings = await _meetingsService.GetAllByIdRequestAsync(idRequest, roles, start, limit);
-            return View(paginatedMeetings);
-        }
-
         // GET: Meetings/Details/5
         [HttpGet]
         public async Task<ActionResult> Details(int id)
