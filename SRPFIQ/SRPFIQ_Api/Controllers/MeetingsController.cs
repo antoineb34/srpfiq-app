@@ -86,17 +86,6 @@ namespace SPRFIQ_API.Controllers
 
              return NoContent();
         }
-
-        // DELETE: api/Meetings/5
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> Delete(int id)
-        {
-            var success = await _meetingsService.DeleteAsync(id);
-            if (!success)
-                return NotFound();
-
-            return NoContent();
-        }
     }
 }
 
