@@ -1,8 +1,11 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_MVC.Interfaces;
+using SRPFIQ_MVC.Interfaces.Requests;
 using SRPFIQ_MVC.Models.MaternalExperiences;
 using System.Security.Claims;
+using static SRPFIQ_MVC.Services.Requests.RequestService;
 
 namespace SRPFIQ_MVC.Controllers
 {
@@ -10,42 +13,54 @@ namespace SRPFIQ_MVC.Controllers
     public class MedicalNotesController : Controller
     {
         private readonly IMedicalNoteService _MedicalNotesService;
-        public MedicalNotesController(IMedicalNoteService MedicalNotesService)
+        private readonly IRequestService _requestService;
+
+        public MedicalNotesController(IMedicalNoteService MedicalNotesService, IRequestService requestService)
         {
             _MedicalNotesService = MedicalNotesService ?? throw new ArgumentNullException(nameof(MedicalNotesService));
-        }
-
-        // GET: MedicalNotesController
-        public async Task<ActionResult>Index(int idRequest)
-        {
-            var MedicalNotesService = await _MedicalNotesService.GetAllMedicalNotesByIdRequestAsync(idRequest);
-            return View(MedicalNotesService);
+            _requestService = requestService;
         }
 
         // GET: MedicalNotesController/Details/5
         public async Task<ActionResult> Details(int id)
         {
-            var MedicalNotesService = await _MedicalNotesService.GetMedicalNotesByIdAsync(id);
-            if (MedicalNotesService == null) return NotFound();
-            return View(MedicalNotesService);
+            var medicalNotesService = await _MedicalNotesService.GetMedicalNotesByIdAsync(id);
+            if (medicalNotesService == null) return NotFound();
+
+            var access = await _requestService.RequestAccessManagement(_requestService, medicalNotesService.IdRequest, User, "details", medicalNotesService.IdUser);
+
+            return access switch
+            {
+                AccessCheckCode.NotFound => RedirectToAction("404", "Error"),
+                AccessCheckCode.AccessDenied => RedirectToAction("AccessDenied", "Error"),
+                AccessCheckCode.RedirectAction => RedirectToAction("Edit", "MedicalNotes", new { id }),
+                _ => View(medicalNotesService) // Ok
+            };
         }
 
         // GET: MedicalNotesController/Create
         [HttpGet]
-        public ActionResult Create(int idRequest)
+        public ActionResult CreateCleaner(int idRequest)
         {
-            HttpContext.Session.SetInt32("IdRequest", idRequest);
             ViewBag.ReturnAction = HttpContext.Session.GetString("returnAction") ?? "Details";
 
-            return RedirectToAction("CreateClean");
+            return RedirectToAction("Create");
         }
 
         [HttpGet]
-        public ActionResult CreateClean()
+        public async Task<ActionResult> Create()
         {
             var idRequest = HttpContext.Session.GetInt32("IdRequest") ?? 0;
-            var model = new MedicalNotesViewModel { IdRequest = idRequest };
-            return View("Create", model);
+            var medicalNote = new MedicalNotesViewModel { IdRequest = idRequest };
+
+            var access = await _requestService.RequestAccessManagement(_requestService, idRequest, User, "create");
+
+            return access switch
+            {
+                AccessCheckCode.NotFound => RedirectToAction("404", "Error"),
+                AccessCheckCode.AccessDenied => RedirectToAction("AccessDenied", "Error"),
+                _ => View("Create", medicalNote) // Ok
+            };
         }
 
         // POST: MedicalNotesController/Create
@@ -86,6 +101,18 @@ namespace SRPFIQ_MVC.Controllers
             var medicalNote = await _MedicalNotesService.GetMedicalNotesByIdAsync(id);
             if (medicalNote == null) return NotFound();
 
+            var access = await _requestService.RequestAccessManagement(_requestService, medicalNote.IdRequest, User, "edit", medicalNote.IdUser);
+
+            // Gérer les redirections
+            if (access == AccessCheckCode.NotFound)
+                return RedirectToAction("404", "Error");
+
+            if (access == AccessCheckCode.AccessDenied)
+                return RedirectToAction("AccessDenied", "Error");
+
+            if (access == AccessCheckCode.RedirectAction)
+                return RedirectToAction("Details", "MedicalNotes", new { id, numMedicalNote });
+            
             ViewBag.NumMedicalNote = numMedicalNote;
             return View(medicalNote);
         }

@@ -192,6 +192,7 @@ namespace SRPFIQ_MVC.Controllers
             //place en session, l'état du dossier (clôturé ou non)
             var isClosedRequest = request.ClosedDate != null;
             HttpContext.Session.SetString("isClosedRequest", isClosedRequest.ToString());
+            HttpContext.Session.SetInt32("IdRequest", id);
 
             //Récupére le questionnaire actif
             var activeQuestionnaire = await _questionnaireService.GetActiveQuestionnaireAsync();

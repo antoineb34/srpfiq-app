@@ -83,19 +83,13 @@ namespace SRPFIQ_MVC.Controllers
             };  
         }
 
-        public async Task<ActionResult> CreateCleaner(int idRequest)
-        {
-            HttpContext.Session.SetInt32("IdRequest", idRequest);
-            return RedirectToAction("Create");
-        }
-
         [HttpGet]
         public async Task<ActionResult> Create()
         {
             var idRequest = HttpContext.Session.GetInt32("IdRequest") ?? 0;
+            var requestNote = new RequestNoteViewModel { IdRequest = idRequest };
 
             var access = await _requestService.RequestAccessManagement(_requestService, idRequest, User, "create");
-            var requestNote = new RequestNoteViewModel { IdRequest = idRequest };
 
             return access switch
             {

@@ -44,14 +44,6 @@ namespace SRPFIQ_MVC.Controllers
             };
         }
 
-        // GET: Meetings/Create
-        [HttpGet]
-        public async Task<ActionResult>CreateCleaner(int idRequest)
-        {
-            HttpContext.Session.SetInt32("IdRequest", idRequest);
-            return RedirectToAction("Create");
-        }
-
         [HttpGet]
         public async Task<ActionResult> Create()
         {

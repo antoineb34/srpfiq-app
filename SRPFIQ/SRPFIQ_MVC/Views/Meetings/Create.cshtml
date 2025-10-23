@@ -3,7 +3,6 @@
 
 @{
     ViewData["Title"] = "Ajout d’une note de suivi";
-    var idRequest = Context.Session.GetInt32("IdRequest");
 }
 <div class="btnReturnParent">
     <a asp-action="Details" asp-controller="Request" asp-route-id="@Model.IdRequest" asp-fragment="meetings"

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Http.Extensions;
+using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Interfaces.Requests;
 using SRPFIQ_MVC.Models.Pagination;
@@ -151,9 +152,8 @@ namespace SRPFIQ_MVC.Services.Requests
             {
                 return AccessCheckCode.NotFound;
             }
-
+            
             // Vérifie l'autorisation d'accès
-
             if (!roles.Contains("5"))
             {
                 // Vérifie si l'utilisateur est assigné au dossier
@@ -167,8 +167,11 @@ namespace SRPFIQ_MVC.Services.Requests
                     var redacteurNoteRoles = (await _userService.GetById((int)idRedacteur)).UserRoles.Select(r => r.Id).ToList();
                     isAuthorized = redacteurNoteRoles.Any(r => roles.Contains(r.ToString()));
                 }
-
-                // Refusé l'accès si une des deux conditions n'est pas remplie
+                if (action == "create" && request.ClosedDate!=null)
+                {
+                    isAuthorized = false;
+                }
+                 // Refusé l'accès si une des deux conditions n'est pas remplie
                 if (!isAssigned || !isAuthorized)
                 {
                     return AccessCheckCode.AccessDenied;
