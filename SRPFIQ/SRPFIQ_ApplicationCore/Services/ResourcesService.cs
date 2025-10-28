@@ -5,6 +5,8 @@ using SRPFIQ_ApplicationCore.DTO.Pagination;
 using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using System.Linq;
+using AutoMapper.QueryableExtensions;
+using SRPFIQ_ApplicationCore.DTO.Requests;
 
 namespace SRPFIQ_ApplicationCore.Services
 {
@@ -56,24 +58,28 @@ namespace SRPFIQ_ApplicationCore.Services
 
         public async Task<PaginatedResponse<ResourcesDTO>> GetAllAsync(int start, int limit)
         {
-            var query = _resourcesRepository.Query().AsNoTracking()
-                         .Include(r => r.City)
-                         .Include(r => r.ResourceCategories)
-                         .Include(r => r.BusinessHours);
+            var totalCount = await _resourcesRepository.GetByCondition(r => true).CountAsync();
 
-            var totalCount = await query.CountAsync();
+            var query = _resourcesRepository.GetByCondition(
+                r => true,
+                r => r.City,
+                r => r.ResourceCategories,
+                r => r.BusinessHours
+            ).AsNoTracking();
 
-            var pageData = await query
+            //Pagination des résultats
+            var baseQuery = query
+            .ProjectTo<ResourcesDTO>(_mapper.ConfigurationProvider);
+
+            var pageData = await baseQuery
                 .OrderBy(r => r.ID)
                 .Skip(start)
                 .Take(limit)
                 .ToListAsync();
 
-            var dtos = _mapper.Map<List<ResourcesDTO>>(pageData);
-
             return new PaginatedResponse<ResourcesDTO>
             {
-                Items = dtos,
+                Items = pageData,
                 TotalCount = totalCount,
                 Start = start,
                 Limit = limit

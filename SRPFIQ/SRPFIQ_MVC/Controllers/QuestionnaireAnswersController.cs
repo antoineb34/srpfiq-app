@@ -39,14 +39,6 @@ namespace SRPFIQ_MVC.Controllers
         // GET: QuestionnaireAnswersController/Create
         [HttpGet]
         [Authorize(Roles = "1,5")]
-        public ActionResult Create(int idRequest)
-        {
-            HttpContext.Session.SetInt32("IdRequest", idRequest);
-            return RedirectToAction("CreateClean");
-        }
-
-        [HttpGet]
-        [Authorize(Roles = "1,5")]
         public ActionResult CreateClean()
         {
             var idRequest = HttpContext.Session.GetInt32("IdRequest") ?? 0;

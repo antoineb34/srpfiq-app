@@ -101,12 +101,7 @@ namespace SRPFIQ_MVC.Controllers
         [HttpPost]
         [Authorize(Roles = "5")]
         public async Task<IActionResult> Search(string sortBy = "default", string sortDirection = "default", int start = 0, int limit = 10)
-        {
-            //Passe en session les informations de tri de colonnes et la page sur laquelle le bouton de retour doit ramener.
-            HttpContext.Session.SetString("sortBy", sortBy);
-            HttpContext.Session.SetString("sortDirection", sortDirection);
-            HttpContext.Session.SetString("returnAction", "Search");
-
+        {          
             string? requestStatus = string.IsNullOrEmpty(HttpContext.Session.GetString("RequestStatus")) ? "default" : HttpContext.Session.GetString("RequestStatus");
 
             IFormCollection form;

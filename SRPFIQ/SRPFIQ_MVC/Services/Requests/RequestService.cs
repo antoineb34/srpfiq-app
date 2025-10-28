@@ -161,17 +161,18 @@ namespace SRPFIQ_MVC.Services.Requests
                 bool isAssigned = await requestService.IsRequestAssignedToUser(request.ID, idUser);
                 bool isAuthorized = true;
 
-                if (action == "edit" || action == "details")
+                if ((action == "edit" || action == "details") && idRedacteur!=null)
                 {
                     //Vérifie si le rédacteur a au moins un rôle en commun avec l'utilisateur connecté
                     var redacteurNoteRoles = (await _userService.GetById((int)idRedacteur)).UserRoles.Select(r => r.Id).ToList();
                     isAuthorized = redacteurNoteRoles.Any(r => roles.Contains(r.ToString()));
                 }
-                if (action == "create" && request.ClosedDate!=null)
+                else if (action == "create" && request.ClosedDate!=null)
                 {
                     isAuthorized = false;
                 }
-                 // Refusé l'accès si une des deux conditions n'est pas remplie
+
+                // Refusé l'accès si une des deux conditions n'est pas remplie
                 if (!isAssigned || !isAuthorized)
                 {
                     return AccessCheckCode.AccessDenied;

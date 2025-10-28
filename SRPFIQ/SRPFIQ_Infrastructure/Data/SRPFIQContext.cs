@@ -551,7 +551,7 @@ namespace SRPFIQ_Infrastructure.Data
                 );
             modelBuilder.Entity<Request>()
             .HasOne(r => r.UserClosedBy)
-            .WithMany() // ou .WithMany("RequestsClosed") si l’inverse est défini
+            .WithMany()
             .HasForeignKey(r => r.IdUserClosedBy);
         }
     }

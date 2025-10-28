@@ -43,7 +43,7 @@ namespace SRPFIQ_API.Controllers
             if (search.ContainsKey("LastName") && !string.IsNullOrWhiteSpace(search["LastName"][0]) && search.ContainsKey("FirstName") && !string.IsNullOrWhiteSpace(search["FirstName"][0]))
             {
                 excludedKeys.Add("FirstName");
-                search["LastName"][0] = search["FirstName"][0] + ' ' + search["LastName"][0];
+                search["LastName"][0] = search["FirstName"][0].Trim() + ' ' + search["LastName"][0].Trim();
             }
             else
             {
