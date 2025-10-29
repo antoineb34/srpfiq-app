@@ -15,5 +15,6 @@ namespace SRPFIQ_ApplicationCore.Interfaces
                 Task<string?> ReinitialiserMotDePasseAsync(int id);
                 Task<IEnumerable<UserRolesDTO>> GetUserRoles();
                 Task<string> ChangePasswordAsync(string resetToken, string newPassword);
-        }
+                Task<bool> GetByCourrielAsync(string courriel);
+    }
 }

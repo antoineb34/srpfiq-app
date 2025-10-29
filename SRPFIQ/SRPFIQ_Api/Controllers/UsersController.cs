@@ -29,6 +29,14 @@ namespace SRPFIQ_Api.Controllers
             return Ok(user);
         }
 
+        [HttpGet("exist/{courriel}")]
+        [Authorize]
+        public async Task<IActionResult> GetByCourriel(string courriel)
+        {
+            var user = await _userService.GetByCourrielAsync(courriel);
+            return Ok(user);
+        }
+
         // GET: api/Users
         [Authorize(Roles = "5")]
         [HttpGet("Assigned/{requestStatus}")]
