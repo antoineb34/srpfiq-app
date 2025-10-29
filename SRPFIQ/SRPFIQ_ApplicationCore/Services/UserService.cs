@@ -172,6 +172,11 @@ namespace SRPFIQ_ApplicationCore.Services
             return _mapper.Map<UserDTO>(user);
         }
 
+        public async Task<bool> GetByCourrielAsync(string courriel)
+        {
+            return await _repositoryUser.ExistsAsync(u => u.UserName == courriel);
+        }
+
         public async Task<IEnumerable<UserDTO>> GetAllAsync(bool? active, CancellationToken ct)
         {
             var entities = await _repositoryUser.GetAllAsync(q =>

@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using SRPFIQ_ApplicationCore.Entites;
 using SRPFIQ_MVC.DTOs.MeetingStats;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Interfaces.Meeting;
@@ -7,6 +8,7 @@ using SRPFIQ_MVC.Models.MaternalExperiences;
 using SRPFIQ_MVC.Models.Meeting;
 using System.Data;
 using System.Security.Claims;
+using static SRPFIQ_MVC.Services.Requests.RequestService;
 
 namespace SRPFIQ_MVC.Controllers
 {
@@ -14,26 +16,13 @@ namespace SRPFIQ_MVC.Controllers
     {
         private readonly IMeetingsService _meetingsService;
         private readonly IUserService _usersService;
-        private readonly IRequestService _requestsService;
+        private readonly IRequestService _requestService;
 
         public MeetingsController(IMeetingsService meetingsService, IUserService userService, IRequestService requestService)
         {
             _meetingsService = meetingsService ?? throw new ArgumentNullException(nameof(meetingsService));
             _usersService = userService ?? throw new ArgumentNullException(nameof(meetingsService));
-            _requestsService = requestService ?? throw new ArgumentNullException(nameof(requestService));
-        }
-
-        // GET: Meetings
-        [HttpGet]
-        public async Task<ActionResult> Index(int idRequest, int start = 0, int limit = 10)
-        {
-            var roles = User.Claims
-            .Where(c => c.Type == ClaimTypes.Role)
-            .Select(c => c.Value)
-            .ToList();
-
-            var paginatedMeetings = await _meetingsService.GetAllByIdRequestAsync(idRequest, roles, start, limit);
-            return View(paginatedMeetings);
+            _requestService = requestService ?? throw new ArgumentNullException(nameof(requestService));
         }
 
         // GET: Meetings/Details/5
@@ -44,24 +33,31 @@ namespace SRPFIQ_MVC.Controllers
             if (meeting == null)
                 return NotFound();
 
-            return View(meeting);
+            var access = await _requestService.RequestAccessManagement(_requestService, meeting.IdRequest, User, "details", meeting.IdUser);
+
+            return access switch
+            {
+                AccessCheckCode.NotFound => RedirectToAction("404", "Error"),
+                AccessCheckCode.AccessDenied => RedirectToAction("AccessDenied", "Error"),
+                AccessCheckCode.RedirectAction => RedirectToAction("Edit", "Meetings", new { id }),
+                _ => View(meeting) // Ok
+            };
         }
 
-        // GET: Meetings/Create
         [HttpGet]
-        public async Task<ActionResult>Create(int idRequest)
-        {
-            HttpContext.Session.SetInt32("IdRequest", idRequest);
-            return RedirectToAction("CreateClean");
-        }
-
-        [HttpGet]
-        public async Task<ActionResult> CreateClean()
+        public async Task<ActionResult> Create()
         {
             var idRequest = HttpContext.Session.GetInt32("IdRequest") ?? 0;
+
+            var access = await _requestService.RequestAccessManagement(_requestService, idRequest, User, "create");
             var meeting = new MeetingsViewModel { IdRequest = idRequest };
 
-            return View("Create", meeting);
+            return access switch
+            {
+                AccessCheckCode.NotFound => RedirectToAction("404", "Error"),
+                AccessCheckCode.AccessDenied => RedirectToAction("AccessDenied", "Error"),
+                _ => View("Create", meeting) // Ok
+            };
         }
 
         // POST: Meetings/Create
@@ -105,7 +101,15 @@ namespace SRPFIQ_MVC.Controllers
             var meeting = await _meetingsService.GetByIdAsync(id);
             if (meeting == null) return NotFound();
 
-            return View(meeting);
+            var access = await _requestService.RequestAccessManagement(_requestService, meeting.IdRequest, User, "edit", meeting.IdUser);
+
+            return access switch
+            {
+                AccessCheckCode.NotFound => RedirectToAction("404", "Error"),
+                AccessCheckCode.AccessDenied => RedirectToAction("AccessDenied", "Error"),
+                AccessCheckCode.RedirectAction => RedirectToAction("Details", "Meetings", new { id }),
+                _ => View(meeting) // Ok
+            };
         }
 
         // POST: Meetings/Edit/5
@@ -147,7 +151,7 @@ namespace SRPFIQ_MVC.Controllers
         {
             var rolesDTO = await _usersService.GetRolesAsync();
             var roles = rolesDTO.Select(r => new { r.Id, r.Name }).Where(r => r.Id != 3 && r.Id != 4).ToList();
-            var folioNumber = (await _requestsService.GetByIdAsync(id))?.FolioNumber;
+            var folioNumber = (await _requestService.GetByIdAsync(id))?.FolioNumber;
 
             foreach (var role in roles)
             {
@@ -163,24 +167,6 @@ namespace SRPFIQ_MVC.Controllers
             ViewBag.FolioNumber = folioNumber;
 
             return View(model);
-        }
-
-        // GET: Meetings/Delete/5
-        public async Task<IActionResult> Delete(int id)
-        {
-            var meeting = await _meetingsService.GetByIdAsync(id);
-            if (meeting == null)
-                return NotFound();
-
-            return View(meeting);
-        }
-
-        // POST: Meetings/Delete/5
-        [HttpPost, ActionName("Delete")]
-        public async Task<IActionResult> DeleteConfirmed(int id)
-        {
-            await _meetingsService.DeleteAsync(id);
-            return RedirectToAction(nameof(Index));
         }
     }
 }

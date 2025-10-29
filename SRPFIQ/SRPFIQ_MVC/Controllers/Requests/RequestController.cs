@@ -57,13 +57,14 @@ namespace SRPFIQ_MVC.Controllers
         }
 
         // GET: Request
+        [HttpGet]
         [Authorize(Roles ="5")]
         public async Task<IActionResult> IndexSearch(string sortBy = "default", string sortDirection = "default", int start = 0, int limit = 10)
         {
             //Passe en session les informations de tri de colonnes et la page sur laquelle le bouton de retour doit ramener.
             HttpContext.Session.SetString("sortBy", sortBy);
             HttpContext.Session.SetString("sortDirection", sortDirection);
-            HttpContext.Session.SetString("returnAction", "Search");
+            HttpContext.Session.SetString("returnAction", "IndexSearch");
 
             string? requestStatus = string.IsNullOrEmpty(HttpContext.Session.GetString("RequestStatus")) ? "default" : HttpContext.Session.GetString("RequestStatus");
             
@@ -100,12 +101,7 @@ namespace SRPFIQ_MVC.Controllers
         [HttpPost]
         [Authorize(Roles = "5")]
         public async Task<IActionResult> Search(string sortBy = "default", string sortDirection = "default", int start = 0, int limit = 10)
-        {
-            //Passe en session les informations de tri de colonnes et la page sur laquelle le bouton de retour doit ramener.
-            HttpContext.Session.SetString("sortBy", sortBy);
-            HttpContext.Session.SetString("sortDirection", sortDirection);
-            HttpContext.Session.SetString("returnAction", "Search");
-
+        {          
             string? requestStatus = string.IsNullOrEmpty(HttpContext.Session.GetString("RequestStatus")) ? "default" : HttpContext.Session.GetString("RequestStatus");
 
             IFormCollection form;
@@ -158,6 +154,17 @@ namespace SRPFIQ_MVC.Controllers
             .Select(c => c.Value)
             .ToList();
 
+            //Vérifie l'autorisation d'accès
+            if (!roles.Contains("5"))
+            {
+                var idUser = Int32.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+                var isAssigned = await _requestService.IsRequestAssignedToUser(id, idUser);
+                if (!isAssigned)
+                {
+                    return RedirectToAction("AccessDenied", "Error");
+                }
+            }
+
             /* pour le dossier demandé, place en viewbag :
              - les notes médicales
              - le vécu maternel
@@ -176,6 +183,11 @@ namespace SRPFIQ_MVC.Controllers
             ViewBag.RequestStatus = HttpContext.Session.GetString("RequestStatus");
             ViewBag.SortBy = HttpContext.Session.GetString("sortBy");
             ViewBag.SortDirection = HttpContext.Session.GetString("sortDirection");
+
+            //place en session, l'état du dossier (clôturé ou non)
+            var isClosedRequest = request.ClosedDate != null;
+            HttpContext.Session.SetString("isClosedRequest", isClosedRequest.ToString());
+            HttpContext.Session.SetInt32("IdRequest", id);
 
             //Récupére le questionnaire actif
             var activeQuestionnaire = await _questionnaireService.GetActiveQuestionnaireAsync();

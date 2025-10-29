@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using SRPFIQ_ApplicationCore.DTO.ChangeStatusRequest;
 using SRPFIQ_ApplicationCore.DTO.Requests;
 using SRPFIQ_ApplicationCore.Interfaces.Requests;
@@ -42,7 +43,7 @@ namespace SRPFIQ_API.Controllers
             if (search.ContainsKey("LastName") && !string.IsNullOrWhiteSpace(search["LastName"][0]) && search.ContainsKey("FirstName") && !string.IsNullOrWhiteSpace(search["FirstName"][0]))
             {
                 excludedKeys.Add("FirstName");
-                search["LastName"][0] = search["FirstName"][0] + ' ' + search["LastName"][0];
+                search["LastName"][0] = search["FirstName"][0].Trim() + ' ' + search["LastName"][0].Trim();
             }
             else
             {
@@ -100,6 +101,13 @@ namespace SRPFIQ_API.Controllers
 
             return NoContent();
         }
+
+        [HttpGet("assigned/{idUser}/{requestId}")]
+        public async Task<ActionResult<bool>> IsRequestAssignedToUser(int idUser, int requestId)
+        {
+            var exists = await _requestService.IsRequestAssignedToUser(requestId, idUser);
+
+            return Ok(exists);
+        }
     }
 }
-

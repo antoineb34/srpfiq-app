@@ -13,7 +13,7 @@ namespace SRPFIQ_MVC.Models.Resources
 
         [DisplayName("Actif")]
         [Description("Si la catégorie est disponible ou non.")]
-        public bool Active { get; set; }
+        public bool Active { get; set; } = true;
 
         [DisplayName("Date de création")]
         [Description("Date de création système de la catégorie.")]

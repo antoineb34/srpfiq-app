@@ -5,7 +5,7 @@
     bool isAuthed = User.Identity?.IsAuthenticated == true;
     bool isAdmin = roles.Contains("5");
 
-    string? brandAction = (!isAuthed || mustChangePassword) ? "Index" : (isAdmin ? "Search" : "Index");
+    string? brandAction = (!isAuthed || mustChangePassword) ? "Index" : (isAdmin ? "IndexSearch" : "Index");
 
     string expandNavbarBreakPoint = roles.Contains("5") ? "xl" : "xl";
 }

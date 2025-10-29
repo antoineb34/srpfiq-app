@@ -109,6 +109,12 @@ namespace SRPFIQ_MVC.Services
             return user;
         }
 
+        public async Task<bool> GetByCourrielAsync(string courriel)
+        {
+            var user = await _apiClient.GetAsync<bool>($"api/Users/exist/{courriel}");
+            return user;
+        }
+
         public async Task<UserViewModel> UpdateAsync(int id, UserEditViewModel vm)
         {
             if (string.IsNullOrWhiteSpace(vm.FirstName) ||

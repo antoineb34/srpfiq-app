@@ -1,11 +1,11 @@
 ﻿using AutoMapper;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using SRPFIQ_MVC.DTOs.Questionnaire;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Interfaces.Requests;
 using SRPFIQ_MVC.Models.Questionnaire;
 using System.Security.Claims;
+using static SRPFIQ_MVC.Services.Requests.RequestService;
 
 namespace SRPFIQ_MVC.Controllers
 {
@@ -30,20 +30,26 @@ namespace SRPFIQ_MVC.Controllers
             _requestService = requestService;
             _mapper = mapper;
         }
-        // GET: QuestionnaireEvaluation/Details/5
-        public ActionResult Details(int id)
-        {
-            return View();
-        }
 
         // GET: QuestionnaireEvaluation/Create
         [HttpGet]
         public async Task<IActionResult> Create(int id)
         {
-            if (id == 0) return NotFound();
+            if (id == 0) return RedirectToAction("404", "Error");
 
             var questionnaire = await _questionnaireService.GetActiveWithQuestionsAsync();
-            if (questionnaire == null) return NotFound("Aucun questionnaire actif.");
+            if (questionnaire == null) return RedirectToAction("404", "Error");
+
+            var evaluation = await _questionnaireAnswerService.GetAllByIdRequestAsync(id);
+            if (evaluation != null)
+                return RedirectToAction("AccessDenied", "Error");
+
+            var access = await _requestService.RequestAccessManagement(_requestService, id, User, "edit");
+
+            if (access == AccessCheckCode.NotFound)
+                return RedirectToAction("404", "Error");
+            if (access == AccessCheckCode.AccessDenied)
+                return RedirectToAction("AccessDenied", "Error");
 
             int pageSize = 3;
             var firstPageQuestions = questionnaire.Questions.Take(pageSize).ToList();
@@ -93,7 +99,16 @@ namespace SRPFIQ_MVC.Controllers
             var questionnaireAnswer = await _questionnaireAnswerService.GetWithResultsAsync(id);
             var requestId = questionnaireAnswer.QuestionnaireAnswer.IdRequest;
 
-            if (questionnaireAnswer == null) return NotFound();
+            if (questionnaireAnswer == null) return RedirectToAction("404", "Error");
+
+            var access = await _requestService.RequestAccessManagement(_requestService, requestId, User, "edit");
+
+            if (access == AccessCheckCode.NotFound)
+                return RedirectToAction("404", "Error");
+            if (access == AccessCheckCode.AccessDenied)
+                return RedirectToAction("AccessDenied", "Error");
+            if (access == AccessCheckCode.RedirectAction)
+                return RedirectToAction("Details", "QuestionnaireAnswers", new { id });
 
             var questionnaireDto = _mapper.Map<QuestionnaireDTO>(questionnaireAnswer.Questionnaire);
             // Filtrer les questions actives pour la pagination

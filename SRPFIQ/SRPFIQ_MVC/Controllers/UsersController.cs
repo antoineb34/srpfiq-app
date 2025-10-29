@@ -110,6 +110,10 @@ namespace SRPFIQ_MVC.Controllers
             if (model.UserRoleIds is null || model.UserRoleIds.Count == 0)
                 ModelState.AddModelError(nameof(model.UserRoleIds), "Sélectionne au moins un rôle.");
 
+            var existCourriel = await _userService.GetByCourrielAsync(model.UserName);
+            if (existCourriel)
+                ModelState.AddModelError(nameof(model.UserName), "L'adresse courriel est déjà utilisée.");
+
             if (!ModelState.IsValid)
             {
                 var roles = await _userService.GetRolesAsync();

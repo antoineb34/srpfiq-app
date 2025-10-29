@@ -9,6 +9,6 @@ namespace SRPFIQ_MVC.DTOs
         public bool Active { get; set; }
         public bool MustChangePassword { get; set; }
         public DateTime? LastLoginDate { get; set; }
-        public List<UserRolesDTO> UserRoles { get; set; } = [];
+        public List<UserRolesDTO> UserRoles { get; set; } = new List<UserRolesDTO>();
     }
 }

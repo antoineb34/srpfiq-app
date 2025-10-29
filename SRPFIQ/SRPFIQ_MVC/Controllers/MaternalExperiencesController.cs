@@ -2,9 +2,13 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using SRPFIQ_ApplicationCore.Entites;
+using SRPFIQ_ApplicationCore.Services;
 using SRPFIQ_MVC.Interfaces;
 using SRPFIQ_MVC.Interfaces.Requests;
 using SRPFIQ_MVC.Models.MaternalExperiences;
+using SRPFIQ_MVC.Services;
+using static SRPFIQ_MVC.Services.Requests.RequestService;
 namespace SRPFIQ_MVC.Controllers
 {
     [Authorize(Roles = "1,2,5")]
@@ -14,7 +18,7 @@ namespace SRPFIQ_MVC.Controllers
         private readonly IBirthPlacesService _birthPlaces;
         private readonly IMedicalTransferReasonsService _medicalTransferReason;
         private readonly IMaternalExperiencesThemesService _maternalExperiencesThemes;
-        private readonly IRequestService _requestsService;
+        private readonly IRequestService _requestService;
 
 
         public MaternalExperiencesController(IMaternalExperiencesService maternalExperiencesService, IBirthPlacesService birthPlacesService, IMedicalTransferReasonsService medicalTransferReason, IMaternalExperiencesThemesService maternalExperiencesThemes, IRequestService requestService)
@@ -24,7 +28,7 @@ namespace SRPFIQ_MVC.Controllers
             _medicalTransferReason = medicalTransferReason ?? throw new ArgumentNullException(nameof(medicalTransferReason));
             _maternalExperiencesThemes = maternalExperiencesThemes ?? throw new ArgumentNullException(nameof(maternalExperiencesThemes));
             _maternalExperiencesThemes = maternalExperiencesThemes;
-            _requestsService = requestService;
+            _requestService = requestService;
         }
 
         // GET: MaternalExperiencesController
@@ -44,7 +48,16 @@ namespace SRPFIQ_MVC.Controllers
             var maternalExperiencesService = await _maternalExperiencesService.GetMaternalExperiencesByIdAsync(id);
             if (maternalExperiencesService == null) return NotFound();
 
-            var folioNumber = (await _requestsService.GetByIdAsync(maternalExperiencesService.IdRequest))?.FolioNumber;
+            var access = await _requestService.RequestAccessManagement(_requestService, maternalExperiencesService.IdRequest, User, "details");
+
+            if (access == AccessCheckCode.NotFound)
+                return RedirectToAction("404", "Error");
+            if (access == AccessCheckCode.AccessDenied)
+                return RedirectToAction("AccessDenied", "Error");
+            if (access == AccessCheckCode.RedirectAction)
+                return RedirectToAction("Edit", "MaternalExperiences", new { id });
+
+            var folioNumber = (await _requestService.GetByIdAsync(maternalExperiencesService.IdRequest))?.FolioNumber;
 
             ViewBag.BirthPlaces = await _birthPlaces.GetBirthPlacesAsync();
             ViewBag.MedicalTransferReasons = await _medicalTransferReason.GetMedicalTransferReasonsAsync();
@@ -57,25 +70,30 @@ namespace SRPFIQ_MVC.Controllers
 
         // GET: MaternalExperiencesController/Create
         [HttpGet]
-        public async Task<ActionResult> Create(int id)
-        {
-            HttpContext.Session.SetInt32("IdRequest", id);
-            return RedirectToAction("CreateClean");
-        }
-
-        [HttpGet]
-        public async Task<ActionResult> CreateClean()
+        public async Task<ActionResult> Create()
         {
             var idRequest = HttpContext.Session.GetInt32("IdRequest") ?? 0;
-            var model = new MaternalExperiencesViewModel { IdRequest = idRequest };
-            var folioNumber = (await _requestsService.GetByIdAsync(idRequest))?.FolioNumber;
+            var maternalExperiences = await _maternalExperiencesService.GetAllMaternalExperiencesByIdRequestAsync(idRequest);
+            if (maternalExperiences != null)
+                return RedirectToAction("AccessDenied", "Error");
+
+            var createMaternalExperiences = new MaternalExperiencesViewModel { IdRequest = idRequest };
+            var folioNumber = (await _requestService.GetByIdAsync(idRequest))?.FolioNumber;
 
             ViewBag.FolioNumber = folioNumber;
             ViewBag.BirthPlaces = await _birthPlaces.GetBirthPlacesAsync();
             ViewBag.MedicalTransferReasons = await _medicalTransferReason.GetMedicalTransferReasonsAsync();
             ViewBag.PreNatalMaternalExperiencesThemes = await _maternalExperiencesThemes.GetPreNatalMaternalExperiencesThemesAsync();
             ViewBag.PostNatalMaternalExperiencesThemes = await _maternalExperiencesThemes.GetPostNatalMaternalExperiencesThemesAsync();
-            return View("Create", model);
+
+            var access = await _requestService.RequestAccessManagement(_requestService, idRequest, User, "create");
+
+            return access switch
+            {
+                AccessCheckCode.NotFound => RedirectToAction("404", "Error"),
+                AccessCheckCode.AccessDenied => RedirectToAction("AccessDenied", "Error"),
+                _ => View("Create", createMaternalExperiences) // Ok
+            };
         }
 
         // POST: MaternalExperiencesController/Create
@@ -137,15 +155,19 @@ namespace SRPFIQ_MVC.Controllers
         // GET: MaternalExperiencesController/Edit/5
         public async Task<ActionResult> Edit(int id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
             var maternalExperience = await _maternalExperiencesService.GetMaternalExperiencesByIdAsync(id);
-            if (maternalExperience == null) return NotFound();
+            if (maternalExperience == null) return RedirectToAction("404", "Error");
 
-            var folioNumber = (await _requestsService.GetByIdAsync(maternalExperience.IdRequest))?.FolioNumber;
+            var access = await _requestService.RequestAccessManagement(_requestService, maternalExperience.IdRequest, User, "edit");
+
+            if (access == AccessCheckCode.NotFound)
+                return RedirectToAction("404", "Error");
+            if (access == AccessCheckCode.AccessDenied)
+                return RedirectToAction("AccessDenied", "Error");
+            if (access == AccessCheckCode.RedirectAction)
+                return RedirectToAction("Details", "MaternalExperiences", new { id });
+
+            var folioNumber = (await _requestService.GetByIdAsync(maternalExperience.IdRequest))?.FolioNumber;
 
             ViewBag.FolioNumber = folioNumber;
             ViewBag.BirthPlaces = await _birthPlaces.GetBirthPlacesAsync();
@@ -217,27 +239,6 @@ namespace SRPFIQ_MVC.Controllers
             ViewBag.MaternalExperiencesThemesPreNatal = await _maternalExperiencesThemes.GetPreNatalMaternalExperiencesThemesAsync();
             ViewBag.MaternalExperiencesThemesPostNatal = await _maternalExperiencesThemes.GetPostNatalMaternalExperiencesThemesAsync();
             return View(maternalExperience);
-        }
-
-        // GET: MaternalExperiencesController/Delete/5
-        public async Task<ActionResult> Delete(int id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var maternalExperience = await _maternalExperiencesService.GetMaternalExperiencesByIdAsync(id);
-            if (maternalExperience == null) return NotFound();
-            return View(maternalExperience);
-        }
-
-        // POST: MaternalExperiencesController/Delete/5
-        [HttpPost]
-        public async Task<ActionResult> ConfirmDelete(int id)
-        {
-            await _maternalExperiencesService.DeleteMaternalExperiencesAsync(id);
-            return RedirectToAction(nameof(Index), "maternalExperiences");
         }
     }
 }

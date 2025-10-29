@@ -329,6 +329,14 @@ namespace SRPFIQ_ApplicationCore.Services.Requests
 
             return pagedItems;
         }
+
+        public async Task<bool> IsRequestAssignedToUser(int requestId, int idUser)
+        {
+            var exists = await _repositoryCRUD.GetByCondition(r => r.ID == requestId && r.Users.Any(u => u.ID == idUser)).AnyAsync();
+
+            return exists;
+        }
+
         public class PaginatedViewModel<T>
         {
             public IEnumerable<T> Items { get; set; }
